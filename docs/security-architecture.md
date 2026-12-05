@@ -16,12 +16,12 @@ Treat external skills, prompts, tool descriptions, schemas, assets, manifests, r
 | Tool poisoning, schema drift, hidden tool exposure | Exact tool inventory, strict argument schema, reviewed contract diffs | Strict args + smoke tests written |
 | Unauthorized feature activation | Immutable enablement snapshot, dependency closure | Implemented; tests written |
 | Data exfiltration, secret access, unsafe execution | Brokered IO, grants, runtime isolation, behavior analysis | No IO/execution capabilities exposed; lexical signals |
-| Malicious signed binary / build compromise | Artifact binding, signatures, provenance, SBOM, independent verification, sandbox | Not implemented |
-| Archive traversal, symlink escape, decompression bomb | Bounded non-executing ingestion, normalized paths, no symlink follow, archive limits | No archive ingestion |
-| Denial of service | Frame, request, graph, parser, memory, CPU, timeout and concurrency limits | Application caps only |
-| Scanner manipulation / second-order injection | Untrusted evidence never treated as directives; redaction; isolated semantic scanner | No raw snippets in report; no LLM |
-| Alias or dependency confusion | Canonical IDs, strict version/digest resolution, explicit dependencies | IDs + graph checks; package versions later |
-| Compromised CI / dependency | Minimal job permissions, immutable action refs, locked dependency checks, release separation | Read-only workflow, pinned actions; lockfile missing |
+| Malicious signed binary / build compromise | Artifact binding, signatures, provenance, SBOM, independent verification, sandbox | Ed25519 stamps for declarative `.agentkit.tar` bundles; no executable binaries/SBOM/sandbox |
+| Archive traversal, symlink escape, decompression bomb | Bounded non-executing ingestion, normalized paths, no symlink follow, archive limits | Strict `192 KiB` canonical `ustar` parser (`AgentKit.toml` + `scan-report.json` only); rejects traversal/links/padding |
+| Denial of service | Frame, request, graph, parser, memory, CPU, timeout and concurrency limits | Application + 256 KiB stdio frame + archive caps |
+| Scanner manipulation / second-order injection | Untrusted evidence never treated as directives; redaction; isolated semantic scanner | Redacted SHA-256 evidence digests; no raw snippets; no LLM |
+| Alias or dependency confusion | Canonical IDs, strict version/digest resolution, explicit dependencies | IDs + namespace + SHA-256 lockfile + graph checks; version-range solver later |
+| Compromised CI / dependency | Minimal job permissions, immutable action refs, locked dependency checks, release separation | Read-only CI, pinned actions, `Cargo.lock` + `--locked` enforced; offline release stamp workflow template |
 
 ## Core contracts
 

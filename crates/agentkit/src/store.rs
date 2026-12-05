@@ -14,20 +14,23 @@ use std::path::{Path, PathBuf};
 const LOCK_FILENAME: &str = "AgentKit.lock";
 const MANIFEST_FILENAME: &str = "AgentKit.toml";
 
-fn ensure_non_symlink_dir(path: &Path) -> Result<(), String> {
-    if path.exists() {
-        let meta = fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        if meta.file_type().is_symlink() {
-            return Err(format!("symlink directory rejected: {}", path.display()));
+pub(crate) fn ensure_non_symlink_dir(path: &Path) -> Result<(), String> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(format!("symlink directory rejected: {}", path.display()));
+            }
+            if !meta.is_dir() {
+                return Err(format!("expected directory: {}", path.display()));
+            }
+            Ok(())
         }
-        if !meta.is_dir() {
-            return Err(format!("expected directory: {}", path.display()));
-        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("{}: {e}", path.display())),
     }
-    Ok(())
 }
 
-fn read_bounded_regular_file(path: &Path) -> Result<String, String> {
+pub(crate) fn read_bounded_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
     let meta = fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
     if meta.file_type().is_symlink() {
         return Err(format!("symlink rejected: {}", path.display()));
@@ -35,42 +38,50 @@ fn read_bounded_regular_file(path: &Path) -> Result<String, String> {
     if !meta.is_file() {
         return Err(format!("not a regular file: {}", path.display()));
     }
-    if meta.len() > MAX_SCAN_BYTES as u64 {
+    if meta.len() > limit as u64 {
         return Err(format!(
-            "file exceeds {MAX_SCAN_BYTES} byte limit: {}",
+            "file exceeds {limit} byte limit: {}",
             path.display()
         ));
     }
     let file = fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut bytes = Vec::with_capacity(meta.len() as usize + 1);
-    file.take((MAX_SCAN_BYTES + 1) as u64)
+    file.take((limit + 1) as u64)
         .read_to_end(&mut bytes)
         .map_err(|e| format!("{}: {e}", path.display()))?;
-    if bytes.len() > MAX_SCAN_BYTES {
+    if bytes.len() > limit {
         return Err(format!(
-            "file exceeds {MAX_SCAN_BYTES} byte limit: {}",
+            "file exceeds {limit} byte limit: {}",
             path.display()
         ));
     }
+    Ok(bytes)
+}
+
+pub(crate) fn read_bounded_regular_file(path: &Path) -> Result<String, String> {
+    let bytes = read_bounded_bytes(path, MAX_SCAN_BYTES)?;
     String::from_utf8(bytes).map_err(|e| format!("{}: invalid utf-8: {e}", path.display()))
 }
 
-fn atomic_write(target: &Path, content: &str) -> Result<(), String> {
-    let parent = target
+pub(crate) fn atomic_write_bytes(target: &Path, content: &[u8]) -> Result<(), String> {
+    let raw_parent = target
         .parent()
         .ok_or_else(|| format!("missing parent directory for {}", target.display()))?;
+    let parent = if raw_parent.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        raw_parent
+    };
     ensure_non_symlink_dir(parent)?;
     fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     ensure_non_symlink_dir(parent)?;
-    if target.exists() {
-        let meta =
-            fs::symlink_metadata(target).map_err(|e| format!("{}: {e}", target.display()))?;
-        if meta.file_type().is_symlink() {
-            return Err(format!(
-                "refusing to overwrite symlink: {}",
-                target.display()
-            ));
-        }
+    if let Ok(meta) = fs::symlink_metadata(target)
+        && meta.file_type().is_symlink()
+    {
+        return Err(format!(
+            "refusing to overwrite symlink: {}",
+            target.display()
+        ));
     }
     let tmp = parent.join(format!(
         ".{}.tmp.{}",
@@ -86,7 +97,7 @@ fn atomic_write(target: &Path, content: &str) -> Result<(), String> {
         .truncate(true)
         .open(&tmp)
         .map_err(|e| format!("{}: {e}", tmp.display()))?;
-    f.write_all(content.as_bytes())
+    f.write_all(content)
         .and_then(|()| f.sync_all())
         .map_err(|e| {
             let _ = fs::remove_file(&tmp);
@@ -97,6 +108,10 @@ fn atomic_write(target: &Path, content: &str) -> Result<(), String> {
         let _ = fs::remove_file(&tmp);
         format!("{}: {e}", target.display())
     })
+}
+
+pub(crate) fn atomic_write(target: &Path, content: &str) -> Result<(), String> {
+    atomic_write_bytes(target, content.as_bytes())
 }
 
 fn cellar_manifest_path(store_dir: &Path, id: &str, version: &str) -> PathBuf {
@@ -162,18 +177,65 @@ pub fn load_catalog_with_store(store_dir: Option<&Path>) -> Result<Vec<Capabilit
     Ok(nodes)
 }
 
-pub fn install(source: &Path, store_dir: &Path) -> Result<String, String> {
+pub fn install(
+    source: &Path,
+    store_dir: &Path,
+    stamp_path: Option<&Path>,
+    trusted_key: Option<&str>,
+) -> Result<String, String> {
+    use agentkit_core::stamp::{MAX_ARCHIVE_BYTES, Stamp, extract_archive, verify_archive_stamp};
+
     let meta = fs::symlink_metadata(source).map_err(|e| format!("{}: {e}", source.display()))?;
     if meta.file_type().is_symlink() {
         return Err(format!("symlink source rejected: {}", source.display()));
     }
-    let manifest_path = if meta.is_dir() {
-        source.join(MANIFEST_FILENAME)
-    } else {
-        source.to_path_buf()
+
+    let (raw, pkg, verified_signer) = match (stamp_path, trusted_key) {
+        (Some(sp), Some(key)) => {
+            if meta.is_dir() {
+                return Err("signed install requires a .agentkit.tar package archive".into());
+            }
+            let archive_bytes = read_bounded_bytes(source, MAX_ARCHIVE_BYTES)?;
+            let stamp_raw = read_bounded_regular_file(sp)?;
+            let stamp = Stamp::parse(&stamp_raw).map_err(|e| format!("invalid stamp: {e}"))?;
+            let verified = verify_archive_stamp(&archive_bytes, &stamp, Some(key))
+                .map_err(|e| format!("stamp verification failed: {e}"))?;
+            let extracted =
+                extract_archive(&archive_bytes).map_err(|e| format!("archive error: {e}"))?;
+            (
+                extracted.manifest_toml,
+                verified.package,
+                Some(verified.signer),
+            )
+        }
+        (None, None) => {
+            let raw = if meta.is_dir() {
+                read_bounded_regular_file(&source.join(MANIFEST_FILENAME))?
+            } else if source.extension().and_then(|e| e.to_str()) == Some("tar") {
+                let archive_bytes = read_bounded_bytes(source, MAX_ARCHIVE_BYTES)?;
+                let extracted =
+                    extract_archive(&archive_bytes).map_err(|e| format!("archive error: {e}"))?;
+                let fresh_scan = agentkit_core::security::scan_target(
+                    agentkit_core::security::ScanTarget::PackageManifest,
+                    &extracted.manifest_toml,
+                )
+                .to_json();
+                if extracted.scan_report_json != fresh_scan {
+                    return Err(
+                        "archive scan-report.json does not match current scanner ruleset".into(),
+                    );
+                }
+                extracted.manifest_toml
+            } else {
+                read_bounded_regular_file(source)?
+            };
+            let pkg = validate_package(&raw).map_err(|e| format!("package rejected: {e}"))?;
+            (raw, pkg, None)
+        }
+        _ => {
+            return Err("signed install requires both --stamp and --trusted-key".into());
+        }
     };
-    let raw = read_bounded_regular_file(&manifest_path)?;
-    let pkg = validate_package(&raw).map_err(|e| format!("package rejected: {e}"))?;
 
     // Verify full catalog + dependency graph closure before mutating cellar or lockfile.
     let mut existing = if store_dir.exists() {
@@ -203,14 +265,18 @@ pub fn install(source: &Path, store_dir: &Path) -> Result<String, String> {
     let lock_toml = lock.to_toml().map_err(|e| e.to_string())?;
     atomic_write(&store_dir.join(LOCK_FILENAME), &lock_toml)?;
 
-    Ok(format!(
+    let mut out = format!(
         "installed: {}@{}\nsha256: {}\ncapabilities: {}\nmanifest_summary: {}\n",
         pkg.id,
         pkg.version,
         pkg.sha256,
         pkg.capabilities.len(),
         pkg.summary_json().map_err(|e| e.to_string())?
-    ))
+    );
+    if let Some(signer) = verified_signer {
+        let _ = writeln!(out, "verified_signer: {signer}");
+    }
+    Ok(out)
 }
 
 pub fn uninstall(pkg_id: &str, store_dir: &Path) -> Result<String, String> {

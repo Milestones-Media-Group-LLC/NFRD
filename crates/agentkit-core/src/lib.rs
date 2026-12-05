@@ -9,6 +9,8 @@ pub mod package;
 mod registry;
 mod render;
 pub mod security;
+#[cfg(feature = "package")]
+pub mod stamp;
 
 pub use catalog::{
     Capability, Content, Feature, Link, Provenance, Relation, Section, Skill, builtin,

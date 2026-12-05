@@ -12,6 +12,8 @@ use std::path::PathBuf;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
+mod pkg_cli;
+#[cfg(feature = "package")]
 mod store;
 #[cfg(feature = "ast")]
 mod workspace_cli;
@@ -215,9 +217,17 @@ enum Command {
     Audit,
     /// Report runtime version, scanner ruleset, and available/enabled features.
     Status,
-    /// Install a verified declarative package (`AgentKit.toml`) into the local cellar (CLI-only).
+    /// Install a verified declarative package (`AgentKit.toml`, dir, or `.agentkit.tar`) into the local cellar (CLI-only).
     #[cfg(feature = "package")]
-    Install { source: PathBuf },
+    Install {
+        source: PathBuf,
+        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.agentkit.tar` source.
+        #[arg(long, requires = "trusted_key")]
+        stamp: Option<PathBuf>,
+        /// Pinned 64-char lowercase hex Ed25519 signer public key; requires `--stamp`.
+        #[arg(long, requires = "stamp")]
+        trusted_key: Option<String>,
+    },
     /// Uninstall a declarative package from the local cellar if nothing depends on it (CLI-only).
     #[cfg(feature = "package")]
     Uninstall { id: String },
@@ -227,6 +237,12 @@ enum Command {
     /// Verify builtin catalog, cellar lockfile digests, security ruleset and dependency closure (CLI-only).
     #[cfg(feature = "package")]
     Doctor,
+    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, workflow (offline, CLI-only).
+    #[cfg(feature = "package")]
+    Pkg {
+        #[command(subcommand)]
+        action: PkgCmd,
+    },
     /// User-authorized workspace AST snapshot indexing and graph queries (CLI-only).
     #[cfg(feature = "ast")]
     Workspace {
@@ -239,6 +255,42 @@ enum Command {
         #[arg(long, required = true)]
         stdio: bool,
     },
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum PkgCmd {
+    /// Scaffold a zero-permission AgentKit.toml in DIR.
+    Init {
+        dir: PathBuf,
+        #[arg(long)]
+        id: String,
+    },
+    /// Dry-run publish (`pub publish --dry-run`): admission, security scan, and deterministic digests.
+    Check { path: PathBuf },
+    /// Generate an Ed25519 signing key file (hex seed, mode 0600 on Unix). Prints the public key.
+    Keygen { out: PathBuf },
+    /// Build a deterministic `.agentkit.tar` bundle and Ed25519 `.stamp.toml` into `--out`.
+    Stamp {
+        path: PathBuf,
+        #[arg(long, default_value = "dist")]
+        out: PathBuf,
+        #[arg(long, conflicts_with = "key_env")]
+        key_file: Option<PathBuf>,
+        #[arg(long)]
+        key_env: Option<String>,
+    },
+    /// Unpack and re-admit a `.agentkit.tar` bundle and verify its `.stamp.toml`; `--trusted-key` pins the signer.
+    Verify {
+        archive: PathBuf,
+        stamp: PathBuf,
+        #[arg(long)]
+        trusted_key: Option<String>,
+    },
+    /// Static offline quality score (`pub points` analogue; advisory only).
+    Score { path: PathBuf },
+    /// Print a GitHub Actions release workflow template.
+    Workflow,
 }
 
 #[cfg(feature = "ast")]
@@ -342,9 +394,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     #[cfg(feature = "package")]
     match &cli.command {
-        Command::Install { source } => {
+        Command::Install {
+            source,
+            stamp,
+            trusted_key,
+        } => {
             let dir = default_store_dir(cli.store.as_ref());
-            print!("{}", store::install(source, &dir)?);
+            print!(
+                "{}",
+                store::install(source, &dir, stamp.as_deref(), trusted_key.as_deref())?
+            );
             return Ok(());
         }
         Command::Uninstall { id } => {
@@ -358,6 +417,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::Doctor => {
             print!("{}", store::doctor(cli.store.as_deref())?);
+            return Ok(());
+        }
+        Command::Pkg { action } => {
+            let out = match action {
+                PkgCmd::Init { dir, id } => pkg_cli::init(dir, id)?,
+                PkgCmd::Check { path } => pkg_cli::check(path)?,
+                PkgCmd::Keygen { out } => pkg_cli::keygen(out)?,
+                PkgCmd::Stamp {
+                    path,
+                    out,
+                    key_file,
+                    key_env,
+                } => pkg_cli::stamp(path, out, key_file.as_deref(), key_env.as_deref())?,
+                PkgCmd::Verify {
+                    archive,
+                    stamp,
+                    trusted_key,
+                } => pkg_cli::verify(archive, stamp, trusted_key.as_deref())?,
+                PkgCmd::Score { path } => pkg_cli::score(path)?,
+                PkgCmd::Workflow => pkg_cli::workflow().to_string(),
+            };
+            print!("{out}");
             return Ok(());
         }
         _ => {}
@@ -483,7 +564,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .block_on(mcp::serve(registry));
         }
         #[cfg(feature = "package")]
-        Command::Install { .. } | Command::Uninstall { .. } | Command::List | Command::Doctor => {
+        Command::Install { .. }
+        | Command::Uninstall { .. }
+        | Command::List
+        | Command::Doctor
+        | Command::Pkg { .. } => {
             unreachable!()
         }
         #[cfg(feature = "ast")]

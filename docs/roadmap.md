@@ -23,10 +23,11 @@
 - Feature isolation, alias collisions, Unicode/JSON-escape unescaping, `--no-default-features`, exact budgets and malformed catalogs/manifests/snapshots tested.
 - Remaining F1+ hardening: property/fuzz suites, external `cargo-audit`/`cargo-deny` CI jobs, and multi-model adherence benchmarks.
 
-## F2 — Package framework (local declarative cellar implemented; remote/executable gated)
+## F2 — Package framework (local declarative cellar + signed release stamps implemented; remote/executable gated)
 - `PackageManifest` (`AgentKit.toml`) and SHA-256 `Lockfile` (`AgentKit.lock`) implemented with `<package.id>.*` namespace isolation, zero-privilege enforcement (`permissions = []`), and mandatory scanner + dependency-graph admission.
 - CLI-only `install`, `uninstall`, `list` and `doctor` implemented with non-symlink atomic cellar storage and startup re-verification; administrative commands excluded from MCP.
-- Remaining F2 gates before remote registries or executable packages: cryptographic index/artifact signatures, version-range solver, rollback history, and verified OS/WASM sandbox isolation.
+- Offline `pub`-inspired CI/CD package tooling implemented (`pkg init`, `pkg check`, `pkg score`, `pkg keygen`, `pkg stamp`, `pkg verify`, `pkg workflow`): builds byte-for-byte deterministic POSIX `ustar` `.agentkit.tar` bundles (`AgentKit.toml` + `scan-report.json`), signs Ed25519 `.stamp.toml` attestations bound to manifest/scan/archive digests and ruleset version, and supports fail-closed signed installation (`install <archive> --stamp <stamp> --trusted-key <hex>`).
+- Remaining F2 gates before remote registries or executable packages: signed static/remote package indexes, version-range solver, rollback history, and verified OS/WASM sandbox isolation.
 
 ## F3 — First real capability packages
 Audit upstream revisions, licenses and tests before copying or porting. Start with Ponytail, Humanizer, and compatible existing Impeccable Rust components. Preserve source attribution and separate deterministic operations from semantic contracts. Add conformance fixtures and measure behavior against upstream.
