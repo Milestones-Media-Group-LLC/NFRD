@@ -1,5 +1,9 @@
+use crate::graph::{
+    Graph, GraphError,
+    strategy::{DependencyOrder, ImpactSet, Strategy},
+};
 use crate::{Capability, Content, Feature, Relation, Skill};
-use crate::graph::{Graph, GraphError, strategy::{DependencyOrder, Strategy}};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -23,6 +27,14 @@ impl fmt::Display for Error {
 }
 impl std::error::Error for Error {}
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum LinkMode {
+    #[default]
+    Outgoing,
+    Incoming,
+    Impact,
+}
+
 pub struct Query<'a> {
     pub text: &'a str,
     pub limit: usize,
@@ -42,9 +54,9 @@ pub struct Resolved<'a> {
 /// An immutable instance is a session snapshot; no implicit escalation.
 #[derive(Clone, Debug)]
 pub struct Registry {
-    nodes: BTreeMap<&'static str, Capability>,
+    nodes: BTreeMap<Cow<'static, str>, Capability>,
     enabled: BTreeSet<Feature>,
-    graph: Graph<&'static str, Relation>,
+    graph: Graph<Cow<'static, str>, Relation>,
 }
 
 impl Registry {
@@ -52,49 +64,82 @@ impl Registry {
         crate::security::audit_catalog(&nodes).map_err(Error::SecurityRejected)?;
         let mut index = BTreeMap::new();
         for node in nodes {
-            if node.id.is_empty() || index.insert(node.id, node).is_some() {
-                return Err(Error::InvalidCatalog(format!("duplicate or empty ID: {}", node.id)));
+            if node.id.is_empty() || index.insert(node.id.clone(), node).is_some() {
+                return Err(Error::InvalidCatalog(
+                    "duplicate or empty capability ID".into(),
+                ));
             }
+        }
+        for node in index.values() {
             let mut sections = BTreeSet::new();
-            for section in node.sections {
-                if section.id.is_empty() || !sections.insert(section.id) {
-                    return Err(Error::InvalidCatalog(format!("invalid section: {}", node.id)));
+            for section in node.sections.iter() {
+                if section.id.is_empty() || !sections.insert(section.id.as_ref()) {
+                    return Err(Error::InvalidCatalog(format!(
+                        "invalid section: {}",
+                        node.id
+                    )));
                 }
             }
         }
         let mut enabled = BTreeSet::from([Feature::Core]);
         for name in features {
-            let feature = index.values().map(|n| n.feature).find(|f| f.name() == name)
+            let feature = index
+                .values()
+                .map(|n| &n.feature)
+                .find(|f| f.name() == name)
+                .cloned()
                 .ok_or_else(|| Error::UnknownFeature(name.clone()))?;
             enabled.insert(feature);
         }
-        let mut graph = Graph::new(index.keys().copied()).map_err(graph_error)?;
+        let mut graph = Graph::new(index.keys().cloned()).map_err(graph_error)?;
         for node in index.values() {
-            for link in node.links {
-                graph.add_edge(node.id, link.relation, link.target).map_err(graph_error)?;
+            for link in node.links.iter() {
+                graph
+                    .add_edge(node.id.clone(), link.relation, link.target.clone())
+                    .map_err(graph_error)?;
             }
         }
-        DependencyOrder { roots: index.keys().copied().collect(), relation: Relation::Requires }.execute(&graph).map_err(graph_error)?;
-        let registry = Self { nodes: index, enabled, graph };
-        Ok(registry)
+        DependencyOrder {
+            roots: index.keys().cloned().collect(),
+            relation: Relation::Requires,
+        }
+        .execute(&graph)
+        .map_err(graph_error)?;
+        Ok(Self {
+            nodes: index,
+            enabled,
+            graph,
+        })
     }
 
-    pub fn features(&self) -> impl Iterator<Item = Feature> + '_ {
-        self.enabled.iter().copied()
+    pub fn features(&self) -> impl Iterator<Item = &Feature> + '_ {
+        self.enabled.iter()
+    }
+
+    pub fn available_features(&self) -> BTreeSet<&str> {
+        self.nodes.values().map(|n| n.feature.name()).collect()
     }
 
     pub fn enabled_nodes(&self) -> impl Iterator<Item = &Capability> {
-        self.nodes.values().filter(|n| self.enabled.contains(&n.feature))
+        self.nodes
+            .values()
+            .filter(|n| self.enabled.contains(&n.feature))
     }
 
     pub fn get(&self, id: &str) -> Result<&Capability, Error> {
-        if id.len() > 1024 { return Err(Error::InputLimit); }
+        if id.len() > 1024 {
+            return Err(Error::InputLimit);
+        }
         let needle = id.trim();
         if let Some(node) = self.nodes.get(needle) {
             return self.check_enabled(node);
         }
-        let mut candidates = self.enabled_nodes().filter(|n| n.aliases.iter().any(|a| a.eq_ignore_ascii_case(needle)));
-        let result = candidates.next().ok_or_else(|| Error::NotFound(needle.into()))?;
+        let mut candidates = self
+            .enabled_nodes()
+            .filter(|n| n.aliases.iter().any(|a| a.eq_ignore_ascii_case(needle)));
+        let result = candidates
+            .next()
+            .ok_or_else(|| Error::NotFound(needle.into()))?;
         if candidates.next().is_some() {
             return Err(Error::Ambiguous(needle.into()));
         }
@@ -103,85 +148,215 @@ impl Registry {
 
     fn check_enabled<'a>(&self, node: &'a Capability) -> Result<&'a Capability, Error> {
         if !self.enabled.contains(&node.feature) {
-            return Err(Error::Disabled(node.id.into()));
+            return Err(Error::Disabled(node.id.to_string()));
         }
         Ok(node)
     }
 
     pub fn search(&self, query: Query<'_>) -> Result<Vec<&Capability>, Error> {
-        if query.text.len() > 4096 { return Err(Error::InputLimit); }
+        if query.text.len() > 4096 {
+            return Err(Error::InputLimit);
+        }
         let needle = query.text.trim().to_lowercase();
-        if needle.is_empty() || query.limit == 0 { return Ok(Vec::new()); }
-        let mut hits: Vec<_> = self.enabled_nodes().filter_map(|n| {
-            let score = score(n, &needle);
-            (score > 0).then_some((score, n))
-        }).collect();
-        hits.sort_by(|(a, x), (b, y)| b.cmp(a).then_with(|| x.id.cmp(y.id)));
-        Ok(hits.into_iter().take(query.limit.min(100)).map(|(_, n)| n).collect())
+        if needle.is_empty() || query.limit == 0 {
+            return Ok(Vec::new());
+        }
+        let mut hits: Vec<_> = self
+            .enabled_nodes()
+            .filter_map(|n| {
+                let s = score(n, &needle);
+                (s > 0).then_some((s, n))
+            })
+            .collect();
+        hits.sort_by(|(a, x), (b, y)| b.cmp(a).then_with(|| x.id.cmp(&y.id)));
+        Ok(hits
+            .into_iter()
+            .take(query.limit.min(100))
+            .map(|(_, n)| n)
+            .collect())
     }
 
     pub fn resolve(&self, request: Request<'_>) -> Result<Resolved<'_>, Error> {
-        if request.ids.len() > 64 { return Err(Error::InputLimit); }
-        let roots = request.ids.iter().map(|id| self.get(id).map(|n| n.id)).collect::<Result<Vec<_>, _>>()?;
-        let order = DependencyOrder { roots, relation: Relation::Requires }.execute(&self.graph).map_err(graph_error)?;
-        let nodes = order.into_iter().map(|id| self.check_enabled(&self.nodes[id])).collect::<Result<Vec<_>, _>>()?;
+        if request.ids.len() > 64 {
+            return Err(Error::InputLimit);
+        }
+        let roots = request
+            .ids
+            .iter()
+            .map(|id| self.get(id).map(|n| n.id.clone()))
+            .collect::<Result<Vec<_>, _>>()?;
+        let order = DependencyOrder {
+            roots,
+            relation: Relation::Requires,
+        }
+        .execute(&self.graph)
+        .map_err(graph_error)?;
+        let nodes = order
+            .into_iter()
+            .map(|id| self.check_enabled(&self.nodes[&id]))
+            .collect::<Result<Vec<_>, _>>()?;
         Ok(Resolved { nodes })
     }
 
     /// Only enabled, dependency-resolvable endpoints are discoverable.
     pub fn links(&self, id: &str, budget: usize) -> Result<String, Error> {
+        self.links_mode(id, LinkMode::Outgoing, budget)
+    }
+
+    pub fn links_mode(&self, id: &str, mode: LinkMode, budget: usize) -> Result<String, Error> {
+        use std::fmt::Write as _;
         let node = self.get(id)?;
-        self.resolve(Request { ids: &[node.id] })?;
+        self.resolve(Request {
+            ids: &[node.id.as_ref()],
+        })?;
         let mut output = String::from("source\trelation\ttarget\n");
-        for (relation, target) in self.graph.outgoing(&node.id).map_err(graph_error)? {
-            if self.resolve(Request { ids: &[*target] }).is_ok() {
-                use std::fmt::Write as _;
-                let _ = writeln!(output, "{}\t{:?}\t{}", node.id, relation, target);
+        match mode {
+            LinkMode::Outgoing => {
+                for (relation, target) in self.graph.outgoing(&node.id).map_err(graph_error)? {
+                    if self
+                        .resolve(Request {
+                            ids: &[target.as_ref()],
+                        })
+                        .is_ok()
+                    {
+                        let _ = writeln!(output, "{}\t{:?}\t{}", node.id, relation, target);
+                    }
+                }
+            }
+            LinkMode::Incoming => {
+                for (relation, source) in self.graph.incoming(&node.id).map_err(graph_error)? {
+                    if self
+                        .resolve(Request {
+                            ids: &[source.as_ref()],
+                        })
+                        .is_ok()
+                    {
+                        let _ = writeln!(output, "{}\t{:?}\t{}", source, relation, node.id);
+                    }
+                }
+            }
+            LinkMode::Impact => {
+                let impacted = (ImpactSet {
+                    roots: vec![node.id.clone()],
+                    relation: Relation::Requires,
+                    max_nodes: crate::security::MAX_CATALOG_NODES,
+                })
+                .execute(&self.graph)
+                .map_err(graph_error)?;
+                for dep in impacted {
+                    if dep != node.id
+                        && self
+                            .resolve(Request {
+                                ids: &[dep.as_ref()],
+                            })
+                            .is_ok()
+                    {
+                        let _ = writeln!(output, "{}\tImpactedBy\t{}", dep, node.id);
+                    }
+                }
             }
         }
         let budget = budget.min(crate::security::MAX_SCAN_BYTES);
-        if output.len() > budget { return Err(Error::BudgetExceeded { required: output.len(), budget }); }
+        if output.len() > budget {
+            return Err(Error::BudgetExceeded {
+                required: output.len(),
+                budget,
+            });
+        }
         Ok(output)
     }
 
     /// A deliberately pure, typed example; no shell, network or filesystem.
     pub fn run(&self, id: &str, input: &str) -> Result<String, Error> {
-        if input.len() > crate::security::MAX_SCAN_BYTES { return Err(Error::InputLimit); }
+        if input.len() > crate::security::MAX_SCAN_BYTES {
+            return Err(Error::InputLimit);
+        }
         let node = self.get(id)?;
-        self.resolve(Request { ids: &[node.id] })?;
+        self.resolve(Request {
+            ids: &[node.id.as_ref()],
+        })?;
         match node.content {
-            Content::Skill(Skill::TextMetrics) => Ok(format!("bytes: {}\nscalars: {}\nwords: {}\n", input.len(), input.chars().count(), input.split_whitespace().count())),
-            _ => Err(Error::NotExecutable(node.id.into())),
+            Content::Skill(Skill::TextMetrics) => Ok(format!(
+                "bytes: {}\nscalars: {}\nwords: {}\n",
+                input.len(),
+                input.chars().count(),
+                input.split_whitespace().count()
+            )),
+            _ => Err(Error::NotExecutable(node.id.to_string())),
         }
     }
 }
 
-fn graph_error(error: GraphError<&'static str>) -> Error {
+fn graph_error(error: GraphError<Cow<'static, str>>) -> Error {
     Error::InvalidCatalog(format!("{error:?}"))
 }
 
 fn score(node: &Capability, query: &str) -> usize {
-    if node.id == query { return usize::MAX; }
-    if node.aliases.iter().any(|a| a.eq_ignore_ascii_case(query)) { return usize::MAX - 1; }
-    let corpus = format!("{} {} {} {}", node.id, node.title, node.aliases.join(" "), node.summary).to_lowercase();
-    let terms: Vec<_> = corpus.split(|c: char| !c.is_alphanumeric()).filter(|s| !s.is_empty()).collect();
-    query.split(|c: char| !c.is_alphanumeric()).filter(|s| !s.is_empty()).collect::<BTreeSet<_>>().into_iter().map(|q| {
-        if terms.contains(&q) { 8 }
-        else if q.len() >= 3 && terms.iter().any(|t| t.starts_with(q)) { 4 }
-        else if q.len() >= 4 && terms.iter().any(|t| one_edit(q, t)) { 2 }
-        else { 0 }
-    }).sum()
+    if node.id == query {
+        return usize::MAX;
+    }
+    if node.aliases.iter().any(|a| a.eq_ignore_ascii_case(query)) {
+        return usize::MAX - 1;
+    }
+    let aliases_joined = node
+        .aliases
+        .iter()
+        .map(AsRef::as_ref)
+        .collect::<Vec<_>>()
+        .join(" ");
+    let corpus = format!(
+        "{} {} {} {}",
+        node.id, node.title, aliases_joined, node.summary
+    )
+    .to_lowercase();
+    let terms: Vec<_> = corpus
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| !s.is_empty())
+        .collect();
+    query
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| !s.is_empty())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|q| {
+            if terms.contains(&q) {
+                8
+            } else if q.len() >= 3 && terms.iter().any(|t| t.starts_with(q)) {
+                4
+            } else if q.len() >= 4 && terms.iter().any(|t| one_edit(q, t)) {
+                2
+            } else {
+                0
+            }
+        })
+        .sum()
 }
 
 fn one_edit(a: &str, b: &str) -> bool {
     let (a, b): (Vec<_>, Vec<_>) = (a.chars().collect(), b.chars().collect());
-    if a.len().abs_diff(b.len()) > 1 { return false; }
-    let (short, long) = if a.len() <= b.len() { (&a, &b) } else { (&b, &a) };
+    if a.len().abs_diff(b.len()) > 1 {
+        return false;
+    }
+    let (short, long) = if a.len() <= b.len() {
+        (&a, &b)
+    } else {
+        (&b, &a)
+    };
     let (mut i, mut j, mut edits) = (0, 0, 0);
     while i < short.len() && j < long.len() {
-        if short[i] == long[j] { i += 1; j += 1; }
-        else { edits += 1; j += 1; if short.len() == long.len() { i += 1; } }
-        if edits > 1 { return false; }
+        if short[i] == long[j] {
+            i += 1;
+            j += 1;
+        } else {
+            edits += 1;
+            j += 1;
+            if short.len() == long.len() {
+                i += 1;
+            }
+        }
+        if edits > 1 {
+            return false;
+        }
     }
     edits + long.len() - j <= 1
 }

@@ -1,17 +1,13 @@
-# AgentKit security policy (framework seed)
+# AgentKit security policy (framework v0.1)
 
 Security is a core invariant, not an opt-in feature. Report suspected vulnerabilities privately to the repository maintainer using GitHub private vulnerability reporting if available. Do not publish live secrets, customer data or operational exploit details in issues. A verified contact and disclosure policy must be established before public release.
 
 ## Current guarantees and limits
 
-- The built-in catalog is screened at startup, including disabled nodes. Graph validation and explicit feature selection remain separate checks.
-- The seed scanner performs bounded lexical analysis of literal UTF-8 text. It never executes the inspected input, opens paths, requests URLs, calls models or forwards raw snippets to an agent. Findings are conservative signals, not a claim of malicious intent. NoFindings does not mean safe.
-- CLI `scan` consumes stdin; MCP `scan` consumes a literal text field. A report with findings or incomplete coverage returns CLI exit 2. MCP returns the report as a successful inspection result, not a successful admission verdict.
-- No third-party package installation, native binary loading, artifact verification or sandbox exists yet. No package can be admitted based solely on the seed scanner.
-- Current application limits apply after MCP parsing; transport frame size and concurrency enforcement remain open. Native trusted code is not sandboxed by Rust's type system.
+- The compiled catalog and any `--store` cellar packages are screened at startup, including disabled features. Graph validation, SHA-256 lockfile verification and explicit feature selection remain separate checks.
+- The shared scanner (`ruleset 0.2.0`) performs bounded (`64 KiB`) non-executing analysis of literal UTF-8 input across `skill-text`, `mcp-tools`, `manifest`, `rust`, `python` and `typescript`. It never executes inspected input, opens paths via MCP, requests URLs, calls models or reflects raw source snippets. Findings include redacted 64-bit SHA-256 evidence digests (`tsv`, `json`, `sarif`). `NoFindings` does not certify safety; syntax errors or disabled analyzers fail closed with `Incomplete`.
+- CLI `scan` consumes stdin and exits 2 on findings or `Incomplete` coverage. MCP `scan` consumes literal text over a bounded `256 KiB` JSON-RPC frame transport (`AsyncRwTransport::with_max_line_length`) and returns an inspection report, never an admission grant.
+- Local cellar packages (`AgentKit.toml` + `AgentKit.lock`) are CLI-controlled (`install`, `uninstall`, `list`, `doctor`), reject symlinks, require canonical SHA-256 digests, enforce `<package.id>.*` capability namespacing, and admit zero-privilege declarative content (`persona`, `policy`, `knowledge`) with `permissions = []` only. No third-party executable binary/WASM loading, remote registry fetching, cryptographic signature verification or OS sandbox exists yet.
+- Workspace AST indexing (`agentkit workspace index`) is CLI-only, checks `symlink_metadata` without following symlinks, skips sensitive credential filenames and enforces file/byte/node/edge ceilings.
 
-See [security architecture](docs/security-architecture.md) for the threat model, tests, release gates and planned scanner coverage.
-
-Graph analysis: see [graph architecture](docs/graph-architecture.md). The modeled data-flow prototype is not connected to source extraction or package admission. Its results cannot certify safety. Public scan remains lexical.
-
-The `extract` operation only accepts bounded literal text and a closed artifact-kind enum. It emits untrusted topology and line references, not source snippets or authority. A successful extraction does not mean a skill is safe. Use `scan` for the lexical gate.
+See [security architecture](docs/security-architecture.md) and [graph architecture](docs/graph-architecture.md) for the threat model, verification gates and remaining roadmap items.

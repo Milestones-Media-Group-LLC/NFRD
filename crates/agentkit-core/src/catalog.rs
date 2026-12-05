@@ -1,16 +1,29 @@
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+use std::borrow::Cow;
+
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Feature {
     Core,
     Engineering,
+    Package(Cow<'static, str>),
 }
 
 impl Feature {
-    pub fn name(self) -> &'static str {
+    pub fn name(&self) -> &str {
         match self {
             Self::Core => "core",
             Self::Engineering => "engineering",
+            Self::Package(name) => name.as_ref(),
         }
     }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Provenance {
+    Builtin,
+    Package {
+        id: Cow<'static, str>,
+        sha256: Cow<'static, str>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -19,24 +32,42 @@ pub enum Relation {
     Recommends,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Link {
-    pub target: &'static str,
+    pub target: Cow<'static, str>,
     pub relation: Relation,
 }
 
-#[derive(Clone, Copy, Debug)]
-pub struct Section {
-    pub id: &'static str,
-    pub text: &'static str,
+impl Link {
+    pub const fn borrowed(target: &'static str, relation: Relation) -> Self {
+        Self {
+            target: Cow::Borrowed(target),
+            relation,
+        }
+    }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Section {
+    pub id: Cow<'static, str>,
+    pub text: Cow<'static, str>,
+}
+
+impl Section {
+    pub const fn borrowed(id: &'static str, text: &'static str) -> Self {
+        Self {
+            id: Cow::Borrowed(id),
+            text: Cow::Borrowed(text),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Skill {
     TextMetrics,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Content {
     Persona,
     Policy,
@@ -55,87 +86,120 @@ impl Content {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Capability {
-    pub id: &'static str,
+    pub id: Cow<'static, str>,
     pub feature: Feature,
-    pub version: &'static str,
-    pub title: &'static str,
-    pub aliases: &'static [&'static str],
-    pub summary: &'static str,
-    pub sections: &'static [Section],
-    pub links: &'static [Link],
+    pub version: Cow<'static, str>,
+    pub title: Cow<'static, str>,
+    pub aliases: Cow<'static, [Cow<'static, str>]>,
+    pub summary: Cow<'static, str>,
+    pub sections: Cow<'static, [Section]>,
+    pub links: Cow<'static, [Link]>,
     pub content: Content,
+    pub provenance: Provenance,
 }
 
+const TEXT_METRICS_ALIASES: &[Cow<'static, str>] =
+    &[Cow::Borrowed("word count"), Cow::Borrowed("text length")];
+
+const SIMPLICITY_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("simple"),
+    Cow::Borrowed("overengineering"),
+    Cow::Borrowed("complexity"),
+    Cow::Borrowed("yagni"),
+];
+const SIMPLICITY_SECTIONS: &[Section] = &[Section::borrowed(
+    "checks",
+    "Identify requirements and invariants before proposing abstractions. Compare the simplest viable alternative. Do not remove behavior or safety guarantees merely to reduce code size.",
+)];
+
+const ARCHITECT_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("arch"),
+    Cow::Borrowed("architecture"),
+    Cow::Borrowed("system design"),
+];
+const ARCHITECT_SECTIONS: &[Section] = &[Section::borrowed(
+    "approach",
+    "Separate deterministic decisions from effects. Compare alternatives, document trade-offs and test invariants. Respect existing project decisions and scope.",
+)];
+const ARCHITECT_LINKS: &[Link] = &[Link::borrowed("engineering.simplicity", Relation::Requires)];
+
+const REVIEWER_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("rev"),
+    Cow::Borrowed("review"),
+    Cow::Borrowed("audit"),
+    Cow::Borrowed("pull request"),
+];
+const REVIEWER_SECTIONS: &[Section] = &[Section::borrowed(
+    "approach",
+    "Read relevant context before judging a change. Prioritize correctness, security, regressions and maintainability. Cite evidence and distinguish verified findings from hypotheses.",
+)];
+const REVIEWER_LINKS: &[Link] = &[
+    Link::borrowed("engineering.simplicity", Relation::Requires),
+    Link::borrowed("engineering.architect", Relation::Recommends),
+];
+
 /// Original demonstration content, not an upstream skill port.
+/// Zero heap string allocations via static `Cow::Borrowed` slices.
 pub fn builtin() -> Vec<Capability> {
     let mut nodes = vec![Capability {
-        id: "core.text-metrics",
+        id: Cow::Borrowed("core.text-metrics"),
         feature: Feature::Core,
-        version: "0.1.0",
-        title: "Text metrics",
-        aliases: &["word count", "text length"],
-        summary: "Count UTF-8 bytes, Unicode scalar values and whitespace-delimited words.",
-        sections: &[],
-        links: &[],
+        version: Cow::Borrowed("0.1.0"),
+        title: Cow::Borrowed("Text metrics"),
+        aliases: Cow::Borrowed(TEXT_METRICS_ALIASES),
+        summary: Cow::Borrowed(
+            "Count UTF-8 bytes, Unicode scalar values and whitespace-delimited words.",
+        ),
+        sections: Cow::Borrowed(&[]),
+        links: Cow::Borrowed(&[]),
         content: Content::Skill(Skill::TextMetrics),
+        provenance: Provenance::Builtin,
     }];
     if cfg!(feature = "engineering") {
         nodes.extend([
             Capability {
-                id: "engineering.simplicity",
+                id: Cow::Borrowed("engineering.simplicity"),
                 feature: Feature::Engineering,
-                version: "0.1.0",
-                title: "Simplicity policy",
-                aliases: &["simple", "overengineering", "complexity", "yagni"],
-                summary: "Prefer the smallest sufficient design; justify complexity with evidence.",
-                sections: &[Section {
-                    id: "checks",
-                    text: "Identify requirements and invariants before proposing abstractions. Compare the simplest viable alternative. Do not remove behavior or safety guarantees merely to reduce code size.",
-                }],
-                links: &[],
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("Simplicity policy"),
+                aliases: Cow::Borrowed(SIMPLICITY_ALIASES),
+                summary: Cow::Borrowed(
+                    "Prefer the smallest sufficient design; justify complexity with evidence.",
+                ),
+                sections: Cow::Borrowed(SIMPLICITY_SECTIONS),
+                links: Cow::Borrowed(&[]),
                 content: Content::Policy,
+                provenance: Provenance::Builtin,
             },
             Capability {
-                id: "engineering.architect",
+                id: Cow::Borrowed("engineering.architect"),
                 feature: Feature::Engineering,
-                version: "0.1.0",
-                title: "Software architect",
-                aliases: &["arch", "architecture", "system design"],
-                summary: "Model domain identity, invariants, boundaries and explicit effects.",
-                sections: &[Section {
-                    id: "approach",
-                    text: "Separate deterministic decisions from effects. Compare alternatives, document trade-offs and test invariants. Respect existing project decisions and scope.",
-                }],
-                links: &[Link {
-                    target: "engineering.simplicity",
-                    relation: Relation::Requires,
-                }],
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("Software architect"),
+                aliases: Cow::Borrowed(ARCHITECT_ALIASES),
+                summary: Cow::Borrowed(
+                    "Model domain identity, invariants, boundaries and explicit effects.",
+                ),
+                sections: Cow::Borrowed(ARCHITECT_SECTIONS),
+                links: Cow::Borrowed(ARCHITECT_LINKS),
                 content: Content::Persona,
+                provenance: Provenance::Builtin,
             },
             Capability {
-                id: "engineering.reviewer",
+                id: Cow::Borrowed("engineering.reviewer"),
                 feature: Feature::Engineering,
-                version: "0.1.0",
-                title: "Code reviewer",
-                aliases: &["rev", "review", "audit", "pull request"],
-                summary: "Review exact revisions using evidence, invariants and tests.",
-                sections: &[Section {
-                    id: "approach",
-                    text: "Read relevant context before judging a change. Prioritize correctness, security, regressions and maintainability. Cite evidence and distinguish verified findings from hypotheses.",
-                }],
-                links: &[
-                    Link {
-                        target: "engineering.simplicity",
-                        relation: Relation::Requires,
-                    },
-                    Link {
-                        target: "engineering.architect",
-                        relation: Relation::Recommends,
-                    },
-                ],
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("Code reviewer"),
+                aliases: Cow::Borrowed(REVIEWER_ALIASES),
+                summary: Cow::Borrowed(
+                    "Review exact revisions using evidence, invariants and tests.",
+                ),
+                sections: Cow::Borrowed(REVIEWER_SECTIONS),
+                links: Cow::Borrowed(REVIEWER_LINKS),
                 content: Content::Persona,
+                provenance: Provenance::Builtin,
             },
         ]);
     }

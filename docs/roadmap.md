@@ -17,19 +17,16 @@
 - Modeled security data-flow path analysis, graph adversarial/unit tests and MCP schema checks.
 - See graph-architecture.md for G1–G4: secure AST extraction, evidence-backed workspace graph, incremental snapshots, security effect analysis and benchmarks. G1/G2 should precede large-scale upstream ports; G3 is required before untrusted executable packages.
 
-## F1 — Verify and harden
-- Compile, format, lint, commit Cargo.lock, require locked builds.
-- MCP integration tests: initialize, tools/list, prime, resolve, invalid input, shutdown. Test actual target hosts and startup-hook fallback.
-- Test disabled cross-feature dependencies, alias collisions, Unicode/escaping, no-default-features, exact budgets and malformed catalogs.
-- Enforce transport frame limits, concurrency and search result byte caps; add fuzz/property tests, independent source and dependency audits, secrets scanning and locked builds; introduce versioned result contracts and provenance.
-- Benchmark prime size, retrieval hit rate, adherence, total token cost (including tool schemas and repeated turns), and latency.
+## F1 — Verify and harden (core gates implemented)
+- Compiled, formatted (`rustfmt`), linted (`clippy -D warnings`), `Cargo.lock` committed, and `--locked` enforced in CI.
+- End-to-end stdio MCP smoke suite (`tests/mcp_smoke.py`) verifies `initialize`, `tools/list` exact 9-tool inventory, `prime`, `resolve`, `search` byte caps, `links` reverse-impact, `256 KiB` oversized frame rejection, multi-target `scan` (`sarif`), AST `extract`, and `--store` package serving.
+- Feature isolation, alias collisions, Unicode/JSON-escape unescaping, `--no-default-features`, exact budgets and malformed catalogs/manifests/snapshots tested.
+- Remaining F1+ hardening: property/fuzz suites, external `cargo-audit`/`cargo-deny` CI jobs, and multi-model adherence benchmarks.
 
-## F2 — Package framework
-- Define Package, immutable release/artifact, manifest, version range, source and trust policy.
-- Implement local package store and locked workspace activation. Design signed indexes, verified hashes, atomic install/update/rollback and explicit permission grants. Never execute metadata discovery.
-- CLI install/list/enable/disable/upgrade/doctor; keep administrative operations outside MCP.
-- Decide native subprocess protocol or WASM isolation, validate platform sandbox; no untrusted loading before review.
-- Add YAML/Markdown/TSV/Textproto comparisons and optional model-aware token budgets; introduce static indexes only if measured.
+## F2 — Package framework (local declarative cellar implemented; remote/executable gated)
+- `PackageManifest` (`AgentKit.toml`) and SHA-256 `Lockfile` (`AgentKit.lock`) implemented with `<package.id>.*` namespace isolation, zero-privilege enforcement (`permissions = []`), and mandatory scanner + dependency-graph admission.
+- CLI-only `install`, `uninstall`, `list` and `doctor` implemented with non-symlink atomic cellar storage and startup re-verification; administrative commands excluded from MCP.
+- Remaining F2 gates before remote registries or executable packages: cryptographic index/artifact signatures, version-range solver, rollback history, and verified OS/WASM sandbox isolation.
 
 ## F3 — First real capability packages
 Audit upstream revisions, licenses and tests before copying or porting. Start with Ponytail, Humanizer, and compatible existing Impeccable Rust components. Preserve source attribution and separate deterministic operations from semantic contracts. Add conformance fixtures and measure behavior against upstream.

@@ -8,17 +8,22 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: rustup update stable
-      - run: cargo +stable test --workspace --all-features
-      - run: cargo +stable test -p agentkit-core --no-default-features
-      - run: cargo +stable test -p agentkit --no-default-features
-      - run: cargo +stable build --release -p agentkit
-      - run: cargo +stable run -p agentkit -- audit
+      - run: rustup update stable && rustup component add rustfmt clippy --toolchain stable
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo +stable clippy --locked -p agentkit-core --all-targets --no-default-features -- -D warnings
+      - run: cargo +stable clippy --locked -p agentkit --all-targets --no-default-features -- -D warnings
+      - run: cargo +stable test --locked --workspace --all-features
+      - run: cargo +stable test --locked -p agentkit-core --no-default-features
+      - run: cargo +stable test --locked -p agentkit --no-default-features
+      - run: cargo +stable build --locked --release -p agentkit
+      - run: cargo +stable run --locked -p agentkit -- audit
+      - run: cargo +stable run --locked -p agentkit -- doctor
       - run: python tests/mcp_smoke.py target/release/agentkit${{ runner.os == 'Windows' && '.exe' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
