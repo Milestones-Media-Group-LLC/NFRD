@@ -22,9 +22,9 @@ cargo build --locked --release -p agentkit
 
 `agentkit-core` with `--no-default-features` has zero external crate dependencies. Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p agentkit --no-default-features`. Feature and package enablement is explicit per invocation/server session.
 
-## Declarative package cellar (`F2` local store)
+## Declarative package cellar and release stamping (`F2` local store + `pkg` CI/CD)
 
-Install, inspect and verify zero-privilege declarative packages (`AgentKit.toml` + `AgentKit.lock`) via CLI-only commands:
+Install, inspect and verify zero-privilege declarative packages (`AgentKit.toml`, `.agentkit.tar` + `AgentKit.lock`) via CLI-only commands:
 
 ```sh
 ./target/release/agentkit --store .agentkit/store install ./path/to/my-package
@@ -34,7 +34,20 @@ Install, inspect and verify zero-privilege declarative packages (`AgentKit.toml`
 ./target/release/agentkit --store .agentkit/store uninstall my-package
 ```
 
-Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`. Any permission request, namespace violation, SHA-256 lock mismatch or scanner finding fails closed. Administrative package commands are never exposed on MCP.
+Author, check, score, bundle and sign declarative package releases offline (`pub`-inspired):
+
+```sh
+./target/release/agentkit pkg init ./my-package --id my-package
+./target/release/agentkit pkg check ./my-package
+./target/release/agentkit pkg score ./my-package
+./target/release/agentkit pkg keygen ./release.key
+./target/release/agentkit pkg stamp ./my-package --out dist --key-file ./release.key
+./target/release/agentkit pkg verify dist/my-package-0.1.0.agentkit.tar dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
+./target/release/agentkit --store .agentkit/store install dist/my-package-0.1.0.agentkit.tar --stamp dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
+./target/release/agentkit pkg workflow > .github/workflows/release-package.yml
+```
+
+Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`. `pkg stamp` packs a deterministic POSIX `ustar` `.agentkit.tar` bundle (`AgentKit.toml` + `scan-report.json`) and signs a `.stamp.toml` with Ed25519 committing to manifest, scan-report, and archive digests plus the ruleset version. Any permission request, namespace violation, traversal/symlink archive entry, SHA-256 mismatch, signature failure or scanner finding fails closed. A valid signature establishes signer attribution only and never certifies safety. Administrative and release commands are never exposed on MCP.
 
 ## MCP discovery server
 

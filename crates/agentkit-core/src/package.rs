@@ -154,6 +154,14 @@ pub fn is_valid_semver(version: &str) -> bool {
         })
 }
 
+pub fn is_valid_license(license: &str) -> bool {
+    let trimmed = license.trim();
+    !trimmed.is_empty()
+        && trimmed.len() == license.len()
+        && trimmed.len() <= 128
+        && trimmed.bytes().all(|b| (0x20..=0x7E).contains(&b))
+}
+
 /// Non-executing fail-closed admission check over raw `AgentKit.toml` content.
 pub fn validate_package(raw_toml: &str) -> Result<VerifiedPackage, PackageError> {
     if raw_toml.len() > MAX_SCAN_BYTES {
@@ -175,9 +183,15 @@ pub fn validate_package(raw_toml: &str) -> Result<VerifiedPackage, PackageError>
             manifest.package.version.clone(),
         ));
     }
-    if manifest.package.summary.trim().is_empty() || manifest.package.license.trim().is_empty() {
+    if manifest.package.summary.trim().is_empty() {
         return Err(PackageError::Parse(
-            "package summary and license must be non-empty".into(),
+            "package summary must be non-empty".into(),
+        ));
+    }
+    if !is_valid_license(&manifest.package.license) {
+        return Err(PackageError::Parse(
+            "package license must be 1..=128 printable ASCII chars without leading/trailing whitespace"
+                .into(),
         ));
     }
     if let Some(perm) = manifest.package.permissions.first() {

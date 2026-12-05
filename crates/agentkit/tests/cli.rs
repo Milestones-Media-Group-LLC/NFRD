@@ -343,3 +343,182 @@ fn workspace_cli_indexes_safely_and_queries_call_impact() {
 
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[cfg(feature = "package")]
+#[test]
+fn pkg_release_lifecycle() {
+    use std::process::Command;
+    let bin = env!("CARGO_BIN_EXE_agentkit");
+    let dir = std::env::temp_dir().join(format!("agentkit-pkg-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let run = |args: &[&str]| {
+        Command::new(bin)
+            .args(args)
+            .current_dir(&dir)
+            .output()
+            .unwrap()
+    };
+    assert!(
+        run(&["pkg", "init", "pkg", "--id", "demo"])
+            .status
+            .success()
+    );
+    assert!(
+        !run(&["pkg", "init", "pkg", "--id", "demo"])
+            .status
+            .success()
+    );
+    assert!(!run(&["pkg", "init", "p2", "--id", "core"]).status.success());
+
+    let chk = run(&["pkg", "check", "pkg"]);
+    assert!(chk.status.success());
+    let chk_out = String::from_utf8(chk.stdout).unwrap();
+    assert!(chk_out.contains("archive_sha256:"));
+    assert!(chk_out.contains("scan_report_sha256:"));
+
+    let kg = run(&["pkg", "keygen", "key.hex"]);
+    assert!(kg.status.success());
+    assert!(!run(&["pkg", "keygen", "key.hex"]).status.success());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(dir.join("key.hex"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600, "signing key must be created 0600");
+    }
+    let pk = String::from_utf8(kg.stdout)
+        .unwrap()
+        .trim()
+        .trim_start_matches("public_key: ")
+        .to_string();
+
+    let st1 = run(&[
+        "pkg",
+        "stamp",
+        "pkg",
+        "--out",
+        "dist",
+        "--key-file",
+        "key.hex",
+    ]);
+    assert!(
+        st1.status.success(),
+        "{}",
+        String::from_utf8_lossy(&st1.stderr)
+    );
+    let st2 = run(&[
+        "pkg",
+        "stamp",
+        "pkg",
+        "--out",
+        "dist2",
+        "--key-file",
+        "key.hex",
+    ]);
+    assert!(st2.status.success());
+    assert_eq!(
+        std::fs::read(dir.join("dist/demo-0.1.0.agentkit.tar")).unwrap(),
+        std::fs::read(dir.join("dist2/demo-0.1.0.agentkit.tar")).unwrap(),
+        "release archive must be byte-for-byte deterministic"
+    );
+    assert_eq!(
+        std::fs::read(dir.join("dist/demo-0.1.0.stamp.toml")).unwrap(),
+        std::fs::read(dir.join("dist2/demo-0.1.0.stamp.toml")).unwrap(),
+        "release stamp must be byte-for-byte deterministic"
+    );
+
+    let (a, s) = ("dist/demo-0.1.0.agentkit.tar", "dist/demo-0.1.0.stamp.toml");
+    assert!(
+        run(&["pkg", "verify", a, s, "--trusted-key", &pk])
+            .status
+            .success()
+    );
+    let untrusted = run(&["pkg", "verify", a, s]);
+    assert!(untrusted.status.success());
+    assert!(
+        String::from_utf8(untrusted.stdout)
+            .unwrap()
+            .contains("signer_trusted: false")
+    );
+    assert!(
+        !run(&["pkg", "verify", a, s, "--trusted-key", &"0".repeat(64)])
+            .status
+            .success()
+    );
+
+    // Signed install from .agentkit.tar + --stamp + --trusted-key succeeds, wrong key fails,
+    // and --stamp without --trusted-key fails closed:
+    assert!(
+        !run(&["--store", "store", "install", a, "--stamp", s])
+            .status
+            .success()
+    );
+    assert!(
+        !run(&[
+            "--store",
+            "store",
+            "install",
+            a,
+            "--stamp",
+            s,
+            "--trusted-key",
+            &"0".repeat(64),
+        ])
+        .status
+        .success()
+    );
+    let inst = run(&[
+        "--store",
+        "store",
+        "install",
+        a,
+        "--stamp",
+        s,
+        "--trusted-key",
+        &pk,
+    ]);
+    assert!(
+        inst.status.success(),
+        "{}",
+        String::from_utf8_lossy(&inst.stderr)
+    );
+    assert!(
+        String::from_utf8(inst.stdout)
+            .unwrap()
+            .contains(&format!("verified_signer: {pk}"))
+    );
+    assert!(run(&["--store", "store", "doctor"]).status.success());
+
+    // Tampering with archive fails both pkg verify and signed install:
+    let mut bytes = std::fs::read(dir.join(a)).unwrap();
+    bytes[512] ^= 1;
+    std::fs::write(dir.join(a), &bytes).unwrap();
+    assert!(!run(&["pkg", "verify", a, s]).status.success());
+    assert!(
+        !run(&[
+            "--store",
+            "store2",
+            "install",
+            a,
+            "--stamp",
+            s,
+            "--trusted-key",
+            &pk,
+        ])
+        .status
+        .success()
+    );
+
+    let sc = run(&["pkg", "score", "pkg"]);
+    assert!(sc.status.success());
+    assert!(String::from_utf8(sc.stdout).unwrap().contains("advisory"));
+
+    let wf = String::from_utf8(run(&["pkg", "workflow"]).stdout).unwrap();
+    assert!(wf.contains("pkg stamp"));
+    assert!(wf.contains("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

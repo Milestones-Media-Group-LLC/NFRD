@@ -8,7 +8,7 @@ publish.workspace = true
 default = ["engineering", "mcp", "ast", "package"]
 engineering = ["agentkit-core/engineering"]
 ast = ["agentkit-core/ast", "dep:serde", "dep:serde_json"]
-package = ["agentkit-core/package", "dep:serde", "dep:serde_json"]
+package = ["agentkit-core/package", "dep:serde", "dep:serde_json", "dep:getrandom"]
 mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json"]
 
 [dependencies]
@@ -17,6 +17,7 @@ clap = { version = "4.5", features = ["derive"] }
 rmcp = { version = "=3.12.1", default-features = false, features = ["base64", "server", "macros", "schemars", "transport-io"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
+getrandom = { version = "=0.3.4", optional = true }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"], optional = true }
 
 [dev-dependencies]
