@@ -3,10 +3,15 @@
 
 mod catalog;
 pub mod graph;
+pub mod hash;
+#[cfg(feature = "package")]
+pub mod package;
 mod registry;
 mod render;
 pub mod security;
 
-pub use catalog::{Capability, Content, Feature, Link, Relation, Section, Skill, builtin};
-pub use registry::{Error, Query, Registry, Request, Resolved};
-pub use render::{Format, get, index, prime, render};
+pub use catalog::{
+    Capability, Content, Feature, Link, Provenance, Relation, Section, Skill, builtin,
+};
+pub use registry::{Error, LinkMode, Query, Registry, Request, Resolved};
+pub use render::{Format, bounded_index, get, index, prime, render};

@@ -1,25 +1,42 @@
 # AgentKit (working name)
 
-The Homebrew of agent contexts and toolkits. A binary-first, local-first Rust CLI and micro-MCP for self-discovering personas, policies, knowledge and executable skills. Git is for authoring; agents consume compiled capabilities, not copied skill directories.
+The Homebrew of agent contexts and toolkits. A binary-first, local-first Rust CLI and micro-MCP for self-discovering personas, policies, knowledge and executable skills. Git is for authoring; agents consume compiled or digest-verified capabilities, not copied skill directories.
 
 ## Status
 
-Framework seed, not a released package manager. Original demonstration content only; no upstream ports. Rust compilation and MCP interoperability have not been verified in the authoring environment. CI is configured to build and test on three platforms. Generate and commit Cargo.lock on the first successful build, then enable locked CI and formatting/lint gates.
+Verified Rust framework (`rustc 1.100`, `Cargo.lock` committed, `#![forbid(unsafe_code)]`) with end-to-end stdio MCP smoke tests, multi-target non-executing security inspection, Tree-sitter structural AST extraction, bounded CLI workspace snapshots, and a local SHA-256 declarative package cellar. Original demonstration content only; no upstream skill ports, remote registry fetches or untrusted binary execution.
 
 ## Build and use
 
 ```sh
-cargo build --release -p agentkit
+cargo build --locked --release -p agentkit
 ./target/release/agentkit --enable engineering prime
-./target/release/agentkit --enable engineering search "architect review"
+./target/release/agentkit --enable engineering search "architect review" --budget 4096
 ./target/release/agentkit --enable engineering get arch --section approach
-./target/release/agentkit --enable engineering links arch
+./target/release/agentkit --enable engineering links engineering.simplicity --mode impact
 ./target/release/agentkit --enable engineering resolve arch rev --format yaml
 ./target/release/agentkit run core.text-metrics --input "Hello agent"
+./target/release/agentkit doctor
 ./target/release/agentkit status
 ```
 
-The runtime defaults to core only. Compile without engineering or MCP via `cargo build -p agentkit --no-default-features`. Feature enablement is explicit per invocation/server session. There is no persistent package store yet.
+`agentkit-core` with `--no-default-features` has zero external crate dependencies. Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p agentkit --no-default-features`. Feature and package enablement is explicit per invocation/server session.
+
+## Declarative package cellar (`F2` local store)
+
+Install, inspect and verify zero-privilege declarative packages (`AgentKit.toml` + `AgentKit.lock`) via CLI-only commands:
+
+```sh
+./target/release/agentkit --store .agentkit/store install ./path/to/my-package
+./target/release/agentkit --store .agentkit/store list
+./target/release/agentkit --store .agentkit/store doctor
+./target/release/agentkit --store .agentkit/store --enable engineering --enable my-package resolve my-package.guide
+./target/release/agentkit --store .agentkit/store uninstall my-package
+```
+
+Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`. Any permission request, namespace violation, SHA-256 lock mismatch or scanner finding fails closed. Administrative package commands are never exposed on MCP.
+
+## MCP discovery server
 
 Example MCP configuration (host-specific wrapper may vary):
 
@@ -27,44 +44,48 @@ Example MCP configuration (host-specific wrapper may vary):
 {"mcpServers":{"agentkit":{"command":"/absolute/path/to/agentkit","args":["--enable","engineering","serve","--stdio"]}}}
 ```
 
-The server exposes nine tools: `prime`, `search`, `get`, `resolve`, `links`, `run`, `scan`, `extract`, `status`. `prime` explains discovery and emits a compact TSV shortcut index. `resolve` returns mandatory context with deterministic ordering and deduplication. Markdown, YAML and TSV are model-facing projections; JSON-RPC remains the MCP wire format. Budgets are currently bytes, not tokens. Section retrieval returns literal text.
+The server enforces a 256 KiB per-frame ceiling on stdio JSON-RPC (`stdio_pipes`) and exposes nine read-only discovery/inspection tools: `prime`, `search`, `get`, `resolve`, `links`, `run`, `scan`, `extract`, `status`. `prime` emits a compact shortcut index; `links` supports `outgoing`, `incoming` and `impact` (transitive reverse dependents); `resolve` returns mandatory context in deterministic dependency order without silent truncation.
 
-A host may not call prime automatically. Keep a short project-specific AGENTS.md, or configure a startup hook. MCP is not a mechanism to override host policies.
+A host may not call `prime` automatically. Keep a short project-specific `AGENTS.md`, or configure a startup hook. MCP is not a mechanism to override host policies.
 
 ## Security first
 
-See [SECURITY.md](SECURITY.md) and [security architecture](docs/security-architecture.md). The same bounded native lexical scanner backs the CLI, MCP and built-in catalog admission. It does not execute inspected skills or certify safety. All compiled catalog models are checked at startup, even disabled ones.
+See [SECURITY.md](SECURITY.md) and [security architecture](docs/security-architecture.md). Shared non-executing inspection (`ruleset 0.2.0`) backs the CLI, MCP, startup catalog audit and package cellar admission. Targets include `skill-text`, `mcp-tools` (JSON schema & cross-tool poisoning check with `\uXXXX` unescaping), `manifest`, `rust`, `python` and `typescript`, with `tsv`, `json` and `sarif` report formats and redacted SHA-256 evidence digests:
 
 ```sh
 agentkit scan < SKILL.md
+agentkit scan --target mcp-tools --format sarif < tools.json
+agentkit scan --target python < script.py
 agentkit audit
 ```
 
-CLI scan exits 2 for findings or incomplete coverage. MCP scan accepts only literal text and reports its verdict; no file or network access. CI adds adversarial fixtures and a real stdio protocol smoke test. Rust tests and CI remain unexecuted in the authoring environment. Package signature verification, source AST analysis, semantic checks, transport limits and sandboxing remain future work.
+CLI `scan` exits 2 for findings or incomplete coverage. Reports never echo raw untrusted source snippets. `NoFindings` does not certify safety.
 
 ## Graph-first infrastructure
 
-See [graph architecture](docs/graph-architecture.md). A shared bounded graph kernel now drives catalog dependency validation and resolution, and a prototype modeled security data-flow analysis. `links` returns compact direct relations without hydrating full context. A closed extraction factory accepts literal Markdown (ATX heading hierarchy) and skill text (lexical findings from the shared scanner). Source AST extraction, workspace indexing, provenance-backed data-flow extraction and persistent snapshots are not implemented; the public scanner remains lexical. No Graphify upstream code is included. The graph kernel is always compiled, without new dependencies. Typed graph strategies drive dependency and path analysis; a bounded, renderer-neutral induced view provides a future UI boundary without exposing unrestricted topology.
+See [graph architecture](docs/graph-architecture.md). A shared bounded `Graph<K, R>` kernel drives catalog dependency validation, `Neighbors` and `ImpactSet` traversals, modeled intra-scope source-to-sink security checks, redacted `extract` topology (`markdown`, `skill-text`, `rust`, `python`, `typescript`), and CLI-only non-symlink workspace snapshots:
 
 ```sh
-agentkit extract --kind markdown < README.md
-agentkit extract --kind skill-text < SKILL.md
+agentkit extract --kind rust < src/lib.rs
+agentkit workspace index . --out snapshot.json
+agentkit workspace symbols snapshot.json scan_target
+agentkit workspace impact snapshot.json crates/agentkit-core/src/security.rs::scan_target@235
 ```
-
-Extraction returns bounded TSV with local node IDs, typed relationships, source line numbers and explicit partial coverage. It does not echo source snippets or execute code. A graph report is not a security verdict; use `scan` for the seed security gate. The adapters do not implement Graphify's full AST functionality or a complete Markdown parser.
 
 ## Development
 
-- `crates/agentkit-core`: dependency-free domain, immutable registry, graph traversal, ranking, projections and a pure demonstration skill.
-- `crates/agentkit`: CLI and optional official Rust MCP SDK adapter, sharing the core.
+- `crates/agentkit-core`: pure domain (`#![forbid(unsafe_code)]`), immutable registry, SHA-256 digests, graph strategies, scanner, AST extractors and package manifest validation.
+- `crates/agentkit`: CLI, bounded local cellar/workspace I/O adapters and stdio MCP server sharing the core.
 - `docs/architecture.md`: foundational decisions and invariants.
 - `docs/roadmap.md`: staged package manager and upstream migration plan.
 
 ```sh
-cargo test --workspace --all-features
-cargo test -p agentkit --no-default-features
-cargo fmt --all
-cargo clippy --workspace --all-targets --all-features
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-features
+cargo test --locked -p agentkit-core --no-default-features
+cargo test --locked -p agentkit --no-default-features
+python3 tests/mcp_smoke.py target/release/agentkit
 ```
 
 No public license has been selected; maintainer decision required before distribution. No upstream code, assets or datasets included.
