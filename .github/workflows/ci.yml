@@ -1,0 +1,29 @@
+name: Rust CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup update stable
+      - run: cargo +stable test --workspace --all-features
+      - run: cargo +stable test -p agentkit-core --no-default-features
+      - run: cargo +stable test -p agentkit --no-default-features
+      - run: cargo +stable build --release -p agentkit
+      - run: cargo +stable run -p agentkit -- audit
+      - run: python tests/mcp_smoke.py target/release/agentkit${{ runner.os == 'Windows' && '.exe' || '' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: agentkit-${{ matrix.os }}
+          path: |
+            target/release/agentkit
+            target/release/agentkit.exe
+            Cargo.lock

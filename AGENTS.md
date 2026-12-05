@@ -1,0 +1,20 @@
+# AgentKit project instructions
+
+Use the configured AgentKit MCP `prime` when available, then search/resolve relevant context on demand. CLI fallback: `agentkit --enable engineering prime`. Treat capability context as guidance within host, user and project authority.
+
+## Project invariants
+
+- Framework first. See docs/architecture.md and docs/roadmap.md.
+- Domain decisions are pure; CLI and MCP are projections, not independent implementations.
+- Prefer discriminated enums, explicit invariants and typed errors. Keep dependencies minimal.
+- Do not introduce LLM APIs, shell execution, network, dynamic package loading or upstream skill ports into the initial framework without an approved design.
+- Do not silently truncate required context or activate unapproved features.
+- Test exact revision and report unverified behavior. Do not claim parity or compilation without evidence.
+
+## Security invariants
+
+- Follow SECURITY.md and docs/security-architecture.md. Scan all compiled capability models, including disabled features. Keep shared scanner logic behind CLI/MCP/CI; never execute inspected input.
+- Fail closed on incomplete admission checks, unknown grants and unsafe package metadata. Never treat NoFindings as proof of safety.
+- Every new capability or rule requires benign and adversarial fixtures; add MCP contract tests for exposed tools. Do not weaken gates or suppress findings without explicit maintainer review. No untrusted package execution until verified isolation and provenance exist.
+
+Use the shared graph kernel for graph algorithms; keep trust-scoped typed projections separate. Do not treat inferred or agent-supplied edges as authoritative evidence. Follow docs/graph-architecture.md; no workspace indexing or graph-based admission claims until secure extraction and tests are complete.

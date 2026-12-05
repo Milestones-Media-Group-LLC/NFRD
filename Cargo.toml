@@ -1,0 +1,12 @@
+[workspace]
+members = ["crates/agentkit-core", "crates/agentkit"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[profile.release]
+lto = "thin"
+strip = true
