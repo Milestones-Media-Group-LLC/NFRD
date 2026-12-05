@@ -255,6 +255,9 @@ pub fn parse_ws_relation(s: &str) -> Result<WorkspaceRelation, String> {
         "contains" => Ok(WorkspaceRelation::Contains),
         "imports" => Ok(WorkspaceRelation::Imports),
         "calls" => Ok(WorkspaceRelation::Calls),
+        "inherits" => Ok(WorkspaceRelation::Inherits),
+        "implements" => Ok(WorkspaceRelation::Implements),
+        "references" => Ok(WorkspaceRelation::References),
         "has-effect" | "has_effect" => Ok(WorkspaceRelation::HasEffect),
         _ => Err(format!("unknown workspace relation: {s}")),
     }

@@ -1,18 +1,54 @@
 //! Pure domain model and Graph<String, WorkspaceRelation> queries for user-authorized
-//! CLI workspace snapshots. No filesystem I/O occurs in `agentkit-core`.
+//! CLI workspace snapshots. Delegates per-file extraction and cross-file resolution to
+//! `lattice-extract` and `lattice-graph` while keeping all admission bounds and trust scoping
+//! in `agentkit-core`. No filesystem I/O occurs here.
+#[cfg(not(feature = "ast"))]
+use super::extract::analyze_code;
+#[cfg(feature = "ast")]
+use super::extract::analyze_code_path;
 use super::{
-    Graph, GraphError, MAX_EDGES, MAX_NODES,
-    extract::{CodeLang, EffectKind, SymbolKind, analyze_code},
+    Graph, GraphError,
+    extract::CodeLang,
     strategy::{Direction, ImpactSet, Neighbors, ShortestPath, Strategy},
 };
+#[cfg(feature = "ast")]
+use super::{MAX_EDGES, MAX_NODES};
 use crate::hash::sha256_hex;
 use crate::security::MAX_SCAN_BYTES;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-pub const SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+pub const SNAPSHOT_SCHEMA_VERSION: u32 = 2;
 pub const MAX_WORKSPACE_FILES: usize = 512;
 pub const MAX_WORKSPACE_BYTES: usize = 4 * 1024 * 1024;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(feature = "ast", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "ast", serde(rename_all = "snake_case"))]
+pub enum EdgeConfidence {
+    Extracted,
+    Inferred,
+    Ambiguous,
+}
+
+impl EdgeConfidence {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Extracted => "extracted",
+            Self::Inferred => "inferred",
+            Self::Ambiguous => "ambiguous",
+        }
+    }
+
+    #[cfg(feature = "ast")]
+    const fn rank(self) -> u8 {
+        match self {
+            Self::Ambiguous => 0,
+            Self::Inferred => 1,
+            Self::Extracted => 2,
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 #[cfg_attr(feature = "ast", derive(serde::Serialize, serde::Deserialize))]
@@ -21,6 +57,9 @@ pub enum WorkspaceRelation {
     Contains,
     Imports,
     Calls,
+    Inherits,
+    Implements,
+    References,
     HasEffect,
 }
 
@@ -51,6 +90,7 @@ pub struct WorkspaceNode {
 pub struct WorkspaceEdge {
     pub from: String,
     pub relation: WorkspaceRelation,
+    pub confidence: EdgeConfidence,
     pub to: String,
 }
 
@@ -117,6 +157,50 @@ fn valid_rel_path(p: &str) -> bool {
             .any(|seg| seg.is_empty() || seg == "." || seg == "..")
 }
 
+#[cfg(feature = "ast")]
+fn map_node_kind(kind: lattice_core::NodeKind) -> &'static str {
+    match kind {
+        lattice_core::NodeKind::File => "file",
+        lattice_core::NodeKind::Module => "mod",
+        lattice_core::NodeKind::Class => "class",
+        lattice_core::NodeKind::Struct => "struct",
+        lattice_core::NodeKind::Enum => "enum",
+        lattice_core::NodeKind::Trait => "trait",
+        lattice_core::NodeKind::Interface => "interface",
+        lattice_core::NodeKind::Function => "fn",
+        lattice_core::NodeKind::Method => "method",
+        lattice_core::NodeKind::Message => "message",
+        lattice_core::NodeKind::Service => "service",
+        lattice_core::NodeKind::Rpc => "rpc",
+        lattice_core::NodeKind::Document => "document",
+        lattice_core::NodeKind::Heading => "heading",
+        lattice_core::NodeKind::ConfigKey => "config_key",
+    }
+}
+
+#[cfg(feature = "ast")]
+fn map_edge_kind(rel: lattice_core::EdgeKind) -> WorkspaceRelation {
+    match rel {
+        lattice_core::EdgeKind::Contains => WorkspaceRelation::Contains,
+        lattice_core::EdgeKind::Imports => WorkspaceRelation::Imports,
+        lattice_core::EdgeKind::Calls => WorkspaceRelation::Calls,
+        lattice_core::EdgeKind::Inherits => WorkspaceRelation::Inherits,
+        lattice_core::EdgeKind::Implements => WorkspaceRelation::Implements,
+        lattice_core::EdgeKind::References | lattice_core::EdgeKind::Documents => {
+            WorkspaceRelation::References
+        }
+    }
+}
+
+#[cfg(feature = "ast")]
+fn map_confidence(conf: lattice_core::Confidence) -> EdgeConfidence {
+    match conf {
+        lattice_core::Confidence::Extracted => EdgeConfidence::Extracted,
+        lattice_core::Confidence::Inferred => EdgeConfidence::Inferred,
+        lattice_core::Confidence::Ambiguous => EdgeConfidence::Ambiguous,
+    }
+}
+
 /// Build an immutable, deterministic workspace snapshot from pre-read bounded files.
 pub fn build_snapshot(
     mut inputs: Vec<RawWorkspaceFile>,
@@ -135,9 +219,15 @@ pub fn build_snapshot(
     let mut total_bytes = 0usize;
     let mut files = Vec::new();
     let mut nodes_map: BTreeMap<String, WorkspaceNode> = BTreeMap::new();
-    let mut raw_calls: Vec<(String, String)> = Vec::new();
-    let mut edges_set: BTreeSet<(String, WorkspaceRelation, String)> = BTreeSet::new();
-    let mut short_name_defs: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut edges_map: BTreeMap<(String, WorkspaceRelation, String), EdgeConfidence> =
+        BTreeMap::new();
+
+    #[cfg(feature = "ast")]
+    let registry = lattice_extract::ExtractorRegistry::default_builtin();
+    #[cfg(feature = "ast")]
+    let mut file_extractions = Vec::new();
+    #[cfg(feature = "ast")]
+    let mut file_effects = Vec::new();
 
     for item in inputs {
         if !valid_rel_path(&item.rel_path) {
@@ -156,129 +246,129 @@ pub fn build_snapshot(
                 "workspace aggregate byte limit exceeded",
             ));
         }
-        let Some((lang, lang_name)) = classify_ext(&item.rel_path) else {
+        let Some((code_lang, lang_name)) = classify_ext(&item.rel_path) else {
             unsupported_files.push(item.rel_path);
             continue;
         };
 
-        let analysis = analyze_code(lang, &item.content)
-            .map_err(|e| WorkspaceError::InvalidInput(format!("{}: {e:?}", item.rel_path)))?;
-        let digest = sha256_hex(item.content.as_bytes());
-        files.push(WorkspaceFileRecord {
-            path: item.rel_path.clone(),
-            sha256: digest,
-            bytes: item.content.len(),
-            language: lang_name.into(),
-            has_syntax_errors: analysis.has_syntax_errors,
-        });
+        #[cfg(not(feature = "ast"))]
+        {
+            let _ = code_lang;
+            let _ = lang_name;
+            let _ = &mut files;
+            let _ = &mut nodes_map;
+            let _ = &mut edges_map;
+            analyze_code(code_lang, &item.content)
+                .map_err(|e| WorkspaceError::InvalidInput(format!("{}: {e:?}", item.rel_path)))?;
+        }
 
-        let file_node_id = format!("file:{}", item.rel_path);
-        insert_node(
-            &mut nodes_map,
-            WorkspaceNode {
-                id: file_node_id.clone(),
-                kind: "file".into(),
-                file: item.rel_path.clone(),
-                line: 1,
-            },
-        )?;
+        #[cfg(feature = "ast")]
+        {
+            // Enforce AgentKit's bounded AST limits and collect security effects first.
+            let analysis = analyze_code_path(&item.rel_path, code_lang, &item.content)
+                .map_err(|e| WorkspaceError::InvalidInput(format!("{}: {e:?}", item.rel_path)))?;
+            let digest = sha256_hex(item.content.as_bytes());
+            let extractor = registry.match_file(&item.rel_path).ok_or_else(|| {
+                WorkspaceError::InvalidInput(format!(
+                    "no compiled extractor matched {}",
+                    item.rel_path
+                ))
+            })?;
+            let ext = extractor
+                .extract(&lattice_core::FileInput {
+                    rel_path: &item.rel_path,
+                    content_hash: &digest,
+                    bytes: item.content.as_bytes(),
+                })
+                .map_err(|e| WorkspaceError::InvalidInput(format!("{}: {e}", item.rel_path)))?;
 
-        let mut sym_ids: Vec<String> = Vec::with_capacity(analysis.symbols.len());
-        for sym in &analysis.symbols {
-            let parent_id = sym
-                .parent_index
-                .and_then(|idx| sym_ids.get(idx))
-                .cloned()
-                .unwrap_or_else(|| file_node_id.clone());
-            match sym.kind {
-                SymbolKind::Module | SymbolKind::Function | SymbolKind::TypeDef => {
-                    let sym_id = format!("{}::{}@{}", item.rel_path, sym.name, sym.line);
-                    insert_node(
-                        &mut nodes_map,
-                        WorkspaceNode {
-                            id: sym_id.clone(),
-                            kind: sym.kind.as_str().into(),
-                            file: item.rel_path.clone(),
-                            line: sym.line,
-                        },
-                    )?;
-                    edges_set.insert((parent_id, WorkspaceRelation::Contains, sym_id.clone()));
-                    short_name_defs
-                        .entry(sym.name.clone())
-                        .or_default()
-                        .push(sym_id.clone());
-                    sym_ids.push(sym_id);
+            files.push(WorkspaceFileRecord {
+                path: item.rel_path.clone(),
+                sha256: digest,
+                bytes: item.content.len(),
+                language: lang_name.into(),
+                has_syntax_errors: analysis.has_syntax_errors,
+            });
+            let file_id = lattice_core::file_node_id(&item.rel_path);
+            file_effects.push((file_id, item.rel_path, analysis.effects));
+            file_extractions.push(ext);
+        }
+    }
+
+    #[cfg(feature = "ast")]
+    {
+        if !file_extractions.is_empty() {
+            let lattice_snap = lattice_graph::GraphPipeline::builder()
+                .with_resolver(lattice_graph::LangAwareResolver)
+                .with_resolver(lattice_graph::HeuristicResolver)
+                .with_clustering(lattice_graph::BoundaryClusteringStrategy)
+                .build()
+                .build(".", &file_extractions);
+
+            for node in lattice_snap.nodes {
+                insert_node(
+                    &mut nodes_map,
+                    WorkspaceNode {
+                        id: node.id,
+                        kind: map_node_kind(node.kind).into(),
+                        file: node.source_file,
+                        line: node.line,
+                    },
+                )?;
+            }
+
+            for link in lattice_snap.links {
+                if !nodes_map.contains_key(&link.source) || !nodes_map.contains_key(&link.target) {
+                    continue;
                 }
-                SymbolKind::Import => {
-                    let imp_id = format!("import:{}::{}@{}", item.rel_path, sym.name, sym.line);
-                    insert_node(
-                        &mut nodes_map,
-                        WorkspaceNode {
-                            id: imp_id.clone(),
-                            kind: "import".into(),
-                            file: item.rel_path.clone(),
-                            line: sym.line,
-                        },
-                    )?;
-                    edges_set.insert((parent_id, WorkspaceRelation::Imports, imp_id.clone()));
-                    sym_ids.push(imp_id);
-                }
-                SymbolKind::CallSite => {
-                    raw_calls.push((parent_id.clone(), sym.name.clone()));
-                    sym_ids.push(parent_id);
-                }
+                let rel = map_edge_kind(link.relation);
+                let conf = map_confidence(link.confidence);
+                insert_edge(&mut edges_map, link.source, rel, link.target, conf)?;
             }
         }
 
-        for eff in &analysis.effects {
-            let eff_id = format!(
-                "effect:{}:{}@{}",
-                eff.kind.as_str(),
-                item.rel_path,
-                eff.line
-            );
-            insert_node(
-                &mut nodes_map,
-                WorkspaceNode {
-                    id: eff_id.clone(),
-                    kind: format!("effect:{}", eff.kind.as_str()),
-                    file: item.rel_path.clone(),
-                    line: eff.line,
-                },
-            )?;
-            edges_set.insert((file_node_id.clone(), WorkspaceRelation::HasEffect, eff_id));
+        for (file_id, rel_path, effects) in file_effects {
+            for eff in effects {
+                let eff_id = format!("effect:{}:{}@{}", eff.kind.as_str(), rel_path, eff.line);
+                insert_node(
+                    &mut nodes_map,
+                    WorkspaceNode {
+                        id: eff_id.clone(),
+                        kind: format!("effect:{}", eff.kind.as_str()),
+                        file: rel_path.clone(),
+                        line: eff.line,
+                    },
+                )?;
+                insert_edge(
+                    &mut edges_map,
+                    file_id.clone(),
+                    WorkspaceRelation::HasEffect,
+                    eff_id,
+                    EdgeConfidence::Extracted,
+                )?;
+            }
         }
-    }
-
-    // Conservatively link unambiguous symbol call targets; never invent ambiguous edges.
-    for (caller_id, callee_expr) in raw_calls {
-        let short = callee_expr
-            .rsplit([':', '.'])
-            .next()
-            .unwrap_or(&callee_expr)
-            .trim();
-        if let Some(targets) = short_name_defs.get(short)
-            && targets.len() == 1
-            && nodes_map.contains_key(&caller_id)
-        {
-            edges_set.insert((caller_id, WorkspaceRelation::Calls, targets[0].clone()));
-        }
-    }
-
-    if edges_set.len() > MAX_EDGES {
-        return Err(WorkspaceError::Limit("workspace edge limit exceeded"));
     }
 
     let nodes: Vec<WorkspaceNode> = nodes_map.into_values().collect();
-    let edges: Vec<WorkspaceEdge> = edges_set
+    let edges: Vec<WorkspaceEdge> = edges_map
         .into_iter()
-        .map(|(from, relation, to)| WorkspaceEdge { from, relation, to })
+        .map(|((from, relation, to), confidence)| WorkspaceEdge {
+            from,
+            relation,
+            confidence,
+            to,
+        })
         .collect();
 
     // Validate with shared Graph kernel before publishing snapshot.
     let mut snapshot = WorkspaceSnapshot {
         schema_version: SNAPSHOT_SCHEMA_VERSION,
-        extractor_version: env!("CARGO_PKG_VERSION").into(),
+        extractor_version: format!(
+            "agentkit-{}+lattice-schema-{}",
+            env!("CARGO_PKG_VERSION"),
+            lattice_core::GRAPH_SCHEMA_VERSION
+        ),
         snapshot_sha256: String::new(),
         files,
         skipped_files,
@@ -291,6 +381,7 @@ pub fn build_snapshot(
     Ok(snapshot)
 }
 
+#[cfg(feature = "ast")]
 fn insert_node(
     map: &mut BTreeMap<String, WorkspaceNode>,
     node: WorkspaceNode,
@@ -299,6 +390,31 @@ fn insert_node(
         return Err(WorkspaceError::Limit("workspace node limit exceeded"));
     }
     map.insert(node.id.clone(), node);
+    Ok(())
+}
+
+#[cfg(feature = "ast")]
+fn insert_edge(
+    map: &mut BTreeMap<(String, WorkspaceRelation, String), EdgeConfidence>,
+    from: String,
+    relation: WorkspaceRelation,
+    to: String,
+    confidence: EdgeConfidence,
+) -> Result<(), WorkspaceError> {
+    let key = (from, relation, to);
+    match map.get_mut(&key) {
+        Some(existing) => {
+            if confidence.rank() > existing.rank() {
+                *existing = confidence;
+            }
+        }
+        None => {
+            if map.len() >= MAX_EDGES {
+                return Err(WorkspaceError::Limit("workspace edge limit exceeded"));
+            }
+            map.insert(key, confidence);
+        }
+    }
     Ok(())
 }
 
@@ -315,7 +431,14 @@ impl WorkspaceSnapshot {
             let _ = writeln!(canonical, "node:{}:{}:{}:{}", n.id, n.kind, n.file, n.line);
         }
         for e in &self.edges {
-            let _ = writeln!(canonical, "edge:{}:{:?}:{}", e.from, e.relation, e.to);
+            let _ = writeln!(
+                canonical,
+                "edge:{}:{:?}:{}:{}",
+                e.from,
+                e.relation,
+                e.confidence.as_str(),
+                e.to
+            );
         }
         sha256_hex(canonical.as_bytes())
     }
@@ -345,6 +468,21 @@ impl WorkspaceSnapshot {
         Ok(g)
     }
 
+    /// Build a kernel graph containing only `Extracted` edges (`Inferred`/`Ambiguous` omitted).
+    pub fn to_extracted_graph(&self) -> Result<Graph<String, WorkspaceRelation>, WorkspaceError> {
+        let mut g = Graph::new(self.nodes.iter().map(|n| n.id.clone()))
+            .map_err(|e| WorkspaceError::Graph(format!("{e:?}")))?;
+        for edge in self
+            .edges
+            .iter()
+            .filter(|e| e.confidence == EdgeConfidence::Extracted)
+        {
+            g.add_edge(edge.from.clone(), edge.relation, edge.to.clone())
+                .map_err(|e| WorkspaceError::Graph(format!("{e:?}")))?;
+        }
+        Ok(g)
+    }
+
     pub fn query_symbols(
         &self,
         needle: &str,
@@ -354,7 +492,7 @@ impl WorkspaceSnapshot {
         let _ = self.verify_integrity()?;
         let q = needle.trim().to_lowercase();
         let mut out = format!(
-            "snapshot: {}\nfiles: {}\nskipped: {}\nunsupported: {}\nid\tkind\tfile\tline\n",
+            "snapshot: {}\ntrust: untrusted\nfiles: {}\nskipped: {}\nunsupported: {}\nid\tkind\tfile\tline\n",
             &self.snapshot_sha256[..16],
             self.files.len(),
             self.skipped_files.len(),
@@ -392,6 +530,9 @@ impl WorkspaceSnapshot {
             WorkspaceRelation::Contains,
             WorkspaceRelation::Imports,
             WorkspaceRelation::Calls,
+            WorkspaceRelation::Inherits,
+            WorkspaceRelation::Implements,
+            WorkspaceRelation::References,
             WorkspaceRelation::HasEffect,
         ]
         .into_iter()
@@ -406,13 +547,25 @@ impl WorkspaceSnapshot {
         })
         .execute(&g)
         .map_err(ws_graph_err)?;
-        let mut out = String::from("source\trelation\ttarget\n");
+        let conf_map: BTreeMap<(&str, WorkspaceRelation, &str), EdgeConfidence> = self
+            .edges
+            .iter()
+            .map(|e| ((e.from.as_str(), e.relation, e.to.as_str()), e.confidence))
+            .collect();
+        let mut out = String::from(
+            "trust: untrusted; inferred/ambiguous edges are non-authoritative\nsource\trelation\tconfidence\ttarget\n",
+        );
         for (from, rel, to) in view.edges {
+            let conf = conf_map
+                .get(&(from.as_str(), rel, to.as_str()))
+                .copied()
+                .unwrap_or(EdgeConfidence::Ambiguous);
             let _ = writeln!(
                 out,
-                "{}\t{:?}\t{}",
+                "{}\t{:?}\t{}\t{}",
                 sanitize_tsv(&from),
                 rel,
+                conf.as_str(),
                 sanitize_tsv(&to)
             );
         }
@@ -428,7 +581,9 @@ impl WorkspaceSnapshot {
         })
         .execute(&g)
         .map_err(ws_graph_err)?;
-        let mut out = String::from("impacted_symbol\n");
+        let mut out = String::from(
+            "trust: untrusted; inferred/ambiguous call edges are non-authoritative\nimpacted_symbol\n",
+        );
         for id in impacted {
             let _ = writeln!(out, "{}", sanitize_tsv(&id));
         }
@@ -450,7 +605,9 @@ impl WorkspaceSnapshot {
         })
         .execute(&g)
         .map_err(ws_graph_err)?;
-        let mut out = String::from("step\tsymbol\n");
+        let mut out = String::from(
+            "trust: untrusted; inferred/ambiguous edges are non-authoritative\nstep\tsymbol\n",
+        );
         if let Some(nodes) = path {
             for (idx, sym) in nodes.into_iter().enumerate() {
                 let _ = writeln!(out, "{idx}\t{}", sanitize_tsv(&sym));
@@ -475,6 +632,3 @@ fn bounded_ws(out: String, budget: usize) -> Result<String, WorkspaceError> {
         Ok(out)
     }
 }
-
-#[allow(dead_code)]
-const _: fn(EffectKind) = |_| {};

@@ -20,7 +20,9 @@ cargo build --locked --release -p agentkit
 ./target/release/agentkit status
 ```
 
-`agentkit-core` with `--no-default-features` has zero external crate dependencies. Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p agentkit --no-default-features`. Feature and package enablement is explicit per invocation/server session.
+`agentkit-core` consumes pinned `lattice-core`, `lattice-graph`, and `lattice-extract` (`docs-md` only under `--no-default-features`, zero Tree-sitter C grammars and zero process-spawning modules). Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p agentkit --no-default-features`. Feature and package enablement is explicit per invocation/server session.
+
+> **Private git dependency note:** `AgentKit` pins crates from the private `Milestones-Media-Group-LLC/lattice` repository. Local builds rely on `.cargo/config.toml` (`git-fetch-with-cli = true`) with authenticated git credentials; CI requires the `LATTICE_READ_TOKEN` repository secret (read-only `Contents` on `Milestones-Media-Group-LLC/lattice`).
 
 ## Declarative package cellar and release stamping (`F2` local store + `pkg` CI/CD)
 
@@ -76,20 +78,21 @@ CLI `scan` exits 2 for findings or incomplete coverage. Reports never echo raw u
 
 ## Graph-first infrastructure
 
-See [graph architecture](docs/graph-architecture.md). A shared bounded `Graph<K, R>` kernel drives catalog dependency validation, `Neighbors` and `ImpactSet` traversals, modeled intra-scope source-to-sink security checks, redacted `extract` topology (`markdown`, `skill-text`, `rust`, `python`, `typescript`), and CLI-only non-symlink workspace snapshots:
+See [graph architecture](docs/graph-architecture.md) and [the Lattice convergence ADR](docs/adr-lattice-convergence.md). A shared bounded `lattice_graph::kernel::Graph<K, R>` drives catalog dependency validation, `Neighbors` and `ImpactSet` traversals, modeled intra-scope source-to-sink security checks, redacted `extract` topology (`markdown`, `skill-text`, `rust`, `python`, `typescript`), and CLI-only non-symlink `schema_version = 2` workspace snapshots with per-edge provenance (`extracted`, `inferred`, `ambiguous`):
 
 ```sh
 agentkit extract --kind rust < src/lib.rs
 agentkit workspace index . --out snapshot.json
 agentkit workspace symbols snapshot.json scan_target
-agentkit workspace impact snapshot.json crates/agentkit-core/src/security.rs::scan_target@235
+agentkit workspace impact snapshot.json sym:crates/agentkit-core/src/security.rs::scan_target@235
 ```
 
 ## Development
 
-- `crates/agentkit-core`: pure domain (`#![forbid(unsafe_code)]`), immutable registry, SHA-256 digests, graph strategies, scanner, AST extractors and package manifest validation.
+- `crates/agentkit-core`: pure domain (`#![forbid(unsafe_code)]`), immutable registry, SHA-256 digests, shared Lattice graph/AST adapters, scanner, effect/flow analyzers and package manifest validation.
 - `crates/agentkit`: CLI, bounded local cellar/workspace I/O adapters and stdio MCP server sharing the core.
 - `docs/architecture.md`: foundational decisions and invariants.
+- `docs/adr-lattice-convergence.md`: ADR converging graph kernel and AST extraction onto Lattice.
 - `docs/roadmap.md`: staged package manager and upstream migration plan.
 
 ```sh
@@ -97,6 +100,7 @@ cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo test --locked --workspace --all-features
 cargo test --locked -p agentkit-core --no-default-features
+cargo test --locked -p agentkit-core --no-default-features --features ast
 cargo test --locked -p agentkit --no-default-features
 python3 tests/mcp_smoke.py target/release/agentkit
 ```
