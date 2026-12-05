@@ -317,23 +317,35 @@ fn workspace_cli_indexes_safely_and_queries_call_impact() {
     assert!(snap_raw.contains(".env:sensitive_excluded"));
     #[cfg(unix)]
     assert!(snap_raw.contains("linked.rs:symlink"));
+    let snap_json: serde_json::Value = serde_json::from_str(&snap_raw).unwrap();
+    assert_eq!(snap_json["schema_version"], 2);
+    assert!(
+        snap_json["edges"].as_array().unwrap().iter().any(|e| {
+            e["from"] == "sym:app.rs::entry@1"
+                && e["relation"] == "calls"
+                && e["confidence"] == "inferred"
+                && e["to"] == "sym:lib.rs::core_check@1"
+        }),
+        "expected inferred cross-file call edge in {snap_raw}"
+    );
 
     let impact = Command::new(bin())
         .args([
             "workspace",
             "impact",
             snap.to_str().unwrap(),
-            "lib.rs::core_check@1",
+            "sym:lib.rs::core_check@1",
         ])
         .output()
         .unwrap();
     assert!(impact.status.success(), "{impact:?}");
     let impact_txt = String::from_utf8(impact.stdout).unwrap();
-    assert!(impact_txt.contains("lib.rs::core_check@1"));
-    assert!(impact_txt.contains("app.rs::entry@1"));
+    assert!(impact_txt.contains("sym:lib.rs::core_check@1"));
+    assert!(impact_txt.contains("sym:app.rs::entry@1"));
 
-    // Snapshot digest tampering fails closed:
-    let tampered = snap_raw.replace("app.rs::entry@1", "app.rs::forged@1");
+    // Snapshot digest tampering (including edge-confidence laundering) fails closed:
+    let tampered = snap_raw.replacen("\"inferred\"", "\"extracted\"", 1);
+    assert_ne!(tampered, snap_raw);
     fs::write(&snap, tampered).unwrap();
     let bad_query = Command::new(bin())
         .args(["workspace", "symbols", snap.to_str().unwrap()])

@@ -1,12 +1,23 @@
 //! Non-executing extraction of bounded, untrusted text into typed graph facts.
+//! Delegates Markdown and Tree-sitter AST parsing/symbol extraction to `lattice-extract`
+//! while retaining AgentKit's security effect detectors, flow modeling, and redacted outputs.
 //! Evidence is a line number and digest, not a claim of authority or semantic completeness.
 use super::{Graph, GraphError, MAX_NODES};
 #[cfg(feature = "ast")]
 use crate::hash::sha256_bytes;
 use crate::security::{MAX_SCAN_BYTES, Verdict, scan_text};
+use lattice_core::FileExtractor as _;
+#[cfg(feature = "ast")]
+use lattice_extract::ast::{self, AstError, Lang, WalkLimits};
+#[cfg(feature = "ast")]
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+#[cfg(feature = "ast")]
+pub use lattice_extract::ast::{MAX_AST_DEPTH, MAX_AST_VISITED};
+#[cfg(not(feature = "ast"))]
 pub const MAX_AST_DEPTH: usize = 256;
+#[cfg(not(feature = "ast"))]
 pub const MAX_AST_VISITED: usize = 32768;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -129,21 +140,25 @@ impl From<GraphError<u32>> for ExtractError {
     }
 }
 
+#[cfg(feature = "ast")]
+impl From<AstError> for ExtractError {
+    fn from(error: AstError) -> Self {
+        match error {
+            AstError::Grammar => Self::UnsupportedKind("grammar initialization failed"),
+            AstError::InputTooLarge { .. }
+            | AstError::ParseFailed
+            | AstError::DepthLimit { .. }
+            | AstError::VisitLimit { .. } => Self::InputLimit,
+        }
+    }
+}
+
 impl std::fmt::Display for ExtractError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{self:?}")
     }
 }
 impl std::error::Error for ExtractError {}
-
-/// Detailed AST signals used internally by `security` and `workspace` adapters.
-#[derive(Clone, Debug)]
-pub struct AstSymbolFact {
-    pub kind: SymbolKind,
-    pub name: String,
-    pub line: usize,
-    pub parent_index: Option<usize>,
-}
 
 #[derive(Clone, Debug)]
 pub struct AstEffectFact {
@@ -156,7 +171,6 @@ pub struct AstEffectFact {
 #[derive(Debug)]
 pub struct AstAnalysis {
     pub extraction: Extraction,
-    pub symbols: Vec<AstSymbolFact>,
     pub effects: Vec<AstEffectFact>,
     pub has_syntax_errors: bool,
     pub flow_paths: Vec<(usize, EffectKind)>,
@@ -233,45 +247,44 @@ impl Builder {
 struct MarkdownHeadings;
 impl ExtractionStrategy for MarkdownHeadings {
     fn extract(&self, text: &str) -> Result<Extraction, ExtractError> {
+        let input = lattice_core::FileInput {
+            rel_path: "document.md",
+            content_hash: "",
+            bytes: text.as_bytes(),
+        };
+        let parsed = lattice_extract::extractors::markdown::MarkdownExtractor
+            .extract(&input)
+            .map_err(|_| ExtractError::InputLimit)?;
         let mut b = Builder::new();
-        let mut parents = vec![(0u8, 0u32)];
-        let mut fence: Option<(u8, usize)> = None;
-        for (i, line) in text.lines().enumerate() {
-            let s = line.trim_start_matches(' ');
-            if line.len() - s.len() > 3 {
+        let mut id_map = std::collections::BTreeMap::new();
+        id_map.insert(lattice_core::file_node_id("document.md"), 0u32);
+        let mut parent_by_target = std::collections::BTreeMap::new();
+        for edge in &parsed.edges {
+            if edge.relation == lattice_core::EdgeKind::Contains {
+                parent_by_target.insert(edge.target.as_str(), edge.source.as_str());
+            }
+        }
+        for node in &parsed.nodes {
+            if node.kind != lattice_core::NodeKind::Heading {
                 continue;
             }
-            let bytes = s.as_bytes();
-            if let Some((marker, width)) = fence {
-                let count = bytes.iter().take_while(|&&c| c == marker).count();
-                if count >= width && bytes[count..].iter().all(u8::is_ascii_whitespace) {
-                    fence = None;
-                }
-                continue;
-            }
-            if let Some(marker) = bytes.first().copied().filter(|c| matches!(*c, b'`' | b'~')) {
-                let count = bytes.iter().take_while(|&&c| c == marker).count();
-                if count >= 3 {
-                    fence = Some((marker, count));
-                    continue;
-                }
-            }
-            let level = bytes.iter().take_while(|&&c| c == b'#').count();
-            if !(1..=6).contains(&level) || !bytes.get(level).is_none_or(u8::is_ascii_whitespace) {
-                continue;
-            }
-            let level = level as u8;
-            while parents.last().is_some_and(|(l, _)| *l >= level) {
-                parents.pop();
-            }
-            let parent = parents.last().map_or(0, |(_, id)| *id);
+            let level = node
+                .signature
+                .as_deref()
+                .and_then(|s| s.strip_prefix('h'))
+                .and_then(|n| n.parse::<u8>().ok())
+                .unwrap_or(1);
+            let parent_u32 = parent_by_target
+                .get(node.id.as_str())
+                .and_then(|pid| id_map.get(*pid).copied())
+                .unwrap_or(0);
             let id = b.append(
-                parent,
+                parent_u32,
                 Relation::Contains,
                 NodeKind::Heading { level },
-                i + 1,
+                node.line,
             )?;
-            parents.push((level, id));
+            id_map.insert(node.id.clone(), id);
         }
         b.finish(Coverage::AtxHeadingsOnly)
     }
@@ -307,147 +320,218 @@ pub fn analyze_code(_lang: CodeLang, text: &str) -> Result<AstAnalysis, ExtractE
 
 #[cfg(feature = "ast")]
 pub fn analyze_code(lang: CodeLang, text: &str) -> Result<AstAnalysis, ExtractError> {
-    if text.len() > MAX_SCAN_BYTES {
-        return Err(ExtractError::InputLimit);
-    }
-    let mut parser = tree_sitter::Parser::new();
-    let ts_lang: tree_sitter::Language = match lang {
-        CodeLang::Rust => tree_sitter_rust::LANGUAGE.into(),
-        CodeLang::Python => tree_sitter_python::LANGUAGE.into(),
-        CodeLang::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+    let (ast_lang, rel_path) = match lang {
+        CodeLang::Rust => (Lang::Rust, "snippet.rs"),
+        CodeLang::Python => (Lang::Python, "snippet.py"),
+        CodeLang::TypeScript => (Lang::TypeScript, "snippet.ts"),
     };
-    parser
-        .set_language(&ts_lang)
-        .map_err(|_| ExtractError::UnsupportedKind("grammar initialization failed"))?;
-    let tree = parser.parse(text, None).ok_or(ExtractError::InputLimit)?;
-    let root = tree.root_node();
-    let has_syntax_errors = root.has_error();
+    analyze_with_lattice_lang(ast_lang, lang, rel_path, text)
+}
 
-    let mut builder = Builder::new();
-    let mut symbols: Vec<AstSymbolFact> = Vec::new();
-    let mut effects: Vec<AstEffectFact> = Vec::new();
-    // Stack of (ast_depth, graph_node_id, optional_symbol_index)
-    let mut scopes: Vec<(usize, u32, Option<usize>)> = vec![(0, 0, None)];
+#[cfg(feature = "ast")]
+pub(crate) fn analyze_code_path(
+    rel_path: &str,
+    lang: CodeLang,
+    text: &str,
+) -> Result<AstAnalysis, ExtractError> {
+    let ast_lang = if rel_path.ends_with(".rs") {
+        Lang::Rust
+    } else if rel_path.ends_with(".py") {
+        Lang::Python
+    } else if rel_path.ends_with(".tsx") {
+        Lang::Tsx
+    } else if rel_path.ends_with(".js") {
+        Lang::JavaScript
+    } else {
+        Lang::TypeScript
+    };
+    analyze_with_lattice_lang(ast_lang, lang, rel_path, text)
+}
 
-    let mut cursor = root.walk();
-    let mut depth = 0usize;
-    let mut visited = 0usize;
+#[cfg(feature = "ast")]
+fn analyze_with_lattice_lang(
+    ast_lang: Lang,
+    lang: CodeLang,
+    rel_path: &str,
+    text: &str,
+) -> Result<AstAnalysis, ExtractError> {
     let bytes = text.as_bytes();
+    let tree = ast::parse_with_limit(ast_lang, bytes, MAX_SCAN_BYTES)?;
+    let has_syntax_errors = tree.root_node().has_error();
 
-    loop {
-        visited += 1;
-        if visited > MAX_AST_VISITED || depth > MAX_AST_DEPTH {
-            return Err(ExtractError::InputLimit);
-        }
-        while scopes.last().is_some_and(|(d, _, _)| *d > depth && *d != 0) {
+    let mut effects: Vec<AstEffectFact> = Vec::new();
+    // Stack of (ast_depth, scope_id)
+    let mut scopes: Vec<(usize, u32)> = vec![(0, 0)];
+    let mut next_scope_id: u32 = 1;
+    let mut scope_lines: BTreeMap<u32, usize> = BTreeMap::new();
+
+    ast::walk_tree(&tree, WalkLimits::DEFAULT, |node, depth| {
+        while scopes.last().is_some_and(|(d, _)| *d > depth && *d != 0) {
             scopes.pop();
         }
-        let (_, parent_node_id, parent_sym_idx) = scopes.last().copied().unwrap_or((0, 0, None));
-        let node = cursor.node();
+        let current_scope = scopes.last().map_or(0, |&(_, sid)| sid);
         let kind_str = node.kind();
         let line = node.start_position().row + 1;
 
-        if let Some((sym_kind, rel)) = classify_symbol(lang, kind_str) {
-            let name = extract_symbol_name(node, bytes);
-            let fp = fp4(&name);
-            let graph_id = builder.append(
-                parent_node_id,
-                rel,
-                NodeKind::Symbol {
-                    kind: sym_kind,
-                    fingerprint: fp,
-                },
-                line,
-            )?;
-            let sym_idx = symbols.len();
-            symbols.push(AstSymbolFact {
-                kind: sym_kind,
-                name,
-                line,
-                parent_index: parent_sym_idx,
-            });
-            if matches!(
-                sym_kind,
-                SymbolKind::Module | SymbolKind::Function | SymbolKind::TypeDef
-            ) {
-                scopes.push((depth + 1, graph_id, Some(sym_idx)));
+        if is_scope_node(lang, kind_str) {
+            let sid = next_scope_id;
+            next_scope_id = next_scope_id
+                .checked_add(1)
+                .ok_or(ExtractError::InputLimit)?;
+            if next_scope_id as usize > MAX_NODES {
+                return Err(ExtractError::InputLimit);
             }
-        } else if let Some((call_target, maybe_effect)) = classify_call_or_effect(lang, node, bytes)
+            scope_lines.insert(sid, line);
+            scopes.push((depth + 1, sid));
+        } else if let Some((call_target, Some(effect_kind))) =
+            classify_call_or_effect(lang, node, bytes)
         {
-            if !call_target.is_empty() {
+            let seed = format!("{}:{}:{}", effect_kind.as_str(), call_target, line);
+            effects.push(AstEffectFact {
+                kind: effect_kind,
+                line,
+                scope_id: current_scope,
+                evidence_seed: seed,
+            });
+        }
+        Ok::<(), ExtractError>(())
+    })?;
+
+    let file_input = lattice_core::FileInput {
+        rel_path,
+        content_hash: "",
+        bytes,
+    };
+    let parsed = match ast_lang {
+        Lang::Rust => lattice_extract::extractors::rust::RustExtractor.extract(&file_input),
+        Lang::Python => lattice_extract::extractors::python::PythonExtractor.extract(&file_input),
+        Lang::TypeScript => {
+            lattice_extract::extractors::js_ts::TypeScriptExtractor.extract(&file_input)
+        }
+        Lang::Tsx => lattice_extract::extractors::js_ts::TsxExtractor.extract(&file_input),
+        Lang::JavaScript => {
+            lattice_extract::extractors::js_ts::JavaScriptExtractor.extract(&file_input)
+        }
+        #[allow(unreachable_patterns)]
+        _ => return Err(ExtractError::UnsupportedKind("unsupported language")),
+    }
+    .map_err(|_| ExtractError::InputLimit)?;
+
+    let mut builder = Builder::new();
+    let mut id_map: BTreeMap<String, u32> = BTreeMap::new();
+    let mut node_by_line: BTreeMap<usize, u32> = BTreeMap::new();
+    id_map.insert(lattice_core::file_node_id(rel_path), 0);
+
+    let mut parent_by_target: BTreeMap<&str, &str> = BTreeMap::new();
+    for edge in &parsed.edges {
+        if edge.relation == lattice_core::EdgeKind::Contains {
+            parent_by_target.insert(edge.target.as_str(), edge.source.as_str());
+        }
+    }
+
+    for node in &parsed.nodes {
+        if node.kind == lattice_core::NodeKind::File {
+            continue;
+        }
+        let sym_kind = match node.kind {
+            lattice_core::NodeKind::Module => SymbolKind::Module,
+            lattice_core::NodeKind::Function | lattice_core::NodeKind::Method => {
+                SymbolKind::Function
+            }
+            lattice_core::NodeKind::Struct
+            | lattice_core::NodeKind::Enum
+            | lattice_core::NodeKind::Trait
+            | lattice_core::NodeKind::Class
+            | lattice_core::NodeKind::Interface => SymbolKind::TypeDef,
+            _ => SymbolKind::TypeDef,
+        };
+        let parent_u32 = parent_by_target
+            .get(node.id.as_str())
+            .and_then(|pid| id_map.get(*pid).copied())
+            .unwrap_or(0);
+        let graph_id = builder.append(
+            parent_u32,
+            Relation::Contains,
+            NodeKind::Symbol {
+                kind: sym_kind,
+                fingerprint: fp4(&node.label),
+            },
+            node.line,
+        )?;
+        id_map.insert(node.id.clone(), graph_id);
+        node_by_line.entry(node.line).or_insert(graph_id);
+    }
+
+    for pref in &parsed.pending_refs {
+        let parent_u32 = id_map.get(&pref.from_id).copied().unwrap_or(0);
+        match pref.relation {
+            lattice_core::EdgeKind::Imports => {
                 let _ = builder.append(
-                    parent_node_id,
+                    parent_u32,
+                    Relation::Imports,
+                    NodeKind::Symbol {
+                        kind: SymbolKind::Import,
+                        fingerprint: fp4(&pref.target_name),
+                    },
+                    pref.line,
+                )?;
+            }
+            lattice_core::EdgeKind::Calls => {
+                let _ = builder.append(
+                    parent_u32,
                     Relation::Calls,
                     NodeKind::Symbol {
                         kind: SymbolKind::CallSite,
-                        fingerprint: fp4(&call_target),
+                        fingerprint: fp4(&pref.target_name),
                     },
-                    line,
+                    pref.line,
                 )?;
-                symbols.push(AstSymbolFact {
-                    kind: SymbolKind::CallSite,
-                    name: call_target.clone(),
-                    line,
-                    parent_index: parent_sym_idx,
-                });
             }
-            if let Some(effect_kind) = maybe_effect {
-                let seed = format!("{}:{}:{}", effect_kind.as_str(), call_target, line);
-                let _ = builder.append(
-                    parent_node_id,
-                    Relation::HasEffect,
-                    NodeKind::Effect {
-                        kind: effect_kind,
-                        fingerprint: fp4(&seed),
-                    },
-                    line,
-                )?;
-                effects.push(AstEffectFact {
-                    kind: effect_kind,
-                    line,
-                    scope_id: parent_node_id,
-                    evidence_seed: seed,
-                });
-            }
-        }
-
-        if cursor.goto_first_child() {
-            depth += 1;
-            continue;
-        }
-        while !cursor.goto_next_sibling() {
-            if !cursor.goto_parent() {
-                let coverage = if has_syntax_errors {
-                    Coverage::SyntaxWithErrors
-                } else {
-                    Coverage::SyntacticAst
-                };
-                let extraction = builder.finish(coverage)?;
-                let flow_paths = compute_scope_flows(&extraction, &effects)?;
-                return Ok(AstAnalysis {
-                    extraction,
-                    symbols,
-                    effects,
-                    has_syntax_errors,
-                    flow_paths,
-                });
-            }
-            depth = depth.saturating_sub(1);
+            _ => {}
         }
     }
+
+    for eff in &effects {
+        let parent_u32 = scope_lines
+            .get(&eff.scope_id)
+            .and_then(|line| node_by_line.get(line).copied())
+            .unwrap_or(0);
+        let _ = builder.append(
+            parent_u32,
+            Relation::HasEffect,
+            NodeKind::Effect {
+                kind: eff.kind,
+                fingerprint: fp4(&eff.evidence_seed),
+            },
+            eff.line,
+        )?;
+    }
+
+    let coverage = if has_syntax_errors {
+        Coverage::SyntaxWithErrors
+    } else {
+        Coverage::SyntacticAst
+    };
+    let extraction = builder.finish(coverage)?;
+    let flow_paths = compute_scope_flows(next_scope_id, &effects)?;
+    Ok(AstAnalysis {
+        extraction,
+        effects,
+        has_syntax_errors,
+        flow_paths,
+    })
 }
 
 #[cfg(feature = "ast")]
 fn compute_scope_flows(
-    extraction: &Extraction,
+    next_scope_id: u32,
     effects: &[AstEffectFact],
 ) -> Result<Vec<(usize, EffectKind)>, ExtractError> {
     use crate::security::flow::{Coverage as FlowCoverage, FlowRelation, secret_to_network};
     if effects.is_empty() {
         return Ok(Vec::new());
     }
-    // Node IDs: 0..extraction.nodes.len() for scopes/nodes, plus synthetic IDs for effect instances.
-    let base = extraction.nodes.len() as u32;
+    let base = next_scope_id;
     let total = base as usize + effects.len();
     if total > MAX_NODES {
         return Err(ExtractError::InputLimit);
@@ -455,7 +539,7 @@ fn compute_scope_flows(
     let mut fg = Graph::new(0..total as u32)?;
     let mut sources = Vec::new();
     let mut sinks = Vec::new();
-    let mut sink_meta = std::collections::BTreeMap::new();
+    let mut sink_meta = BTreeMap::new();
 
     for (idx, eff) in effects.iter().enumerate() {
         let eff_id = base + idx as u32;
@@ -493,65 +577,39 @@ fn compute_scope_flows(
 }
 
 #[cfg(feature = "ast")]
-fn classify_symbol(lang: CodeLang, kind: &str) -> Option<(SymbolKind, Relation)> {
+fn is_scope_node(lang: CodeLang, kind: &str) -> bool {
     match lang {
-        CodeLang::Rust => match kind {
-            "mod_item" => Some((SymbolKind::Module, Relation::Contains)),
-            "function_item" => Some((SymbolKind::Function, Relation::Contains)),
-            "struct_item" | "enum_item" | "trait_item" | "type_item" => {
-                Some((SymbolKind::TypeDef, Relation::Contains))
-            }
-            "use_declaration" | "extern_crate_declaration" => {
-                Some((SymbolKind::Import, Relation::Imports))
-            }
-            _ => None,
-        },
-        CodeLang::Python => match kind {
-            "function_definition" => Some((SymbolKind::Function, Relation::Contains)),
-            "class_definition" => Some((SymbolKind::TypeDef, Relation::Contains)),
-            "import_statement" | "import_from_statement" => {
-                Some((SymbolKind::Import, Relation::Imports))
-            }
-            _ => None,
-        },
-        CodeLang::TypeScript => match kind {
-            "internal_module" | "module" => Some((SymbolKind::Module, Relation::Contains)),
-            "function_declaration" | "method_definition" => {
-                Some((SymbolKind::Function, Relation::Contains))
-            }
-            "class_declaration"
-            | "interface_declaration"
-            | "type_alias_declaration"
-            | "enum_declaration" => Some((SymbolKind::TypeDef, Relation::Contains)),
-            "import_statement" => Some((SymbolKind::Import, Relation::Imports)),
-            _ => None,
-        },
+        CodeLang::Rust => matches!(
+            kind,
+            "mod_item"
+                | "function_item"
+                | "struct_item"
+                | "enum_item"
+                | "trait_item"
+                | "type_item"
+                | "impl_item"
+        ),
+        CodeLang::Python => matches!(kind, "function_definition" | "class_definition"),
+        CodeLang::TypeScript => matches!(
+            kind,
+            "internal_module"
+                | "module"
+                | "function_declaration"
+                | "method_definition"
+                | "class_declaration"
+                | "interface_declaration"
+                | "type_alias_declaration"
+                | "enum_declaration"
+        ),
     }
 }
 
 #[cfg(feature = "ast")]
-fn node_text<'a>(node: tree_sitter::Node<'_>, bytes: &'a [u8]) -> &'a str {
+fn node_text<'a>(node: ast::tree_sitter::Node<'_>, bytes: &'a [u8]) -> &'a str {
     let range = node.byte_range();
     let end = range.end.min(bytes.len());
     let start = range.start.min(end);
     std::str::from_utf8(&bytes[start..end]).unwrap_or("")
-}
-
-#[cfg(feature = "ast")]
-fn extract_symbol_name(node: tree_sitter::Node<'_>, bytes: &[u8]) -> String {
-    if let Some(name_node) = node.child_by_field_name("name") {
-        let s = node_text(name_node, bytes).trim();
-        if !s.is_empty() {
-            return compact_ident(s);
-        }
-    }
-    if let Some(arg_node) = node.child_by_field_name("argument") {
-        let s = node_text(arg_node, bytes).trim();
-        if !s.is_empty() {
-            return compact_ident(s);
-        }
-    }
-    compact_ident(node_text(node, bytes))
 }
 
 #[cfg(feature = "ast")]
@@ -563,7 +621,7 @@ fn compact_ident(raw: &str) -> String {
 #[cfg(feature = "ast")]
 fn classify_call_or_effect(
     lang: CodeLang,
-    node: tree_sitter::Node<'_>,
+    node: ast::tree_sitter::Node<'_>,
     bytes: &[u8],
 ) -> Option<(String, Option<EffectKind>)> {
     let k = node.kind();

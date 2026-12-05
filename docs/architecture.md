@@ -12,7 +12,7 @@ The dependency-free core is the functional core. Registry construction validates
 
 ## Graph infrastructure
 
-See [graph architecture](graph-architecture.md). Use one dependency-free, bounded graph kernel across separate typed and trust-scoped projections. Catalog closure and direct links are implemented; workspace AST extraction and security flow extraction are planned. Graph edges are facts, never grants. Security analysis distinguishes call reachability from modeled data flow. Do not expose unrestricted graph traversal or index arbitrary files through MCP.
+See [graph architecture](graph-architecture.md) and [the Lattice convergence ADR](adr-lattice-convergence.md). AgentKit consumes the shared bounded `lattice-graph::kernel` (`Graph<K, R>`) and `lattice-extract` (`docs-md`, plus `ast-core`/`lang-rust`/`lang-python`/`lang-js-ts` under feature `ast`, with `corpus-git` and `plugin-subprocess` disabled) across separate typed and trust-scoped projections. Graph edges are facts, never grants. Security analysis distinguishes call reachability from modeled data flow. Do not expose unrestricted graph traversal or index arbitrary files through MCP.
 
 ## Context delivery
 
@@ -28,4 +28,4 @@ Static build features first; later independently versioned signed native package
 
 ## Verification and decisions outstanding
 
-Runtime remains two crates (`agentkit-core` with zero dependencies under `--no-default-features`, plus `agentkit` for CLI/MCP/I/O adapters). No external inference, database, embeddings, daemon or remote registry fetch exists. `rmcp 3.12.1` stdio handshake, `256 KiB` JSON-RPC frame limits, `search` UTF-8 byte budgets, local SHA-256 declarative package cellar (`AgentKit.toml` + `AgentKit.lock`), and pinned Tree-sitter Rust/Python/TypeScript extraction are compiled and verified locally. Cryptographic registry signatures, executable extension sandboxing (OS/WASM), public license selection, and token-aware budgets remain open for explicit maintainer review.
+Runtime remains two workspace crates (`agentkit-core` consuming pinned `lattice-core`, `lattice-graph`, and `lattice-extract` — zero Tree-sitter C grammars under `--no-default-features` and zero process-spawning Lattice modules in any profile — plus `agentkit` for CLI/MCP/I/O adapters). No external inference, database, embeddings, daemon or remote registry fetch exists. `rmcp 3.12.1` stdio handshake, `256 KiB` JSON-RPC frame limits, `search` UTF-8 byte budgets, local SHA-256 declarative package cellar (`AgentKit.toml` + `AgentKit.lock`), and Lattice-backed Tree-sitter Rust/Python/TypeScript extraction are compiled and verified locally. Cryptographic registry signatures, executable extension sandboxing (OS/WASM), public license selection, and token-aware budgets remain open for explicit maintainer review.
