@@ -40,116 +40,25 @@ jobs:
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/rebase') || contains(github.event.comment.body, '@mmg-bot rebase')))
     runs-on: ubuntu-latest
     steps:
-      - name: "Detect Configured Queue Credentials"
-        id: cred_check
-        env:
-          HAS_SYNC_APP_ID: ${{ secrets.MONOREPO_SYNC_APP_ID != '' }}
-          HAS_SYNC_APP_KEY: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY != '' }}
-        run: |
-          if [ "$HAS_SYNC_APP_ID" = "true" ] && [ "$HAS_SYNC_APP_KEY" = "true" ]; then
-            echo "use_app=true" >> "$GITHUB_OUTPUT"
-            echo "token_source=github-app" >> "$GITHUB_OUTPUT"
-          else
-            echo "use_app=false" >> "$GITHUB_OUTPUT"
-            echo "token_source=github-token" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: "Mint GitHub App Token"
-        id: app_token
-        if: steps.cred_check.outputs.use_app == 'true'
-        uses: actions/create-github-app-token@v2
+      - name: "Mint GitOps queue token"
+        id: creds
+        uses: Milestones-Media-Group-LLC/gitops/actions/mint-sync-token@4fa70f8c9a4931a492df4161d73b25026828a296 # integration
         with:
-          app-id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
-          private-key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }},monorepo
+          monorepo_sync_app_id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
+          monorepo_sync_app_private_key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
 
       - name: "Checkout repository with full history"
         uses: actions/checkout@v4
         with:
-          token: ${{ steps.app_token.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.creds.outputs.token }}
           fetch-depth: 0
           ref: ${{ (github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.head.ref || 'main' }}
 
-      - name: "Fetch shared merge_queue.js from monorepo"
-        env:
-          GH_TOKEN: ${{ steps.app_token.outputs.token || secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          gh api "repos/Milestones-Media-Group-LLC/monorepo/contents/.github/scripts/merge_queue.js?ref=integration"             -H "Accept: application/vnd.github.raw" > /tmp/mmg-merge-queue.js
-
       - name: "Run Merge Queue / Rebaser"
-        uses: actions/github-script@v7
-        env:
-          TOKEN_SOURCE: ${{ steps.cred_check.outputs.token_source }}
+        uses: Milestones-Media-Group-LLC/gitops/actions/merge-queue@4fa70f8c9a4931a492df4161d73b25026828a296 # integration
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const queue = require('/tmp/mmg-merge-queue.js');
-            const { execFileSync } = require('child_process');
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const tokenSource = process.env.TOKEN_SOURCE || 'github-token';
-            const pushArgs = ['push', '--force-with-lease'];
-
-            const runGit = (args) => {
-              core.info(`$ git ${args.join(' ')}`);
-              return execFileSync('git', args, { encoding: 'utf8' }).trim();
-            };
-
-            runGit(['config', 'user.name', 'github-actions[bot]']);
-            runGit(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
-            runGit(['fetch', 'origin', '--prune']);
-
-            if (context.eventName === 'issue_comment') {
-              const assoc = context.payload.comment?.author_association;
-              if (!['OWNER', 'MEMBER', 'COLLABORATOR'].includes(assoc)) {
-                core.warning(`Ignoring /rebase comment from non-collaborator (author_association=${assoc}).`);
-                return;
-              }
-              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: context.payload.issue.number });
-              await queue.rebaseSinglePR({ github, core, runGit, owner, repo, pr, tokenSource, isQueue: false, failOnConflict: true, replyIfUpToDate: true, pushArgs });
-              return;
-            }
-
-            if (context.eventName === 'pull_request' && context.payload.action === 'labeled') {
-              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: context.payload.pull_request.number });
-              await queue.rebaseSinglePR({ github, core, runGit, owner, repo, pr, tokenSource, isQueue: false, failOnConflict: false, replyIfUpToDate: false, pushArgs });
-              return;
-            }
-
-            const rawPrNumber = String(context.payload.inputs?.pr_number || '').trim();
-            if (context.eventName === 'workflow_dispatch' && rawPrNumber) {
-              const prNumber = Number(rawPrNumber);
-              if (!Number.isInteger(prNumber) || prNumber <= 0) {
-                core.setFailed(`Invalid pr_number input: '${rawPrNumber}'`);
-                return;
-              }
-              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
-              await queue.rebaseSinglePR({ github, core, runGit, owner, repo, pr, tokenSource, isQueue: false, failOnConflict: true, replyIfUpToDate: false, pushArgs });
-              return;
-            }
-
-            let failedRun = null;
-            if (context.eventName === 'check_suite' && context.payload.check_suite) {
-              const cs = context.payload.check_suite;
-              failedRun = {
-                headSha: cs.head_sha || null,
-                workflowName: cs.app?.name || 'CI Check Suite',
-                conclusion: String(cs.conclusion || 'failure').toUpperCase(),
-                htmlUrl: cs.url || null,
-              };
-            }
-
-            await queue.reconcileQueue({
-              github,
-              core,
-              runGit,
-              owner,
-              repo,
-              baseRef: 'main',
-              eventName: context.eventName === 'check_suite' ? 'workflow_run' : context.eventName,
-              failedRun,
-              tokenSource,
-              pushArgs,
-            });
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          base_branch: "main"
+          allowed_base_refs: "main"
+          token_source: ${{ steps.creds.outputs.token_source }}
