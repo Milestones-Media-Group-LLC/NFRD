@@ -1,0 +1,173 @@
+name: "Bump Lattice Dependency"
+
+on:
+  repository_dispatch:
+    types: [lattice-updated]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Target Lattice commit SHA (defaults to latest lattice/integration)"
+        required: false
+        default: ""
+
+concurrency:
+  group: bump-lattice
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+
+jobs:
+  bump-lattice:
+    name: "Update pinned Lattice rev and open PR"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: "Detect credentials"
+        id: creds
+        env:
+          HAS_READ_APP_ID: ${{ secrets.MMG_CI_READ_APP_ID != '' }}
+          HAS_READ_APP_KEY: ${{ secrets.MMG_CI_READ_APP_PRIVATE_KEY != '' }}
+          HAS_READ_PAT: ${{ secrets.LATTICE_READ_TOKEN != '' }}
+          HAS_SYNC_APP_ID: ${{ secrets.MONOREPO_SYNC_APP_ID != '' }}
+          HAS_SYNC_APP_KEY: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY != '' }}
+          HAS_SYNC_PAT: ${{ secrets.MONOREPO_SYNC_TOKEN != '' }}
+        run: |
+          if [ "$HAS_READ_APP_ID" = "true" ] && [ "$HAS_READ_APP_KEY" = "true" ]; then
+            echo "read_mode=app" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_READ_PAT" = "true" ]; then
+            echo "read_mode=pat" >> "$GITHUB_OUTPUT"
+          else
+            echo "read_mode=none" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "$HAS_SYNC_APP_ID" = "true" ] && [ "$HAS_SYNC_APP_KEY" = "true" ]; then
+            echo "write_mode=app" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_SYNC_PAT" = "true" ]; then
+            echo "write_mode=pat" >> "$GITHUB_OUTPUT"
+          else
+            echo "write_mode=default" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Mint read-only GitHub App token for Lattice"
+        id: read_app_token
+        if: steps.creds.outputs.read_mode == 'app'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.MMG_CI_READ_APP_ID }}
+          private-key: ${{ secrets.MMG_CI_READ_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: lattice
+          permission-contents: read
+
+      - name: "Mint PR GitHub App token for AgentKit"
+        id: write_app_token
+        if: steps.creds.outputs.write_mode == 'app'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
+          private-key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: AgentKit
+
+      - name: "Configure git read access to Lattice"
+        env:
+          READ_MODE: ${{ steps.creds.outputs.read_mode }}
+          READ_TOKEN: ${{ steps.creds.outputs.read_mode == 'app' && steps.read_app_token.outputs.token || secrets.LATTICE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ "$READ_MODE" == "none" || -z "${READ_TOKEN}" ]]; then
+            echo "::error::Missing Lattice read credentials (MMG_CI_READ_APP_ID/KEY or LATTICE_READ_TOKEN)." >&2
+            exit 1
+          fi
+          git config --global "url.https://x-access-token:${READ_TOKEN}@github.com/Milestones-Media-Group-LLC/lattice.git.insteadOf" "https://github.com/Milestones-Media-Group-LLC/lattice.git"
+
+      - name: "Resolve target Lattice SHA"
+        id: target
+        env:
+          PAYLOAD_SHA: ${{ github.event.client_payload.sha || '' }}
+          INPUT_SHA: ${{ inputs.sha || '' }}
+        run: |
+          set -euo pipefail
+          SHA="${INPUT_SHA:-$PAYLOAD_SHA}"
+          if [[ -z "$SHA" ]]; then
+            SHA=$(git ls-remote https://github.com/Milestones-Media-Group-LLC/lattice.git refs/heads/integration | awk '{print $1}')
+          fi
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid Lattice SHA: '$SHA'" >&2
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: "Update Cargo.toml and Cargo.lock"
+        env:
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -euo pipefail
+          python3 -c '
+          import pathlib, re, os
+          sha = os.environ["TARGET_SHA"]
+          p = pathlib.Path("Cargo.toml")
+          txt = p.read_text()
+          updated, n = re.subn(
+              r"(lattice-(?:core|extract|graph)\s*=\s*\{[^}]*rev\s*=\s*\")[0-9a-f]{40}(\")",
+              rf"\g<1>{sha}\g<2>",
+              txt,
+          )
+          if n != 3:
+              raise SystemExit(f"Expected 3 lattice rev replacements in Cargo.toml, got {n}")
+          p.write_text(updated)
+          '
+          cargo update -p lattice-core -p lattice-extract -p lattice-graph
+
+      - name: "Verify workspace builds and passes tests"
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace --all-features
+          cargo test --locked -p agentkit-core --no-default-features --features ast
+
+      - name: "Open or update bump PR"
+        env:
+          WRITE_MODE: ${{ steps.creds.outputs.write_mode }}
+          PR_TOKEN: ${{ steps.creds.outputs.write_mode == 'app' && steps.write_app_token.outputs.token || (steps.creds.outputs.write_mode == 'pat' && secrets.MONOREPO_SYNC_TOKEN || secrets.GITHUB_TOKEN) }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+          SHORT_SHA: ${{ steps.target.outputs.short_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet Cargo.toml Cargo.lock; then
+            echo "AgentKit is already pinned to ${TARGET_SHA}."
+            exit 0
+          fi
+
+          BRANCH="ci-bot/chore/bump-lattice-${SHORT_SHA}"
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git config --local "url.https://x-access-token:${PR_TOKEN}@github.com/${REPO}.git.insteadOf" "https://github.com/${REPO}.git"
+
+          git checkout -B "$BRANCH"
+          git add Cargo.toml Cargo.lock
+          git commit -m "chore(deps): bump lattice to ${SHORT_SHA}"
+          git push --force-with-lease -u origin "$BRANCH"
+
+          export GH_TOKEN="$PR_TOKEN"
+          existing=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create \
+              --repo "$REPO" \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(deps): bump lattice to ${SHORT_SHA}" \
+              --body "Automated Lattice dependency bump to \`${TARGET_SHA}\`."
+          else
+            echo "Updated existing PR #${existing}."
+          fi
