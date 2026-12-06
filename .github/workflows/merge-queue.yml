@@ -27,10 +27,10 @@ permissions:
   issues: write
   checks: read
   statuses: read
+  packages: read
 
 jobs:
   merge-queue:
-    name: "FIFO Auto-Merge Queue & Rebaser"
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
@@ -38,27 +38,9 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && (github.event.action == 'auto_merge_enabled' || github.event.action == 'auto_merge_disabled' || (github.event.action == 'closed' && github.event.pull_request.merged == false))) ||
       (github.event_name == 'check_suite' && (github.event.check_suite.conclusion == 'failure' || github.event.check_suite.conclusion == 'timed_out' || github.event.check_suite.conclusion == 'startup_failure')) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/rebase') || contains(github.event.comment.body, '@mmg-bot rebase')))
-    runs-on: ubuntu-latest
-    steps:
-      - name: "Mint GitOps queue token"
-        id: creds
-        uses: Milestones-Media-Group-LLC/gitops/actions/mint-sync-token@4fa70f8c9a4931a492df4161d73b25026828a296 # integration
-        with:
-          monorepo_sync_app_id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
-          monorepo_sync_app_private_key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
-          repositories: ${{ github.event.repository.name }}
-
-      - name: "Checkout repository with full history"
-        uses: actions/checkout@v4
-        with:
-          token: ${{ steps.creds.outputs.token }}
-          fetch-depth: 0
-          ref: ${{ (github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.head.ref || 'main' }}
-
-      - name: "Run Merge Queue / Rebaser"
-        uses: Milestones-Media-Group-LLC/gitops/actions/merge-queue@4fa70f8c9a4931a492df4161d73b25026828a296 # integration
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          base_branch: "main"
-          allowed_base_refs: "main"
-          token_source: ${{ steps.creds.outputs.token_source }}
+    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-merge-queue.yml@integration
+    with:
+      base_branch: "main"
+      allowed_base_refs: "main"
+      pr_number: ${{ inputs.pr_number || '' }}
+    secrets: inherit

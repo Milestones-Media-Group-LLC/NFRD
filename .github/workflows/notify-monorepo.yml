@@ -1,0 +1,19 @@
+name: "Notify Monorepo on Target Branch Push"
+
+on:
+  push:
+    branches: [main, integration]
+  workflow_dispatch:
+
+concurrency:
+  group: notify-monorepo-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  notify:
+    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-notify-monorepo.yml@integration
+    secrets: inherit
