@@ -17,6 +17,7 @@ jobs:
           persist-credentials: false
       - name: "Detect Lattice read credentials"
         id: lattice_creds
+        shell: bash
         env:
           HAS_APP_ID: ${{ secrets.MMG_CI_READ_APP_ID != '' }}
           HAS_APP_KEY: ${{ secrets.MMG_CI_READ_APP_PRIVATE_KEY != '' }}
