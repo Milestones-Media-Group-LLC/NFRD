@@ -1646,8 +1646,7 @@ mod tests {
 
     #[test]
     fn apply_resolution_plan_rejects_index_dependency_spoofing() {
-        let tmp =
-            std::env::temp_dir().join(format!("nfrd-store-dep-spoof-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("nfrd-store-dep-spoof-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         let dist = tmp.join("dist");
         let store_dir = tmp.join("store");

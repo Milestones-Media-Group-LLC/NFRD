@@ -1693,10 +1693,9 @@ mod f2_registry_ux_tests {
         fs::write(&hist_path, &orig_hist).unwrap();
 
         // Missing historical blob fails BOTH `doctor` and `rollback`:
-        let a_v2_sha =
-            nfrd_core::package::validate_package(&pkg_toml("pkg-a", "2.0.0", &[], &[]))
-                .unwrap()
-                .sha256;
+        let a_v2_sha = nfrd_core::package::validate_package(&pkg_toml("pkg-a", "2.0.0", &[], &[]))
+            .unwrap()
+            .sha256;
         let a_v2_blob = root.join(format!("store/history/blobs/{a_v2_sha}.toml"));
         let orig_blob = fs::read_to_string(&a_v2_blob).unwrap();
         fs::remove_file(&a_v2_blob).unwrap();
