@@ -439,6 +439,9 @@ pub fn verify_archive_stamp(
     stamp: &Stamp,
     trusted_key: Option<&str>,
 ) -> Result<VerifiedBundle, StampError> {
+    if stamp.stamp_version != STAMP_VERSION {
+        return Err(StampError::Malformed("unsupported stamp_version".into()));
+    }
     if archive_bytes.len() > MAX_ARCHIVE_BYTES {
         return Err(StampError::InputLimit);
     }

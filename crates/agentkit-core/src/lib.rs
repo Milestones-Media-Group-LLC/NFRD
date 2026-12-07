@@ -5,10 +5,18 @@ mod catalog;
 pub mod graph;
 pub mod hash;
 #[cfg(feature = "package")]
+pub mod history;
+#[cfg(feature = "package")]
+pub mod index;
+#[cfg(feature = "package")]
 pub mod package;
 mod registry;
 mod render;
+#[cfg(feature = "package")]
+pub mod schema;
 pub mod security;
+#[cfg(feature = "package")]
+pub mod semver;
 #[cfg(feature = "package")]
 pub mod stamp;
 
