@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: main
+          ref: integration
           persist-credentials: false
 
       - name: "Detect credentials"
@@ -164,7 +164,7 @@ jobs:
           if [[ -z "$existing" ]]; then
             gh pr create \
               --repo "$REPO" \
-              --base main \
+              --base integration \
               --head "$BRANCH" \
               --title "chore(deps): bump lattice to ${SHORT_SHA}" \
               --body "Automated Lattice dependency bump to \`${TARGET_SHA}\`."
