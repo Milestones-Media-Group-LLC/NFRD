@@ -55,20 +55,20 @@ jobs:
       - run: rustup update stable && rustup component add rustfmt clippy --toolchain stable
       - run: cargo +stable fmt --all -- --check
       - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - run: cargo +stable clippy --locked -p agentkit-core --all-targets --no-default-features -- -D warnings
-      - run: cargo +stable clippy --locked -p agentkit --all-targets --no-default-features -- -D warnings
+      - run: cargo +stable clippy --locked -p nfrd-core --all-targets --no-default-features -- -D warnings
+      - run: cargo +stable clippy --locked -p nfrd --all-targets --no-default-features -- -D warnings
       - run: cargo +stable test --locked --workspace --all-features
-      - run: cargo +stable test --locked -p agentkit-core --no-default-features
-      - run: cargo +stable test --locked -p agentkit --no-default-features
-      - run: cargo +stable test --locked -p agentkit-core --no-default-features --features ast
-      - run: cargo +stable build --locked --release -p agentkit
-      - run: cargo +stable run --locked -p agentkit -- audit
-      - run: cargo +stable run --locked -p agentkit -- doctor
-      - run: python tests/mcp_smoke.py target/release/agentkit${{ runner.os == 'Windows' && '.exe' || '' }}
+      - run: cargo +stable test --locked -p nfrd-core --no-default-features
+      - run: cargo +stable test --locked -p nfrd --no-default-features
+      - run: cargo +stable test --locked -p nfrd-core --no-default-features --features ast
+      - run: cargo +stable build --locked --release -p nfrd
+      - run: cargo +stable run --locked -p nfrd -- audit
+      - run: cargo +stable run --locked -p nfrd -- doctor
+      - run: python tests/mcp_smoke.py target/release/nfrd${{ runner.os == 'Windows' && '.exe' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: agentkit-${{ matrix.os }}
+          name: nfrd-${{ matrix.os }}
           path: |
-            target/release/agentkit
-            target/release/agentkit.exe
+            target/release/nfrd
+            target/release/nfrd.exe
             Cargo.lock

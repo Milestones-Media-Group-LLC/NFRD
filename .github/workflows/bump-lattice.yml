@@ -68,7 +68,7 @@ jobs:
           repositories: lattice
           permission-contents: read
 
-      - name: "Mint PR GitHub App token for AgentKit"
+      - name: "Mint PR GitHub App token for NFRD"
         id: write_app_token
         if: steps.creds.outputs.write_mode == 'app'
         uses: actions/create-github-app-token@v2
@@ -76,7 +76,7 @@ jobs:
           app-id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
           private-key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: AgentKit
+          repositories: ${{ github.event.repository.name }}
 
       - name: "Configure git read access to Lattice"
         env:
@@ -133,7 +133,7 @@ jobs:
         run: |
           cargo fmt --all -- --check
           cargo test --locked --workspace --all-features
-          cargo test --locked -p agentkit-core --no-default-features --features ast
+          cargo test --locked -p nfrd-core --no-default-features --features ast
 
       - name: "Open or update bump PR"
         env:
@@ -145,7 +145,7 @@ jobs:
         run: |
           set -euo pipefail
           if git diff --quiet Cargo.toml Cargo.lock; then
-            echo "AgentKit is already pinned to ${TARGET_SHA}."
+            echo "NFRD is already pinned to ${TARGET_SHA}."
             exit 0
           fi
 

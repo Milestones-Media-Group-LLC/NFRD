@@ -37,7 +37,7 @@
 ## F3-1 — First compiled agentic skills (implemented)
 - Pinned Lattice `LAT-010` (`5aa00f490cc86ad97e7746cc7d9e6de3560cadb9`) with `lang-html` and `lang-css` enabled under `ast` (keeping `corpus-git` and `plugin-subprocess` disabled).
 - Added opt-in **Humanizer** (`writing` feature: `writing.humanizer` editorial policy + `writing.humanizer.analyze` pure-Rust `HUM-001`..`HUM-016` prose slop & burstiness detector, zero input reflection).
-- Added opt-in **Barberism** (`barberism` feature, inspired by Ponytail: `barberism.policy`, `barberism.architect`, `barberism.audit` Lattice Tree-sitter AST `BRB-001`..`BRB-010` bloat auditor, `barberism.diff-audit` `BRD-001`..`BRD-006` diff scope auditor, plus CLI-only `workspace audit` & `workspace diff` backed by `lattice-graph` passes) and `agentkit run --stdin` bounded to 64 KiB, while keeping the exact 9-tool read-only MCP schema intact.
+- Added opt-in **Barberism** (`barberism` feature, inspired by Ponytail: `barberism.policy`, `barberism.architect`, `barberism.audit` Lattice Tree-sitter AST `BRB-001`..`BRB-010` bloat auditor, `barberism.diff-audit` `BRD-001`..`BRD-006` diff scope auditor, plus CLI-only `workspace audit` & `workspace diff` backed by `lattice-graph` passes) and `nfrd run --stdin` bounded to 64 KiB, while keeping the exact 9-tool read-only MCP schema intact.
 
 ## F3-2 — Next compiled UI/Design skills & F4 expansion
 - F3-2: UI UX Pro Max (backed by Lattice `Bm25Index<K>` + W3C DTCG/CSS tokens) and unified Impeccable / Hallmark / Diagram Design static HTML/CSS/SVG/OKLCH detectors.
