@@ -424,6 +424,12 @@ pub fn index_build(
         let stamp_raw = read_bounded_regular_file(stamp_path)?;
         let stamp =
             Stamp::parse(&stamp_raw).map_err(|e| format!("{}: {e}", stamp_path.display()))?;
+        let expected_stem = format!("{}-{}", stamp.id, stamp.version);
+        if stem != &expected_stem {
+            return Err(format!(
+                "bundle filename stem '{stem}' does not match stamp {expected_stem}"
+            ));
+        }
         bundles_owned.push((archive_bytes, stamp));
     }
 
@@ -504,6 +510,9 @@ pub fn index_verify(
     trusted_key: Option<&str>,
     min_seq: u64,
 ) -> Result<String, String> {
+    if min_seq == 0 {
+        return Err("--min-seq must be >= 1".into());
+    }
     let raw = read_bounded_utf8(index_path, MAX_INDEX_BYTES)?;
     let index = StaticIndex::parse(&raw).map_err(|e| e.to_string())?;
     let root = load_trust_root(trust_root, trusted_key)?;
@@ -519,17 +528,23 @@ pub fn index_verify(
 
 pub fn outdated(
     store_dir: &Path,
-    index_path: &Path,
+    index_path: Option<&Path>,
     trust_root: Option<&Path>,
     trusted_key: Option<&str>,
+    registry: Option<&str>,
     min_seq: u64,
     json: bool,
 ) -> Result<String, String> {
     let clean_store = clean_non_empty_path(store_dir)?;
-    let raw = read_bounded_utf8(index_path, MAX_INDEX_BYTES)?;
-    let index = StaticIndex::parse(&raw).map_err(|e| e.to_string())?;
-    let root = load_trust_root(trust_root, trusted_key)?;
-    let verified = verify_static_index(&index, &root, min_seq).map_err(|e| e.to_string())?;
+    let (verified, _dist, _reg_meta) = crate::store::load_verified_index_and_dist(
+        Some(&clean_store),
+        index_path,
+        None,
+        trust_root,
+        trusted_key,
+        registry,
+        min_seq,
+    )?;
 
     ensure_non_symlink_dir(&clean_store)?;
     let installed = match fs::symlink_metadata(&clean_store) {

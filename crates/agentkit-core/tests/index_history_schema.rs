@@ -10,12 +10,15 @@ use agentkit_core::index::{
     is_valid_key_id, render_outdated_json, render_outdated_tsv, verify_static_index,
 };
 use agentkit_core::package::{LockEntry, Lockfile, PackageManifest, validate_package};
+use agentkit_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use agentkit_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use agentkit_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use agentkit_core::stamp::{
     Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp,
 };
+use agentkit_core::workspace_config::{WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 const SEED_A: [u8; 32] = [11; 32];
 const SEED_B: [u8; 32] = [22; 32];
@@ -736,7 +739,7 @@ fn assert_all_objects_closed(schema: &Value, path: &str) {
     let Some(obj) = schema.as_object() else {
         return;
     };
-    let is_dep_map = path.ends_with(".dependencies");
+    let is_dep_map = path.ends_with(".dependencies") || path == "workspace-config.packages";
     if obj.get("type").and_then(Value::as_str) == Some("object") && !is_dep_map {
         assert_eq!(
             obj.get("additionalProperties"),
@@ -880,6 +883,15 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
             {
                 return Err(format!("{path}: len {} > maxItems {max_items}", arr.len()));
             }
+            if s.get("uniqueItems") == Some(&Value::Bool(true)) {
+                for i in 0..arr.len() {
+                    for j in (i + 1)..arr.len() {
+                        if arr[i] == arr[j] {
+                            return Err(format!("{path}: duplicate array item at index {j}"));
+                        }
+                    }
+                }
+            }
             if let Some(item_schema) = s.get("items") {
                 for (i, item) in arr.iter().enumerate() {
                     validate_against_schema(item_schema, item, &format!("{path}[{i}]"))?;
@@ -934,6 +946,7 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
 fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     let all: Value = serde_json::from_str(&all_schemas_json().unwrap()).unwrap();
     let all_obj = all.as_object().unwrap();
+    assert_eq!(SchemaKind::all().len(), 8);
     assert_eq!(all_obj.len(), SchemaKind::all().len());
 
     for &kind in SchemaKind::all() {
@@ -1066,6 +1079,51 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     )
     .unwrap();
 
+    // 7. Registries:
+    let reg_state = RegistryState {
+        registries_version: REGISTRIES_VERSION,
+        registries: vec![RegistryRecord {
+            name: "main-reg".into(),
+            index_path: "/var/lib/agentkit/index.toml".into(),
+            dist_dir: "C:\\agentkit\\dist".into(),
+            trust_root_path: ".agentkit/trust-root.toml".into(),
+            trust_root_sha256: sha256_hex(b"trust-root"),
+            last_verified_seq: 3,
+        }],
+    };
+    let registries_schema = schema_value(SchemaKind::Registries);
+    validate_against_schema(
+        &registries_schema,
+        &serde_json::to_value(&reg_state).unwrap(),
+        "registries",
+    )
+    .unwrap();
+
+    // 8. WorkspaceConfig (with and without optional fields):
+    let ws_min = WorkspaceConfig::default();
+    let ws_schema = schema_value(SchemaKind::WorkspaceConfig);
+    validate_against_schema(
+        &ws_schema,
+        &serde_json::to_value(&ws_min).unwrap(),
+        "workspace_config_min",
+    )
+    .unwrap();
+    let mut ws_pkgs = BTreeMap::new();
+    ws_pkgs.insert("pkg-one".into(), "^1.0.0".into());
+    let ws_full = WorkspaceConfig {
+        config_version: WORKSPACE_CONFIG_VERSION,
+        store: Some(".agentkit/store".into()),
+        enable: vec!["core".into(), "engineering".into(), "pkg-one".into()],
+        packages: ws_pkgs,
+        default_registry: Some("main-reg".into()),
+    };
+    validate_against_schema(
+        &ws_schema,
+        &serde_json::to_value(&ws_full).unwrap(),
+        "workspace_config_full",
+    )
+    .unwrap();
+
     // Reserved package IDs `core` and `engineering` are excluded on all package ID schemas:
     let expected_not = serde_json::json!({ "enum": ["core", "engineering"] });
     let manifest_schema = schema_value(SchemaKind::Manifest);
@@ -1094,6 +1152,10 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
             ["not"],
         expected_not
     );
+    assert_eq!(
+        ws_schema["properties"]["packages"]["propertyNames"]["not"],
+        expected_not
+    );
 
     // Adversarial check: reserved ID `"core"` rejected by schema:
     let mut reserved_lock = lock.clone();
@@ -1114,4 +1176,51 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         .unwrap()
         .insert("unexpected".into(), Value::Bool(true));
     assert!(validate_against_schema(&lockfile_schema, &bad_lock, "bad_lock").is_err());
+
+    // Adversarial checks on Registries and WorkspaceConfig schemas:
+    let mut bad_reg = reg_state.clone();
+    bad_reg.registries[0].last_verified_seq = 0;
+    assert!(
+        validate_against_schema(
+            &registries_schema,
+            &serde_json::to_value(&bad_reg).unwrap(),
+            "bad_reg_seq_zero"
+        )
+        .is_err()
+    );
+    let mut extra_reg = serde_json::to_value(&reg_state).unwrap();
+    extra_reg
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&registries_schema, &extra_reg, "extra_reg").is_err());
+
+    let mut dup_enable_ws = ws_full.clone();
+    dup_enable_ws.enable.push("core".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&dup_enable_ws).unwrap(),
+            "dup_enable_ws"
+        )
+        .is_err()
+    );
+    let mut reserved_pkg_ws = ws_full;
+    reserved_pkg_ws
+        .packages
+        .insert("engineering".into(), "^1.0.0".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&reserved_pkg_ws).unwrap(),
+            "reserved_pkg_ws"
+        )
+        .is_err()
+    );
+    let mut extra_ws = serde_json::to_value(&ws_min).unwrap();
+    extra_ws
+        .as_object_mut()
+        .unwrap()
+        .insert("unexpected".into(), Value::Bool(true));
+    assert!(validate_against_schema(&ws_schema, &extra_ws, "extra_ws").is_err());
 }

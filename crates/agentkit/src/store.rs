@@ -1,12 +1,23 @@
 //! User-controlled CLI local package cellar, history, rollback, and lockfile adapter (`F2`).
 //! Never exposed as MCP tools. Rejects symlinks, verifies SHA-256 against
 //! `AgentKit.lock` and `history.toml`, and re-runs security + dependency admission at load time.
+use agentkit_core::hash::sha256_hex;
 use agentkit_core::history::{CellarHistory, HistoryAction, MAX_HISTORY_BYTES};
+use agentkit_core::index::{
+    MAX_INDEX_BYTES, StaticIndex, TrustRoot, VerifiedIndex, is_valid_key_id, verify_static_index,
+};
 use agentkit_core::package::{
     Lockfile, PackageError, VerifiedPackage, is_valid_package_id, validate_package,
     validate_package_set,
 };
+use agentkit_core::registries::{
+    MAX_REGISTRIES_BYTES, RegistryRecord, RegistryState, is_valid_local_path_str,
+};
 use agentkit_core::security::{MAX_SCAN_BYTES, RULESET_VERSION, audit_catalog};
+use agentkit_core::semver::Version;
+use agentkit_core::solver::{PlanAction, ResolutionPlan};
+use agentkit_core::stamp::{MAX_ARCHIVE_BYTES, Stamp, extract_archive, verify_archive_stamp};
+use agentkit_core::workspace_config::WorkspaceConfig;
 use agentkit_core::{Capability, Registry, builtin};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -20,6 +31,7 @@ const MANIFEST_FILENAME: &str = "AgentKit.toml";
 const HISTORY_DIRNAME: &str = "history";
 const HISTORY_FILENAME: &str = "history.toml";
 const BLOBS_DIRNAME: &str = "blobs";
+pub(crate) const REGISTRIES_FILENAME: &str = "registries.toml";
 const MAX_TEMP_RETRIES: usize = 16;
 
 static WRITE_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -50,6 +62,62 @@ pub(crate) fn ensure_non_symlink_dir(path: &Path) -> Result<(), String> {
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
         Err(e) => Err(format!("{}: {e}", clean.display())),
     }
+}
+
+pub(crate) fn ensure_existing_non_symlink_dir(path: &Path) -> Result<(), String> {
+    let clean = clean_non_empty_path(path)?;
+    let meta = fs::symlink_metadata(&clean).map_err(|e| format!("{}: {e}", clean.display()))?;
+    if meta.file_type().is_symlink() {
+        return Err(format!("symlink directory rejected: {}", clean.display()));
+    }
+    if !meta.is_dir() {
+        return Err(format!("expected directory: {}", clean.display()));
+    }
+    Ok(())
+}
+
+pub(crate) fn ensure_relative_components_no_symlink(
+    base: &Path,
+    rel: &Path,
+    leaf_is_dir: bool,
+) -> Result<(), String> {
+    use std::path::Component;
+
+    if base != Path::new(".") {
+        ensure_non_symlink_dir(base)?;
+    }
+
+    let mut normals = Vec::new();
+    for comp in rel.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::Normal(seg) => normals.push(seg),
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => {
+                return Err(format!(
+                    "non-relative or traversal path rejected: {}",
+                    rel.display()
+                ));
+            }
+        }
+    }
+
+    let mut cur = if base == Path::new(".") {
+        PathBuf::new()
+    } else {
+        base.to_path_buf()
+    };
+
+    let last_idx = normals.len().saturating_sub(1);
+    for (idx, seg) in normals.iter().enumerate() {
+        cur.push(seg);
+        let is_last = idx == last_idx;
+        if !is_last || leaf_is_dir {
+            ensure_non_symlink_dir(&cur)?;
+        } else {
+            let _ = path_exists_no_symlink(&cur)?;
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn ensure_non_symlink_dir_creating(dir: &Path) -> Result<(), String> {
@@ -285,7 +353,7 @@ fn ensure_store_dirs(store_dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn path_exists_no_symlink(path: &Path) -> Result<bool, String> {
+pub(crate) fn path_exists_no_symlink(path: &Path) -> Result<bool, String> {
     let clean = clean_non_empty_path(path)?;
     match fs::symlink_metadata(&clean) {
         Ok(meta) => {
@@ -936,15 +1004,27 @@ pub fn list(store_dir: Option<&Path>) -> Result<String, String> {
 }
 
 pub fn doctor(store_dir: Option<&Path>) -> Result<String, String> {
+    doctor_with_config(store_dir, None)
+}
+
+pub(crate) fn doctor_with_config(
+    store_dir: Option<&Path>,
+    config: Option<(&WorkspaceConfig, &[String])>,
+) -> Result<String, String> {
     let builtins = builtin();
     audit_catalog(&builtins)?;
     let mut pkg_count = 0usize;
     let mut history_revisions = 0usize;
+    let mut registries_verified = 0usize;
+    let mut installed_pkgs = Vec::new();
+    let mut reg_state = RegistryState::default();
+
     let nodes = if let Some(dir) = store_dir {
         let dir = clean_non_empty_path(dir)?;
         ensure_store_dirs(&dir)?;
         let pkgs = load_verified_packages(&dir)?;
         pkg_count = pkgs.len();
+        installed_pkgs = pkgs.clone();
         let lock = if path_exists_no_symlink(&dir)? {
             load_lockfile(&dir)?
         } else {
@@ -970,6 +1050,31 @@ pub fn doctor(store_dir: Option<&Path>) -> Result<String, String> {
                 }
             }
         }
+        let reg_path = dir.join(REGISTRIES_FILENAME);
+        if path_exists_no_symlink(&reg_path)? {
+            reg_state = load_registry_state(&dir)?;
+            for rec in &reg_state.registries {
+                let tr_path = clean_non_empty_path(Path::new(&rec.trust_root_path))?;
+                let tr_bytes = read_bounded_bytes(&tr_path, MAX_SCAN_BYTES)?;
+                rec.verify_trust_root_bytes(&tr_bytes)
+                    .map_err(|e| e.to_string())?;
+                let tr_str = std::str::from_utf8(&tr_bytes)
+                    .map_err(|e| format!("{}: invalid utf-8: {e}", tr_path.display()))?;
+                let trust_root =
+                    TrustRoot::parse(tr_str).map_err(|e| format!("{}: {e}", tr_path.display()))?;
+
+                let dist_path = clean_non_empty_path(Path::new(&rec.dist_dir))?;
+                ensure_existing_non_symlink_dir(&dist_path)?;
+
+                let idx_path = clean_non_empty_path(Path::new(&rec.index_path))?;
+                let idx_raw = read_bounded_utf8(&idx_path, MAX_INDEX_BYTES)?;
+                let idx = StaticIndex::parse(&idx_raw)
+                    .map_err(|e| format!("{}: {e}", idx_path.display()))?;
+                verify_static_index(&idx, &trust_root, rec.last_verified_seq)
+                    .map_err(|e| e.to_string())?;
+            }
+            registries_verified = reg_state.registries.len();
+        }
         let mut all = builtins;
         for p in pkgs {
             all.extend(p.capabilities);
@@ -978,13 +1083,629 @@ pub fn doctor(store_dir: Option<&Path>) -> Result<String, String> {
     } else {
         builtins
     };
-    let registry = Registry::new(nodes, &[]).map_err(|e| e.to_string())?;
-    Ok(format!(
-        "status: healthy\nruleset: {RULESET_VERSION}\nfeatures_available: {}\ncellar_packages_verified: {pkg_count}\nhistory_revisions: {history_revisions}\n",
+
+    let registry = if let Some((cfg, effective_enable)) = config {
+        cfg.verify_installed_packages(&installed_pkgs)
+            .map_err(|e| e.to_string())?;
+        if let Some(default_reg) = &cfg.default_registry
+            && reg_state.get(default_reg).is_none()
+        {
+            return Err(format!(
+                "workspace default_registry not configured in store: {default_reg}"
+            ));
+        }
+        Registry::new(nodes, effective_enable).map_err(|e| e.to_string())?
+    } else {
+        Registry::new(nodes, &[]).map_err(|e| e.to_string())?
+    };
+
+    let mut out = format!(
+        "status: healthy\nruleset: {RULESET_VERSION}\nfeatures_available: {}\ncellar_packages_verified: {pkg_count}\nhistory_revisions: {history_revisions}\nregistries_verified: {registries_verified}\n",
         registry
             .available_features()
             .into_iter()
             .collect::<Vec<_>>()
             .join(", ")
+    );
+    if config.is_some() {
+        out.push_str("workspace_config: verified\n");
+    }
+    Ok(out)
+}
+
+fn to_clean_local_path_str(path: &Path) -> Result<String, String> {
+    let clean = clean_non_empty_path(path)?;
+    let joined = if clean.is_absolute() {
+        clean
+    } else {
+        std::env::current_dir()
+            .map_err(|e| format!("current directory unavailable: {e}"))?
+            .join(clean)
+    };
+    let normalized: PathBuf = joined.components().collect();
+    let s = normalized
+        .to_str()
+        .ok_or_else(|| format!("non-UTF-8 path rejected: {}", normalized.display()))?
+        .to_string();
+    if !is_valid_local_path_str(&s) {
+        return Err(format!("invalid local path: {s}"));
+    }
+    Ok(s)
+}
+
+pub(crate) fn load_registry_state(store_dir: &Path) -> Result<RegistryState, String> {
+    let clean_store = clean_non_empty_path(store_dir)?;
+    ensure_non_symlink_dir(&clean_store)?;
+    let reg_path = clean_store.join(REGISTRIES_FILENAME);
+    if !path_exists_no_symlink(&reg_path)? {
+        return Ok(RegistryState::default());
+    }
+    let raw = read_bounded_utf8(&reg_path, MAX_REGISTRIES_BYTES)?;
+    RegistryState::parse(&raw).map_err(|e| format!("{}: {e}", reg_path.display()))
+}
+
+pub fn registry_add(
+    store_dir: &Path,
+    name: &str,
+    index_path: &Path,
+    dist_dir: &Path,
+    trust_root_path: &Path,
+) -> Result<String, String> {
+    if !is_valid_key_id(name) {
+        return Err(format!("invalid registry name: {name}"));
+    }
+    let clean_store = clean_non_empty_path(store_dir)?;
+    ensure_non_symlink_dir(&clean_store)?;
+    let clean_index = clean_non_empty_path(index_path)?;
+    let clean_dist = clean_non_empty_path(dist_dir)?;
+    let clean_trust = clean_non_empty_path(trust_root_path)?;
+
+    if clean_index.is_relative() {
+        ensure_relative_components_no_symlink(Path::new("."), &clean_index, false)?;
+    }
+    if clean_dist.is_relative() {
+        ensure_relative_components_no_symlink(Path::new("."), &clean_dist, true)?;
+    }
+    if clean_trust.is_relative() {
+        ensure_relative_components_no_symlink(Path::new("."), &clean_trust, false)?;
+    }
+
+    ensure_existing_non_symlink_dir(&clean_dist)?;
+
+    let trust_bytes = read_bounded_bytes(&clean_trust, MAX_SCAN_BYTES)?;
+    let trust_root_sha256 = sha256_hex(&trust_bytes);
+    let trust_str = std::str::from_utf8(&trust_bytes)
+        .map_err(|e| format!("{}: invalid utf-8: {e}", clean_trust.display()))?;
+    let trust_root =
+        TrustRoot::parse(trust_str).map_err(|e| format!("{}: {e}", clean_trust.display()))?;
+
+    let index_raw = read_bounded_utf8(&clean_index, MAX_INDEX_BYTES)?;
+    let index =
+        StaticIndex::parse(&index_raw).map_err(|e| format!("{}: {e}", clean_index.display()))?;
+
+    let mut state = load_registry_state(&clean_store)?;
+    let min_seq = state
+        .get(name)
+        .map(|r| r.last_verified_seq)
+        .unwrap_or(1)
+        .max(1);
+    let verified = verify_static_index(&index, &trust_root, min_seq).map_err(|e| e.to_string())?;
+
+    let index_str = to_clean_local_path_str(&clean_index)?;
+    let dist_str = to_clean_local_path_str(&clean_dist)?;
+    let trust_str_path = to_clean_local_path_str(&clean_trust)?;
+
+    state
+        .upsert(RegistryRecord {
+            name: name.to_string(),
+            index_path: index_str,
+            dist_dir: dist_str,
+            trust_root_path: trust_str_path,
+            trust_root_sha256: trust_root_sha256.clone(),
+            last_verified_seq: verified.index_seq(),
+        })
+        .map_err(|e| e.to_string())?;
+    let rendered = state.to_toml().map_err(|e| e.to_string())?;
+    atomic_write(&clean_store.join(REGISTRIES_FILENAME), &rendered)?;
+
+    Ok(format!(
+        "registered: {name}\nseq: {}\ntrust_root_sha256: {trust_root_sha256}\npackages: {}\n",
+        verified.index_seq(),
+        verified.packages().len()
     ))
+}
+
+pub fn registry_list(store_dir: Option<&Path>) -> Result<String, String> {
+    let Some(dir) = store_dir else {
+        return Ok(RegistryState::default().render_tsv());
+    };
+    let state = load_registry_state(dir)?;
+    Ok(state.render_tsv())
+}
+
+pub fn registry_remove(store_dir: &Path, name: &str) -> Result<String, String> {
+    if !is_valid_key_id(name) {
+        return Err(format!("invalid registry name: {name}"));
+    }
+    let clean_store = clean_non_empty_path(store_dir)?;
+    let mut state = load_registry_state(&clean_store)?;
+    if !state.remove(name) {
+        return Err(format!("registry not found: {name}"));
+    }
+    let rendered = state.to_toml().map_err(|e| e.to_string())?;
+    atomic_write(&clean_store.join(REGISTRIES_FILENAME), &rendered)?;
+    Ok(format!("removed: {name}\n"))
+}
+
+pub(crate) type LoadedIndexDist = (VerifiedIndex, PathBuf, Option<(RegistryState, String)>);
+
+pub(crate) fn load_verified_index_and_dist(
+    store_dir: Option<&Path>,
+    from_index: Option<&Path>,
+    dist: Option<&Path>,
+    trust_root: Option<&Path>,
+    trusted_key: Option<&str>,
+    registry: Option<&str>,
+    min_seq: u64,
+) -> Result<LoadedIndexDist, String> {
+    if min_seq == 0 {
+        return Err("--min-seq must be >= 1".into());
+    }
+    match (from_index, registry) {
+        (None, Some(reg_name)) => {
+            if dist.is_some() || trust_root.is_some() || trusted_key.is_some() {
+                return Err(
+                    "--dist, --trust-root, and --trusted-key cannot be combined with --registry"
+                        .into(),
+                );
+            }
+            if !is_valid_key_id(reg_name) {
+                return Err(format!("invalid registry name: {reg_name}"));
+            }
+            let store = store_dir
+                .ok_or_else(|| "store directory is required for --registry".to_string())?;
+            let state = load_registry_state(store)?;
+            let rec = state
+                .get(reg_name)
+                .ok_or_else(|| format!("registry not found: {reg_name}"))?
+                .clone();
+
+            let trust_path = clean_non_empty_path(Path::new(&rec.trust_root_path))?;
+            let trust_bytes = read_bounded_bytes(&trust_path, MAX_SCAN_BYTES)?;
+            rec.verify_trust_root_bytes(&trust_bytes)
+                .map_err(|e| e.to_string())?;
+            let trust_str = std::str::from_utf8(&trust_bytes)
+                .map_err(|e| format!("{}: invalid utf-8: {e}", trust_path.display()))?;
+            let root = TrustRoot::parse(trust_str)
+                .map_err(|e| format!("{}: {e}", trust_path.display()))?;
+
+            let clean_dist = clean_non_empty_path(Path::new(&rec.dist_dir))?;
+            ensure_existing_non_symlink_dir(&clean_dist)?;
+
+            let idx_path = clean_non_empty_path(Path::new(&rec.index_path))?;
+            let idx_raw = read_bounded_utf8(&idx_path, MAX_INDEX_BYTES)?;
+            let idx =
+                StaticIndex::parse(&idx_raw).map_err(|e| format!("{}: {e}", idx_path.display()))?;
+            let effective_min_seq = rec.last_verified_seq.max(min_seq);
+            let verified =
+                verify_static_index(&idx, &root, effective_min_seq).map_err(|e| e.to_string())?;
+            Ok((verified, clean_dist, Some((state, rec.name))))
+        }
+        (Some(index_path), None) => {
+            let root = match (trust_root, trusted_key) {
+                (Some(path), None) => {
+                    let raw = read_bounded_regular_file(path)?;
+                    TrustRoot::parse(&raw).map_err(|e| format!("{}: {e}", path.display()))?
+                }
+                (None, Some(key)) => TrustRoot::from_single_key(key).map_err(|e| e.to_string())?,
+                _ => return Err("provide exactly one of --trust-root or --trusted-key".into()),
+            };
+            let clean_idx = clean_non_empty_path(index_path)?;
+            let resolved_dist = match dist {
+                Some(d) => clean_non_empty_path(d)?,
+                None => {
+                    let parent = clean_idx.parent().unwrap_or_else(|| Path::new(""));
+                    if parent.as_os_str().is_empty() {
+                        PathBuf::from(".")
+                    } else {
+                        clean_non_empty_path(parent)?
+                    }
+                }
+            };
+            ensure_existing_non_symlink_dir(&resolved_dist)?;
+
+            let idx_raw = read_bounded_utf8(&clean_idx, MAX_INDEX_BYTES)?;
+            let idx = StaticIndex::parse(&idx_raw)
+                .map_err(|e| format!("{}: {e}", clean_idx.display()))?;
+            let verified = verify_static_index(&idx, &root, min_seq).map_err(|e| e.to_string())?;
+            Ok((verified, resolved_dist, None))
+        }
+        (Some(_), Some(_)) => Err("cannot combine --from-index/--index with --registry".into()),
+        (None, None) => Err("provide either --from-index or --registry".into()),
+    }
+}
+
+pub fn apply_resolution_plan(
+    store_dir: &Path,
+    plan: &ResolutionPlan,
+    dist_dir: &Path,
+    package_trust_root: Option<&Path>,
+    registry_update: Option<(RegistryState, String, u64)>,
+    dry_run: bool,
+) -> Result<String, String> {
+    let store_dir = clean_non_empty_path(store_dir)?;
+    let dist_dir = clean_non_empty_path(dist_dir)?;
+    ensure_existing_non_symlink_dir(&dist_dir)?;
+
+    let pkg_trust = match package_trust_root {
+        Some(p) => {
+            let raw = read_bounded_regular_file(p)?;
+            Some(TrustRoot::parse(&raw).map_err(|e| format!("{}: {e}", p.display()))?)
+        }
+        None => None,
+    };
+
+    ensure_non_symlink_dir(&store_dir)?;
+    let store_exists = path_exists_no_symlink(&store_dir)?;
+    let existing_pairs = if store_exists {
+        ensure_store_dirs(&store_dir)?;
+        load_verified_packages_with_raw(&store_dir)?
+    } else {
+        Vec::new()
+    };
+    let current_lock = if store_exists {
+        load_lockfile(&store_dir)?
+    } else {
+        Lockfile::default()
+    };
+    let existing_history = if store_exists {
+        load_verified_history_if_present(&store_dir, &current_lock)?
+    } else {
+        None
+    };
+
+    let existing_by_id: BTreeMap<String, (VerifiedPackage, String)> = existing_pairs
+        .iter()
+        .map(|(p, raw)| (p.id.clone(), (p.clone(), raw.clone())))
+        .collect();
+
+    let mut resulting: Vec<(VerifiedPackage, String, PlanAction)> =
+        Vec::with_capacity(plan.packages.len());
+    for planned in &plan.packages {
+        match planned.action {
+            PlanAction::Keep => {
+                let (pkg, raw) = existing_by_id
+                    .get(&planned.id)
+                    .ok_or_else(|| {
+                        format!(
+                            "resolution plan expected installed package {}@{} in cellar",
+                            planned.id, planned.version
+                        )
+                    })?
+                    .clone();
+                if pkg.version != planned.version {
+                    return Err(format!(
+                        "cellar version mismatch for {}: expected {}, found {}",
+                        planned.id, planned.version, pkg.version
+                    ));
+                }
+                resulting.push((pkg, raw, PlanAction::Keep));
+            }
+            PlanAction::Install | PlanAction::Upgrade | PlanAction::Downgrade => {
+                let entry = planned.index_entry.as_ref().ok_or_else(|| {
+                    format!(
+                        "missing index entry for planned package {}@{}",
+                        planned.id, planned.version
+                    )
+                })?;
+                if entry.id != planned.id || entry.version != planned.version {
+                    return Err(format!(
+                        "index entry mismatch: plan has {}@{}, entry has {}@{}",
+                        planned.id, planned.version, entry.id, entry.version
+                    ));
+                }
+                if !is_valid_package_id(&entry.id) {
+                    return Err(format!("invalid package id: {}", entry.id));
+                }
+                Version::parse(&entry.version)
+                    .map_err(|e| format!("invalid package version {}: {e}", entry.version))?;
+
+                let archive_path =
+                    dist_dir.join(format!("{}-{}.agentkit.tar", entry.id, entry.version));
+                let stamp_path =
+                    dist_dir.join(format!("{}-{}.stamp.toml", entry.id, entry.version));
+                let archive_bytes = read_bounded_bytes(&archive_path, MAX_ARCHIVE_BYTES)?;
+                let stamp_raw = read_bounded_regular_file(&stamp_path)?;
+                let stamp = Stamp::parse(&stamp_raw)
+                    .map_err(|e| format!("{}: {e}", stamp_path.display()))?;
+                let verified =
+                    verify_archive_stamp(&archive_bytes, &stamp, Some(&entry.signer_public_key))
+                        .map_err(|e| {
+                            format!(
+                                "bundle {}@{} verification failed: {e}",
+                                entry.id, entry.version
+                            )
+                        })?;
+
+                if verified.package.id != entry.id
+                    || verified.package.version != entry.version
+                    || verified.package.license != entry.license
+                {
+                    return Err(format!(
+                        "bundle metadata mismatch against index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if stamp.manifest_sha256 != entry.manifest_sha256
+                    || verified.package.sha256 != entry.manifest_sha256
+                {
+                    return Err(format!(
+                        "manifest_sha256 mismatch against index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if verified.archive_sha256 != entry.archive_sha256 {
+                    return Err(format!(
+                        "archive_sha256 mismatch against index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if stamp.scan_report_sha256 != entry.scan_report_sha256 {
+                    return Err(format!(
+                        "scan_report_sha256 mismatch against index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if stamp.ruleset_version != RULESET_VERSION
+                    || entry.ruleset_version != RULESET_VERSION
+                {
+                    return Err(format!(
+                        "ruleset_version mismatch against {RULESET_VERSION} for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if verified.package.capabilities.len() != entry.capability_count {
+                    return Err(format!(
+                        "capability_count mismatch against index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+                if verified.package.dependencies != entry.dependencies {
+                    return Err(format!(
+                        "dependency mismatch between archive and index for {}@{}",
+                        entry.id, entry.version
+                    ));
+                }
+
+                if let Some(tr) = &pkg_trust {
+                    match tr
+                        .keys
+                        .iter()
+                        .find(|k| k.public_key == entry.signer_public_key)
+                    {
+                        Some(k) if !k.revoked => {}
+                        Some(k) => {
+                            return Err(format!(
+                                "package {}@{} signer {} ({}) is revoked in package trust root",
+                                entry.id, entry.version, k.id, k.public_key
+                            ));
+                        }
+                        None => {
+                            return Err(format!(
+                                "package {}@{} signer {} is not trusted by package trust root",
+                                entry.id, entry.version, entry.signer_public_key
+                            ));
+                        }
+                    }
+                }
+
+                let extracted = extract_archive(&archive_bytes).map_err(|e| {
+                    format!("archive error for {}@{}: {e}", entry.id, entry.version)
+                })?;
+                resulting.push((verified.package, extracted.manifest_toml, planned.action));
+            }
+        }
+    }
+
+    for id in existing_by_id.keys() {
+        if !resulting.iter().any(|(p, _, _)| &p.id == id) {
+            return Err(format!(
+                "resolution plan omitted installed package {id}; aborting"
+            ));
+        }
+    }
+
+    let resulting_pkgs: Vec<VerifiedPackage> =
+        resulting.iter().map(|(p, _, _)| p.clone()).collect();
+    validate_package_set(&resulting_pkgs)
+        .map_err(|e| format!("package dependency validation failed: {e}"))?;
+    let mut candidate_nodes = builtin();
+    for p in &resulting_pkgs {
+        candidate_nodes.extend(p.capabilities.clone());
+    }
+    Registry::new(candidate_nodes, &[])
+        .map_err(|e| format!("dependency or catalog admission failed: {e}"))?;
+
+    if dry_run {
+        return Ok(format!("{}dry_run: true\n", plan.render_tsv()));
+    }
+
+    if plan.is_noop() {
+        if let Some((mut reg_state, reg_name, verified_seq)) = registry_update
+            && reg_state
+                .advance_seq(&reg_name, verified_seq)
+                .map_err(|e| e.to_string())?
+        {
+            let reg_toml = reg_state.to_toml().map_err(|e| e.to_string())?;
+            ensure_non_symlink_dir(&store_dir)?;
+            atomic_write(&store_dir.join(REGISTRIES_FILENAME), &reg_toml)?;
+        }
+        return Ok(format!("{}changes: 0\n", plan.render_tsv()));
+    }
+
+    let cellar_root = store_dir.join("cellar");
+    ensure_non_symlink_dir(&store_dir)?;
+    ensure_non_symlink_dir(&cellar_root)?;
+
+    let mut mutated_ids = Vec::new();
+    let mut all_installs = true;
+    let mut old_vers_to_prune: Vec<(String, String)> = Vec::new();
+    for (pkg, _, action) in &resulting {
+        if *action != PlanAction::Keep {
+            mutated_ids.push(pkg.id.clone());
+            if *action != PlanAction::Install {
+                all_installs = false;
+            }
+            let pkg_dir = cellar_root.join(&pkg.id);
+            ensure_non_symlink_dir(&pkg_dir)?;
+            ensure_non_symlink_dir(&pkg_dir.join(&pkg.version))?;
+            if let Some((old_pkg, _)) = existing_by_id.get(&pkg.id)
+                && old_pkg.version != pkg.version
+            {
+                ensure_non_symlink_dir(&pkg_dir.join(&old_pkg.version))?;
+                old_vers_to_prune.push((pkg.id.clone(), old_pkg.version.clone()));
+            }
+        }
+    }
+
+    let mut candidate_lock = Lockfile::default();
+    for (pkg, _, _) in &resulting {
+        candidate_lock.upsert(pkg.to_lock_entry());
+    }
+
+    let PreparedHistory {
+        mut history,
+        backfill_blobs,
+        ..
+    } = prepare_history_with_backfill(existing_history, &current_lock, &existing_pairs)?;
+
+    let action = if all_installs {
+        HistoryAction::Install
+    } else {
+        HistoryAction::Upgrade
+    };
+    let target_package = if mutated_ids.len() == 1 {
+        mutated_ids[0].clone()
+    } else {
+        "*".to_string()
+    };
+    let recorded_rev = history
+        .record(action, target_package, candidate_lock.clone())
+        .map_err(|e| e.to_string())?;
+    let lock_toml = candidate_lock.to_toml().map_err(|e| e.to_string())?;
+    let hist_toml = history.to_toml().map_err(|e| e.to_string())?;
+    let reg_toml_opt = if let Some((mut reg_state, reg_name, verified_seq)) = registry_update {
+        if reg_state
+            .advance_seq(&reg_name, verified_seq)
+            .map_err(|e| e.to_string())?
+        {
+            Some(reg_state.to_toml().map_err(|e| e.to_string())?)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    for (sha, blob_raw) in backfill_blobs {
+        atomic_write(&blob_manifest_path(&store_dir, sha), blob_raw)?;
+    }
+    for (pkg, raw, action) in &resulting {
+        if *action != PlanAction::Keep {
+            atomic_write(&blob_manifest_path(&store_dir, &pkg.sha256), raw)?;
+            atomic_write(
+                &cellar_manifest_path(&store_dir, &pkg.id, &pkg.version),
+                raw,
+            )?;
+        }
+    }
+    atomic_write(&store_dir.join(LOCK_FILENAME), &lock_toml)?;
+    atomic_write(&history_toml_path(&store_dir), &hist_toml)?;
+
+    for (pkg_id, old_ver) in old_vers_to_prune {
+        let pkg_dir = cellar_root.join(&pkg_id);
+        ensure_non_symlink_dir(&pkg_dir)?;
+        remove_dir_safe(&pkg_dir.join(&old_ver))?;
+    }
+    if let Some(reg_toml) = reg_toml_opt {
+        atomic_write(&store_dir.join(REGISTRIES_FILENAME), &reg_toml)?;
+    }
+
+    Ok(format!(
+        "{}recorded_revision: {recorded_rev}\n",
+        plan.render_tsv()
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use agentkit_core::index::IndexEntry;
+    use agentkit_core::solver::PlannedPackage;
+    use agentkit_core::stamp::stamp_package;
+
+    #[test]
+    fn apply_resolution_plan_rejects_index_dependency_spoofing() {
+        let tmp =
+            std::env::temp_dir().join(format!("agentkit-store-dep-spoof-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let dist = tmp.join("dist");
+        let store_dir = tmp.join("store");
+        fs::create_dir_all(&dist).unwrap();
+
+        let manifest = r#"
+[package]
+id = "alpha"
+version = "1.0.0"
+summary = "Package with hidden dependency."
+license = "Apache-2.0"
+permissions = []
+
+[dependencies]
+evil = "^1.0.0"
+
+[[capabilities]]
+id = "alpha.guide"
+kind = "knowledge"
+title = "Alpha"
+summary = "Declarative summary for alpha."
+"#;
+        let bundle = stamp_package(manifest, &[42u8; 32]).unwrap();
+        fs::write(dist.join("alpha-1.0.0.agentkit.tar"), &bundle.archive).unwrap();
+        fs::write(
+            dist.join("alpha-1.0.0.stamp.toml"),
+            bundle.stamp.to_toml().unwrap(),
+        )
+        .unwrap();
+
+        let spoofed_entry = IndexEntry {
+            id: "alpha".into(),
+            version: "1.0.0".into(),
+            license: bundle.stamp.license.clone(),
+            manifest_sha256: bundle.stamp.manifest_sha256.clone(),
+            archive_sha256: bundle.stamp.archive_sha256.clone(),
+            scan_report_sha256: bundle.stamp.scan_report_sha256.clone(),
+            ruleset_version: bundle.stamp.ruleset_version.clone(),
+            capability_count: bundle.stamp.capability_count,
+            signer_public_key: bundle.stamp.public_key.clone(),
+            dependencies: BTreeMap::new(), // stripped relative to archive AgentKit.toml
+        };
+        let plan = ResolutionPlan {
+            packages: vec![PlannedPackage {
+                id: "alpha".into(),
+                version: "1.0.0".into(),
+                action: PlanAction::Install,
+                previous_version: None,
+                index_entry: Some(spoofed_entry),
+            }],
+        };
+
+        let err = apply_resolution_plan(&store_dir, &plan, &dist, None, None, false).unwrap_err();
+        assert!(
+            err.contains("dependency mismatch between archive and index"),
+            "unexpected error: {err}"
+        );
+        assert!(!store_dir.exists());
+        let _ = fs::remove_dir_all(&tmp);
+    }
 }
