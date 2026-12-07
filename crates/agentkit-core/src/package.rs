@@ -2,16 +2,22 @@
 //! Only zero-privilege declarative capabilities (`persona`, `policy`, `knowledge`)
 //! are admissible in v0; any permission grant or scanner finding fails closed.
 use crate::catalog::{Capability, Content, Feature, Link, Provenance, Relation, Section};
+use crate::graph::{
+    Graph, GraphError,
+    strategy::{DependencyOrder, Strategy},
+};
 use crate::hash::sha256_hex;
 use crate::security::{
     MAX_SCAN_BYTES, RULESET_VERSION, ScanTarget, audit_catalog, is_valid_capability_id, scan_target,
 };
+use crate::semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const LOCKFILE_VERSION: u32 = 1;
 pub const MAX_PACKAGE_CAPABILITIES: usize = 32;
+pub const MAX_PACKAGE_DEPENDENCIES: usize = 32;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PackageError {
@@ -22,8 +28,28 @@ pub enum PackageError {
     NamespaceViolation(String),
     UnsupportedPermission(String),
     SecurityRejected(String),
-    DigestMismatch { expected: String, actual: String },
+    DigestMismatch {
+        expected: String,
+        actual: String,
+    },
     LockfileInvalid(String),
+    InvalidVersionReq {
+        package: String,
+        requirement: String,
+    },
+    MissingDependency {
+        package: String,
+        dependency: String,
+        requirement: String,
+    },
+    VersionConflict {
+        package: String,
+        dependency: String,
+        requirement: String,
+        found: String,
+    },
+    DependencyCycle(String),
+    DependencyViolation(String),
 }
 
 impl std::fmt::Display for PackageError {
@@ -93,6 +119,8 @@ pub struct ManifestCapability {
 pub struct PackageManifest {
     pub package: PackageHeader,
     pub capabilities: Vec<ManifestCapability>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub dependencies: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -103,6 +131,7 @@ pub struct VerifiedPackage {
     pub license: String,
     pub sha256: String,
     pub capabilities: Vec<Capability>,
+    pub dependencies: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, Eq, PartialEq)]
@@ -144,14 +173,7 @@ pub fn is_valid_package_id(id: &str) -> bool {
 }
 
 pub fn is_valid_semver(version: &str) -> bool {
-    let parts: Vec<&str> = version.split('.').collect();
-    parts.len() == 3
-        && parts.iter().all(|part| {
-            !part.is_empty()
-                && part.len() <= 8
-                && part.bytes().all(|b| b.is_ascii_digit())
-                && (part.len() == 1 || !part.starts_with('0'))
-        })
+    Version::parse(version).is_ok()
 }
 
 pub fn is_valid_license(license: &str) -> bool {
@@ -159,6 +181,14 @@ pub fn is_valid_license(license: &str) -> bool {
     !trimmed.is_empty()
         && trimmed.len() == license.len()
         && trimmed.len() <= 128
+        && trimmed.bytes().all(|b| (0x20..=0x7E).contains(&b))
+}
+
+pub(crate) fn is_valid_ruleset_version(s: &str) -> bool {
+    let trimmed = s.trim();
+    !trimmed.is_empty()
+        && trimmed.len() == s.len()
+        && trimmed.len() <= 64
         && trimmed.bytes().all(|b| (0x20..=0x7E).contains(&b))
 }
 
@@ -196,6 +226,25 @@ pub fn validate_package(raw_toml: &str) -> Result<VerifiedPackage, PackageError>
     }
     if let Some(perm) = manifest.package.permissions.first() {
         return Err(PackageError::UnsupportedPermission(perm.clone()));
+    }
+    if manifest.dependencies.len() > MAX_PACKAGE_DEPENDENCIES {
+        return Err(PackageError::InputLimit);
+    }
+    for (dep_id, req) in &manifest.dependencies {
+        if !is_valid_package_id(dep_id) {
+            return Err(PackageError::InvalidIdentifier(dep_id.clone()));
+        }
+        if dep_id == pkg_id {
+            return Err(PackageError::DependencyViolation(format!(
+                "package {pkg_id} cannot depend on itself"
+            )));
+        }
+        if VersionReq::parse(req).is_err() {
+            return Err(PackageError::InvalidVersionReq {
+                package: pkg_id.clone(),
+                requirement: req.clone(),
+            });
+        }
     }
     if manifest.capabilities.is_empty() || manifest.capabilities.len() > MAX_PACKAGE_CAPABILITIES {
         return Err(PackageError::Parse(
@@ -264,7 +313,98 @@ pub fn validate_package(raw_toml: &str) -> Result<VerifiedPackage, PackageError>
         license: manifest.package.license,
         sha256,
         capabilities,
+        dependencies: manifest.dependencies,
     })
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub enum PackageDepRelation {
+    DependsOn,
+}
+
+/// Validate cross-package dependency existence, SemVer satisfaction, and acyclicity
+/// using the shared bounded graph kernel. Returns dependency-first topological order.
+pub fn validate_package_set(packages: &[VerifiedPackage]) -> Result<Vec<String>, PackageError> {
+    let mut by_id: BTreeMap<&str, (&VerifiedPackage, Version)> = BTreeMap::new();
+    for pkg in packages {
+        if !is_valid_package_id(&pkg.id) {
+            return Err(PackageError::InvalidIdentifier(pkg.id.clone()));
+        }
+        let version = Version::parse(&pkg.version)
+            .map_err(|_| PackageError::InvalidVersion(pkg.version.clone()))?;
+        if pkg.dependencies.len() > MAX_PACKAGE_DEPENDENCIES {
+            return Err(PackageError::InputLimit);
+        }
+        if pkg.dependencies.contains_key(&pkg.id) {
+            return Err(PackageError::DependencyViolation(format!(
+                "package {} cannot depend on itself",
+                pkg.id
+            )));
+        }
+        if by_id.insert(pkg.id.as_str(), (pkg, version)).is_some() {
+            return Err(PackageError::DependencyViolation(format!(
+                "duplicate package id: {}",
+                pkg.id
+            )));
+        }
+    }
+
+    let sorted_ids: Vec<String> = by_id.keys().map(|&id| id.to_string()).collect();
+    let mut graph = Graph::new(sorted_ids.iter().cloned()).map_err(map_dep_graph_error)?;
+
+    for &(pkg, _) in by_id.values() {
+        for (dep_id, req_str) in &pkg.dependencies {
+            if !is_valid_package_id(dep_id) {
+                return Err(PackageError::InvalidIdentifier(dep_id.clone()));
+            }
+            if dep_id == &pkg.id {
+                return Err(PackageError::DependencyViolation(format!(
+                    "package {} cannot depend on itself",
+                    pkg.id
+                )));
+            }
+            let Some(&(dep_pkg, dep_ver)) = by_id.get(dep_id.as_str()) else {
+                return Err(PackageError::MissingDependency {
+                    package: pkg.id.clone(),
+                    dependency: dep_id.clone(),
+                    requirement: req_str.clone(),
+                });
+            };
+            let req = VersionReq::parse(req_str).map_err(|_| PackageError::InvalidVersionReq {
+                package: pkg.id.clone(),
+                requirement: req_str.clone(),
+            })?;
+            if !req.matches(dep_ver) {
+                return Err(PackageError::VersionConflict {
+                    package: pkg.id.clone(),
+                    dependency: dep_id.clone(),
+                    requirement: req_str.clone(),
+                    found: dep_pkg.version.clone(),
+                });
+            }
+            graph
+                .add_edge(
+                    pkg.id.clone(),
+                    PackageDepRelation::DependsOn,
+                    dep_id.clone(),
+                )
+                .map_err(map_dep_graph_error)?;
+        }
+    }
+
+    DependencyOrder {
+        roots: sorted_ids,
+        relation: PackageDepRelation::DependsOn,
+    }
+    .execute(&graph)
+    .map_err(map_dep_graph_error)
+}
+
+fn map_dep_graph_error(error: GraphError<String>) -> PackageError {
+    match error {
+        GraphError::Cycle(id) => PackageError::DependencyCycle(id),
+        other => PackageError::DependencyViolation(other.to_string()),
+    }
 }
 
 impl VerifiedPackage {
@@ -300,8 +440,9 @@ impl Lockfile {
         for entry in &lock.packages {
             if !is_valid_package_id(&entry.id)
                 || !is_valid_semver(&entry.version)
-                || entry.sha256.len() != 64
-                || !entry.sha256.bytes().all(|b| b.is_ascii_hexdigit())
+                || crate::stamp::hex_decode::<32>(&entry.sha256).is_none()
+                || !is_valid_ruleset_version(&entry.ruleset_version)
+                || !(1..=MAX_PACKAGE_CAPABILITIES).contains(&entry.capability_count)
                 || !seen.insert(entry.id.clone())
             {
                 return Err(PackageError::LockfileInvalid(format!(
@@ -316,7 +457,12 @@ impl Lockfile {
     pub fn to_toml(&self) -> Result<String, PackageError> {
         let mut sorted = self.clone();
         sorted.packages.sort_by(|a, b| a.id.cmp(&b.id));
-        toml::to_string_pretty(&sorted).map_err(|e| PackageError::LockfileInvalid(e.to_string()))
+        let rendered = toml::to_string_pretty(&sorted)
+            .map_err(|e| PackageError::LockfileInvalid(e.to_string()))?;
+        if rendered.len() > MAX_SCAN_BYTES {
+            return Err(PackageError::InputLimit);
+        }
+        Ok(rendered)
     }
 
     pub fn upsert(&mut self, entry: LockEntry) {

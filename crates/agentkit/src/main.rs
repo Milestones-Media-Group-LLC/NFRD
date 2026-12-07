@@ -6,6 +6,8 @@ use agentkit_core::{
 use clap::{Parser, Subcommand, ValueEnum};
 #[cfg(feature = "mcp")]
 use rmcp::schemars;
+#[cfg(feature = "package")]
+use std::path::Path;
 #[cfg(any(feature = "package", feature = "ast"))]
 use std::path::PathBuf;
 
@@ -147,6 +149,10 @@ struct Cli {
     #[cfg(feature = "package")]
     #[arg(long, global = true)]
     store: Option<PathBuf>,
+    /// Optional workspace session config (`agentkit.toml`); never auto-loaded from CWD.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    config: Option<PathBuf>,
     #[command(subcommand)]
     command: Command,
 }
@@ -217,16 +223,70 @@ enum Command {
     Audit,
     /// Report runtime version, scanner ruleset, and available/enabled features.
     Status,
-    /// Install a verified declarative package (`AgentKit.toml`, dir, or `.agentkit.tar`) into the local cellar (CLI-only).
+    /// Install declarative package(s) from a local path, signed static index, or registered registry (CLI-only).
     #[cfg(feature = "package")]
     Install {
-        source: PathBuf,
-        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.agentkit.tar` source.
-        #[arg(long, requires = "trusted_key")]
+        targets: Vec<String>,
+        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.agentkit.tar` target.
+        #[arg(
+            long,
+            requires = "trusted_key",
+            conflicts_with_all = ["from_index", "dist", "trust_root", "registry", "min_seq", "package_trust_root"]
+        )]
         stamp: Option<PathBuf>,
-        /// Pinned 64-char lowercase hex Ed25519 signer public key; requires `--stamp`.
-        #[arg(long, requires = "stamp")]
+        /// Pinned 64-char lowercase hex Ed25519 signer public key; used with `--stamp` or `--from-index`.
+        #[arg(long, conflicts_with_all = ["trust_root", "registry"])]
         trusted_key: Option<String>,
+        /// Verify and resolve targets against a signed static package index file.
+        #[arg(long, conflicts_with_all = ["stamp", "registry"])]
+        from_index: Option<PathBuf>,
+        /// Distribution directory containing `.agentkit.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        #[arg(long, requires = "from_index", conflicts_with_all = ["stamp", "registry"])]
+        dist: Option<PathBuf>,
+        /// M-of-N trust root TOML file for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["stamp", "trusted_key", "registry"])]
+        trust_root: Option<PathBuf>,
+        /// Named registry configured via `pkg registry add` in the store.
+        #[arg(long, conflicts_with_all = ["stamp", "from_index", "dist", "trust_root", "trusted_key"])]
+        registry: Option<String>,
+        /// Minimum allowed index sequence floor (`>= 1`).
+        #[arg(long, conflicts_with = "stamp")]
+        min_seq: Option<u64>,
+        /// Optional M-of-N package-signer trust root TOML file (for index/registry bundle verification).
+        #[arg(long, conflicts_with = "stamp")]
+        package_trust_root: Option<PathBuf>,
+        /// Resolve and verify the plan without writing to the store.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Upgrade installed cellar packages against a signed static index or registered registry (CLI-only).
+    #[cfg(feature = "package")]
+    Upgrade {
+        targets: Vec<String>,
+        /// Signed static package index file.
+        #[arg(long, conflicts_with = "registry")]
+        from_index: Option<PathBuf>,
+        /// Distribution directory containing `.agentkit.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        #[arg(long, requires = "from_index", conflicts_with = "registry")]
+        dist: Option<PathBuf>,
+        /// M-of-N trust root TOML file for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["trusted_key", "registry"])]
+        trust_root: Option<PathBuf>,
+        /// Pinned 64-char lowercase hex Ed25519 signer public key for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["trust_root", "registry"])]
+        trusted_key: Option<String>,
+        /// Named registry configured via `pkg registry add` in the store.
+        #[arg(long, conflicts_with_all = ["from_index", "dist", "trust_root", "trusted_key"])]
+        registry: Option<String>,
+        /// Minimum allowed index sequence floor (`>= 1`).
+        #[arg(long)]
+        min_seq: Option<u64>,
+        /// Optional M-of-N package-signer trust root TOML file.
+        #[arg(long)]
+        package_trust_root: Option<PathBuf>,
+        /// Resolve and verify the upgrade plan without writing to the store.
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Uninstall a declarative package from the local cellar if nothing depends on it (CLI-only).
     #[cfg(feature = "package")]
@@ -237,7 +297,17 @@ enum Command {
     /// Verify builtin catalog, cellar lockfile digests, security ruleset and dependency closure (CLI-only).
     #[cfg(feature = "package")]
     Doctor,
-    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, workflow (offline, CLI-only).
+    /// Roll back the local cellar to a previous revision or a package's previous version (CLI-only).
+    #[cfg(feature = "package")]
+    Rollback {
+        #[arg(long, conflicts_with_all = ["package", "list"])]
+        revision: Option<u64>,
+        #[arg(long, conflicts_with_all = ["revision", "list"])]
+        package: Option<String>,
+        #[arg(long, conflicts_with_all = ["revision", "package"])]
+        list: bool,
+    },
+    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, index, registry, outdated, schema, workflow (offline, CLI-only).
     #[cfg(feature = "package")]
     Pkg {
         #[command(subcommand)]
@@ -255,6 +325,112 @@ enum Command {
         #[arg(long, required = true)]
         stdio: bool,
     },
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum OutdatedEncoding {
+    #[default]
+    Tsv,
+    Json,
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum SchemaTarget {
+    Manifest,
+    Lockfile,
+    Stamp,
+    Index,
+    TrustRoot,
+    ScanReport,
+    Registries,
+    WorkspaceConfig,
+    All,
+}
+
+#[cfg(feature = "package")]
+impl SchemaTarget {
+    fn into_core(self) -> Option<agentkit_core::schema::SchemaKind> {
+        use agentkit_core::schema::SchemaKind;
+        match self {
+            Self::Manifest => Some(SchemaKind::Manifest),
+            Self::Lockfile => Some(SchemaKind::Lockfile),
+            Self::Stamp => Some(SchemaKind::Stamp),
+            Self::Index => Some(SchemaKind::Index),
+            Self::TrustRoot => Some(SchemaKind::TrustRoot),
+            Self::ScanReport => Some(SchemaKind::ScanReport),
+            Self::Registries => Some(SchemaKind::Registries),
+            Self::WorkspaceConfig => Some(SchemaKind::WorkspaceConfig),
+            Self::All => None,
+        }
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum IndexCmd {
+    /// Create an M-of-N index trust root TOML file (`--key id=hex64`).
+    InitTrustRoot {
+        out: PathBuf,
+        #[arg(long = "key", required = true)]
+        keys: Vec<String>,
+        #[arg(long, default_value_t = 1)]
+        threshold: usize,
+    },
+    /// Build and sign a deterministic StaticIndex from `.agentkit.tar` + `.stamp.toml` pairs in DIR.
+    Build {
+        dist_dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long = "key-file")]
+        key_files: Vec<PathBuf>,
+        #[arg(long = "key-env")]
+        key_envs: Vec<String>,
+        #[arg(long, default_value_t = 1)]
+        seq: u64,
+        #[arg(long)]
+        package_trust_root: Option<PathBuf>,
+    },
+    /// Strictly validate existing signatures on a StaticIndex and add an Ed25519 co-signature.
+    Cosign {
+        index: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, conflicts_with = "key_env")]
+        key_file: Option<PathBuf>,
+        #[arg(long)]
+        key_env: Option<String>,
+    },
+    /// Strictly verify a StaticIndex against a trust root or pinned key and rollback sequence floor.
+    Verify {
+        index: PathBuf,
+        #[arg(long, conflicts_with = "trusted_key")]
+        trust_root: Option<PathBuf>,
+        #[arg(long, conflicts_with = "trust_root")]
+        trusted_key: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        min_seq: u64,
+    },
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum RegistryCmd {
+    /// Register and verify a pinned local static package registry in `<store>/registries.toml`.
+    Add {
+        name: String,
+        #[arg(long)]
+        index: PathBuf,
+        #[arg(long)]
+        dist: PathBuf,
+        #[arg(long)]
+        trust_root: PathBuf,
+    },
+    /// List configured local package registries from `<store>/registries.toml`.
+    List,
+    /// Remove a configured local package registry from `<store>/registries.toml`.
+    Remove { name: String },
 }
 
 #[cfg(feature = "package")]
@@ -289,6 +465,36 @@ enum PkgCmd {
     },
     /// Static offline quality score (`pub points` analogue; advisory only).
     Score { path: PathBuf },
+    /// Build, cosign, and verify signed static package indexes and M-of-N trust roots.
+    Index {
+        #[command(subcommand)]
+        action: IndexCmd,
+    },
+    /// Manage pinned local static package registries in the store.
+    Registry {
+        #[command(subcommand)]
+        action: RegistryCmd,
+    },
+    /// Compare installed cellar packages against a verified StaticIndex or configured registry.
+    Outdated {
+        #[arg(long, conflicts_with = "registry")]
+        index: Option<PathBuf>,
+        #[arg(long, requires = "index", conflicts_with_all = ["trusted_key", "registry"])]
+        trust_root: Option<PathBuf>,
+        #[arg(long, requires = "index", conflicts_with_all = ["trust_root", "registry"])]
+        trusted_key: Option<String>,
+        #[arg(long, conflicts_with_all = ["index", "trust_root", "trusted_key"])]
+        registry: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        min_seq: u64,
+        #[arg(long, value_enum, default_value = "tsv")]
+        format: OutdatedEncoding,
+    },
+    /// Print Draft 2020-12 JSON Schemas for AgentKit's declarative formats.
+    Schema {
+        #[arg(value_enum)]
+        kind: SchemaTarget,
+    },
     /// Print a GitHub Actions release workflow template.
     Workflow,
 }
@@ -370,53 +576,392 @@ fn resolve(
 }
 
 #[cfg(feature = "package")]
-fn default_store_dir(explicit: Option<&PathBuf>) -> PathBuf {
-    explicit
-        .cloned()
-        .unwrap_or_else(|| PathBuf::from(".agentkit/store"))
+fn clean_optional_store(explicit: Option<&PathBuf>) -> Result<Option<PathBuf>, String> {
+    explicit.map(|p| store::clean_non_empty_path(p)).transpose()
 }
 
-fn load_nodes(
-    #[cfg(feature = "package")] store_dir: Option<&PathBuf>,
-) -> Result<Vec<agentkit_core::Capability>, Box<dyn std::error::Error>> {
-    #[cfg(feature = "package")]
-    {
-        store::load_catalog_with_store(store_dir.map(PathBuf::as_path)).map_err(Into::into)
+#[cfg(feature = "package")]
+fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, String> {
+    match clean_optional_store(explicit)? {
+        Some(p) => Ok(p),
+        None => Ok(PathBuf::from(".agentkit/store")),
     }
-    #[cfg(not(feature = "package"))]
-    {
-        Ok(agentkit_core::builtin())
+}
+
+#[cfg(feature = "package")]
+struct LoadedWorkspaceConfig {
+    config: agentkit_core::workspace_config::WorkspaceConfig,
+    resolved_store: Option<PathBuf>,
+}
+
+#[cfg(feature = "package")]
+fn load_workspace_config(
+    config_path: &Path,
+    cli_store: Option<&PathBuf>,
+) -> Result<LoadedWorkspaceConfig, String> {
+    use agentkit_core::workspace_config::{MAX_WORKSPACE_CONFIG_BYTES, WorkspaceConfig};
+
+    let clean_cfg = store::clean_non_empty_path(config_path)?;
+    let cfg_base = clean_cfg
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if cfg_base != Path::new(".") {
+        if clean_cfg.is_relative()
+            && !cfg_base
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            store::ensure_relative_components_no_symlink(Path::new("."), cfg_base, true)?;
+        } else {
+            store::ensure_non_symlink_dir(cfg_base)?;
+        }
     }
+
+    let raw = store::read_bounded_utf8(&clean_cfg, MAX_WORKSPACE_CONFIG_BYTES)?;
+    let config =
+        WorkspaceConfig::parse(&raw).map_err(|e| format!("{}: {e}", clean_cfg.display()))?;
+
+    if let Some(cfg_store) = &config.store {
+        let store_path = Path::new(cfg_store);
+        if store_path.has_root() && !store_path.is_absolute() {
+            return Err(format!(
+                "ambiguous root-relative store path rejected: {cfg_store}"
+            ));
+        }
+        if store_path.is_relative() {
+            store::ensure_relative_components_no_symlink(cfg_base, store_path, true)?;
+        }
+    }
+
+    let resolved_store = if let Some(s) = cli_store {
+        Some(store::clean_non_empty_path(s)?)
+    } else if let Some(cfg_store) = &config.store {
+        let store_path = Path::new(cfg_store);
+        let joined = if store_path.is_absolute() {
+            store_path.to_path_buf()
+        } else if cfg_base == Path::new(".") {
+            Path::new(".").join(store_path)
+        } else {
+            cfg_base.join(store_path)
+        };
+        Some(store::clean_non_empty_path(&joined)?)
+    } else {
+        None
+    };
+
+    Ok(LoadedWorkspaceConfig {
+        config,
+        resolved_store,
+    })
+}
+
+#[cfg(feature = "package")]
+fn merge_enable(
+    cfg: Option<&agentkit_core::workspace_config::WorkspaceConfig>,
+    cli_enable: &[String],
+) -> Vec<String> {
+    let mut out = Vec::new();
+    for item in cfg
+        .into_iter()
+        .flat_map(|c| c.enable.iter())
+        .chain(cli_enable.iter())
+    {
+        if !out.contains(item) {
+            out.push(item.clone());
+        }
+    }
+    out
+}
+
+#[cfg(feature = "package")]
+fn looks_like_explicit_local_path(target: &str) -> bool {
+    target.is_empty()
+        || target == "."
+        || target == ".."
+        || target.contains('/')
+        || target.contains('\\')
+        || target.ends_with(".toml")
+        || target.ends_with(".tar")
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     #[cfg(feature = "package")]
+    let loaded_cfg = cli
+        .config
+        .as_ref()
+        .map(|p| load_workspace_config(p, cli.store.as_ref()))
+        .transpose()?;
+    #[cfg(feature = "package")]
+    let resolved_store: Option<PathBuf> = match &loaded_cfg {
+        Some(loaded) => loaded.resolved_store.clone(),
+        None => clean_optional_store(cli.store.as_ref())?,
+    };
+
+    #[cfg(feature = "package")]
     match &cli.command {
         Command::Install {
-            source,
+            targets,
             stamp,
             trusted_key,
+            from_index,
+            dist,
+            trust_root,
+            registry,
+            min_seq,
+            package_trust_root,
+            dry_run,
         } => {
-            let dir = default_store_dir(cli.store.as_ref());
+            use agentkit_core::solver::{PackageSpec, solve_install};
+
+            let dir = default_store_dir(resolved_store.as_ref())?;
+            let cfg_ref = loaded_cfg.as_ref().map(|c| &c.config);
+
+            if stamp.is_some() {
+                if *dry_run {
+                    return Err("--dry-run cannot be used with local --stamp install".into());
+                }
+                if targets.len() != 1 {
+                    return Err(
+                        "local --stamp install requires exactly one .agentkit.tar path".into(),
+                    );
+                }
+                print!(
+                    "{}",
+                    store::install(
+                        Path::new(&targets[0]),
+                        &dir,
+                        stamp.as_deref(),
+                        trusted_key.as_deref()
+                    )?
+                );
+                return Ok(());
+            }
+
+            if trusted_key.is_some() && from_index.is_none() {
+                return Err("--trusted-key requires --stamp or --from-index".into());
+            }
+
+            let cfg_default_reg = cfg_ref.and_then(|c| c.default_registry.as_deref());
+            let has_explicit_index_or_reg = from_index.is_some() || registry.is_some();
+
+            let is_solved_install = if has_explicit_index_or_reg {
+                true
+            } else if targets.is_empty() {
+                if let Some(cfg) = cfg_ref {
+                    if cfg.packages.is_empty() {
+                        return Err(
+                            "provide a package path, or configure [packages] in workspace config"
+                                .into(),
+                        );
+                    }
+                    if cfg.default_registry.is_none() {
+                        return Err(
+                            "workspace config specifies packages without default_registry; pass --from-index or --registry".into(),
+                        );
+                    }
+                    true
+                } else {
+                    return Err(
+                        "provide a local package path or targets with --from-index/--registry"
+                            .into(),
+                    );
+                }
+            } else if targets.len() > 1 {
+                if cfg_default_reg.is_none() {
+                    return Err(
+                        "installing multiple targets requires --from-index, --registry, or workspace default_registry".into(),
+                    );
+                }
+                true
+            } else {
+                let t = &targets[0];
+                if looks_like_explicit_local_path(t) {
+                    false
+                } else if cfg_default_reg.is_some() && PackageSpec::parse(t).is_ok() {
+                    true
+                } else if std::fs::symlink_metadata(Path::new(t)).is_ok() {
+                    false
+                } else {
+                    cfg_default_reg.is_some()
+                }
+            };
+
+            if !is_solved_install {
+                if min_seq.is_some() || package_trust_root.is_some() || *dry_run {
+                    return Err(
+                        "--min-seq, --package-trust-root, and --dry-run require --from-index, --registry, or workspace default_registry".into(),
+                    );
+                }
+                print!(
+                    "{}",
+                    store::install(Path::new(&targets[0]), &dir, None, None)?
+                );
+                return Ok(());
+            }
+
+            let effective_registry = if from_index.is_some() {
+                None
+            } else {
+                registry.as_deref().or(cfg_default_reg)
+            };
+            let specs: Vec<PackageSpec> = if targets.is_empty() {
+                let cfg =
+                    cfg_ref.ok_or_else(|| "at least one package spec is required".to_string())?;
+                cfg.packages
+                    .iter()
+                    .map(|(id, req)| PackageSpec::parse(&format!("{id}@{req}")))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|e| e.to_string())?
+            } else {
+                targets
+                    .iter()
+                    .map(|t| PackageSpec::parse(t))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|e| e.to_string())?
+            };
+
+            let (verified_index, dist_dir, reg_meta) = store::load_verified_index_and_dist(
+                Some(&dir),
+                from_index.as_deref(),
+                dist.as_deref(),
+                trust_root.as_deref(),
+                trusted_key.as_deref(),
+                effective_registry,
+                min_seq.unwrap_or(1),
+            )?;
+
+            store::ensure_non_symlink_dir(&dir)?;
+            let installed = if store::path_exists_no_symlink(&dir)? {
+                store::load_verified_packages(&dir)?
+            } else {
+                Vec::new()
+            };
+            let plan =
+                solve_install(&specs, &installed, &verified_index).map_err(|e| e.to_string())?;
+            let reg_update =
+                reg_meta.map(|(state, name)| (state, name, verified_index.index_seq()));
             print!(
                 "{}",
-                store::install(source, &dir, stamp.as_deref(), trusted_key.as_deref())?
+                store::apply_resolution_plan(
+                    &dir,
+                    &plan,
+                    &dist_dir,
+                    package_trust_root.as_deref(),
+                    reg_update,
+                    *dry_run,
+                )?
+            );
+            return Ok(());
+        }
+        Command::Upgrade {
+            targets,
+            from_index,
+            dist,
+            trust_root,
+            trusted_key,
+            registry,
+            min_seq,
+            package_trust_root,
+            dry_run,
+        } => {
+            use agentkit_core::solver::{PackageSpec, solve_upgrade};
+
+            let dir = default_store_dir(resolved_store.as_ref())?;
+            let cfg_default_reg = loaded_cfg
+                .as_ref()
+                .and_then(|c| c.config.default_registry.as_deref());
+            let effective_registry = if from_index.is_some() {
+                None
+            } else {
+                registry.as_deref().or(cfg_default_reg)
+            };
+            if from_index.is_none() && effective_registry.is_none() {
+                return Err(
+                    "upgrade requires --from-index, --registry, or workspace default_registry"
+                        .into(),
+                );
+            }
+
+            let specs: Vec<PackageSpec> = targets
+                .iter()
+                .map(|t| PackageSpec::parse(t))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|e| e.to_string())?;
+
+            let (verified_index, dist_dir, reg_meta) = store::load_verified_index_and_dist(
+                Some(&dir),
+                from_index.as_deref(),
+                dist.as_deref(),
+                trust_root.as_deref(),
+                trusted_key.as_deref(),
+                effective_registry,
+                min_seq.unwrap_or(1),
+            )?;
+
+            store::ensure_non_symlink_dir(&dir)?;
+            let installed = if store::path_exists_no_symlink(&dir)? {
+                store::load_verified_packages(&dir)?
+            } else {
+                Vec::new()
+            };
+            let plan =
+                solve_upgrade(&specs, &installed, &verified_index).map_err(|e| e.to_string())?;
+            let reg_update =
+                reg_meta.map(|(state, name)| (state, name, verified_index.index_seq()));
+            print!(
+                "{}",
+                store::apply_resolution_plan(
+                    &dir,
+                    &plan,
+                    &dist_dir,
+                    package_trust_root.as_deref(),
+                    reg_update,
+                    *dry_run,
+                )?
             );
             return Ok(());
         }
         Command::Uninstall { id } => {
-            let dir = default_store_dir(cli.store.as_ref());
+            let dir = default_store_dir(resolved_store.as_ref())?;
             print!("{}", store::uninstall(id, &dir)?);
             return Ok(());
         }
         Command::List => {
-            print!("{}", store::list(cli.store.as_deref())?);
+            let list_store = if loaded_cfg.is_some() {
+                Some(default_store_dir(resolved_store.as_ref())?)
+            } else {
+                resolved_store.clone()
+            };
+            print!("{}", store::list(list_store.as_deref())?);
             return Ok(());
         }
         Command::Doctor => {
-            print!("{}", store::doctor(cli.store.as_deref())?);
+            let out = if let Some(ref loaded) = loaded_cfg {
+                let doctor_store = Some(default_store_dir(resolved_store.as_ref())?);
+                let effective_enable = merge_enable(Some(&loaded.config), &cli.enable);
+                store::doctor_with_config(
+                    doctor_store.as_deref(),
+                    Some((&loaded.config, effective_enable.as_slice())),
+                )?
+            } else {
+                store::doctor(resolved_store.as_deref())?
+            };
+            print!("{out}");
+            return Ok(());
+        }
+        Command::Rollback {
+            revision,
+            package,
+            list,
+        } => {
+            let dir = default_store_dir(resolved_store.as_ref())?;
+            print!(
+                "{}",
+                store::rollback(&dir, *revision, package.as_deref(), *list)?
+            );
             return Ok(());
         }
         Command::Pkg { action } => {
@@ -436,6 +981,98 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     trusted_key,
                 } => pkg_cli::verify(archive, stamp, trusted_key.as_deref())?,
                 PkgCmd::Score { path } => pkg_cli::score(path)?,
+                PkgCmd::Index { action } => match action {
+                    IndexCmd::InitTrustRoot {
+                        out,
+                        keys,
+                        threshold,
+                    } => pkg_cli::index_init_trust_root(out, keys, *threshold)?,
+                    IndexCmd::Build {
+                        dist_dir,
+                        out,
+                        key_files,
+                        key_envs,
+                        seq,
+                        package_trust_root,
+                    } => pkg_cli::index_build(
+                        dist_dir,
+                        out,
+                        key_files,
+                        key_envs,
+                        *seq,
+                        package_trust_root.as_deref(),
+                    )?,
+                    IndexCmd::Cosign {
+                        index,
+                        out,
+                        key_file,
+                        key_env,
+                    } => {
+                        pkg_cli::index_cosign(index, out, key_file.as_deref(), key_env.as_deref())?
+                    }
+                    IndexCmd::Verify {
+                        index,
+                        trust_root,
+                        trusted_key,
+                        min_seq,
+                    } => pkg_cli::index_verify(
+                        index,
+                        trust_root.as_deref(),
+                        trusted_key.as_deref(),
+                        *min_seq,
+                    )?,
+                },
+                PkgCmd::Registry { action } => match action {
+                    RegistryCmd::Add {
+                        name,
+                        index,
+                        dist,
+                        trust_root,
+                    } => {
+                        let dir = default_store_dir(resolved_store.as_ref())?;
+                        store::registry_add(&dir, name, index, dist, trust_root)?
+                    }
+                    RegistryCmd::List => {
+                        let list_store = if loaded_cfg.is_some() {
+                            Some(default_store_dir(resolved_store.as_ref())?)
+                        } else {
+                            resolved_store.clone()
+                        };
+                        store::registry_list(list_store.as_deref())?
+                    }
+                    RegistryCmd::Remove { name } => {
+                        let dir = default_store_dir(resolved_store.as_ref())?;
+                        store::registry_remove(&dir, name)?
+                    }
+                },
+                PkgCmd::Outdated {
+                    index,
+                    trust_root,
+                    trusted_key,
+                    registry,
+                    min_seq,
+                    format,
+                } => {
+                    let dir = default_store_dir(resolved_store.as_ref())?;
+                    let cfg_default_reg = loaded_cfg
+                        .as_ref()
+                        .and_then(|c| c.config.default_registry.as_deref());
+                    let effective_registry = if index.is_some() {
+                        None
+                    } else {
+                        registry.as_deref().or(cfg_default_reg)
+                    };
+                    pkg_cli::outdated(
+                        &dir,
+                        index.as_deref(),
+                        trust_root.as_deref(),
+                        trusted_key.as_deref(),
+                        effective_registry,
+                        *min_seq,
+                        matches!(format, OutdatedEncoding::Json),
+                    )?
+                }
+                PkgCmd::Schema { kind } => pkg_cli::schema(kind.into_core())?,
                 PkgCmd::Workflow => pkg_cli::workflow().to_string(),
             };
             print!("{out}");
@@ -480,11 +1117,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let nodes = load_nodes(
+    #[cfg(feature = "package")]
+    let effective_enable = merge_enable(loaded_cfg.as_ref().map(|c| &c.config), &cli.enable);
+    #[cfg(not(feature = "package"))]
+    let effective_enable = cli.enable.clone();
+
+    let nodes = {
         #[cfg(feature = "package")]
-        cli.store.as_ref(),
-    )?;
-    let registry = Registry::new(nodes, &cli.enable)?;
+        {
+            if let Some(ref loaded) = loaded_cfg {
+                let runtime_store = default_store_dir(resolved_store.as_ref())?;
+                let pkgs = store::load_verified_packages(&runtime_store)?;
+                loaded
+                    .config
+                    .verify_installed_packages(&pkgs)
+                    .map_err(|e| e.to_string())?;
+                let mut all = agentkit_core::builtin();
+                for pkg in pkgs {
+                    all.extend(pkg.capabilities);
+                }
+                all
+            } else {
+                store::load_catalog_with_store(resolved_store.as_deref())?
+            }
+        }
+        #[cfg(not(feature = "package"))]
+        {
+            agentkit_core::builtin()
+        }
+    };
+    let registry = Registry::new(nodes, &effective_enable)?;
     let output = match cli.command {
         Command::Prime { budget } => prime(&registry, budget)?,
         Command::Search {
@@ -565,9 +1227,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         #[cfg(feature = "package")]
         Command::Install { .. }
+        | Command::Upgrade { .. }
         | Command::Uninstall { .. }
         | Command::List
         | Command::Doctor
+        | Command::Rollback { .. }
         | Command::Pkg { .. } => {
             unreachable!()
         }

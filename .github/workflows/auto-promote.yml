@@ -1,0 +1,32 @@
+name: "Auto-Promote Integration to Main"
+
+on:
+  workflow_run:
+    workflows: ["Rust CI"]
+    types: [completed]
+    branches: [integration]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.repository }}-auto-promote
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+jobs:
+  auto-promote:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'integration' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-auto-promote.yml@integration
+    with:
+      target_sha: ${{ github.event.workflow_run.head_sha || '' }}
+      merge_method: "MERGE"
+      auto_merge: true
+    secrets: inherit

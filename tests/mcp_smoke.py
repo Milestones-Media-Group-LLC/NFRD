@@ -239,5 +239,63 @@ try:
         assert "mcp-guide.checklist\tImpactedBy\tengineering.simplicity" in impact
     finally:
         store_client.close()
+
+    # Verify `--config` workspace manifest session enforcement over MCP with exact 9 tools:
+    cfg_path = os.path.join(tmp_dir, "workspace.toml")
+    with open(cfg_path, "w", encoding="utf-8") as fh:
+        fh.write(
+            'config_version = 1\n'
+            'store = "store"\n'
+            'enable = ["engineering", "mcp-guide"]\n\n'
+            '[packages]\n'
+            'mcp-guide = "^0.1.0"\n'
+        )
+    cfg_client = McpClient(["--config", cfg_path])
+    try:
+        assert "result" in cfg_client.send(
+            "initialize",
+            {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+            },
+        )
+        cfg_client.send("notifications/initialized", notify=True)
+        cfg_tools = {x["name"] for x in cfg_client.send("tools/list", {})["result"]["tools"]}
+        assert cfg_tools == {
+            "prime",
+            "search",
+            "get",
+            "resolve",
+            "run",
+            "scan",
+            "status",
+            "links",
+            "extract",
+        }, cfg_tools
+        cfg_resolved = text(cfg_client.call("resolve", {"ids": ["mcp-check"]}))
+        assert "engineering.simplicity" in cfg_resolved and "mcp-guide.checklist" in cfg_resolved
+        assert "mcp-guide.checklist" in text(cfg_client.call("prime", {}))
+    finally:
+        cfg_client.close()
+
+    bad_cfg_path = os.path.join(tmp_dir, "bad-workspace.toml")
+    with open(bad_cfg_path, "w", encoding="utf-8") as fh:
+        fh.write(
+            'config_version = 1\n'
+            'store = "store"\n'
+            'enable = ["engineering", "mcp-guide"]\n\n'
+            '[packages]\n'
+            'mcp-guide = "^2.0.0"\n'
+        )
+    bad_serve = subprocess.run(
+        [BIN, "--config", bad_cfg_path, "serve", "--stdio"],
+        input="",
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert bad_serve.returncode != 0, bad_serve
 finally:
     shutil.rmtree(tmp_dir, ignore_errors=True)
