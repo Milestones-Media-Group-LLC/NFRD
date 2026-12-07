@@ -4,7 +4,7 @@ Status: implemented seed + mandatory future acceptance gates. This is not a clai
 
 ## Inspiration
 
-NVIDIA SkillSpector (https://github.com/NVIDIA/SkillSpector, Apache-2.0 upstream) demonstrates static patterns, AST/behavioral analysis, optional semantic analysis and pre-publication review. AgentKit adopts the design principle of non-executing inspection and structured findings; no upstream code or rule corpus has been copied. Pin an audited upstream revision, inspect licenses/notices and establish rule parity before importing anything.
+NVIDIA SkillSpector (https://github.com/NVIDIA/SkillSpector, Apache-2.0 upstream) demonstrates static patterns, AST/behavioral analysis, optional semantic analysis and pre-publication review. NFRD adopts the design principle of non-executing inspection and structured findings; no upstream code or rule corpus has been copied. Pin an audited upstream revision, inspect licenses/notices and establish rule parity before importing anything.
 
 ## Threat boundaries
 

@@ -84,7 +84,7 @@ try:
         {
             "protocolVersion": "2025-11-25",
             "capabilities": {},
-            "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+            "clientInfo": {"name": "nfrd-ci", "version": "0.1.0"},
         },
     )
     assert "result" in init, init
@@ -192,7 +192,7 @@ finally:
     client.close()
 
 # Verify `--store` + `--enable` cellar package serving and `links` `impact` mode over MCP:
-tmp_dir = tempfile.mkdtemp(prefix="agentkit-mcp-store-")
+tmp_dir = tempfile.mkdtemp(prefix="nfrd-mcp-store-")
 try:
     pkg_dir = os.path.join(tmp_dir, "pkg")
     store_dir = os.path.join(tmp_dir, "store")
@@ -229,7 +229,7 @@ try:
             {
                 "protocolVersion": "2025-11-25",
                 "capabilities": {},
-                "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+                "clientInfo": {"name": "nfrd-ci", "version": "0.1.0"},
             },
         )
         store_client.send("notifications/initialized", notify=True)
@@ -257,7 +257,7 @@ try:
             {
                 "protocolVersion": "2025-11-25",
                 "capabilities": {},
-                "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+                "clientInfo": {"name": "nfrd-ci", "version": "0.1.0"},
             },
         )
         cfg_client.send("notifications/initialized", notify=True)
@@ -308,7 +308,7 @@ try:
         {
             "protocolVersion": "2025-11-25",
             "capabilities": {},
-            "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+            "clientInfo": {"name": "nfrd-ci", "version": "0.1.0"},
         },
     )
     assert "result" in init_f3, init_f3
