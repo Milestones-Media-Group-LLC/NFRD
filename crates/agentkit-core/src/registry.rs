@@ -282,6 +282,36 @@ impl Registry {
                 input.chars().count(),
                 input.split_whitespace().count()
             )),
+            Content::Skill(Skill::HumanizerAnalyze) => {
+                #[cfg(feature = "writing")]
+                {
+                    crate::skills::humanizer::analyze(input)
+                }
+                #[cfg(not(feature = "writing"))]
+                {
+                    Err(Error::Disabled(node.id.to_string()))
+                }
+            }
+            Content::Skill(Skill::BarberismAudit) => {
+                #[cfg(feature = "barberism")]
+                {
+                    crate::skills::barberism::audit_source(input)
+                }
+                #[cfg(not(feature = "barberism"))]
+                {
+                    Err(Error::Disabled(node.id.to_string()))
+                }
+            }
+            Content::Skill(Skill::BarberismDiffAudit) => {
+                #[cfg(feature = "barberism")]
+                {
+                    crate::skills::barberism::audit_diff(input)
+                }
+                #[cfg(not(feature = "barberism"))]
+                {
+                    Err(Error::Disabled(node.id.to_string()))
+                }
+            }
             _ => Err(Error::NotExecutable(node.id.to_string())),
         }
     }

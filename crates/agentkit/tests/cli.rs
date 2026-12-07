@@ -3076,3 +3076,157 @@ mod f2_registry_ux_tests {
         }
     }
 }
+
+fn run_stdin(args: &[&str], input: &[u8]) -> std::process::Output {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut child = Command::new(bin())
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(input).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn run_stdin_executes_core_skill_and_enforces_input_limit() {
+    let out = run_stdin(&["run", "core.text-metrics", "--stdin"], b"alpha beta\n");
+    assert!(out.status.success(), "{out:?}");
+    let txt = String::from_utf8(out.stdout).unwrap();
+    assert!(txt.contains("words: 2"), "{txt}");
+
+    let huge = vec![b'x'; 64 * 1024 + 1];
+    let bad = run_stdin(&["run", "core.text-metrics", "--stdin"], &huge);
+    assert!(!bad.status.success(), "oversized --stdin must fail closed");
+}
+
+#[cfg(feature = "writing")]
+#[test]
+fn cli_runs_humanizer_analyze_with_stdin() {
+    let out = run_stdin(
+        &[
+            "--enable",
+            "writing",
+            "run",
+            "writing.humanizer.analyze",
+            "--stdin",
+        ],
+        b"Great question! We can delve into this tapestry moving forward.\n",
+    );
+    assert!(out.status.success(), "{out:?}");
+    let txt = String::from_utf8(out.stdout).unwrap();
+    assert!(txt.contains("verdict: Slop"), "{txt}");
+    assert!(txt.contains("HUM-003"), "{txt}");
+    assert!(txt.contains("HUM-009"), "{txt}");
+}
+
+#[cfg(feature = "barberism")]
+#[test]
+fn cli_runs_barberism_audit_and_diff_audit_with_stdin() {
+    let audit_out = run_stdin(
+        &["--enable", "barberism", "run", "barberism.audit", "--stdin"],
+        b"lang:rust\npub trait Single { fn one(&self); }\npub fn ok() {}\n",
+    );
+    assert!(audit_out.status.success(), "{audit_out:?}");
+    let audit_txt = String::from_utf8(audit_out.stdout).unwrap();
+    assert!(audit_txt.contains("BRB-005"), "{audit_txt}");
+
+    let diff_out = run_stdin(
+        &[
+            "--enable",
+            "barberism",
+            "run",
+            "barberism.diff-audit",
+            "--stdin",
+        ],
+        b"--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,1 +1,2 @@\n+dbg!(x);\n",
+    );
+    assert!(diff_out.status.success(), "{diff_out:?}");
+    let diff_txt = String::from_utf8(diff_out.stdout).unwrap();
+    assert!(diff_txt.contains("BRD-006"), "{diff_txt}");
+}
+
+#[cfg(feature = "ast")]
+#[test]
+fn workspace_cli_audit_and_diff_work_on_verified_snapshots() {
+    use std::fs;
+    let tmp = std::env::temp_dir().join(format!("agentkit-ws-audit-test-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let repo_v1 = tmp.join("v1");
+    let repo_v2 = tmp.join("v2");
+    fs::create_dir_all(&repo_v1).unwrap();
+    fs::create_dir_all(&repo_v2).unwrap();
+
+    fs::write(repo_v1.join("a.rs"), "pub fn helper() -> i32 { 1 }\n").unwrap();
+    fs::write(repo_v1.join("orphan.rs"), "pub fn unused() -> i32 { 2 }\n").unwrap();
+
+    fs::write(repo_v2.join("a.rs"), "pub fn helper() -> i32 { 1 }\n").unwrap();
+    fs::write(
+        repo_v2.join("b.rs"),
+        "pub fn caller() -> i32 { helper() }\n",
+    )
+    .unwrap();
+    fs::write(repo_v2.join("orphan.rs"), "pub fn unused() -> i32 { 2 }\n").unwrap();
+
+    let snap_v1 = tmp.join("v1.json");
+    let snap_v2 = tmp.join("v2.json");
+    assert!(
+        Command::new(bin())
+            .args([
+                "workspace",
+                "index",
+                repo_v1.to_str().unwrap(),
+                "--out",
+                snap_v1.to_str().unwrap(),
+            ])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    assert!(
+        Command::new(bin())
+            .args([
+                "workspace",
+                "index",
+                repo_v2.to_str().unwrap(),
+                "--out",
+                snap_v2.to_str().unwrap(),
+            ])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+
+    let audit = Command::new(bin())
+        .args(["workspace", "audit", snap_v2.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(audit.status.success(), "{audit:?}");
+    let audit_txt = String::from_utf8(audit.stdout).unwrap();
+    assert!(audit_txt.contains("non-authoritative"), "{audit_txt}");
+    assert!(
+        audit_txt.contains("BRG-005\tReview\torphan_file\torphan.rs"),
+        "{audit_txt}"
+    );
+
+    let diff = Command::new(bin())
+        .args([
+            "workspace",
+            "diff",
+            snap_v1.to_str().unwrap(),
+            snap_v2.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(diff.status.success(), "{diff:?}");
+    let diff_txt = String::from_utf8(diff.stdout).unwrap();
+    assert!(diff_txt.contains("added_files: 1"), "{diff_txt}");
+    assert!(diff_txt.contains("added\tfile\tb.rs"), "{diff_txt}");
+
+    let _ = fs::remove_dir_all(&tmp);
+}

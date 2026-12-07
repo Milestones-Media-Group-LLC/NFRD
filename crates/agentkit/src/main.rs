@@ -202,8 +202,11 @@ enum Command {
     /// Execute an enabled native skill; input is literal text, never a command.
     Run {
         id: String,
-        #[arg(long)]
-        input: String,
+        #[arg(long, conflicts_with = "stdin", required_unless_present = "stdin")]
+        input: Option<String>,
+        /// Read literal UTF-8 skill input from stdin (bounded to 64 KiB).
+        #[arg(long, conflicts_with = "input", required_unless_present = "input")]
+        stdin: bool,
     },
     /// Inspect UTF-8 input from stdin without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
@@ -541,6 +544,19 @@ enum WorkspaceCmd {
         to: String,
         #[arg(long, default_value = "calls")]
         relation: String,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Audit repository-scale architecture (cycles, fan-out, god nodes, boundary leaks, orphans).
+    Audit {
+        snapshot: PathBuf,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Compare two verified workspace snapshots for structural and cycle deltas.
+    Diff {
+        old: PathBuf,
+        new: PathBuf,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
     },
@@ -1112,6 +1128,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let rel = workspace_cli::parse_ws_relation(relation)?;
                 workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
             }
+            WorkspaceCmd::Audit { snapshot, budget } => {
+                workspace_cli::load_snapshot(snapshot)?.audit_architecture(*budget)?
+            }
+            WorkspaceCmd::Diff { old, new, budget } => {
+                agentkit_core::graph::workspace::WorkspaceSnapshot::diff_snapshots(
+                    &workspace_cli::load_snapshot(old)?,
+                    &workspace_cli::load_snapshot(new)?,
+                    *budget,
+                )?
+            }
         };
         print!("{out}");
         return Ok(());
@@ -1172,7 +1198,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             format,
             budget,
         } => resolve(&registry, &ids, format, budget)?,
-        Command::Run { id, input } => registry.run(&id, &input)?,
+        Command::Run { id, input, stdin } => {
+            let text = if stdin {
+                use agentkit_core::security::MAX_SCAN_BYTES;
+                use std::io::Read;
+                let mut bytes = Vec::new();
+                std::io::stdin()
+                    .take((MAX_SCAN_BYTES + 1) as u64)
+                    .read_to_end(&mut bytes)?;
+                if bytes.len() > MAX_SCAN_BYTES {
+                    return Err(agentkit_core::Error::InputLimit.into());
+                }
+                String::from_utf8(bytes)?
+            } else {
+                input.unwrap_or_default()
+            };
+            registry.run(&id, &text)?
+        }
         Command::Scan { target, format } => {
             use agentkit_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
             use std::io::Read;

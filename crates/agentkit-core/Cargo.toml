@@ -5,12 +5,16 @@ edition.workspace = true
 publish.workspace = true
 
 [features]
-default = ["engineering"]
+default = ["engineering", "writing"]
 engineering = []
+writing = []
+barberism = ["ast"]
 ast = [
     "lattice-extract/lang-rust",
     "lattice-extract/lang-python",
     "lattice-extract/lang-js-ts",
+    "lattice-extract/lang-html",
+    "lattice-extract/lang-css",
     "dep:serde",
     "dep:serde_json",
 ]
