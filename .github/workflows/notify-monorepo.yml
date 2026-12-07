@@ -2,7 +2,7 @@ name: "Notify Monorepo on Target Branch Push"
 
 on:
   push:
-    branches: [main, integration]
+    branches: [integration]
   workflow_dispatch:
 
 concurrency:
