@@ -10,7 +10,7 @@ on:
     types: [created]
   pull_request:
     branches: [integration, main]
-    types: [auto_merge_enabled, auto_merge_disabled, closed, labeled]
+    types: [opened, ready_for_review, reopened, auto_merge_enabled, auto_merge_disabled, closed, labeled]
   push:
     branches: [integration, main]
   check_suite:
@@ -43,6 +43,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'integration' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && (github.event.action == 'opened' || github.event.action == 'ready_for_review' || github.event.action == 'reopened')) ||
       (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'autorebase') ||
       (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'integration' || github.event.pull_request.base.ref == 'main') && (github.event.action == 'auto_merge_enabled' || github.event.action == 'auto_merge_disabled' || (github.event.action == 'closed' && github.event.pull_request.merged == false))) ||
       (github.event_name == 'check_suite' && (github.event.check_suite.conclusion == 'failure' || github.event.check_suite.conclusion == 'timed_out' || github.event.check_suite.conclusion == 'startup_failure')) ||
@@ -52,5 +53,6 @@ jobs:
       base_branch: ${{ inputs.base_branch || 'integration' }}
       allowed_base_refs: "integration,main"
       auto_rebase_mode: "all-ready"
+      auto_arm_mode: "all-ready"
       pr_number: ${{ inputs.pr_number || '' }}
     secrets: inherit
