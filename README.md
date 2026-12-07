@@ -4,7 +4,7 @@ The Homebrew of agent contexts and toolkits. A binary-first, local-first Rust CL
 
 ## Status
 
-Verified Rust framework (`rustc 1.100`, `Cargo.lock` committed, `#![forbid(unsafe_code)]`) with end-to-end stdio MCP smoke tests, multi-target non-executing security inspection, Tree-sitter structural AST extraction, bounded CLI workspace snapshots, and a local SHA-256 declarative package cellar. Original demonstration content only; no upstream skill ports, remote registry fetches or untrusted binary execution.
+Verified Rust framework (`rustc 1.100`, `Cargo.lock` committed, `#![forbid(unsafe_code)]`) with end-to-end stdio MCP smoke tests, multi-target non-executing security inspection, Tree-sitter structural AST extraction, bounded CLI workspace snapshots, a local SHA-256 declarative package cellar with strict SemVer dependencies and rollback history, and offline M-of-N Ed25519 signed static package indexes. Original demonstration content only; no upstream skill ports, remote HTTP registry fetches, or untrusted binary/WASM execution.
 
 ## Build and use
 
@@ -24,19 +24,23 @@ cargo build --locked --release -p agentkit
 
 > **Private git dependency note:** `AgentKit` pins crates from the private `Milestones-Media-Group-LLC/lattice` repository. Local builds rely on `.cargo/config.toml` (`git-fetch-with-cli = true`) with authenticated git credentials; CI requires the `LATTICE_READ_TOKEN` repository secret (read-only `Contents` on `Milestones-Media-Group-LLC/lattice`).
 
-## Declarative package cellar and release stamping (`F2` local store + `pkg` CI/CD)
+## Declarative package cellar, signed static indexes and rollback (`F2` local store + `pkg` CI/CD)
 
-Install, inspect and verify zero-privilege declarative packages (`AgentKit.toml`, `.agentkit.tar` + `AgentKit.lock`) via CLI-only commands:
+Install, inspect, verify and roll back zero-privilege declarative packages (`AgentKit.toml`, `.agentkit.tar`, `AgentKit.lock`, `history/history.toml`) via CLI-only commands:
 
 ```sh
 ./target/release/agentkit --store .agentkit/store install ./path/to/my-package
 ./target/release/agentkit --store .agentkit/store list
 ./target/release/agentkit --store .agentkit/store doctor
 ./target/release/agentkit --store .agentkit/store --enable engineering --enable my-package resolve my-package.guide
+./target/release/agentkit --store .agentkit/store rollback --list
+./target/release/agentkit --store .agentkit/store rollback --package my-package
+./target/release/agentkit --store .agentkit/store rollback
+./target/release/agentkit --store .agentkit/store rollback --revision 1
 ./target/release/agentkit --store .agentkit/store uninstall my-package
 ```
 
-Author, check, score, bundle and sign declarative package releases offline (`pub`-inspired):
+Author, check, score, bundle, sign, index and inspect declarative package releases offline (`pub`-inspired):
 
 ```sh
 ./target/release/agentkit pkg init ./my-package --id my-package
@@ -46,10 +50,20 @@ Author, check, score, bundle and sign declarative package releases offline (`pub
 ./target/release/agentkit pkg stamp ./my-package --out dist --key-file ./release.key
 ./target/release/agentkit pkg verify dist/my-package-0.1.0.agentkit.tar dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
 ./target/release/agentkit --store .agentkit/store install dist/my-package-0.1.0.agentkit.tar --stamp dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
+
+# Offline M-of-N signed static index & outdated check:
+./target/release/agentkit pkg index init-trust-root trust-root.toml --key alice=<PK_ALICE> --key bob=<PK_BOB> --threshold 2
+./target/release/agentkit pkg index build dist --out index.toml --key-file alice.key --seq 1
+./target/release/agentkit pkg index cosign index.toml --out index.toml --key-file bob.key
+./target/release/agentkit pkg index verify index.toml --trust-root trust-root.toml --min-seq 1
+./target/release/agentkit --store .agentkit/store pkg outdated --index index.toml --trust-root trust-root.toml --min-seq 1 --format tsv
+
+# Closed Draft 2020-12 JSON Schemas for declarative formats:
+./target/release/agentkit pkg schema all
 ./target/release/agentkit pkg workflow > .github/workflows/release-package.yml
 ```
 
-Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`. `pkg stamp` packs a deterministic POSIX `ustar` `.agentkit.tar` bundle (`AgentKit.toml` + `scan-report.json`) and signs a `.stamp.toml` with Ed25519 committing to manifest, scan-report, and archive digests plus the ruleset version. Any permission request, namespace violation, traversal/symlink archive entry, SHA-256 mismatch, signature failure or scanner finding fails closed. A valid signature establishes signer attribution only and never certifies safety. Administrative and release commands are never exposed on MCP.
+Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`, and optional `[dependencies]` using strict bounded SemVer constraints (`MAJOR.MINOR.PATCH`, `^`, `~`, `=`, `<`, `<=`, `>`, `>=`, comma-ANDed; no wildcards, `||` unions or pre-release/build tags). Install, uninstall, rollback and `doctor` validate the full dependency closure and fail closed on missing dependencies, version conflicts or cycles. Cellar mutations record SHA-256-verified revisions (`history/history.toml`) and content-addressed manifest blobs (`history/blobs/<sha256>.toml`) using non-symlink checks and unique atomic writes. `pkg stamp` packs a deterministic POSIX `ustar` `.agentkit.tar` bundle (`AgentKit.toml` + `scan-report.json`) and signs a `.stamp.toml` with Ed25519; `pkg index` builds and co-signs `256 KiB`-bounded static indexes verified against M-of-N `TrustRoot` files with revoked-key rejection, ruleset pinning and `--min-seq` rollback floors. Any permission request, namespace violation, traversal/symlink entry, SHA-256 mismatch, signature failure or scanner finding fails closed. A valid signature establishes signer attribution only and never certifies safety; `NoFindings` does not certify safety. Administrative, index and rollback commands are never exposed on MCP.
 
 ## MCP discovery server
 

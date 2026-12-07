@@ -534,3 +534,1343 @@ fn pkg_release_lifecycle() {
     assert!(wf.contains("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[cfg(feature = "package")]
+mod f2_registry_ux_tests {
+    use super::bin;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    struct TempDirGuard(PathBuf);
+
+    impl TempDirGuard {
+        fn new(label: &str) -> Self {
+            let p = std::env::temp_dir().join(format!("agentkit-{label}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&p);
+            fs::create_dir_all(&p).unwrap();
+            Self(p)
+        }
+
+        fn path(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TempDirGuard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn pkg_toml(id: &str, version: &str, deps: &[(&str, &str)], cap_requires: &[&str]) -> String {
+        let mut s = format!(
+            "[package]\nid = \"{id}\"\nversion = \"{version}\"\nsummary = \"Declarative package {id} for CLI verification.\"\nlicense = \"Apache-2.0\"\npermissions = []\n\n"
+        );
+        if !deps.is_empty() {
+            s.push_str("[dependencies]\n");
+            for (dep_id, req) in deps {
+                s.push_str(&format!("{dep_id} = \"{req}\"\n"));
+            }
+            s.push('\n');
+        }
+        s.push_str(&format!(
+            "[[capabilities]]\nid = \"{id}.guide\"\nkind = \"knowledge\"\ntitle = \"{id} guide\"\naliases = [\"{id}-alias\"]\nsummary = \"Declarative guidance summary for {id}.\"\n"
+        ));
+        if !cap_requires.is_empty() {
+            let reqs: Vec<String> = cap_requires.iter().map(|r| format!("\"{r}\"")).collect();
+            s.push_str(&format!("requires = [{}]\n", reqs.join(", ")));
+        }
+        s.push_str(&format!(
+            "\n[[capabilities.sections]]\nid = \"overview\"\ntext = \"Verified guidance for {id} version {version}.\"\n"
+        ));
+        s
+    }
+
+    fn write_pkg(root: &Path, name: &str, content: &str) -> PathBuf {
+        let dir = root.join(name);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("AgentKit.toml"), content).unwrap();
+        dir
+    }
+
+    fn run_cli(cwd: &Path, args: &[&str]) -> std::process::Output {
+        Command::new(bin())
+            .args(args)
+            .current_dir(cwd)
+            .output()
+            .unwrap()
+    }
+
+    fn run_cli_env(cwd: &Path, args: &[&str], env_k: &str, env_v: &str) -> std::process::Output {
+        Command::new(bin())
+            .args(args)
+            .env(env_k, env_v)
+            .current_dir(cwd)
+            .output()
+            .unwrap()
+    }
+
+    fn keygen(cwd: &Path, path: &str) -> String {
+        let out = run_cli(cwd, &["pkg", "keygen", path]);
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8(out.stdout)
+            .unwrap()
+            .trim()
+            .trim_start_matches("public_key: ")
+            .to_string()
+    }
+
+    #[test]
+    fn package_dependencies_semver_and_closure_gates() {
+        let tmp = TempDirGuard::new("f2-deps");
+        let root = tmp.path();
+
+        let dep_v1 = write_pkg(root, "dep-v1", &pkg_toml("dep-lib", "1.0.0", &[], &[]));
+        let dep_v12 = write_pkg(root, "dep-v12", &pkg_toml("dep-lib", "1.2.0", &[], &[]));
+        let dep_v2 = write_pkg(root, "dep-v2", &pkg_toml("dep-lib", "2.0.0", &[], &[]));
+        let app = write_pkg(
+            root,
+            "app",
+            &pkg_toml("app-pkg", "1.0.0", &[("dep-lib", "^1.0.0")], &[]),
+        );
+        let cycle_a = write_pkg(
+            root,
+            "cycle-a",
+            &pkg_toml("cycle-a", "1.0.0", &[("cycle-b", "^1.0.0")], &[]),
+        );
+        let cycle_b = write_pkg(
+            root,
+            "cycle-b",
+            &pkg_toml("cycle-b", "1.0.0", &[("cycle-a", "^1.0.0")], &[]),
+        );
+        let self_dep = write_pkg(
+            root,
+            "self-dep",
+            &pkg_toml("self-dep", "1.0.0", &[("self-dep", "^1.0.0")], &[]),
+        );
+
+        // 1. Installing dependent without dep fails closed:
+        let miss = run_cli(
+            root,
+            &["--store", "store", "install", app.to_str().unwrap()],
+        );
+        assert!(!miss.status.success());
+        assert!(!root.join("store/AgentKit.lock").exists());
+
+        // 2. Installing incompatible dep 2.0.0 then app (^1.0.0) fails closed:
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", dep_v2.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        let conflict = run_cli(
+            root,
+            &["--store", "store", "install", app.to_str().unwrap()],
+        );
+        assert!(!conflict.status.success());
+        assert!(
+            run_cli(root, &["--store", "store", "uninstall", "dep-lib"])
+                .status
+                .success()
+        );
+
+        // 3. Installing compatible dep 1.0.0 -> app -> upgrading dep to 1.2.0 succeeds:
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", dep_v1.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", app.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", dep_v12.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+
+        // 4. Upgrading dep to 2.0.0 outside app's ^1.0.0 constraint fails closed without mutating store:
+        let bad_upgrade = run_cli(
+            root,
+            &["--store", "store", "install", dep_v2.to_str().unwrap()],
+        );
+        assert!(!bad_upgrade.status.success());
+        let list_txt =
+            String::from_utf8(run_cli(root, &["--store", "store", "list"]).stdout).unwrap();
+        assert!(list_txt.contains("cellar\tdep-lib\t1.2.0"));
+        assert!(
+            run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+
+        // 5. Uninstall of dep blocked by [dependencies] on app-pkg:
+        assert!(
+            !run_cli(root, &["--store", "store", "uninstall", "dep-lib"])
+                .status
+                .success()
+        );
+
+        // 6. Self-dependency and cycles fail closed:
+        assert!(
+            !run_cli(
+                root,
+                &["--store", "store", "install", self_dep.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &["--store", "store", "install", cycle_a.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &["--store", "store", "install", cycle_b.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+
+        // Tampered store injecting a 2-package cycle fails `doctor` closed:
+        let cyc_store = root.join("cyc-store");
+        let cyc_a_raw = pkg_toml("cycle-a", "1.0.0", &[("cycle-b", "^1.0.0")], &[]);
+        let cyc_b_raw = pkg_toml("cycle-b", "1.0.0", &[("cycle-a", "^1.0.0")], &[]);
+        let pkg_a = agentkit_core::package::validate_package(&cyc_a_raw).unwrap();
+        let pkg_b = agentkit_core::package::validate_package(&cyc_b_raw).unwrap();
+        let mut cyc_lock = agentkit_core::package::Lockfile::default();
+        cyc_lock.upsert(pkg_a.to_lock_entry());
+        cyc_lock.upsert(pkg_b.to_lock_entry());
+        fs::create_dir_all(cyc_store.join("cellar/cycle-a/1.0.0")).unwrap();
+        fs::create_dir_all(cyc_store.join("cellar/cycle-b/1.0.0")).unwrap();
+        fs::write(
+            cyc_store.join("cellar/cycle-a/1.0.0/AgentKit.toml"),
+            cyc_a_raw,
+        )
+        .unwrap();
+        fs::write(
+            cyc_store.join("cellar/cycle-b/1.0.0/AgentKit.toml"),
+            cyc_b_raw,
+        )
+        .unwrap();
+        fs::write(cyc_store.join("AgentKit.lock"), cyc_lock.to_toml().unwrap()).unwrap();
+        assert!(
+            !run_cli(root, &["--store", cyc_store.to_str().unwrap(), "doctor"])
+                .status
+                .success()
+        );
+
+        // 7. Ordered uninstall succeeds:
+        assert!(
+            run_cli(root, &["--store", "store", "uninstall", "app-pkg"])
+                .status
+                .success()
+        );
+        assert!(
+            run_cli(root, &["--store", "store", "uninstall", "dep-lib"])
+                .status
+                .success()
+        );
+    }
+
+    #[test]
+    fn signed_static_index_m_of_n_trust_root_and_outdated() {
+        let tmp = TempDirGuard::new("f2-index-outdated");
+        let root = tmp.path();
+
+        let pk_alice = keygen(root, "alice.key");
+        let pk_bob = keygen(root, "bob.key");
+        let pk_charlie = keygen(root, "charlie.key");
+        let pk_pkg = keygen(root, "pkg.key");
+
+        // Init threshold-2 trust root:
+        let init_tr = run_cli(
+            root,
+            &[
+                "pkg",
+                "index",
+                "init-trust-root",
+                "trust.toml",
+                "--key",
+                &format!("alice={pk_alice}"),
+                "--key",
+                &format!("bob={pk_bob}"),
+                "--threshold",
+                "2",
+            ],
+        );
+        assert!(init_tr.status.success(), "{init_tr:?}");
+
+        // Overwrite refusal + malformed --key inputs fail closed:
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "trust.toml",
+                    "--key",
+                    &format!("alice={pk_alice}"),
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "bad1.toml",
+                    "--key",
+                    "alice",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "bad2.toml",
+                    "--key",
+                    &format!("alice={pk_alice}=extra"),
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "bad3.toml",
+                    "--key",
+                    &format!("alice={pk_alice}"),
+                    "--key",
+                    &format!("alice={pk_bob}"),
+                ],
+            )
+            .status
+            .success()
+        );
+
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "pkg-trust.toml",
+                    "--key",
+                    &format!("release={pk_pkg}"),
+                    "--threshold",
+                    "1",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Stamp packages into dist/:
+        let alpha_10 = write_pkg(root, "alpha-10", &pkg_toml("alpha", "1.0.0", &[], &[]));
+        let alpha_12 = write_pkg(root, "alpha-12", &pkg_toml("alpha", "1.2.0", &[], &[]));
+        let alpha_20 = write_pkg(root, "alpha-20", &pkg_toml("alpha", "2.0.0", &[], &[]));
+        let beta_10 = write_pkg(
+            root,
+            "beta-10",
+            &pkg_toml("beta", "1.0.0", &[("alpha", "^1.0.0")], &[]),
+        );
+        let gamma_10 = write_pkg(root, "gamma-10", &pkg_toml("gamma", "1.0.0", &[], &[]));
+        let delta_10 = write_pkg(root, "delta-10", &pkg_toml("delta", "1.0.0", &[], &[]));
+        let delta_20 = write_pkg(
+            root,
+            "delta-20",
+            &pkg_toml(
+                "delta",
+                "2.0.0",
+                &[("absent-dep", "^1.0.0"), ("alpha", "^2.0.0")],
+                &[],
+            ),
+        );
+        let ahead_10 = write_pkg(root, "ahead-10", &pkg_toml("ahead-pkg", "1.0.0", &[], &[]));
+        let ahead_20 = write_pkg(root, "ahead-20", &pkg_toml("ahead-pkg", "2.0.0", &[], &[]));
+        let local_only = write_pkg(
+            root,
+            "local-only",
+            &pkg_toml("local-only", "0.5.0", &[], &[]),
+        );
+
+        for pkg_dir in [
+            &alpha_10, &alpha_12, &alpha_20, &beta_10, &gamma_10, &delta_20, &ahead_10,
+        ] {
+            let st = run_cli(
+                root,
+                &[
+                    "pkg",
+                    "stamp",
+                    pkg_dir.to_str().unwrap(),
+                    "--out",
+                    "dist",
+                    "--key-file",
+                    "pkg.key",
+                ],
+            );
+            assert!(st.status.success(), "{st:?}");
+        }
+
+        // Orphan archive in orphan-dist fails `pkg index build`:
+        let orphan_dist = root.join("orphan-dist");
+        fs::create_dir_all(&orphan_dist).unwrap();
+        fs::copy(
+            root.join("dist/alpha-1.0.0.agentkit.tar"),
+            orphan_dist.join("alpha-1.0.0.agentkit.tar"),
+        )
+        .unwrap();
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "build",
+                    "orphan-dist",
+                    "--out",
+                    "bad-index.toml",
+                    "--key-file",
+                    "alice.key",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Symlink inside dist rejects build:
+        #[cfg(unix)]
+        {
+            let sym_dist = root.join("sym-dist");
+            fs::create_dir_all(&sym_dist).unwrap();
+            std::os::unix::fs::symlink(
+                root.join("dist/alpha-1.0.0.agentkit.tar"),
+                sym_dist.join("alpha-1.0.0.agentkit.tar"),
+            )
+            .unwrap();
+            fs::copy(
+                root.join("dist/alpha-1.0.0.stamp.toml"),
+                sym_dist.join("alpha-1.0.0.stamp.toml"),
+            )
+            .unwrap();
+            assert!(
+                !run_cli(
+                    root,
+                    &[
+                        "pkg",
+                        "index",
+                        "build",
+                        "sym-dist",
+                        "--out",
+                        "sym-index.toml",
+                        "--key-file",
+                        "alice.key",
+                    ],
+                )
+                .status
+                .success()
+            );
+        }
+
+        // Untrusted package trust root rejects build:
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "init-trust-root",
+                    "wrong-pkg-trust.toml",
+                    "--key",
+                    &format!("other={pk_alice}"),
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "build",
+                    "dist",
+                    "--out",
+                    "wrong-pkg-idx.toml",
+                    "--key-file",
+                    "alice.key",
+                    "--package-trust-root",
+                    "wrong-pkg-trust.toml",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Build index with 1 signer (`alice`), seq = 5:
+        let build_out = run_cli(
+            root,
+            &[
+                "pkg",
+                "index",
+                "build",
+                "dist",
+                "--out",
+                "index.toml",
+                "--key-file",
+                "alice.key",
+                "--seq",
+                "5",
+                "--package-trust-root",
+                "pkg-trust.toml",
+            ],
+        );
+        assert!(build_out.status.success(), "{build_out:?}");
+
+        // Threshold-2 verify fails while only signed by 1 key:
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "verify",
+                    "index.toml",
+                    "--trust-root",
+                    "trust.toml",
+                    "--min-seq",
+                    "5",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Pinned single-key verify passes for Alice's signature:
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "verify",
+                    "index.toml",
+                    "--trusted-key",
+                    &pk_alice,
+                    "--min-seq",
+                    "5",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Co-sign with Bob via `--key-env`:
+        let bob_hex = fs::read_to_string(root.join("bob.key")).unwrap();
+        let cosign_out = run_cli_env(
+            root,
+            &[
+                "pkg",
+                "index",
+                "cosign",
+                "index.toml",
+                "--out",
+                "index-cosigned.toml",
+                "--key-env",
+                "BOB_SIGNING_KEY",
+            ],
+            "BOB_SIGNING_KEY",
+            bob_hex.trim(),
+        );
+        assert!(cosign_out.status.success(), "{cosign_out:?}");
+
+        let ver = run_cli(
+            root,
+            &[
+                "pkg",
+                "index",
+                "verify",
+                "index-cosigned.toml",
+                "--trust-root",
+                "trust.toml",
+                "--min-seq",
+                "5",
+            ],
+        );
+        assert!(ver.status.success(), "{ver:?}");
+        let ver_txt = String::from_utf8(ver.stdout).unwrap();
+        assert!(ver_txt.starts_with("verified_index\tseq=5\tpackages=7\tsigners=alice,bob\t"));
+
+        // Rollback `--min-seq 6` fails closed:
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "verify",
+                    "index-cosigned.toml",
+                    "--trust-root",
+                    "trust.toml",
+                    "--min-seq",
+                    "6",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Tampered index fails closed:
+        let idx_raw = fs::read_to_string(root.join("index-cosigned.toml")).unwrap();
+        let tampered_idx = idx_raw.replacen("index_seq = 5", "index_seq = 6", 1);
+        assert_ne!(tampered_idx, idx_raw);
+        fs::write(root.join("index-tampered.toml"), tampered_idx).unwrap();
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "verify",
+                    "index-tampered.toml",
+                    "--trust-root",
+                    "trust.toml",
+                    "--min-seq",
+                    "5",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // Revoked 3rd signer causes failure even though threshold=2 is already met:
+        let rev_tr = format!(
+            "trust_root_version = 1\nthreshold = 2\n\n[[keys]]\nid = \"alice\"\npublic_key = \"{pk_alice}\"\nrevoked = false\n\n[[keys]]\nid = \"bob\"\npublic_key = \"{pk_bob}\"\nrevoked = false\n\n[[keys]]\nid = \"charlie\"\npublic_key = \"{pk_charlie}\"\nrevoked = true\n"
+        );
+        fs::write(root.join("trust-revoked.toml"), rev_tr).unwrap();
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "cosign",
+                    "index-cosigned.toml",
+                    "--out",
+                    "index-with-revoked.toml",
+                    "--key-file",
+                    "charlie.key",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "verify",
+                    "index-with-revoked.toml",
+                    "--trust-root",
+                    "trust-revoked.toml",
+                    "--min-seq",
+                    "5",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        // `pkg index build` combining BOTH `--key-file` and `--key-env` satisfies threshold-2 `trust.toml`:
+        let multi_build = run_cli_env(
+            root,
+            &[
+                "pkg",
+                "index",
+                "build",
+                "dist",
+                "--out",
+                "index-multi.toml",
+                "--key-file",
+                "alice.key",
+                "--key-env",
+                "BOB_SIGNING_KEY",
+                "--seq",
+                "5",
+                "--package-trust-root",
+                "pkg-trust.toml",
+            ],
+            "BOB_SIGNING_KEY",
+            bob_hex.trim(),
+        );
+        assert!(multi_build.status.success(), "{multi_build:?}");
+        let multi_ver = run_cli(
+            root,
+            &[
+                "pkg",
+                "index",
+                "verify",
+                "index-multi.toml",
+                "--trust-root",
+                "trust.toml",
+                "--min-seq",
+                "5",
+            ],
+        );
+        assert!(multi_ver.status.success(), "{multi_ver:?}");
+        let multi_ver_txt = String::from_utf8(multi_ver.stdout).unwrap();
+        assert!(
+            multi_ver_txt.starts_with("verified_index\tseq=5\tpackages=7\tsigners=alice,bob\t")
+        );
+
+        // Install cellar packages and verify `pkg outdated` (TSV and JSON):
+        for p in [
+            &alpha_10,
+            &beta_10,
+            &gamma_10,
+            &delta_10,
+            &ahead_20,
+            &local_only,
+        ] {
+            assert!(
+                run_cli(root, &["--store", "store", "install", p.to_str().unwrap()])
+                    .status
+                    .success()
+            );
+        }
+
+        let out_tsv = run_cli(
+            root,
+            &[
+                "--store",
+                "store",
+                "pkg",
+                "outdated",
+                "--index",
+                "index-cosigned.toml",
+                "--trust-root",
+                "trust.toml",
+                "--min-seq",
+                "5",
+                "--format",
+                "tsv",
+            ],
+        );
+        assert!(out_tsv.status.success(), "{out_tsv:?}");
+        let tsv = String::from_utf8(out_tsv.stdout).unwrap();
+        assert!(
+            tsv.contains("alpha\t1.0.0\t1.2.0\t2.0.0\tupdate_available\trequired by beta ^1.0.0")
+        );
+        assert!(tsv.contains("beta\t1.0.0\t1.0.0\t1.0.0\tup_to_date\t-"));
+        assert!(tsv.contains("gamma\t1.0.0\t1.0.0\t1.0.0\tup_to_date\t-"));
+        assert!(tsv.contains("delta\t1.0.0\t-\t2.0.0\tblocked_by_constraint\t"));
+        assert!(tsv.contains("ahead-pkg\t2.0.0\t-\t1.0.0\tahead_of_index\t-"));
+        assert!(tsv.contains("local-only\t0.5.0\t-\t-\tnot_in_index\t-"));
+
+        let out_json = run_cli(
+            root,
+            &[
+                "--store",
+                "store",
+                "pkg",
+                "outdated",
+                "--index",
+                "index-cosigned.toml",
+                "--trust-root",
+                "trust.toml",
+                "--min-seq",
+                "5",
+                "--format",
+                "json",
+            ],
+        );
+        assert!(out_json.status.success(), "{out_json:?}");
+        let parsed: serde_json::Value = serde_json::from_slice(&out_json.stdout).unwrap();
+        let arr = parsed.as_array().unwrap();
+        assert_eq!(arr.len(), 6);
+        assert!(arr.iter().any(|e| {
+            e["id"] == "alpha"
+                && e["status"] == "update_available"
+                && e["latest_compatible"] == "1.2.0"
+                && e["latest"] == "2.0.0"
+        }));
+        assert!(
+            arr.iter()
+                .any(|e| e["id"] == "delta" && e["status"] == "update_blocked_by_constraint")
+        );
+        assert!(
+            arr.iter()
+                .any(|e| e["id"] == "ahead-pkg" && e["status"] == "ahead_of_index")
+        );
+        assert!(
+            arr.iter()
+                .any(|e| e["id"] == "local-only" && e["status"] == "not_in_index")
+        );
+
+        // `pkg outdated` on nonexistent store returns empty report for valid verified index:
+        let empty_out = run_cli(
+            root,
+            &[
+                "--store",
+                "missing-store",
+                "pkg",
+                "outdated",
+                "--index",
+                "index-cosigned.toml",
+                "--trust-root",
+                "trust.toml",
+                "--min-seq",
+                "5",
+                "--format",
+                "json",
+            ],
+        );
+        assert!(empty_out.status.success(), "{empty_out:?}");
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&empty_out.stdout).unwrap(),
+            serde_json::json!([])
+        );
+        assert!(!root.join("missing-store").exists());
+
+        // `pkg index cosign` rejects tampered index and duplicate signer; `verify` requires trust anchor:
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "cosign",
+                    "index-tampered.toml",
+                    "--out",
+                    "cosign-fail.toml",
+                    "--key-file",
+                    "bob.key",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "pkg",
+                    "index",
+                    "cosign",
+                    "index.toml",
+                    "--out",
+                    "cosign-dup.toml",
+                    "--key-file",
+                    "alice.key",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(root, &["pkg", "index", "verify", "index-cosigned.toml"])
+                .status
+                .success()
+        );
+
+        // `pkg outdated` fails closed when index verification fails:
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--store",
+                    "store",
+                    "pkg",
+                    "outdated",
+                    "--index",
+                    "index.toml",
+                    "--trust-root",
+                    "trust.toml",
+                    "--min-seq",
+                    "5",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--store",
+                    "store",
+                    "pkg",
+                    "outdated",
+                    "--index",
+                    "index-cosigned.toml",
+                    "--trust-root",
+                    "trust.toml",
+                    "--min-seq",
+                    "99",
+                ],
+            )
+            .status
+            .success()
+        );
+    }
+
+    #[test]
+    fn cellar_rollback_lifecycle_and_tamper_gates() {
+        let tmp = TempDirGuard::new("f2-rollback");
+        let root = tmp.path();
+
+        let a_v1 = write_pkg(root, "a-v1", &pkg_toml("pkg-a", "1.0.0", &[], &[]));
+        let a_v2 = write_pkg(root, "a-v2", &pkg_toml("pkg-a", "2.0.0", &[], &[]));
+        let b_v1 = write_pkg(root, "b-v1", &pkg_toml("pkg-b", "1.0.0", &[], &[]));
+        let d_v1 = write_pkg(
+            root,
+            "d-v1",
+            &pkg_toml("pkg-d", "1.0.0", &[("pkg-a", "^2.0.0")], &[]),
+        );
+
+        // Empty store `rollback --list` returns header only and does not mutate disk:
+        let empty_list = run_cli(root, &["--store", "store", "rollback", "--list"]);
+        assert!(empty_list.status.success());
+        assert_eq!(
+            String::from_utf8(empty_list.stdout).unwrap(),
+            "revision\taction\ttarget\tpackages\tlockfile_sha256\n"
+        );
+        assert!(!root.join("store/history").exists());
+
+        // Rev 1: install pkg-a@1.0.0; single-revision rollback must fail closed:
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", a_v1.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(root, &["--store", "store", "rollback"])
+                .status
+                .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--store",
+                    "store",
+                    "rollback",
+                    "--revision",
+                    "1",
+                    "--package",
+                    "pkg-a",
+                ]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &["--store", "store", "rollback", "--list", "--revision", "1"]
+            )
+            .status
+            .success()
+        );
+        // Rev 2: upgrade pkg-a@2.0.0
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", a_v2.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        // No-op reinstall of pkg-a@2.0.0 must NOT record a duplicate revision:
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", a_v2.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        // Rev 3: install pkg-b@1.0.0
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", b_v1.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+
+        let list1 =
+            String::from_utf8(run_cli(root, &["--store", "store", "rollback", "--list"]).stdout)
+                .unwrap();
+        assert_eq!(list1.lines().count(), 4); // header + 3 revisions
+        assert!(list1.contains("1\tinstall\tpkg-a\tpkg-a@1.0.0"));
+        assert!(list1.contains("2\tupgrade\tpkg-a\tpkg-a@2.0.0"));
+        assert!(list1.contains("3\tinstall\tpkg-b\tpkg-a@2.0.0,pkg-b@1.0.0"));
+
+        // Rollback --package pkg-a downgrades pkg-a to 1.0.0 while keeping pkg-b@1.0.0:
+        let rb_a = run_cli(
+            root,
+            &["--store", "store", "rollback", "--package", "pkg-a"],
+        );
+        assert!(rb_a.status.success(), "{rb_a:?}");
+        let rb_a_txt = String::from_utf8(rb_a.stdout).unwrap();
+        assert!(rb_a_txt.contains("rolled_back_to_revision: 1"));
+        assert!(rb_a_txt.contains("recorded_revision: 4"));
+        assert!(rb_a_txt.contains("packages: 2"));
+        assert!(root.join("store/cellar/pkg-a/1.0.0/AgentKit.toml").exists());
+        assert!(!root.join("store/cellar/pkg-a/2.0.0").exists());
+        assert!(root.join("store/cellar/pkg-b/1.0.0/AgentKit.toml").exists());
+        assert!(
+            run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+
+        // Store-wide `rollback` returns to revision 3 (pkg-a@2.0.0, pkg-b@1.0.0):
+        let rb_store = run_cli(root, &["--store", "store", "rollback"]);
+        assert!(rb_store.status.success(), "{rb_store:?}");
+        let rb_store_txt = String::from_utf8(rb_store.stdout).unwrap();
+        assert!(rb_store_txt.contains("rolled_back_to_revision: 3"));
+        assert!(rb_store_txt.contains("recorded_revision: 5"));
+        assert!(root.join("store/cellar/pkg-a/2.0.0/AgentKit.toml").exists());
+        assert!(!root.join("store/cellar/pkg-a/1.0.0").exists());
+
+        // Install pkg-d requiring pkg-a ^2.0.0 -> package rollback on pkg-a must fail closed:
+        assert!(
+            run_cli(
+                root,
+                &["--store", "store", "install", d_v1.to_str().unwrap()]
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &["--store", "store", "rollback", "--package", "pkg-a"]
+            )
+            .status
+            .success()
+        );
+        assert!(root.join("store/cellar/pkg-a/2.0.0/AgentKit.toml").exists());
+
+        // `rollback --revision 1` restores rev 1 (pkg-a@1.0.0 only; prunes pkg-b and pkg-d):
+        let rb_rev1 = run_cli(root, &["--store", "store", "rollback", "--revision", "1"]);
+        assert!(rb_rev1.status.success(), "{rb_rev1:?}");
+        let rb_rev1_txt = String::from_utf8(rb_rev1.stdout).unwrap();
+        assert!(rb_rev1_txt.contains("rolled_back_to_revision: 1"));
+        assert!(rb_rev1_txt.contains("packages: 1"));
+        assert!(root.join("store/cellar/pkg-a/1.0.0/AgentKit.toml").exists());
+        assert!(!root.join("store/cellar/pkg-b").exists());
+        assert!(!root.join("store/cellar/pkg-d").exists());
+
+        // `rollback --package pkg-b` restores an uninstalled package cleanly:
+        let rb_pkg_b = run_cli(
+            root,
+            &["--store", "store", "rollback", "--package", "pkg-b"],
+        );
+        assert!(rb_pkg_b.status.success(), "{rb_pkg_b:?}");
+        assert!(root.join("store/cellar/pkg-b/1.0.0/AgentKit.toml").exists());
+        assert!(root.join("store/cellar/pkg-a/1.0.0/AgentKit.toml").exists());
+
+        let doc_ok = run_cli(root, &["--store", "store", "doctor"]);
+        assert!(doc_ok.status.success(), "{doc_ok:?}");
+        assert!(
+            String::from_utf8(doc_ok.stdout)
+                .unwrap()
+                .contains("history_revisions: 8")
+        );
+
+        // Adversarial tamper gates:
+        let hist_path = root.join("store/history/history.toml");
+        let orig_hist = fs::read_to_string(&hist_path).unwrap();
+        fs::write(
+            &hist_path,
+            orig_hist.replacen("version = \"1.0.0\"", "version = \"9.9.9\"", 1),
+        )
+        .unwrap();
+        assert!(
+            !run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+        assert!(
+            !run_cli(root, &["--store", "store", "rollback"])
+                .status
+                .success()
+        );
+        fs::write(&hist_path, &orig_hist).unwrap();
+
+        // Missing historical blob fails BOTH `doctor` and `rollback`:
+        let a_v2_sha =
+            agentkit_core::package::validate_package(&pkg_toml("pkg-a", "2.0.0", &[], &[]))
+                .unwrap()
+                .sha256;
+        let a_v2_blob = root.join(format!("store/history/blobs/{a_v2_sha}.toml"));
+        let orig_blob = fs::read_to_string(&a_v2_blob).unwrap();
+        fs::remove_file(&a_v2_blob).unwrap();
+        assert!(
+            !run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+        assert!(
+            !run_cli(root, &["--store", "store", "rollback", "--revision", "2"])
+                .status
+                .success()
+        );
+        fs::write(&a_v2_blob, &orig_blob).unwrap();
+
+        // Symlinks in history/ or history/blobs/ fail BOTH `doctor` and `rollback`:
+        #[cfg(unix)]
+        {
+            let rogue_hist_sym = root.join("store/history/rogue.toml");
+            std::os::unix::fs::symlink(&a_v1, &rogue_hist_sym).unwrap();
+            assert!(
+                !run_cli(root, &["--store", "store", "doctor"])
+                    .status
+                    .success()
+            );
+            assert!(
+                !run_cli(root, &["--store", "store", "rollback"])
+                    .status
+                    .success()
+            );
+            fs::remove_file(&rogue_hist_sym).unwrap();
+
+            let rogue_blob_sym = root.join("store/history/blobs/rogue.toml");
+            std::os::unix::fs::symlink(&a_v1, &rogue_blob_sym).unwrap();
+            assert!(
+                !run_cli(root, &["--store", "store", "doctor"])
+                    .status
+                    .success()
+            );
+            assert!(
+                !run_cli(root, &["--store", "store", "rollback"])
+                    .status
+                    .success()
+            );
+            fs::remove_file(&rogue_blob_sym).unwrap();
+        }
+
+        // Tampered `AgentKit.lock` `ruleset_version` or `capability_count` fails `doctor` closed:
+        let lock_path = root.join("store/AgentKit.lock");
+        let orig_lock = fs::read_to_string(&lock_path).unwrap();
+        let bad_ruleset_lock = orig_lock.replacen(
+            &format!(
+                "ruleset_version = \"{}\"",
+                agentkit_core::security::RULESET_VERSION
+            ),
+            "ruleset_version = \"0.0.1\"",
+            1,
+        );
+        assert_ne!(bad_ruleset_lock, orig_lock);
+        fs::write(&lock_path, bad_ruleset_lock).unwrap();
+        assert!(
+            !run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+        let bad_cap_lock = orig_lock.replacen("capability_count = 1", "capability_count = 99", 1);
+        assert_ne!(bad_cap_lock, orig_lock);
+        fs::write(&lock_path, bad_cap_lock).unwrap();
+        assert!(
+            !run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+        fs::write(&lock_path, &orig_lock).unwrap();
+        assert!(
+            run_cli(root, &["--store", "store", "doctor"])
+                .status
+                .success()
+        );
+
+        // Empty `--store ""` must fail closed without touching CWD:
+        assert!(!run_cli(root, &["--store", "", "doctor"]).status.success());
+        assert!(!run_cli(root, &["--store", "", "list"]).status.success());
+        assert!(
+            !run_cli(root, &["--store", "", "install", a_v1.to_str().unwrap()])
+                .status
+                .success()
+        );
+        assert!(
+            !run_cli(root, &["--store", "", "rollback", "--list"])
+                .status
+                .success()
+        );
+        assert!(!root.join("AgentKit.lock").exists());
+
+        // Trailing-slash symlink bypass on `--store symlink_dir/` and `pkg check symlink_dir/` fails closed:
+        #[cfg(unix)]
+        {
+            let store_sym = root.join("store-symlink");
+            std::os::unix::fs::symlink(root.join("store"), &store_sym).unwrap();
+            let store_sym_slash = format!("{}/", store_sym.display());
+            assert!(
+                !run_cli(root, &["--store", &store_sym_slash, "doctor"])
+                    .status
+                    .success()
+            );
+            assert!(
+                !run_cli(root, &["--store", &store_sym_slash, "list"])
+                    .status
+                    .success()
+            );
+            assert!(
+                !run_cli(
+                    root,
+                    &[
+                        "--store",
+                        &store_sym_slash,
+                        "install",
+                        a_v1.to_str().unwrap(),
+                    ]
+                )
+                .status
+                .success()
+            );
+
+            let pkg_sym = root.join("pkg-symlink");
+            std::os::unix::fs::symlink(&a_v1, &pkg_sym).unwrap();
+            let pkg_sym_slash = format!("{}/", pkg_sym.display());
+            assert!(
+                !run_cli(root, &["pkg", "check", &pkg_sym_slash])
+                    .status
+                    .success()
+            );
+        }
+
+        // Legacy backfill: store with AgentKit.lock + cellar and NO history/ directory:
+        let legacy = root.join("legacy-store");
+        let leg_raw = pkg_toml("legacy-a", "1.0.0", &[], &[]);
+        let leg_pkg = agentkit_core::package::validate_package(&leg_raw).unwrap();
+        let mut leg_lock = agentkit_core::package::Lockfile::default();
+        leg_lock.upsert(leg_pkg.to_lock_entry());
+        fs::create_dir_all(legacy.join("cellar/legacy-a/1.0.0")).unwrap();
+        fs::write(legacy.join("cellar/legacy-a/1.0.0/AgentKit.toml"), leg_raw).unwrap();
+        fs::write(legacy.join("AgentKit.lock"), leg_lock.to_toml().unwrap()).unwrap();
+
+        // Read-only `doctor` passes and does NOT create `history/`:
+        let leg_doc = run_cli(root, &["--store", legacy.to_str().unwrap(), "doctor"]);
+        assert!(leg_doc.status.success(), "{leg_doc:?}");
+        assert!(!legacy.join("history").exists());
+
+        // Mutating `install` backfills rev 1 + records rev 2, enabling rollback:
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "--store",
+                    legacy.to_str().unwrap(),
+                    "install",
+                    b_v1.to_str().unwrap(),
+                ],
+            )
+            .status
+            .success()
+        );
+        let leg_hist = String::from_utf8(
+            run_cli(
+                root,
+                &["--store", legacy.to_str().unwrap(), "rollback", "--list"],
+            )
+            .stdout,
+        )
+        .unwrap();
+        assert!(leg_hist.contains("1\tinstall\tlegacy-a\tlegacy-a@1.0.0"));
+        assert!(leg_hist.contains("2\tinstall\tpkg-b\tlegacy-a@1.0.0,pkg-b@1.0.0"));
+        assert!(
+            run_cli(root, &["--store", legacy.to_str().unwrap(), "rollback"])
+                .status
+                .success()
+        );
+        assert!(!legacy.join("cellar/pkg-b").exists());
+        assert!(legacy.join("cellar/legacy-a/1.0.0/AgentKit.toml").exists());
+    }
+
+    #[test]
+    fn pkg_schema_outputs_closed_draft_2020_12_schemas() {
+        let tmp = TempDirGuard::new("f2-schema");
+        let root = tmp.path();
+
+        for (arg, req_prop) in [
+            ("manifest", "dependencies"),
+            ("lockfile", "packages"),
+            ("stamp", "archive_sha256"),
+            ("index", "signatures"),
+            ("trust-root", "threshold"),
+            ("scan-report", "findings"),
+        ] {
+            let out = run_cli(root, &["pkg", "schema", arg]);
+            assert!(out.status.success(), "{arg}: {out:?}");
+            let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(v["$schema"], "https://json-schema.org/draft/2020-12/schema");
+            assert_eq!(v["additionalProperties"], false);
+            assert!(
+                v["properties"].get(req_prop).is_some(),
+                "{arg} missing property {req_prop}: {v}"
+            );
+        }
+
+        let all = run_cli(root, &["pkg", "schema", "all"]);
+        assert!(all.status.success());
+        let all_json: serde_json::Value = serde_json::from_slice(&all.stdout).unwrap();
+        let obj = all_json.as_object().unwrap();
+        for key in [
+            "manifest",
+            "lockfile",
+            "stamp",
+            "index",
+            "trust-root",
+            "scan-report",
+        ] {
+            assert!(obj.contains_key(key), "all missing {key}");
+        }
+    }
+}

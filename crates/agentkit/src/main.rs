@@ -237,7 +237,17 @@ enum Command {
     /// Verify builtin catalog, cellar lockfile digests, security ruleset and dependency closure (CLI-only).
     #[cfg(feature = "package")]
     Doctor,
-    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, workflow (offline, CLI-only).
+    /// Roll back the local cellar to a previous revision or a package's previous version (CLI-only).
+    #[cfg(feature = "package")]
+    Rollback {
+        #[arg(long, conflicts_with_all = ["package", "list"])]
+        revision: Option<u64>,
+        #[arg(long, conflicts_with_all = ["revision", "list"])]
+        package: Option<String>,
+        #[arg(long, conflicts_with_all = ["revision", "package"])]
+        list: bool,
+    },
+    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, index, outdated, schema, workflow (offline, CLI-only).
     #[cfg(feature = "package")]
     Pkg {
         #[command(subcommand)]
@@ -254,6 +264,89 @@ enum Command {
     Serve {
         #[arg(long, required = true)]
         stdio: bool,
+    },
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum OutdatedEncoding {
+    #[default]
+    Tsv,
+    Json,
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum SchemaTarget {
+    Manifest,
+    Lockfile,
+    Stamp,
+    Index,
+    TrustRoot,
+    ScanReport,
+    All,
+}
+
+#[cfg(feature = "package")]
+impl SchemaTarget {
+    fn into_core(self) -> Option<agentkit_core::schema::SchemaKind> {
+        use agentkit_core::schema::SchemaKind;
+        match self {
+            Self::Manifest => Some(SchemaKind::Manifest),
+            Self::Lockfile => Some(SchemaKind::Lockfile),
+            Self::Stamp => Some(SchemaKind::Stamp),
+            Self::Index => Some(SchemaKind::Index),
+            Self::TrustRoot => Some(SchemaKind::TrustRoot),
+            Self::ScanReport => Some(SchemaKind::ScanReport),
+            Self::All => None,
+        }
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum IndexCmd {
+    /// Create an M-of-N index trust root TOML file (`--key id=hex64`).
+    InitTrustRoot {
+        out: PathBuf,
+        #[arg(long = "key", required = true)]
+        keys: Vec<String>,
+        #[arg(long, default_value_t = 1)]
+        threshold: usize,
+    },
+    /// Build and sign a deterministic StaticIndex from `.agentkit.tar` + `.stamp.toml` pairs in DIR.
+    Build {
+        dist_dir: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long = "key-file")]
+        key_files: Vec<PathBuf>,
+        #[arg(long = "key-env")]
+        key_envs: Vec<String>,
+        #[arg(long, default_value_t = 1)]
+        seq: u64,
+        #[arg(long)]
+        package_trust_root: Option<PathBuf>,
+    },
+    /// Strictly validate existing signatures on a StaticIndex and add an Ed25519 co-signature.
+    Cosign {
+        index: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, conflicts_with = "key_env")]
+        key_file: Option<PathBuf>,
+        #[arg(long)]
+        key_env: Option<String>,
+    },
+    /// Strictly verify a StaticIndex against a trust root or pinned key and rollback sequence floor.
+    Verify {
+        index: PathBuf,
+        #[arg(long, conflicts_with = "trusted_key")]
+        trust_root: Option<PathBuf>,
+        #[arg(long, conflicts_with = "trust_root")]
+        trusted_key: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        min_seq: u64,
     },
 }
 
@@ -289,6 +382,29 @@ enum PkgCmd {
     },
     /// Static offline quality score (`pub points` analogue; advisory only).
     Score { path: PathBuf },
+    /// Build, cosign, and verify signed static package indexes and M-of-N trust roots.
+    Index {
+        #[command(subcommand)]
+        action: IndexCmd,
+    },
+    /// Compare installed cellar packages against a verified StaticIndex.
+    Outdated {
+        #[arg(long)]
+        index: PathBuf,
+        #[arg(long, conflicts_with = "trusted_key")]
+        trust_root: Option<PathBuf>,
+        #[arg(long, conflicts_with = "trust_root")]
+        trusted_key: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        min_seq: u64,
+        #[arg(long, value_enum, default_value = "tsv")]
+        format: OutdatedEncoding,
+    },
+    /// Print Draft 2020-12 JSON Schemas for AgentKit's declarative formats.
+    Schema {
+        #[arg(value_enum)]
+        kind: SchemaTarget,
+    },
     /// Print a GitHub Actions release workflow template.
     Workflow,
 }
@@ -370,10 +486,16 @@ fn resolve(
 }
 
 #[cfg(feature = "package")]
-fn default_store_dir(explicit: Option<&PathBuf>) -> PathBuf {
-    explicit
-        .cloned()
-        .unwrap_or_else(|| PathBuf::from(".agentkit/store"))
+fn clean_optional_store(explicit: Option<&PathBuf>) -> Result<Option<PathBuf>, String> {
+    explicit.map(|p| store::clean_non_empty_path(p)).transpose()
+}
+
+#[cfg(feature = "package")]
+fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, String> {
+    match clean_optional_store(explicit)? {
+        Some(p) => Ok(p),
+        None => Ok(PathBuf::from(".agentkit/store")),
+    }
 }
 
 fn load_nodes(
@@ -381,7 +503,8 @@ fn load_nodes(
 ) -> Result<Vec<agentkit_core::Capability>, Box<dyn std::error::Error>> {
     #[cfg(feature = "package")]
     {
-        store::load_catalog_with_store(store_dir.map(PathBuf::as_path)).map_err(Into::into)
+        let clean = clean_optional_store(store_dir)?;
+        store::load_catalog_with_store(clean.as_deref()).map_err(Into::into)
     }
     #[cfg(not(feature = "package"))]
     {
@@ -399,7 +522,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             stamp,
             trusted_key,
         } => {
-            let dir = default_store_dir(cli.store.as_ref());
+            let dir = default_store_dir(cli.store.as_ref())?;
             print!(
                 "{}",
                 store::install(source, &dir, stamp.as_deref(), trusted_key.as_deref())?
@@ -407,16 +530,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Ok(());
         }
         Command::Uninstall { id } => {
-            let dir = default_store_dir(cli.store.as_ref());
+            let dir = default_store_dir(cli.store.as_ref())?;
             print!("{}", store::uninstall(id, &dir)?);
             return Ok(());
         }
         Command::List => {
-            print!("{}", store::list(cli.store.as_deref())?);
+            let clean = clean_optional_store(cli.store.as_ref())?;
+            print!("{}", store::list(clean.as_deref())?);
             return Ok(());
         }
         Command::Doctor => {
-            print!("{}", store::doctor(cli.store.as_deref())?);
+            let clean = clean_optional_store(cli.store.as_ref())?;
+            print!("{}", store::doctor(clean.as_deref())?);
+            return Ok(());
+        }
+        Command::Rollback {
+            revision,
+            package,
+            list,
+        } => {
+            let dir = default_store_dir(cli.store.as_ref())?;
+            print!(
+                "{}",
+                store::rollback(&dir, *revision, package.as_deref(), *list)?
+            );
             return Ok(());
         }
         Command::Pkg { action } => {
@@ -436,6 +573,65 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     trusted_key,
                 } => pkg_cli::verify(archive, stamp, trusted_key.as_deref())?,
                 PkgCmd::Score { path } => pkg_cli::score(path)?,
+                PkgCmd::Index { action } => match action {
+                    IndexCmd::InitTrustRoot {
+                        out,
+                        keys,
+                        threshold,
+                    } => pkg_cli::index_init_trust_root(out, keys, *threshold)?,
+                    IndexCmd::Build {
+                        dist_dir,
+                        out,
+                        key_files,
+                        key_envs,
+                        seq,
+                        package_trust_root,
+                    } => pkg_cli::index_build(
+                        dist_dir,
+                        out,
+                        key_files,
+                        key_envs,
+                        *seq,
+                        package_trust_root.as_deref(),
+                    )?,
+                    IndexCmd::Cosign {
+                        index,
+                        out,
+                        key_file,
+                        key_env,
+                    } => {
+                        pkg_cli::index_cosign(index, out, key_file.as_deref(), key_env.as_deref())?
+                    }
+                    IndexCmd::Verify {
+                        index,
+                        trust_root,
+                        trusted_key,
+                        min_seq,
+                    } => pkg_cli::index_verify(
+                        index,
+                        trust_root.as_deref(),
+                        trusted_key.as_deref(),
+                        *min_seq,
+                    )?,
+                },
+                PkgCmd::Outdated {
+                    index,
+                    trust_root,
+                    trusted_key,
+                    min_seq,
+                    format,
+                } => {
+                    let dir = default_store_dir(cli.store.as_ref())?;
+                    pkg_cli::outdated(
+                        &dir,
+                        index,
+                        trust_root.as_deref(),
+                        trusted_key.as_deref(),
+                        *min_seq,
+                        matches!(format, OutdatedEncoding::Json),
+                    )?
+                }
+                PkgCmd::Schema { kind } => pkg_cli::schema(kind.into_core())?,
                 PkgCmd::Workflow => pkg_cli::workflow().to_string(),
             };
             print!("{out}");
@@ -568,6 +764,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         | Command::Uninstall { .. }
         | Command::List
         | Command::Doctor
+        | Command::Rollback { .. }
         | Command::Pkg { .. } => {
             unreachable!()
         }
