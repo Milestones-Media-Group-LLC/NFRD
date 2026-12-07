@@ -13,9 +13,7 @@ use nfrd_core::package::{LockEntry, Lockfile, PackageManifest, validate_package}
 use nfrd_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
-use nfrd_core::stamp::{
-    Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp,
-};
+use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
 use nfrd_core::workspace_config::{WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -534,8 +532,7 @@ fn outdated_resolution_handles_all_statuses_and_blockers() {
         "inbound-blocked\t1.0.0\t-\t2.0.0\tblocked_by_constraint\trequired by consumer2 ^1.0.0"
     ));
     let json = render_outdated_json(&report).unwrap();
-    let parsed_json: Vec<nfrd_core::index::OutdatedEntry> =
-        serde_json::from_str(&json).unwrap();
+    let parsed_json: Vec<nfrd_core::index::OutdatedEntry> = serde_json::from_str(&json).unwrap();
     assert_eq!(parsed_json, report);
 }
 

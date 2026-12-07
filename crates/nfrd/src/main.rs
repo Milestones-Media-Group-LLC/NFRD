@@ -1,9 +1,7 @@
 #![forbid(unsafe_code)]
-use nfrd_core::security::{ScanFormat, ScanTarget};
-use nfrd_core::{
-    Format, LinkMode, Query, Registry, Request, bounded_index, get, prime, render,
-};
 use clap::{Parser, Subcommand, ValueEnum};
+use nfrd_core::security::{ScanFormat, ScanTarget};
+use nfrd_core::{Format, LinkMode, Query, Registry, Request, bounded_index, get, prime, render};
 #[cfg(feature = "mcp")]
 use rmcp::schemars;
 #[cfg(feature = "package")]
