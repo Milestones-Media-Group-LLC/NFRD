@@ -5,6 +5,10 @@
 
 use crate::index::{MAX_INDEX_ENTRIES, MAX_TRUST_KEYS};
 use crate::package::{MAX_PACKAGE_CAPABILITIES, MAX_PACKAGE_DEPENDENCIES, PackageError};
+use crate::registries::{MAX_PATH_STR_LEN, MAX_REGISTRIES, REGISTRIES_VERSION};
+use crate::workspace_config::{
+    MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, WORKSPACE_CONFIG_VERSION,
+};
 use serde_json::{Map, Value, json};
 
 const DRAFT_2020_12: &str = "https://json-schema.org/draft/2020-12/schema";
@@ -23,6 +27,8 @@ pub enum SchemaKind {
     Index,
     TrustRoot,
     ScanReport,
+    Registries,
+    WorkspaceConfig,
 }
 
 impl SchemaKind {
@@ -34,6 +40,8 @@ impl SchemaKind {
             Self::Index => "index",
             Self::TrustRoot => "trust-root",
             Self::ScanReport => "scan-report",
+            Self::Registries => "registries",
+            Self::WorkspaceConfig => "workspace-config",
         }
     }
 
@@ -45,6 +53,8 @@ impl SchemaKind {
             Self::Index,
             Self::TrustRoot,
             Self::ScanReport,
+            Self::Registries,
+            Self::WorkspaceConfig,
         ]
     }
 }
@@ -377,6 +387,92 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                             "evidence_sha256": { "type": "string", "pattern": HEX16_PATTERN }
                         }
                     }
+                }
+            }
+        }),
+        SchemaKind::Registries => json!({
+            "$schema": DRAFT_2020_12,
+            "$id": schema_id,
+            "title": "AgentKit Package Registries State",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["registries_version"],
+            "properties": {
+                "registries_version": { "type": "integer", "const": REGISTRIES_VERSION },
+                "registries": {
+                    "type": "array",
+                    "maxItems": MAX_REGISTRIES,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "name",
+                            "index_path",
+                            "dist_dir",
+                            "trust_root_path",
+                            "trust_root_sha256",
+                            "last_verified_seq"
+                        ],
+                        "properties": {
+                            "name": { "type": "string", "pattern": PACKAGE_ID_PATTERN },
+                            "index_path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_PATH_STR_LEN
+                            },
+                            "dist_dir": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_PATH_STR_LEN
+                            },
+                            "trust_root_path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_PATH_STR_LEN
+                            },
+                            "trust_root_sha256": { "type": "string", "pattern": HEX64_PATTERN },
+                            "last_verified_seq": { "type": "integer", "minimum": 1 }
+                        }
+                    }
+                }
+            }
+        }),
+        SchemaKind::WorkspaceConfig => json!({
+            "$schema": DRAFT_2020_12,
+            "$id": schema_id,
+            "title": "AgentKit Workspace Session Config",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["config_version"],
+            "properties": {
+                "config_version": { "type": "integer", "const": WORKSPACE_CONFIG_VERSION },
+                "store": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": MAX_PATH_STR_LEN
+                },
+                "enable": {
+                    "type": "array",
+                    "maxItems": MAX_WORKSPACE_ENABLE,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": PACKAGE_ID_PATTERN
+                    }
+                },
+                "packages": {
+                    "type": "object",
+                    "maxProperties": MAX_WORKSPACE_PACKAGES,
+                    "propertyNames": package_id_schema(),
+                    "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                    }
+                },
+                "default_registry": {
+                    "type": ["string", "null"],
+                    "pattern": PACKAGE_ID_PATTERN
                 }
             }
         }),
