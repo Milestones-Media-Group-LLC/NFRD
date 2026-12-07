@@ -299,3 +299,78 @@ try:
     assert bad_serve.returncode != 0, bad_serve
 finally:
     shutil.rmtree(tmp_dir, ignore_errors=True)
+
+# Verify F3-1 compiled Humanizer (`writing`) and Barberism (`barberism`) over MCP while keeping exact 9 tools:
+f3_client = McpClient(["--enable", "writing", "--enable", "barberism"])
+try:
+    init_f3 = f3_client.send(
+        "initialize",
+        {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {"name": "agentkit-ci", "version": "0.1.0"},
+        },
+    )
+    assert "result" in init_f3, init_f3
+    f3_client.send("notifications/initialized", notify=True)
+    f3_tools = {x["name"] for x in f3_client.send("tools/list", {})["result"]["tools"]}
+    assert f3_tools == {
+        "prime",
+        "search",
+        "get",
+        "resolve",
+        "run",
+        "scan",
+        "status",
+        "links",
+        "extract",
+    }, f3_tools
+
+    barber_resolved = text(f3_client.call("resolve", {"ids": ["barberism"]}))
+    assert "barberism.policy" in barber_resolved and "barberism.architect" in barber_resolved
+    assert "workflow" in text(f3_client.call("get", {"id": "writing.humanizer"}))
+
+    hum_input = "CANARY_F3_SECRET\nGreat question! Let us delve into this tapestry moving forward.\n"
+    hum_mcp = text(f3_client.call("run", {"id": "writing.humanizer.analyze", "input": hum_input}))
+    hum_cli = subprocess.run(
+        [BIN, "--enable", "writing", "run", "writing.humanizer.analyze", "--stdin"],
+        input=hum_input,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert hum_cli.returncode == 0, hum_cli
+    assert hum_cli.stdout.strip() == hum_mcp.strip()
+    assert "HUM-003" in hum_mcp and "HUM-009" in hum_mcp and "CANARY_F3_SECRET" not in hum_mcp
+
+    audit_input = "lang:rust\npub trait CANARY_F3_SECRET { fn run_once(&self); }\n"
+    audit_mcp = text(f3_client.call("run", {"id": "barberism.audit", "input": audit_input}))
+    audit_cli = subprocess.run(
+        [BIN, "--enable", "barberism", "run", "barberism.audit", "--stdin"],
+        input=audit_input,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert audit_cli.returncode == 0, audit_cli
+    assert audit_cli.stdout.strip() == audit_mcp.strip()
+    assert "BRB-005" in audit_mcp and "CANARY_F3_SECRET" not in audit_mcp
+
+    diff_input = "--- a/src/CANARY_F3_SECRET.rs\n+++ b/src/CANARY_F3_SECRET.rs\n@@ -1,1 +1,2 @@\n+// TODO: CANARY_F3_SECRET\n"
+    diff_mcp = text(f3_client.call("run", {"id": "barberism.diff-audit", "input": diff_input}))
+    diff_cli = subprocess.run(
+        [BIN, "--enable", "barberism", "run", "barberism.diff-audit", "--stdin"],
+        input=diff_input,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert diff_cli.returncode == 0, diff_cli
+    assert diff_cli.stdout.strip() == diff_mcp.strip()
+    assert "BRD-006" in diff_mcp and "CANARY_F3_SECRET" not in diff_mcp
+finally:
+    f3_client.close()
+
