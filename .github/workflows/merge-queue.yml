@@ -1,5 +1,10 @@
 name: "MMG Auto-Merge FIFO Queue & Rebaser"
 
+# Composes directly from gitops brick-merge-queue.yml.
+# Alternative (step-level customization): use container `ci-gitops` or
+# `uses: Milestones-Media-Group-LLC/gitops/actions/mint-sync-token@integration`
+# + `uses: Milestones-Media-Group-LLC/gitops/actions/merge-queue@integration`.
+
 on:
   issue_comment:
     types: [created]
@@ -17,7 +22,7 @@ on:
         required: false
         default: ""
       base_branch:
-        description: "Target base branch to reconcile"
+        description: "Target base branch to reconcile (defaults to integration)"
         required: false
         default: "integration"
 
@@ -46,5 +51,6 @@ jobs:
     with:
       base_branch: ${{ inputs.base_branch || 'integration' }}
       allowed_base_refs: "integration,main"
+      auto_rebase_mode: "all-ready"
       pr_number: ${{ inputs.pr_number || '' }}
     secrets: inherit
