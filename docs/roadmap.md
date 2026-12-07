@@ -34,8 +34,11 @@
 - Explicit opt-in `--config <workspace.toml>` session manifests (`WorkspaceConfig` v1: `store`, `enable`, `packages`, `default_registry`; never auto-loaded from CWD) implemented with `--config ... install` bootstrap and fail-closed constraint verification across CLI runtime commands, `doctor`, and MCP `serve --stdio` (exact 9 read-only MCP tools preserved), plus closed Draft 2020-12 `registries` and `workspace-config` JSON Schemas (`pkg schema all` covers all 8 formats).
 - Remaining F2+ gates before remote registries or executable packages: remote authenticated HTTP/OCI registry transport and verified OS/WASM sandbox isolation.
 
-## F3 — First real capability packages
-Audit upstream revisions, licenses and tests before copying or porting. Start with Ponytail, Humanizer, and compatible existing Impeccable Rust components. Preserve source attribution and separate deterministic operations from semantic contracts. Add conformance fixtures and measure behavior against upstream.
+## F3-1 — First compiled agentic skills (implemented)
+- Pinned Lattice `LAT-010` (`5aa00f490cc86ad97e7746cc7d9e6de3560cadb9`) with `lang-html` and `lang-css` enabled under `ast` (keeping `corpus-git` and `plugin-subprocess` disabled).
+- Added opt-in **Humanizer** (`writing` feature: `writing.humanizer` editorial policy + `writing.humanizer.analyze` pure-Rust `HUM-001`..`HUM-016` prose slop & burstiness detector, zero input reflection).
+- Added opt-in **Barberism** (`barberism` feature, inspired by Ponytail: `barberism.policy`, `barberism.architect`, `barberism.audit` Lattice Tree-sitter AST `BRB-001`..`BRB-010` bloat auditor, `barberism.diff-audit` `BRD-001`..`BRD-006` diff scope auditor, plus CLI-only `workspace audit` & `workspace diff` backed by `lattice-graph` passes) and `agentkit run --stdin` bounded to 64 KiB, while keeping the exact 9-tool read-only MCP schema intact.
 
-## F4 — Expand
-UI UX Pro Max, Hallmark, Diagram Design; then last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
+## F3-2 — Next compiled UI/Design skills & F4 expansion
+- F3-2: UI UX Pro Max (backed by Lattice `Bm25Index<K>` + W3C DTCG/CSS tokens) and unified Impeccable / Hallmark / Diagram Design static HTML/CSS/SVG/OKLCH detectors.
+- F4: last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.

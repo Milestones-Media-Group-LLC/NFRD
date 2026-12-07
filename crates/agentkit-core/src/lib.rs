@@ -19,6 +19,7 @@ pub mod schema;
 pub mod security;
 #[cfg(feature = "package")]
 pub mod semver;
+pub mod skills;
 #[cfg(feature = "package")]
 pub mod solver;
 #[cfg(feature = "package")]
