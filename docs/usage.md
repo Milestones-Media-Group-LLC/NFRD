@@ -6,7 +6,7 @@ The Homebrew of agent contexts and toolkits. A binary-first, local-first Rust CL
 
 NFRD (formerly AgentKit) uses `nfrd` as its canonical executable. Optional shell alias: `alias nf='nfrd'` (PowerShell: `Set-Alias nf nfrd`). Check for an existing `nf` command before adding an alias.
 
-The v1 on-disk and signed formats intentionally retain their original identifiers: `AgentKit.toml`, `AgentKit.lock`, `.agentkit.tar`, `.agentkit/store`, `urn:agentkit:schema:v1:*`, and the original signature domains. Existing stores and signed artifacts require no destructive rename. The GitHub repository URL remains unchanged until the maintainer coordinates the metadata cutover.
+The v1 on-disk and signed formats intentionally retain their original identifiers: `AgentKit.toml`, `AgentKit.lock`, `.agentkit.tar`, `.agentkit/store`, `urn:agentkit:schema:v1:*`, and the original signature domains. Existing stores and signed artifacts require no destructive rename. The GitHub repository has been renamed to [NFRD](https://github.com/Milestones-Media-Group-LLC/NFRD). Existing clones may update their origin URL accordingly.
 
 ## Status
 

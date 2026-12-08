@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install NFRD (pin --rev to a reviewed commit)
-        run: cargo install --locked --git https://github.com/Milestones-Media-Group-LLC/AgentKit --rev REPLACE_WITH_COMMIT nfrd
+        run: cargo install --locked --git https://github.com/Milestones-Media-Group-LLC/NFRD --rev REPLACE_WITH_COMMIT nfrd
       - name: Dry-run admission and digest check
         run: nfrd pkg check .
       - name: Quality score (advisory)
