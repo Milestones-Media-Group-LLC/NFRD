@@ -1,8 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/branding/banner-light.svg">
-  <img alt="NFRD — Intelligence, engineered. Capability infrastructure for AI agents." src="assets/branding/banner-dark.svg" width="100%">
-</picture>
+<p align="center">
+  <img src="assets/branding/banner-dark.svg" alt="NFRD — Intelligence, engineered. Capability infrastructure for AI agents." width="100%">
+</p>
 
 # NFRD
 
@@ -25,7 +23,9 @@ Instead of copying skill directories or stuffing every instruction into a prompt
 
 ## Architecture
 
-![NFRD capability infrastructure architecture](assets/branding/architecture.svg)
+<p align="center">
+  <img src="assets/branding/architecture.svg" alt="NFRD capability infrastructure architecture: authored context and local packages pass through inspection, dependency resolution and verification, then reach the CLI and stdio MCP." width="100%">
+</p>
 
 NFRD separates authoring, package administration and agent-facing discovery. The pure Rust core shares graph and extraction infrastructure with Lattice; the CLI and MCP server are projections of that core, not separate implementations. Administrative package commands are CLI-only.
 
