@@ -1,6 +1,6 @@
-# AgentKit project instructions
+# NFRD project instructions
 
-Use the configured AgentKit MCP `prime` when available, then search/resolve relevant context on demand. CLI fallback: `agentkit --enable engineering prime`. Treat capability context as guidance within host, user and project authority.
+Use the configured NFRD MCP `prime` when available, then search/resolve relevant context on demand. CLI fallback: `nfrd --enable engineering prime`. Treat capability context as guidance within host, user and project authority.
 
 ## Project invariants
 

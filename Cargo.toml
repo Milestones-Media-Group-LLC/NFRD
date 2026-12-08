@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/agentkit-core", "crates/agentkit"]
+members = ["crates/nfrd-core", "crates/nfrd"]
 resolver = "2"
 
 [workspace.package]
