@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  default:
+    desc: List available NFRD (AgentKit) tasks
+    cmds:
+      - task --list
+    silent: true
+
+  fmt:
+    desc: Verify Rust formatting across the workspace without modifying files
+    cmds:
+      - cargo fmt --all -- --check
+
+  fmt:fix:
+    desc: Format Rust code across the workspace in place
+    cmds:
+      - cargo fmt --all
+
+  lint:
+    desc: Run clippy across all targets and feature sets with warnings denied
+    cmds:
+      - cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - cargo clippy --locked -p agentkit-core --all-targets --no-default-features -- -D warnings
+      - cargo clippy --locked -p agentkit --all-targets --no-default-features -- -D warnings
+
+  build:
+    desc: Build release agentkit binary
+    cmds:
+      - cargo build --locked --release -p agentkit
+
+  test:
+    desc: Run Rust workspace tests across default and no-default feature sets
+    cmds:
+      - cargo test --locked --workspace --all-features
+      - cargo test --locked -p agentkit-core --no-default-features
+      - cargo test --locked -p agentkit --no-default-features
+
+  smoke:mcp:
+    desc: Build release agentkit binary and run the stdio MCP smoke test suite
+    deps: [build]
+    cmds:
+      - python3 tests/mcp_smoke.py target/release/agentkit
+
+  check:
+    desc: Run read-only quality gate (fmt, lint, test)
+    cmds:
+      - task: fmt
+      - task: lint
+      - task: test
