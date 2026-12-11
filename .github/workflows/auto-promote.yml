@@ -1,10 +1,7 @@
 name: "Auto-Promote Integration to Main"
 
+# Paused automatic trigger; dispatched by release-train.yml or manually.
 on:
-  workflow_run:
-    workflows: ["Rust CI"]
-    types: [completed]
-    branches: [integration]
   workflow_dispatch:
 
 concurrency:
@@ -18,15 +15,9 @@ permissions:
 
 jobs:
   auto-promote:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'integration' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
-    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-auto-promote.yml@integration
+    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-auto-promote.yml@v0.1.0-rc.7
     with:
-      target_sha: ${{ github.event.workflow_run.head_sha || '' }}
+      target_sha: ""
       merge_method: "MERGE"
       auto_merge: true
     secrets: inherit
