@@ -1,0 +1,40 @@
+name: "Release Train"
+
+# Composes gitops brick-release-train.yml@v0.1.0-rc.7.
+# Repo variables: RC_TRAIN_ENABLED ('true' to allow push/timer cuts), RC_TRAIN_SIZE (default 5).
+# Label an open PR `train:hold` to block cuts.
+on:
+  push:
+    branches: [integration]
+  schedule:
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Cut now even if below the size threshold"
+        type: boolean
+        default: false
+      size:
+        description: "Override RC_TRAIN_SIZE for this run"
+        type: string
+        default: ""
+
+concurrency:
+  group: release-train
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: read
+
+jobs:
+  train:
+    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-release-train.yml@v0.1.0-rc.7
+    with:
+      enabled: ${{ vars.RC_TRAIN_ENABLED == 'true' }}
+      size: ${{ fromJSON(inputs.size || vars.RC_TRAIN_SIZE || '5') }}
+      force: ${{ inputs.force || false }}
+      dispatch_workflow: auto-promote.yml
+      dispatch_input: ""
+      require_ci_workflow: "ci.yml"

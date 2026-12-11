@@ -2,7 +2,7 @@ name: "PR Branch Promotion Policy"
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [integration, main]
 
 concurrency:
@@ -17,6 +17,7 @@ jobs:
   enforce-branch-policy:
     name: "Validate PR Promotion Source"
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     container:
       image: ghcr.io/milestones-media-group-llc/gitops/ci-gitops:integration
       credentials:
