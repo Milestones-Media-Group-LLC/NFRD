@@ -52,7 +52,7 @@ jobs:
     with:
       base_branch: ${{ inputs.base_branch || 'integration' }}
       allowed_base_refs: "integration,main"
-      auto_rebase_mode: "all-ready"
+      auto_rebase_mode: "queue-only"
       auto_arm_mode: "all-ready"
       pr_number: ${{ inputs.pr_number || '' }}
     secrets: inherit
