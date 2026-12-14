@@ -1,7 +1,10 @@
 #![forbid(unsafe_code)]
 use clap::{Parser, Subcommand, ValueEnum};
 use nfrd_core::security::{ScanFormat, ScanTarget};
-use nfrd_core::{Format, LinkMode, Query, Registry, Request, bounded_index, get, prime, render};
+use nfrd_core::{
+    Format, LinkMode, ProjectedOutput, ProjectionTier, Query, Registry, Request, TokenBudget,
+    bounded_index, get_projected, prime_projected, render_projected,
+};
 #[cfg(feature = "mcp")]
 use rmcp::schemars;
 #[cfg(feature = "package")]
@@ -36,6 +39,27 @@ impl From<Encoding> for Format {
             Encoding::Markdown => Self::Markdown,
             Encoding::Yaml => Self::Yaml,
             Encoding::Tsv => Self::Tsv,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "kebab-case"))]
+enum ProjectionLevel {
+    Full,
+    Compact,
+    Index,
+    ReferenceOnly,
+}
+
+impl From<ProjectionLevel> for ProjectionTier {
+    fn from(value: ProjectionLevel) -> Self {
+        match value {
+            ProjectionLevel::Full => Self::Full,
+            ProjectionLevel::Compact => Self::Compact,
+            ProjectionLevel::Index => Self::Index,
+            ProjectionLevel::ReferenceOnly => Self::ReferenceOnly,
         }
     }
 }
@@ -161,6 +185,10 @@ enum Command {
     Prime {
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Find enabled capabilities by ID, keyword, alias, or fuzzy match.
     Search {
@@ -187,6 +215,10 @@ enum Command {
         format: Encoding,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Compile mandatory context with dependencies deduplicated.
     Resolve {
@@ -196,6 +228,10 @@ enum Command {
         format: Encoding,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Execute an enabled native skill; input is literal text, never a command.
     Run {
@@ -575,17 +611,19 @@ fn status(registry: &Registry) -> String {
     )
 }
 
-fn resolve(
+fn resolve_projected(
     registry: &Registry,
     ids: &[String],
     format: Encoding,
-    budget: usize,
-) -> Result<String, nfrd_core::Error> {
+    budget: TokenBudget,
+    tier: Option<ProjectionTier>,
+) -> Result<ProjectedOutput, nfrd_core::Error> {
     let ids: Vec<_> = ids.iter().map(String::as_str).collect();
-    render(
+    render_projected(
         &registry.resolve(Request { ids: &ids })?,
         format.into(),
         budget,
+        tier,
     )
 }
 
@@ -1171,8 +1209,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     let registry = Registry::new(nodes, &effective_enable)?;
+    #[cfg(feature = "package")]
+    let (registry, facts) = if let Some(ref loaded) = loaded_cfg {
+        let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
+        let registry = registry.with_pruning(&policy)?;
+        let facts = loaded.config.core_facts();
+        (registry, facts)
+    } else {
+        (registry, Vec::new())
+    };
+    #[cfg(not(feature = "package"))]
+    let facts: Vec<nfrd_core::WorkspaceFact> = Vec::new();
+
     let output = match cli.command {
-        Command::Prime { budget } => prime(&registry, budget)?,
+        Command::Prime {
+            budget,
+            max_tokens,
+            tier,
+        } => {
+            prime_projected(
+                &registry,
+                &facts,
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
         Command::Search {
             query,
             limit,
@@ -1190,12 +1252,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             section,
             format,
             budget,
-        } => get(&registry, &id, section.as_deref(), format.into(), budget)?,
+            max_tokens,
+            tier,
+        } => {
+            get_projected(
+                &registry,
+                &id,
+                section.as_deref(),
+                format.into(),
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
         Command::Resolve {
             ids,
             format,
             budget,
-        } => resolve(&registry, &ids, format, budget)?,
+            max_tokens,
+            tier,
+        } => {
+            resolve_projected(
+                &registry,
+                &ids,
+                format,
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
         Command::Run { id, input, stdin } => {
             let text = if stdin {
                 use nfrd_core::security::MAX_SCAN_BYTES;
@@ -1263,7 +1348,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .build()?
-                .block_on(mcp::serve(registry));
+                .block_on(mcp::serve(registry, facts));
         }
         #[cfg(feature = "package")]
         Command::Install { .. }
