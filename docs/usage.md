@@ -100,9 +100,10 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd --config workspace.toml doctor
 ./target/release/nfrd --config workspace.toml resolve my-package.guide
 
-# Closed Draft 2020-12 JSON Schemas (all 8 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config):
+# Closed Draft 2020-12 JSON Schemas (all 9 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config, memory):
 ./target/release/nfrd pkg schema registries
 ./target/release/nfrd pkg schema workspace-config
+./target/release/nfrd pkg schema memory
 ./target/release/nfrd pkg schema all
 ./target/release/nfrd pkg workflow > .github/workflows/release-package.yml
 ```
@@ -144,6 +145,50 @@ Validate or install either bundle locally via the cellar CLI:
 ./target/release/nfrd --store .agentkit/store install ./packages/ponytail
 ./target/release/nfrd --store .agentkit/store --enable ponytail resolve ponytail.architect
 ```
+
+## Workspace initialization, `.nfrd.ignore` and persistent learning memory (`F3-3`)
+
+Initialize a Git-modeled `.nfrd/` workspace layout, manage additive-only path exclusions in `.nfrd.ignore`, and curate scanner-verified learning memory without ambient working-directory auto-loading:
+
+```sh
+# Initialize .nfrd.ignore, .nfrd/.gitignore, .nfrd/config.toml and .nfrd/memory.toml (CLI-only):
+./target/release/nfrd init .
+
+# Propose a quarantined entry into .nfrd/proposed.toml:
+./target/release/nfrd --workspace . memory propose \
+  --id repo.build-lock \
+  --kind workflow \
+  --summary "Use --locked when building workspace crates" \
+  --command-hint "cargo build --locked --release -p nfrd" \
+  --source-path Cargo.toml \
+  --symbol-id file:Cargo.toml
+
+# Inspect quarantined proposals and verified entries:
+./target/release/nfrd --workspace . memory list --all
+./target/release/nfrd --workspace . memory list --proposed
+
+# Promote or reject quarantined proposals:
+./target/release/nfrd --workspace . memory promote repo.build-lock
+./target/release/nfrd --workspace . memory reject obsolete.note
+
+# Check verified anchors against .nfrd/snapshot.json (or --snapshot <PATH>) and prune stale entries:
+./target/release/nfrd workspace index . --out .nfrd/snapshot.json
+./target/release/nfrd --workspace . memory check
+./target/release/nfrd --workspace . memory check --write
+./target/release/nfrd --workspace . memory prune
+./target/release/nfrd --workspace . memory prune --proposed
+
+# Opt-in runtime use with explicit --workspace (never auto-loaded from CWD):
+./target/release/nfrd --workspace . prime
+./target/release/nfrd --workspace . doctor
+./target/release/nfrd pkg schema memory
+```
+
+- `nfrd init [DIR]`: Creates `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml` (`store = "store"`) plus `.nfrd/memory.toml` (`memory_version = 1`) only if missing, rejecting symlinks on every path segment. `.nfrd/.gitignore` keeps `proposed.toml`, `snapshot.json` and `store/` local and untracked. Pass either `[DIR]` or `--workspace` to `init`, not both.
+- `.nfrd.ignore`: Bounded to `32 KiB` and `256` rules (`4` `*` wildcards per pattern, trailing `/` for directory-only rules, optional leading `**/`). Negation (`!`), backslashes (`\`), `..` traversal plus control/BiDi characters are rejected. Sensitive files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.pypirc`) and hardcoded directories (`.git`, `.hg`, `.svn`, `.nfrd`, `.agentkit`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.next`) are always excluded and cannot be un-ignored. Enforced by both `nfrd workspace index` and `memory` anchor validation.
+- `--workspace <DIR>`: Runtime commands (`prime`, `serve --stdio`, `doctor`, cellar commands) never read `.nfrd/` from CWD unless `--workspace <DIR>` (repo root or `.nfrd`) is passed. `--workspace` loads `.nfrd/config.toml` (unless `--config` overrides it), defaults the cellar store to `.nfrd/store/` (unless `--store` or `config.toml` `store` is set) plus injects `verified` entries from `memory.toml` into `prime` under `# workspace_facts (untrusted_repo_context; non_authoritative)`. `proposed.toml` is never loaded by `prime`, `serve --stdio` or `doctor`.
+- `nfrd memory`: CLI-only subcommands (`serve --stdio` preserves the 9 read-only tools). Every entry (`fact`, `gotcha`, `invariant`, `workflow`, up to `128` entries or `64 KiB` per store) must pass `AK-*` lexical scanning (`scan_text`), control/BiDi checks, non-ignored `source_path` validation, `sym:`/`file:` `symbol_id` checks plus optional 64-char hex `file_sha256` validation. `memory check` (requires the `ast` feature) compares anchored entries against a verified `WorkspaceSnapshot`, reporting `missing_file`, `file_changed` or `missing_symbol`; `--write` transitions stale entries to `stale` so `prime` excludes them until pruned with `memory prune`.
+- `nfrd pkg schema memory`: Emits the closed Draft 2020-12 JSON Schema (`urn:agentkit:schema:v1:memory`, `additionalProperties: false`).
 
 ## MCP discovery server
 
@@ -192,6 +237,8 @@ nfrd workspace impact snapshot.json sym:crates/nfrd-core/src/security.rs::scan_t
 - `crates/nfrd`: CLI, bounded local cellar/workspace I/O adapters and stdio MCP server sharing the core.
 - `docs/architecture.md`: foundational decisions and invariants.
 - `docs/adr-lattice-convergence.md`: ADR converging graph kernel and AST extraction onto Lattice.
+- `docs/adr-token-economy.md`: ADR for token budgets, projection tiers, pruning, facts and hydration deduplication.
+- `docs/adr-learning-memory.md`: ADR for `.nfrd/` workspace layout, `.nfrd.ignore` and persistent learning memory.
 - `docs/roadmap.md`: staged package manager and upstream migration plan.
 
 ```sh

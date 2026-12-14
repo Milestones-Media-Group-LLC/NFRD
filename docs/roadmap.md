@@ -45,6 +45,11 @@
 - Extended `WorkspaceConfig` (`workspace-config` Draft 2020-12 schema) with `focus` / `exclude` capability pruning (`PruningPolicy` with fail-closed `DependencyOrder` closure check in `Registry::with_pruning`) and scanner-verified non-authoritative `facts` (`WorkspaceFact`, rendered under `# workspace_facts`).
 - Added zero-privilege (`permissions = []`) declarative reference bundles under `packages/ponytail/AgentKit.toml` and `packages/diagram-design/AgentKit.toml`.
 
+## F3-3 — .nfrd/ workspace layout, .nfrd.ignore & persistent learning memory (implemented)
+- Implemented the **Learning Memory ADR** ([`adr-learning-memory.md`](adr-learning-memory.md)): Git-modeled `.nfrd/` workspace layout (`nfrd init`: `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml`, `.nfrd/memory.toml`) and explicit `--workspace <DIR>` session opt-in (zero ambient CWD loading, CLI-only `init` / `memory`, exact 9-tool read-only MCP schema preserved).
+- Added additive-only `.nfrd.ignore` rules (`crates/nfrd-core/src/ignore.rs`: `IgnoreRules`, non-overridable sensitive filenames and hardcoded directories, `!` negation rejected, bounded to `32 KiB` / `256` rules) enforced in both `nfrd workspace index` and memory anchor validation.
+- Added quarantined persistent learning memory (`crates/nfrd-core/src/memory.rs` and `crates/nfrd/src/memory_cli.rs`: `MemoryStore`, `MemoryEntry`, `MemoryKind`, `MemoryStatus`, `MemoryAnchor`, `StalenessReport`) via `nfrd memory propose|list|promote|reject|check|prune` with `proposed.toml` quarantine, `AK-*` security scanning, Lattice `WorkspaceSnapshot` staleness invalidation (`missing_file`, `file_changed`, `missing_symbol`), and closed Draft 2020-12 `SchemaKind::Memory` (`urn:agentkit:schema:v1:memory`, expanding `pkg schema all` to 9 formats).
+
 ## F4 — Future expansion
 - F4: last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
 
