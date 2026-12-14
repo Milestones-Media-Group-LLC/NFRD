@@ -8,6 +8,7 @@ use crate::economy::{
     MAX_PRUNE_SELECTORS, MAX_WORKSPACE_FACTS,
 };
 use crate::index::{MAX_INDEX_ENTRIES, MAX_TRUST_KEYS};
+use crate::memory::{MAX_MEMORY_ENTRIES, MAX_SYMBOL_ID_LEN, MEMORY_VERSION};
 use crate::package::{MAX_PACKAGE_CAPABILITIES, MAX_PACKAGE_DEPENDENCIES, PackageError};
 use crate::registries::{MAX_PATH_STR_LEN, MAX_REGISTRIES, REGISTRIES_VERSION};
 use crate::workspace_config::{
@@ -34,6 +35,7 @@ pub enum SchemaKind {
     ScanReport,
     Registries,
     WorkspaceConfig,
+    Memory,
 }
 
 impl SchemaKind {
@@ -47,6 +49,7 @@ impl SchemaKind {
             Self::ScanReport => "scan-report",
             Self::Registries => "registries",
             Self::WorkspaceConfig => "workspace-config",
+            Self::Memory => "memory",
         }
     }
 
@@ -60,6 +63,7 @@ impl SchemaKind {
             Self::ScanReport,
             Self::Registries,
             Self::WorkspaceConfig,
+            Self::Memory,
         ]
     }
 }
@@ -81,6 +85,89 @@ fn dependencies_schema() -> Value {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+        }
+    })
+}
+
+fn memory_anchor_schema() -> Value {
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_path"],
+        "properties": {
+            "source_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_FACT_PATH_LEN
+            },
+            "symbol_id": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "maxLength": MAX_SYMBOL_ID_LEN
+            },
+            "file_sha256": {
+                "type": ["string", "null"],
+                "pattern": HEX64_PATTERN
+            }
+        }
+    })
+}
+
+fn memory_entry_schema() -> Value {
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "summary", "status", "ruleset_version"],
+        "properties": {
+            "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_FACT_ID_LEN,
+                "pattern": CAP_ID_PATTERN
+            },
+            "kind": {
+                "type": "string",
+                "enum": ["fact", "gotcha", "invariant", "workflow"]
+            },
+            "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_FACT_SUMMARY_LEN
+            },
+            "command_hint": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "maxLength": MAX_FACT_CMD_LEN
+            },
+            "anchor": memory_anchor_schema(),
+            "status": {
+                "type": "string",
+                "enum": ["proposed", "verified", "stale"]
+            },
+            "ruleset_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+            }
+        }
+    })
+}
+
+fn memory_schema(schema_id: String) -> Value {
+    json!({
+        "$schema": DRAFT_2020_12,
+        "$id": schema_id,
+        "title": "NFRD Persistent Learning Memory",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["memory_version"],
+        "properties": {
+            "memory_version": { "type": "integer", "const": MEMORY_VERSION },
+            "entries": {
+                "type": "array",
+                "maxItems": MAX_MEMORY_ENTRIES,
+                "items": memory_entry_schema()
+            }
         }
     })
 }
@@ -535,6 +622,7 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                 }
             }
         }),
+        SchemaKind::Memory => memory_schema(schema_id),
     }
 }
 
