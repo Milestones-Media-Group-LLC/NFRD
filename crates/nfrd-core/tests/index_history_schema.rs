@@ -18,7 +18,9 @@ use nfrd_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
-use nfrd_core::workspace_config::{ConfigFact, WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
+use nfrd_core::workspace_config::{
+    ConfigFact, WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceScope,
+};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -1140,10 +1142,26 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
                 source_path: None,
             },
         ],
+        scopes: vec![
+            WorkspaceScope {
+                id: "core".into(),
+                root: "crates/core".into(),
+                allow_deps: vec![],
+            },
+            WorkspaceScope {
+                id: "cli".into(),
+                root: "crates/cli".into(),
+                allow_deps: vec!["core".into()],
+            },
+        ],
     };
     assert_all_objects_closed(&ws_schema, "workspace-config");
     assert_eq!(
         ws_schema["properties"]["facts"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        ws_schema["properties"]["scopes"]["items"]["additionalProperties"],
         Value::Bool(false)
     );
     validate_against_schema(
@@ -1433,13 +1451,83 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         .is_err()
     );
 
-    let mut empty_fact_summary = ws_full;
+    let mut empty_fact_summary = ws_full.clone();
     empty_fact_summary.facts[0].summary = String::new();
     assert!(
         validate_against_schema(
             &ws_schema,
             &serde_json::to_value(&empty_fact_summary).unwrap(),
             "empty_fact_summary"
+        )
+        .is_err()
+    );
+
+    // Negative schema cases for WorkspaceConfig scopes[] items:
+    let mut extra_scope_field = serde_json::to_value(&ws_full).unwrap();
+    extra_scope_field["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&ws_schema, &extra_scope_field, "extra_scope_field").is_err());
+
+    let mut bad_scope_id = ws_full.clone();
+    bad_scope_id.scopes[0].id = "BAD ID".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_scope_id).unwrap(),
+            "bad_scope_id"
+        )
+        .is_err()
+    );
+
+    let mut missing_scope_root = serde_json::to_value(&ws_full).unwrap();
+    missing_scope_root["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("root");
+    assert!(
+        validate_against_schema(&ws_schema, &missing_scope_root, "missing_scope_root").is_err()
+    );
+
+    let mut missing_scope_id = serde_json::to_value(&ws_full).unwrap();
+    missing_scope_id["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("id");
+    assert!(validate_against_schema(&ws_schema, &missing_scope_id, "missing_scope_id").is_err());
+
+    let mut empty_scope_root = ws_full.clone();
+    empty_scope_root.scopes[0].root = String::new();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&empty_scope_root).unwrap(),
+            "empty_scope_root"
+        )
+        .is_err()
+    );
+
+    let mut dup_scope_allow_deps = ws_full.clone();
+    dup_scope_allow_deps.scopes[1]
+        .allow_deps
+        .push("core".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&dup_scope_allow_deps).unwrap(),
+            "dup_scope_allow_deps"
+        )
+        .is_err()
+    );
+
+    let mut bad_scope_allow_dep_id = ws_full;
+    bad_scope_allow_dep_id.scopes[1].allow_deps[0] = "BAD DEP".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_scope_allow_dep_id).unwrap(),
+            "bad_scope_allow_dep_id"
         )
         .is_err()
     );

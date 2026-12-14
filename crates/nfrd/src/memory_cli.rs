@@ -7,7 +7,7 @@ use crate::store;
 use nfrd_core::WorkspaceFact;
 use nfrd_core::ignore::{DEFAULT_NFRD_IGNORE, IgnoreRules, MAX_IGNORE_BYTES};
 use nfrd_core::memory::{MAX_MEMORY_BYTES, MemoryEntry, MemoryStatus, MemoryStore};
-use nfrd_core::workspace_config::WorkspaceConfig;
+use nfrd_core::workspace_config::{MAX_WORKSPACE_CONFIG_BYTES, WorkspaceConfig, WorkspaceScope};
 use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs;
@@ -104,7 +104,53 @@ fn ensure_file_if_missing(path: &Path, content: &str) -> Result<bool, String> {
     }
 }
 
-pub fn init_workspace(dir: &Path) -> Result<String, String> {
+fn init_config_file(
+    config_path: &Path,
+    discover: bool,
+    discovered: Vec<WorkspaceScope>,
+) -> Result<String, String> {
+    if !store::path_exists_no_symlink(config_path)? {
+        let cfg = WorkspaceConfig {
+            store: Some(STORE_DIRNAME.to_string()),
+            scopes: discovered,
+            ..WorkspaceConfig::default()
+        };
+        let cfg_toml = cfg.to_toml().map_err(|e| e.to_string())?;
+        store::atomic_write(config_path, &cfg_toml)?;
+        return Ok(format!("created: {}", config_path.display()));
+    }
+
+    if discover {
+        let raw = store::read_bounded_utf8(config_path, MAX_WORKSPACE_CONFIG_BYTES)?;
+        let mut cfg =
+            WorkspaceConfig::parse(&raw).map_err(|e| format!("{}: {e}", config_path.display()))?;
+        if cfg.scopes.is_empty() && !discovered.is_empty() {
+            let count = discovered.len();
+            cfg.scopes = discovered;
+            let cfg_toml = cfg.to_toml().map_err(|e| e.to_string())?;
+            store::atomic_write(config_path, &cfg_toml)?;
+            return Ok(format!(
+                "updated: {} (scopes={count})",
+                config_path.display()
+            ));
+        }
+        return Ok(format!("existing: {}", config_path.display()));
+    }
+
+    let meta =
+        fs::symlink_metadata(config_path).map_err(|e| format!("{}: {e}", config_path.display()))?;
+    if !meta.is_file() {
+        return Err(format!("expected regular file: {}", config_path.display()));
+    }
+    Ok(format!("existing: {}", config_path.display()))
+}
+
+pub fn init_workspace(dir: &Path, discover: bool) -> Result<String, String> {
+    #[cfg(not(feature = "ast"))]
+    if discover {
+        return Err("init --discover requires the ast feature".into());
+    }
+
     let paths = resolve_workspace_paths(dir)?;
     store::ensure_non_symlink_dir_creating(&paths.repo_root)?;
     store::ensure_non_symlink_dir_creating(&paths.nfrd_dir)?;
@@ -116,12 +162,16 @@ pub fn init_workspace(dir: &Path) -> Result<String, String> {
     let gitignore_path = paths.nfrd_dir.join(".gitignore");
     let gitignore_created = ensure_file_if_missing(&gitignore_path, NFRD_GITIGNORE)?;
 
-    let cfg = WorkspaceConfig {
-        store: Some(STORE_DIRNAME.to_string()),
-        ..WorkspaceConfig::default()
+    #[cfg(feature = "ast")]
+    let discovered = if discover {
+        crate::workspace_cli::discover_workspace_scopes(&paths.repo_root)?
+    } else {
+        Vec::new()
     };
-    let cfg_toml = cfg.to_toml().map_err(|e| e.to_string())?;
-    let config_created = ensure_file_if_missing(&paths.config_path, &cfg_toml)?;
+    #[cfg(not(feature = "ast"))]
+    let discovered = Vec::new();
+
+    let config_line = init_config_file(&paths.config_path, discover, discovered)?;
 
     let mem_toml = MemoryStore::default()
         .to_toml(&ignore, &[MemoryStatus::Verified, MemoryStatus::Stale])
@@ -132,12 +182,17 @@ pub fn init_workspace(dir: &Path) -> Result<String, String> {
     for (created, path) in [
         (ignore_created, ignore_path),
         (gitignore_created, gitignore_path),
-        (config_created, paths.config_path),
-        (memory_created, paths.memory_path),
     ] {
         let state = if created { "created" } else { "existing" };
         let _ = writeln!(out, "{state}: {}", path.display());
     }
+    let _ = writeln!(out, "{config_line}");
+    let mem_state = if memory_created {
+        "created"
+    } else {
+        "existing"
+    };
+    let _ = writeln!(out, "{mem_state}: {}", paths.memory_path.display());
     Ok(out)
 }
 
