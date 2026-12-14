@@ -787,6 +787,9 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         enable: vec!["core".into(), "engineering".into(), "alpha".into()],
         packages: pkgs,
         default_registry: Some("main-reg".into()),
+        focus: Vec::new(),
+        exclude: Vec::new(),
+        facts: Vec::new(),
     };
     let toml = cfg.to_toml().unwrap();
     let parsed = WorkspaceConfig::parse(&toml).unwrap();

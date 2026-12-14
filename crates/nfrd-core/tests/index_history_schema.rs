@@ -14,7 +14,7 @@ use nfrd_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
-use nfrd_core::workspace_config::{WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
+use nfrd_core::workspace_config::{ConfigFact, WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -770,6 +770,13 @@ fn check_pattern(pat: &str, s: &str) -> bool {
                     c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'-' | b'_')
                 })
         }
+        "^[a-z0-9._-]+(\\.\\*)?$" => {
+            let stem = s.strip_suffix(".*").unwrap_or(s);
+            !stem.is_empty()
+                && stem.bytes().all(|c| {
+                    c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'-' | b'_')
+                })
+        }
         "^(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})$" => {
             nfrd_core::semver::Version::parse(s).is_ok()
         }
@@ -1113,11 +1120,40 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         enable: vec!["core".into(), "engineering".into(), "pkg-one".into()],
         packages: ws_pkgs,
         default_registry: Some("main-reg".into()),
+        focus: vec!["engineering.*".into(), "core.text-metrics".into()],
+        exclude: vec!["engineering.reviewer".into()],
+        facts: vec![
+            ConfigFact {
+                id: "repo.check".into(),
+                summary: "Run workspace test suite".into(),
+                command_hint: Some("cargo test --locked".into()),
+                source_path: Some("Cargo.toml".into()),
+            },
+            ConfigFact {
+                id: "repo.min".into(),
+                summary: "Minimal fact omitting optional fields".into(),
+                command_hint: None,
+                source_path: None,
+            },
+        ],
     };
+    assert_all_objects_closed(&ws_schema, "workspace-config");
+    assert_eq!(
+        ws_schema["properties"]["facts"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
     validate_against_schema(
         &ws_schema,
         &serde_json::to_value(&ws_full).unwrap(),
         "workspace_config_full",
+    )
+    .unwrap();
+    let ws_roundtrip = WorkspaceConfig::parse(&ws_full.to_toml().unwrap()).unwrap();
+    assert_eq!(ws_roundtrip, ws_full);
+    validate_against_schema(
+        &ws_schema,
+        &serde_json::to_value(&ws_roundtrip).unwrap(),
+        "workspace_config_roundtrip",
     )
     .unwrap();
 
@@ -1202,7 +1238,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         )
         .is_err()
     );
-    let mut reserved_pkg_ws = ws_full;
+    let mut reserved_pkg_ws = ws_full.clone();
     reserved_pkg_ws
         .packages
         .insert("engineering".into(), "^1.0.0".into());
@@ -1220,4 +1256,87 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         .unwrap()
         .insert("unexpected".into(), Value::Bool(true));
     assert!(validate_against_schema(&ws_schema, &extra_ws, "extra_ws").is_err());
+
+    // Negative schema cases for WorkspaceConfig focus/exclude selectors and facts[] items:
+    for bad_sel in ["*", "*.policy", "eng.*.x", "BadSelector", "eng/sub", ""] {
+        let mut bad_focus = ws_full.clone();
+        bad_focus.focus = vec![bad_sel.into()];
+        assert!(
+            validate_against_schema(
+                &ws_schema,
+                &serde_json::to_value(&bad_focus).unwrap(),
+                "bad_focus_selector"
+            )
+            .is_err(),
+            "expected schema error for focus={bad_sel:?}"
+        );
+
+        let mut bad_exclude = ws_full.clone();
+        bad_exclude.exclude = vec![bad_sel.into()];
+        assert!(
+            validate_against_schema(
+                &ws_schema,
+                &serde_json::to_value(&bad_exclude).unwrap(),
+                "bad_exclude_selector"
+            )
+            .is_err(),
+            "expected schema error for exclude={bad_sel:?}"
+        );
+    }
+
+    let mut dup_focus = ws_full.clone();
+    dup_focus.focus.push("engineering.*".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&dup_focus).unwrap(),
+            "dup_focus_selector"
+        )
+        .is_err()
+    );
+
+    let mut extra_fact_field = serde_json::to_value(&ws_full).unwrap();
+    extra_fact_field["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&ws_schema, &extra_fact_field, "extra_fact_field").is_err());
+
+    let mut missing_summary_fact = serde_json::to_value(&ws_full).unwrap();
+    missing_summary_fact["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("summary");
+    assert!(
+        validate_against_schema(&ws_schema, &missing_summary_fact, "missing_summary_fact").is_err()
+    );
+
+    let mut missing_id_fact = serde_json::to_value(&ws_full).unwrap();
+    missing_id_fact["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("id");
+    assert!(validate_against_schema(&ws_schema, &missing_id_fact, "missing_id_fact").is_err());
+
+    let mut bad_fact_id = ws_full.clone();
+    bad_fact_id.facts[0].id = "BadFactId".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_fact_id).unwrap(),
+            "bad_fact_id"
+        )
+        .is_err()
+    );
+
+    let mut empty_fact_summary = ws_full;
+    empty_fact_summary.facts[0].summary = String::new();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&empty_fact_summary).unwrap(),
+            "empty_fact_summary"
+        )
+        .is_err()
+    );
 }

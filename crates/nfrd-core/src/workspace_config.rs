@@ -2,6 +2,7 @@
 //! Pure and non-executing: zero filesystem IO, clocks, env vars, or network access.
 #![forbid(unsafe_code)]
 
+use crate::economy::{MAX_WORKSPACE_FACTS, PruningPolicy, WorkspaceFact, validate_workspace_fact};
 use crate::index::{MAX_INDEX_ENTRIES, is_valid_key_id};
 use crate::package::{VerifiedPackage, is_valid_package_id};
 use crate::registries::is_valid_local_path_str;
@@ -21,6 +22,8 @@ pub enum WorkspaceConfigError {
     Malformed(String),
     InvalidPath(String),
     InvalidIdentifier(String),
+    InvalidSelector(String),
+    SecurityRejected(String),
     InvalidVersionReq {
         package: String,
         requirement: String,
@@ -39,6 +42,10 @@ impl fmt::Display for WorkspaceConfigError {
             Self::Malformed(msg) => write!(f, "malformed workspace config: {msg}"),
             Self::InvalidPath(path) => write!(f, "invalid local store path: {path}"),
             Self::InvalidIdentifier(id) => write!(f, "invalid identifier: {id}"),
+            Self::InvalidSelector(msg) => write!(f, "invalid pruning selector: {msg}"),
+            Self::SecurityRejected(msg) => {
+                write!(f, "workspace config security check failed: {msg}")
+            }
             Self::InvalidVersionReq {
                 package,
                 requirement,
@@ -68,6 +75,28 @@ impl std::error::Error for WorkspaceConfigError {}
 
 #[derive(Clone, Debug, Deserialize, Serialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
+pub struct ConfigFact {
+    pub id: String,
+    pub summary: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_hint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_path: Option<String>,
+}
+
+impl ConfigFact {
+    pub fn to_core_fact(&self) -> WorkspaceFact {
+        WorkspaceFact {
+            id: self.id.clone(),
+            summary: self.summary.clone(),
+            command_hint: self.command_hint.clone(),
+            source_path: self.source_path.clone(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct WorkspaceConfig {
     pub config_version: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -78,6 +107,12 @@ pub struct WorkspaceConfig {
     pub packages: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_registry: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub focus: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exclude: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub facts: Vec<ConfigFact>,
 }
 
 impl Default for WorkspaceConfig {
@@ -88,6 +123,9 @@ impl Default for WorkspaceConfig {
             enable: Vec::new(),
             packages: BTreeMap::new(),
             default_registry: None,
+            focus: Vec::new(),
+            exclude: Vec::new(),
+            facts: Vec::new(),
         }
     }
 }
@@ -143,7 +181,42 @@ impl WorkspaceConfig {
         {
             return Err(WorkspaceConfigError::InvalidIdentifier(reg.clone()));
         }
+        PruningPolicy::parse(&self.focus, &self.exclude)
+            .map_err(WorkspaceConfigError::InvalidSelector)?;
+        if self.facts.len() > MAX_WORKSPACE_FACTS {
+            return Err(WorkspaceConfigError::InputLimit);
+        }
+        let mut seen_facts = BTreeSet::new();
+        for fact in &self.facts {
+            if !seen_facts.insert(fact.id.as_str()) {
+                return Err(WorkspaceConfigError::Malformed(format!(
+                    "duplicate fact id: {}",
+                    fact.id
+                )));
+            }
+            if let Some(path) = &fact.source_path
+                && !is_valid_local_path_str(path)
+            {
+                return Err(WorkspaceConfigError::InvalidPath(path.clone()));
+            }
+            validate_workspace_fact(&fact.to_core_fact()).map_err(|msg| {
+                if msg.contains("security scanner") {
+                    WorkspaceConfigError::SecurityRejected(msg)
+                } else {
+                    WorkspaceConfigError::Malformed(msg)
+                }
+            })?;
+        }
         Ok(())
+    }
+
+    pub fn pruning_policy(&self) -> Result<PruningPolicy, WorkspaceConfigError> {
+        PruningPolicy::parse(&self.focus, &self.exclude)
+            .map_err(WorkspaceConfigError::InvalidSelector)
+    }
+
+    pub fn core_facts(&self) -> Vec<WorkspaceFact> {
+        self.facts.iter().map(ConfigFact::to_core_fact).collect()
     }
 
     pub fn parse(raw: &str) -> Result<Self, WorkspaceConfigError> {
