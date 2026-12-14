@@ -23,6 +23,8 @@ pub const MAX_AST_VISITED: usize = 32768;
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum CodeLang {
     Rust,
+    Dart,
+    Go,
     Python,
     TypeScript,
 }
@@ -322,6 +324,8 @@ pub fn analyze_code(_lang: CodeLang, text: &str) -> Result<AstAnalysis, ExtractE
 pub fn analyze_code(lang: CodeLang, text: &str) -> Result<AstAnalysis, ExtractError> {
     let (ast_lang, rel_path) = match lang {
         CodeLang::Rust => (Lang::Rust, "snippet.rs"),
+        CodeLang::Dart => (Lang::Dart, "snippet.dart"),
+        CodeLang::Go => (Lang::Go, "snippet.go"),
         CodeLang::Python => (Lang::Python, "snippet.py"),
         CodeLang::TypeScript => (Lang::TypeScript, "snippet.ts"),
     };
@@ -336,6 +340,10 @@ pub(crate) fn analyze_code_path(
 ) -> Result<AstAnalysis, ExtractError> {
     let ast_lang = if rel_path.ends_with(".rs") {
         Lang::Rust
+    } else if rel_path.ends_with(".dart") {
+        Lang::Dart
+    } else if rel_path.ends_with(".go") {
+        Lang::Go
     } else if rel_path.ends_with(".py") {
         Lang::Python
     } else if rel_path.ends_with(".tsx") {
@@ -404,6 +412,8 @@ fn analyze_with_lattice_lang(
     };
     let parsed = match ast_lang {
         Lang::Rust => lattice_extract::extractors::rust::RustExtractor.extract(&file_input),
+        Lang::Dart => lattice_extract::extractors::dart::DartExtractor.extract(&file_input),
+        Lang::Go => lattice_extract::extractors::go::GoExtractor.extract(&file_input),
         Lang::Python => lattice_extract::extractors::python::PythonExtractor.extract(&file_input),
         Lang::TypeScript => {
             lattice_extract::extractors::js_ts::TypeScriptExtractor.extract(&file_input)
@@ -589,6 +599,18 @@ fn is_scope_node(lang: CodeLang, kind: &str) -> bool {
                 | "type_item"
                 | "impl_item"
         ),
+        CodeLang::Dart => matches!(
+            kind,
+            "class_definition"
+                | "class_declaration"
+                | "mixin_declaration"
+                | "extension_declaration"
+                | "function_body"
+        ),
+        CodeLang::Go => matches!(
+            kind,
+            "function_declaration" | "method_declaration" | "type_spec"
+        ),
         CodeLang::Python => matches!(kind, "function_definition" | "class_definition"),
         CodeLang::TypeScript => matches!(
             kind,
@@ -619,6 +641,39 @@ fn compact_ident(raw: &str) -> String {
 }
 
 #[cfg(feature = "ast")]
+fn detect_go_effect(callee: &str) -> Option<EffectKind> {
+    if matches!(callee, "os.Getenv" | "os.LookupEnv" | "os.Environ") {
+        Some(EffectKind::EnvSecret)
+    } else if matches!(callee, "exec.Command" | "exec.CommandContext") {
+        Some(EffectKind::ProcessExec)
+    } else if callee.starts_with("http.") || callee.starts_with("net.Dial") {
+        Some(EffectKind::NetworkIo)
+    } else if matches!(
+        callee,
+        "os.ReadFile" | "os.WriteFile" | "os.Open" | "os.Create" | "os.Remove"
+    ) {
+        Some(EffectKind::FilesystemIo)
+    } else {
+        None
+    }
+}
+
+#[cfg(feature = "ast")]
+fn detect_dart_effect(txt: &str) -> Option<EffectKind> {
+    if txt.contains("Platform.environment") {
+        Some(EffectKind::EnvSecret)
+    } else if txt.contains("Process.run") || txt.contains("Process.start") {
+        Some(EffectKind::ProcessExec)
+    } else if txt.contains("HttpClient") || txt.contains("http.get") || txt.contains("http.post") {
+        Some(EffectKind::NetworkIo)
+    } else if txt.starts_with("File(") || txt.starts_with("Directory(") {
+        Some(EffectKind::FilesystemIo)
+    } else {
+        None
+    }
+}
+
+#[cfg(feature = "ast")]
 fn classify_call_or_effect(
     lang: CodeLang,
     node: ast::tree_sitter::Node<'_>,
@@ -646,6 +701,26 @@ fn classify_call_or_effect(
                     None
                 };
                 return Some((format!("{mac}!"), eff));
+            }
+            None
+        }
+        CodeLang::Go => {
+            if k == "call_expression" {
+                let callee = node
+                    .child_by_field_name("function")
+                    .map(|n| compact_ident(node_text(n, bytes)))
+                    .unwrap_or_default();
+                let eff = detect_go_effect(&callee);
+                return Some((callee, eff));
+            }
+            None
+        }
+        CodeLang::Dart => {
+            if matches!(k, "postfix_expression" | "selector" | "member_access") {
+                let txt = compact_ident(node_text(node, bytes));
+                if let Some(eff) = detect_dart_effect(&txt) {
+                    return Some((txt, Some(eff)));
+                }
             }
             None
         }
