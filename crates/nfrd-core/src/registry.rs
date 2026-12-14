@@ -312,43 +312,69 @@ impl Registry {
             ids: &[node.id.as_ref()],
         })?;
         match node.content {
-            Content::Skill(Skill::TextMetrics) => Ok(format!(
-                "bytes: {}\nscalars: {}\nwords: {}\n",
-                input.len(),
-                input.chars().count(),
-                input.split_whitespace().count()
-            )),
-            Content::Skill(Skill::HumanizerAnalyze) => {
-                #[cfg(feature = "writing")]
-                {
-                    crate::skills::humanizer::analyze(input)
-                }
-                #[cfg(not(feature = "writing"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
-            Content::Skill(Skill::BarberismAudit) => {
-                #[cfg(feature = "barberism")]
-                {
-                    crate::skills::barberism::audit_source(input)
-                }
-                #[cfg(not(feature = "barberism"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
-            Content::Skill(Skill::BarberismDiffAudit) => {
-                #[cfg(feature = "barberism")]
-                {
-                    crate::skills::barberism::audit_diff(input)
-                }
-                #[cfg(not(feature = "barberism"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
+            Content::Skill(skill) => execute_skill(&node.id, skill, input),
             _ => Err(Error::NotExecutable(node.id.to_string())),
+        }
+    }
+}
+
+fn execute_skill(_id: &str, skill: Skill, input: &str) -> Result<String, Error> {
+    match skill {
+        Skill::TextMetrics => Ok(format!(
+            "bytes: {}\nscalars: {}\nwords: {}\n",
+            input.len(),
+            input.chars().count(),
+            input.split_whitespace().count()
+        )),
+        Skill::HumanizerAnalyze => {
+            #[cfg(feature = "writing")]
+            {
+                crate::skills::humanizer::analyze(input)
+            }
+            #[cfg(not(feature = "writing"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::BarberismAudit => {
+            #[cfg(feature = "barberism")]
+            {
+                crate::skills::barberism::audit_source(input)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::BarberismDiffAudit => {
+            #[cfg(feature = "barberism")]
+            {
+                crate::skills::barberism::audit_diff(input)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::UiUxRecommend => {
+            #[cfg(feature = "design")]
+            {
+                crate::skills::design::recommend_ui_ux(input)
+            }
+            #[cfg(not(feature = "design"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::DesignUiAudit => {
+            #[cfg(feature = "design")]
+            {
+                crate::skills::design::audit_ui(input)
+            }
+            #[cfg(not(feature = "design"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
         }
     }
 }

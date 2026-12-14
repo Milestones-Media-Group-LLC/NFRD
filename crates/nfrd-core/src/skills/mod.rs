@@ -3,14 +3,16 @@
 
 #[cfg(feature = "barberism")]
 pub mod barberism;
+#[cfg(feature = "design")]
+pub mod design;
 #[cfg(feature = "writing")]
 pub mod humanizer;
 
-#[cfg(any(feature = "writing", feature = "barberism"))]
+#[cfg(any(feature = "writing", feature = "barberism", feature = "design"))]
 use std::borrow::Cow;
 
 /// Normalize `\r\n` and lone `\r` line endings into `\n` for cross-platform determinism.
-#[cfg(any(feature = "writing", feature = "barberism"))]
+#[cfg(any(feature = "writing", feature = "barberism", feature = "design"))]
 pub(crate) fn normalize_newlines(input: &str) -> Cow<'_, str> {
     if input.contains('\r') {
         Cow::Owned(input.replace("\r\n", "\n").replace('\r', "\n"))
