@@ -1,7 +1,12 @@
 [package]
 name = "nfrd-core"
+description = "Local-first, security-first capability infrastructure, AST auditing, and bounded graph core for AI agents"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 publish.workspace = true
 
 [features]
