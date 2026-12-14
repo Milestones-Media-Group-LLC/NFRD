@@ -8,9 +8,9 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cea358e62afc4283f325c8142a3a99fe58ea6318" }
-lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cea358e62afc4283f325c8142a3a99fe58ea6318", default-features = false, features = ["docs-md"] }
-lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cea358e62afc4283f325c8142a3a99fe58ea6318" }
+lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "39a1ee34f82dd85b6ea8cc328e7d18f5eefda549" }
+lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "39a1ee34f82dd85b6ea8cc328e7d18f5eefda549", default-features = false, features = ["docs-md"] }
+lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "39a1ee34f82dd85b6ea8cc328e7d18f5eefda549" }
 
 [profile.release]
 lto = "thin"
