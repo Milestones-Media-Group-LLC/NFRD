@@ -3,6 +3,10 @@
 //! (except dependency maps, which constrain keys and value strings explicitly).
 #![forbid(unsafe_code)]
 
+use crate::economy::{
+    MAX_FACT_CMD_LEN, MAX_FACT_ID_LEN, MAX_FACT_PATH_LEN, MAX_FACT_SUMMARY_LEN,
+    MAX_PRUNE_SELECTORS, MAX_WORKSPACE_FACTS,
+};
 use crate::index::{MAX_INDEX_ENTRIES, MAX_TRUST_KEYS};
 use crate::package::{MAX_PACKAGE_CAPABILITIES, MAX_PACKAGE_DEPENDENCIES, PackageError};
 use crate::registries::{MAX_PATH_STR_LEN, MAX_REGISTRIES, REGISTRIES_VERSION};
@@ -14,6 +18,7 @@ use serde_json::{Map, Value, json};
 const DRAFT_2020_12: &str = "https://json-schema.org/draft/2020-12/schema";
 const PACKAGE_ID_PATTERN: &str = "^[a-z0-9][a-z0-9_-]{1,63}$";
 const CAP_ID_PATTERN: &str = "^[a-z0-9._-]+$";
+const SELECTOR_PATTERN: &str = "^[a-z0-9._-]+(\\.\\*)?$";
 const SEMVER_PATTERN: &str = "^(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})$";
 const HEX64_PATTERN: &str = "^[0-9a-f]{64}$";
 const HEX128_PATTERN: &str = "^[0-9a-f]{128}$";
@@ -473,6 +478,60 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                 "default_registry": {
                     "type": ["string", "null"],
                     "pattern": PACKAGE_ID_PATTERN
+                },
+                "focus": {
+                    "type": "array",
+                    "maxItems": MAX_PRUNE_SELECTORS,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": SELECTOR_PATTERN
+                    }
+                },
+                "exclude": {
+                    "type": "array",
+                    "maxItems": MAX_PRUNE_SELECTORS,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": SELECTOR_PATTERN
+                    }
+                },
+                "facts": {
+                    "type": "array",
+                    "maxItems": MAX_WORKSPACE_FACTS,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "summary"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_FACT_ID_LEN,
+                                "pattern": CAP_ID_PATTERN
+                            },
+                            "summary": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_FACT_SUMMARY_LEN
+                            },
+                            "command_hint": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": MAX_FACT_CMD_LEN
+                            },
+                            "source_path": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": MAX_FACT_PATH_LEN
+                            }
+                        }
+                    }
                 }
             }
         }),

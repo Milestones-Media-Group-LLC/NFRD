@@ -9,6 +9,7 @@ default = ["engineering", "writing"]
 engineering = []
 writing = []
 barberism = ["ast"]
+design = ["ast"]
 ast = [
     "lattice-extract/lang-rust",
     "lattice-extract/lang-python",

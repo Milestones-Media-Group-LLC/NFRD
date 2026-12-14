@@ -1,3 +1,7 @@
+mod projected;
+pub use projected::{get_projected, prime_projected, render_projected};
+
+use crate::economy::ProjectionTier;
 use crate::{Capability, Error, Registry, Relation, Resolved};
 use std::fmt::Write as _;
 
@@ -11,85 +15,119 @@ pub enum Format {
 
 /// A hard byte budget, NOT a token estimate. Never truncate mandatory content.
 pub fn render(resolved: &Resolved<'_>, format: Format, budget: usize) -> Result<String, Error> {
-    let mut output = String::new();
-    for node in &resolved.nodes {
-        match format {
-            Format::Markdown => {
-                let _ = writeln!(
-                    output,
-                    "## {} [{}@{}]\n{}",
-                    node.title, node.id, node.version, node.summary
-                );
-                for section in node.sections.iter() {
-                    let _ = writeln!(output, "### {}\n{}", section.id, section.text);
-                }
-                for link in node.links.iter() {
-                    let _ = writeln!(output, "- {:?}: {}", link.relation, link.target);
-                }
-            }
-            Format::Yaml => {
-                let _ = writeln!(
-                    output,
-                    "- id: {}\n  version: {}\n  kind: {}\n  summary: {}",
-                    quoted(&node.id),
-                    quoted(&node.version),
-                    node.content.kind(),
-                    quoted(&node.summary)
-                );
-                if !node.sections.is_empty() {
-                    output.push_str("  sections:\n");
-                }
-                for section in node.sections.iter() {
-                    let _ = writeln!(
-                        output,
-                        "    {}: {}",
-                        quoted(&section.id),
-                        quoted(&section.text)
-                    );
-                }
-                if !node.links.is_empty() {
-                    output.push_str("  links:\n");
-                }
-                for link in node.links.iter() {
-                    let relation = match link.relation {
-                        Relation::Requires => "requires",
-                        Relation::Recommends => "recommends",
-                    };
-                    let _ = writeln!(output, "    - {}: {}", relation, quoted(&link.target));
-                }
-            }
-            Format::Tsv => {
-                let _ = writeln!(
-                    output,
-                    "{}\t{}\tsummary\t{}",
-                    field(&node.id),
-                    node.content.kind(),
-                    field(&node.summary)
-                );
-                for section in node.sections.iter() {
-                    let _ = writeln!(
-                        output,
-                        "{}\t{}\t{}\t{}",
-                        field(&node.id),
-                        node.content.kind(),
-                        field(&section.id),
-                        field(&section.text)
-                    );
-                }
-                for link in node.links.iter() {
-                    let _ = writeln!(
-                        output,
-                        "{}\t{}\t{:?}\t{}",
-                        field(&node.id),
-                        node.content.kind(),
-                        link.relation,
-                        field(&link.target)
-                    );
-                }
-            }
+    let (output, _) = projected::render_nodes_at_tier(resolved, format, ProjectionTier::Full);
+    bounded(output, budget)
+}
+
+fn section_limit(node: &Capability, tier: ProjectionTier) -> usize {
+    match tier {
+        ProjectionTier::Full => node.sections.len(),
+        ProjectionTier::Compact => node.sections.len().min(1),
+        ProjectionTier::Index | ProjectionTier::ReferenceOnly => 0,
+    }
+}
+
+fn render_markdown_node(output: &mut String, node: &Capability, tier: ProjectionTier) {
+    let requires_only = tier != ProjectionTier::Full;
+    if tier == ProjectionTier::Index {
+        let _ = writeln!(
+            output,
+            "## {} [{}@{} ({})]\n{}",
+            node.title,
+            node.id,
+            node.version,
+            node.content.kind(),
+            node.summary
+        );
+    } else {
+        let _ = writeln!(
+            output,
+            "## {} [{}@{}]\n{}",
+            node.title, node.id, node.version, node.summary
+        );
+    }
+    for section in node.sections.iter().take(section_limit(node, tier)) {
+        let _ = writeln!(output, "### {}\n{}", section.id, section.text);
+    }
+    for link in node.links.iter() {
+        if !requires_only || link.relation == Relation::Requires {
+            let _ = writeln!(output, "- {:?}: {}", link.relation, link.target);
         }
     }
-    bounded(output, budget)
+}
+
+fn render_yaml_node(output: &mut String, node: &Capability, tier: ProjectionTier) {
+    let requires_only = tier != ProjectionTier::Full;
+    let limit = section_limit(node, tier);
+    let _ = writeln!(
+        output,
+        "- id: {}\n  version: {}\n  kind: {}\n  summary: {}",
+        quoted(&node.id),
+        quoted(&node.version),
+        node.content.kind(),
+        quoted(&node.summary)
+    );
+    if limit > 0 {
+        output.push_str("  sections:\n");
+        for section in node.sections.iter().take(limit) {
+            let _ = writeln!(
+                output,
+                "    {}: {}",
+                quoted(&section.id),
+                quoted(&section.text)
+            );
+        }
+    }
+    let has_visible_links = node
+        .links
+        .iter()
+        .any(|l| !requires_only || l.relation == Relation::Requires);
+    if has_visible_links {
+        output.push_str("  links:\n");
+        for link in node.links.iter() {
+            if requires_only && link.relation != Relation::Requires {
+                continue;
+            }
+            let relation = match link.relation {
+                Relation::Requires => "requires",
+                Relation::Recommends => "recommends",
+            };
+            let _ = writeln!(output, "    - {}: {}", relation, quoted(&link.target));
+        }
+    }
+}
+
+fn render_tsv_node(output: &mut String, node: &Capability, tier: ProjectionTier) {
+    let requires_only = tier != ProjectionTier::Full;
+    let _ = writeln!(
+        output,
+        "{}\t{}\tsummary\t{}",
+        field(&node.id),
+        node.content.kind(),
+        field(&node.summary)
+    );
+    for section in node.sections.iter().take(section_limit(node, tier)) {
+        let _ = writeln!(
+            output,
+            "{}\t{}\t{}\t{}",
+            field(&node.id),
+            node.content.kind(),
+            field(&section.id),
+            field(&section.text)
+        );
+    }
+    for link in node.links.iter() {
+        if !requires_only || link.relation == Relation::Requires {
+            let _ = writeln!(
+                output,
+                "{}\t{}\t{:?}\t{}",
+                field(&node.id),
+                node.content.kind(),
+                link.relation,
+                field(&link.target)
+            );
+        }
+    }
 }
 
 fn quoted(s: &str) -> String {
@@ -159,7 +197,7 @@ pub fn bounded_index<'a>(
     bounded(index(nodes), budget)
 }
 
-pub fn prime(registry: &Registry, budget: usize) -> Result<String, Error> {
+fn prime_base(registry: &Registry) -> String {
     let features = registry
         .features()
         .map(|f| f.name())
@@ -170,7 +208,11 @@ pub fn prime(registry: &Registry, budget: usize) -> Result<String, Error> {
         crate::security::RULESET_VERSION
     );
     result.push_str(&index(registry.enabled_nodes()));
-    bounded(result, budget)
+    result
+}
+
+pub fn prime(registry: &Registry, budget: usize) -> Result<String, Error> {
+    bounded(prime_base(registry), budget)
 }
 
 /// Explicit hydration of one node or one section. Use resolve for dependencies.

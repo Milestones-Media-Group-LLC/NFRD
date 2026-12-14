@@ -1094,7 +1094,9 @@ pub(crate) fn doctor_with_config(
                 "workspace default_registry not configured in store: {default_reg}"
             ));
         }
-        Registry::new(nodes, effective_enable).map_err(|e| e.to_string())?
+        let registry = Registry::new(nodes, effective_enable).map_err(|e| e.to_string())?;
+        let policy = cfg.pruning_policy().map_err(|e| e.to_string())?;
+        registry.with_pruning(&policy).map_err(|e| e.to_string())?
     } else {
         Registry::new(nodes, &[]).map_err(|e| e.to_string())?
     };
