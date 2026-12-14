@@ -7,8 +7,11 @@ pub mod graph;
 pub mod hash;
 #[cfg(feature = "package")]
 pub mod history;
+pub mod ignore;
 #[cfg(feature = "package")]
 pub mod index;
+#[cfg(feature = "package")]
+pub mod memory;
 #[cfg(feature = "package")]
 pub mod package;
 #[cfg(feature = "package")]
@@ -35,6 +38,7 @@ pub use economy::{
     HydrationHit, HydrationLedger, LedgerStats, ProjectedOutput, ProjectionReport, ProjectionTier,
     PruningPolicy, TokenBudget, WorkspaceFact, estimate_tokens,
 };
+pub use ignore::{IgnoreError, IgnoreRules};
 pub use registry::{Error, LinkMode, Query, Registry, Request, Resolved};
 pub use render::{
     Format, bounded_index, get, get_projected, index, prime, prime_projected, render,
