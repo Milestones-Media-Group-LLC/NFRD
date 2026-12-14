@@ -52,6 +52,18 @@
 - Added Dart/Flutter (`lang-dart`) and Go (`lang-go`) Tree-sitter AST support under `ast` (`crates/nfrd-core/Cargo.toml`) in both `barberism.audit` (`lang:dart`/`flutter`, `lang:go`/`golang`, Dart `@override` annotation and `=>` expression-body `BRB-006` calibration, Dart empty `catch` `BRB-010`) and `nfrd workspace index` (`.dart` and `.go` ingestion).
 - Added declarative monorepo `[[scopes]]` boundaries (`WorkspaceScope { id, root, allow_deps }` in `crates/nfrd-core/src/workspace_config.rs` and `SchemaKind::WorkspaceConfig`), manifest-driven `nfrd init --discover` and `nfrd workspace scopes [DIR] [--write]`, oversized-graph `suggested [[scopes]]` auto-suggestions on `workspace index` limits (`format_limit_with_scope_hint`), `--scope <ID>` bounded indexing, and `audit_scope_boundaries` enforcement in `nfrd workspace audit`.
 
-## F4 — Future expansion
-- F4: last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
+## F4 — Transparent MCP Aggregator & schema collapsing (planned)
+- Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
+- Opt-in local MCP aggregation configured explicitly in `.nfrd/config.toml` (zero ambient CWD discovery), indexing upstream stdio and Streamable HTTP MCP servers behind NFRD's constant-size meta-tool surface (`< 4 KiB` combined schema).
+- Zero-touch authentication transparency: NFRD never terminates OAuth, inspects tokens, stores credentials, or logs auth headers; credentials pass end-to-end to upstream servers.
+- Mandatory `mcp-tools` scanner admission (`AK-*` rules) on every upstream tool schema before indexing, paired with `TokenBudget`, `ProjectionTier`, and `HydrationLedger` deduplication.
+
+## F5 — Sandboxed programmatic execution ("Code Mode") (planned)
+- Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
+- Opt-in isolated workflow runtime (evaluating Wasmtime/WASI or embedded JS/TS isolate) with zero ambient filesystem/network access, strict memory ceilings, CPU/instruction fuel limits, and hard timeouts.
+- Capability-gated typed bindings restricted to explicitly enabled and scanner-admitted upstream tools and compiled NFRD skills, executing loops, pagination, joins, and filtering locally so only compact, byte-budgeted projections return to the model.
+- Requires F4 admission gates, adversarial sandbox/resource-exhaustion fixtures, and continued CLI-only isolation for administrative commands (`init`, `memory`, `pkg`, `install`).
+
+## F6 — Future domain package expansion
+- `last30days`/`Scrapling`, `REA` (authorized investigation), and `Onyx` (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
 
