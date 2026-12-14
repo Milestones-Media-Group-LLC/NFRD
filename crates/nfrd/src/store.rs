@@ -1004,12 +1004,13 @@ pub fn list(store_dir: Option<&Path>) -> Result<String, String> {
 }
 
 pub fn doctor(store_dir: Option<&Path>) -> Result<String, String> {
-    doctor_with_config(store_dir, None)
+    doctor_with_config(store_dir, None, None)
 }
 
 pub(crate) fn doctor_with_config(
     store_dir: Option<&Path>,
     config: Option<(&WorkspaceConfig, &[String])>,
+    verified_memory_count: Option<usize>,
 ) -> Result<String, String> {
     let builtins = builtin();
     audit_catalog(&builtins)?;
@@ -1111,6 +1112,9 @@ pub(crate) fn doctor_with_config(
     );
     if config.is_some() {
         out.push_str("workspace_config: verified\n");
+    }
+    if let Some(count) = verified_memory_count {
+        let _ = writeln!(out, "memory_entries_verified: {count}");
     }
     Ok(out)
 }

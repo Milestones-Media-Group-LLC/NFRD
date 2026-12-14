@@ -49,6 +49,19 @@ Enabling `design` exposes four built-in capabilities backed by `crates/nfrd-core
 - `design.ui-ux.recommend` (skill): ranks 13 curated domain profiles via `Bm25Index` (falling back to `universal-accessible`, `saas-dashboard` and `developer-docs-cli`), returning typography pairings, OKLCH palettes, WCAG floors, layout patterns, W3C DTCG JSON templates plus anti-patterns without echoing raw input.
 - `design.ui-audit` (skill): pure-Rust static Tree-sitter HTML/CSS/SVG and W3C DTCG JSON auditor (`DSN-001`..`DSN-014`). Prefix input with an optional first line `lang:html`, `lang:css`, `lang:svg`, or `lang:dtcg` (or omit it for auto-detection); `nfrd run --stdin` reads up to `64 KiB`. Emits TSV findings (`rule`, `severity`, `category`, `line`, `value`, `threshold`, `action`) and `verdict` (`Clean`, `Review`, `High`, `Incomplete`) with zero raw input reflection.
 
+### Compiled Barberism capabilities (`--enable barberism`)
+
+Enabling `barberism` exposes four built-in capabilities backed by `crates/nfrd-core/src/skills/barberism.rs`:
+
+- `barberism.policy` (policy) and `barberism.architect` (persona): structural minimalism guardrails and complexity thresholds.
+- `barberism.audit` (skill): pure-Rust static Tree-sitter bloat auditor (`BRB-001`..`BRB-010`) reading up to `64 KiB` via `nfrd run --stdin`. Prefix input with an optional first line `lang:<name>` (`rust`/`rs`, `dart`/`flutter`, `go`/`golang`, `python`/`py`, `typescript`/`ts`, `tsx`, `javascript`/`js`, `html`/`htm`/`svg`, `css`) or omit it for heuristic detection. Dart calibration skips `BRB-006` trivial-wrapper findings on `@override` methods and `=>` arrow expression bodies and flags empty `catch` blocks under `BRB-010`. Emits `verdict` (`Trim`, `Review`, `Bloated`) and TSV findings without echoing raw source snippets.
+- `barberism.diff-audit` (skill): unified diff scope auditor (`BRD-001`..`BRD-006`).
+
+```sh
+printf 'lang:dart\nclass Greeter { @override String toString() => "hi"; }\n' | ./target/release/nfrd --enable barberism run barberism.audit --stdin
+printf 'lang:go\npackage main\nfunc helper() int { return 1 }\n' | ./target/release/nfrd --enable barberism run barberism.audit --stdin
+```
+
 `nfrd-core` consumes pinned `lattice-core`, `lattice-graph`, and `lattice-extract` (`docs-md` only under `--no-default-features`, zero Tree-sitter C grammars and zero process-spawning modules). Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p nfrd --no-default-features`. Feature and package enablement is explicit per invocation/server session.
 
 > **Private git dependency note:** `NFRD` pins crates from the private `Milestones-Media-Group-LLC/lattice` repository. Local builds rely on `.cargo/config.toml` (`git-fetch-with-cli = true`) with authenticated git credentials; CI requires the `LATTICE_READ_TOKEN` repository secret (read-only `Contents` on `Milestones-Media-Group-LLC/lattice`).
@@ -100,9 +113,10 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd --config workspace.toml doctor
 ./target/release/nfrd --config workspace.toml resolve my-package.guide
 
-# Closed Draft 2020-12 JSON Schemas (all 8 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config):
+# Closed Draft 2020-12 JSON Schemas (all 9 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config, memory):
 ./target/release/nfrd pkg schema registries
 ./target/release/nfrd pkg schema workspace-config
+./target/release/nfrd pkg schema memory
 ./target/release/nfrd pkg schema all
 ./target/release/nfrd pkg workflow > .github/workflows/release-package.yml
 ```
@@ -145,6 +159,62 @@ Validate or install either bundle locally via the cellar CLI:
 ./target/release/nfrd --store .agentkit/store --enable ponytail resolve ponytail.architect
 ```
 
+## Workspace initialization, `.nfrd.ignore` and persistent learning memory (`F3-3`)
+
+Initialize a Git-modeled `.nfrd/` workspace layout, manage additive-only path exclusions in `.nfrd.ignore`, and curate scanner-verified learning memory without ambient working-directory auto-loading:
+
+```sh
+# Initialize .nfrd.ignore, .nfrd/.gitignore, .nfrd/config.toml and .nfrd/memory.toml (CLI-only):
+./target/release/nfrd init .
+# Or discover sub-package manifests and populate [[scopes]] in .nfrd/config.toml:
+./target/release/nfrd init . --discover
+
+# Discover or update [[scopes]] independently:
+./target/release/nfrd workspace scopes .
+./target/release/nfrd workspace scopes . --write
+
+# Index a single declared scope into .nfrd/snapshot.json and enforce scope boundaries in audit:
+./target/release/nfrd --workspace . workspace index --scope app
+./target/release/nfrd --workspace . workspace audit .nfrd/snapshot.json
+
+# Propose a quarantined entry into .nfrd/proposed.toml:
+./target/release/nfrd --workspace . memory propose \
+  --id repo.build-lock \
+  --kind workflow \
+  --summary "Use --locked when building workspace crates" \
+  --command-hint "cargo build --locked --release -p nfrd" \
+  --source-path Cargo.toml \
+  --symbol-id file:Cargo.toml
+
+# Inspect quarantined proposals and verified entries:
+./target/release/nfrd --workspace . memory list --all
+./target/release/nfrd --workspace . memory list --proposed
+
+# Promote or reject quarantined proposals:
+./target/release/nfrd --workspace . memory promote repo.build-lock
+./target/release/nfrd --workspace . memory reject obsolete.note
+
+# Check verified anchors against .nfrd/snapshot.json (or --snapshot <PATH>) and prune stale entries:
+./target/release/nfrd workspace index . --out .nfrd/snapshot.json
+./target/release/nfrd --workspace . memory check
+./target/release/nfrd --workspace . memory check --write
+./target/release/nfrd --workspace . memory prune
+./target/release/nfrd --workspace . memory prune --proposed
+
+# Opt-in runtime use with explicit --workspace (never auto-loaded from CWD):
+./target/release/nfrd --workspace . prime
+./target/release/nfrd --workspace . doctor
+./target/release/nfrd pkg schema memory
+```
+
+- `nfrd init [DIR] [--discover]`: Creates `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml` (`store = "store"`) plus `.nfrd/memory.toml` (`memory_version = 1`) only if missing, rejecting symlinks on every path segment. `.nfrd/.gitignore` keeps `proposed.toml`, `snapshot.json` and `store/` local and untracked. Pass either `[DIR]` or `--workspace` to `init`, not both. Passing `--discover` scans non-ignored directories (up to depth `6`, `512` manifests) for `Cargo.toml`, `pubspec.yaml`, `go.mod`, `package.json`, and `pyproject.toml`, writing `[[scopes]]` into `.nfrd/config.toml` when `scopes` is empty.
+- `nfrd workspace scopes [DIR] [--write]` and `[[scopes]]`: Prints discovered `[[scopes]]` TOML entries (`id`, relative `root`, `allow_deps`) or, with `--write`, atomically updates `scopes` in `.nfrd/config.toml` (or `--config <PATH>`). Up to `64` scopes may be declared; `allow_deps` whitelists allowed target scope IDs for cross-scope imports.
+- Bounded indexing & boundary enforcement (`--scope <ID>` and `workspace audit`): `nfrd --workspace <DIR> workspace index --scope <ID>` (or `--config <PATH>`) indexes only the non-symlink directory of `<ID>` into `.nfrd/snapshot.json` (or `--out <PATH>`). When an unscoped `workspace index` exceeds `512` files, `4 MiB`, or snapshot graph limits, NFRD suggests discovered `[[scopes]]` blocks with `init --discover` / `workspace scopes --write` commands. When `--workspace` or `--config` supplies `[[scopes]]`, `nfrd --workspace <DIR> workspace audit <SNAPSHOT>` appends `# scope_boundaries` (`scopes_checked`, `boundary_violations`, and TSV `from_scope`, `to_scope`, `from_file`, `to_file` rows for cross-scope `Imports` edges omitted from `allow_deps`).
+- `.nfrd.ignore`: Bounded to `32 KiB` and `256` rules (`4` `*` wildcards per pattern, trailing `/` for directory-only rules, optional leading `**/`). Negation (`!`), backslashes (`\`), `..` traversal plus control/BiDi characters are rejected. Sensitive files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.pypirc`) and hardcoded directories (`.git`, `.hg`, `.svn`, `.nfrd`, `.agentkit`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.next`) are always excluded and cannot be un-ignored. Enforced by both `nfrd workspace index` and `memory` anchor validation.
+- `--workspace <DIR>`: Runtime commands (`prime`, `serve --stdio`, `doctor`, cellar commands) never read `.nfrd/` from CWD unless `--workspace <DIR>` (repo root or `.nfrd`) is passed. `--workspace` loads `.nfrd/config.toml` (unless `--config` overrides it), defaults the cellar store to `.nfrd/store/` (unless `--store` or `config.toml` `store` is set) plus injects `verified` entries from `memory.toml` into `prime` under `# workspace_facts (untrusted_repo_context; non_authoritative)`. `proposed.toml` is never loaded by `prime`, `serve --stdio` or `doctor`.
+- `nfrd memory`: CLI-only subcommands (`serve --stdio` preserves the 9 read-only tools). Every entry (`fact`, `gotcha`, `invariant`, `workflow`, up to `128` entries or `64 KiB` per store) must pass `AK-*` lexical scanning (`scan_text`), control/BiDi checks, non-ignored `source_path` validation, `sym:`/`file:` `symbol_id` checks plus optional 64-char hex `file_sha256` validation. `memory check` (requires the `ast` feature) compares anchored entries against a verified `WorkspaceSnapshot`, reporting `missing_file`, `file_changed` or `missing_symbol`; `--write` transitions stale entries to `stale` so `prime` excludes them until pruned with `memory prune`.
+- `nfrd pkg schema memory`: Emits the closed Draft 2020-12 JSON Schema (`urn:agentkit:schema:v1:memory`, `additionalProperties: false`).
+
 ## MCP discovery server
 
 Example MCP configuration (host-specific wrapper may vary):
@@ -177,13 +247,15 @@ CLI `scan` exits 2 for findings or incomplete coverage. Reports never echo raw u
 
 ## Graph-first infrastructure
 
-See [graph architecture](graph-architecture.md) and [the Lattice convergence ADR](adr-lattice-convergence.md). A shared bounded `lattice_graph::kernel::Graph<K, R>` drives catalog dependency validation, `Neighbors` and `ImpactSet` traversals, modeled intra-scope source-to-sink security checks, redacted `extract` topology (`markdown`, `skill-text`, `rust`, `python`, `typescript`), and CLI-only non-symlink `schema_version = 2` workspace snapshots with per-edge provenance (`extracted`, `inferred`, `ambiguous`):
+See [graph architecture](graph-architecture.md) and [the Lattice convergence ADR](adr-lattice-convergence.md). A shared bounded `lattice_graph::kernel::Graph<K, R>` drives catalog dependency validation, `Neighbors` and `ImpactSet` traversals, modeled intra-scope source-to-sink security checks, redacted `extract` topology (`markdown`, `skill-text`, `rust`, `python`, `typescript`), and CLI-only non-symlink `schema_version = 2` workspace snapshots (`workspace index` ingests `.rs`, `.dart`, `.go`, `.py`, `.ts`, `.tsx`, and `.js` source files, bounded to `512` files / `4 MiB`, with `--scope <ID>` and `workspace audit` scope boundary checks) with per-edge provenance (`extracted`, `inferred`, `ambiguous`):
 
 ```sh
 nfrd extract --kind rust < src/lib.rs
 nfrd workspace index . --out snapshot.json
+nfrd --workspace . workspace index --scope app
 nfrd workspace symbols snapshot.json scan_target
 nfrd workspace impact snapshot.json sym:crates/nfrd-core/src/security.rs::scan_target@235
+nfrd --workspace . workspace audit .nfrd/snapshot.json
 ```
 
 ## Development
@@ -192,6 +264,8 @@ nfrd workspace impact snapshot.json sym:crates/nfrd-core/src/security.rs::scan_t
 - `crates/nfrd`: CLI, bounded local cellar/workspace I/O adapters and stdio MCP server sharing the core.
 - `docs/architecture.md`: foundational decisions and invariants.
 - `docs/adr-lattice-convergence.md`: ADR converging graph kernel and AST extraction onto Lattice.
+- `docs/adr-token-economy.md`: ADR for token budgets, projection tiers, pruning, facts and hydration deduplication.
+- `docs/adr-learning-memory.md`: ADR for `.nfrd/` workspace layout, `.nfrd.ignore` and persistent learning memory.
 - `docs/roadmap.md`: staged package manager and upstream migration plan.
 
 ```sh
