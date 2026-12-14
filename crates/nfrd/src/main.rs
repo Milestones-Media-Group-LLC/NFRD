@@ -15,6 +15,8 @@ use std::path::PathBuf;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
+mod memory_cli;
+#[cfg(feature = "package")]
 mod pkg_cli;
 #[cfg(feature = "package")]
 mod store;
@@ -175,6 +177,10 @@ struct Cli {
     #[cfg(feature = "package")]
     #[arg(long, global = true)]
     config: Option<PathBuf>,
+    /// Optional .nfrd workspace directory (repo root or .nfrd dir); never auto-loaded from CWD.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    workspace: Option<PathBuf>,
     #[command(subcommand)]
     command: Command,
 }
@@ -356,6 +362,18 @@ enum Command {
         #[command(subcommand)]
         action: WorkspaceCmd,
     },
+    /// Initialize a `.nfrd/` workspace, `.nfrd.ignore`, `config.toml`, and `memory.toml` (CLI-only).
+    #[cfg(feature = "package")]
+    Init {
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+    },
+    /// Manage quarantined proposals and verified persistent learning memory in `.nfrd/` (CLI-only).
+    #[cfg(feature = "package")]
+    Memory {
+        #[command(subcommand)]
+        action: MemoryCmd,
+    },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]
     Serve {
@@ -383,6 +401,7 @@ enum SchemaTarget {
     ScanReport,
     Registries,
     WorkspaceConfig,
+    Memory,
     All,
 }
 
@@ -399,9 +418,77 @@ impl SchemaTarget {
             Self::ScanReport => Some(SchemaKind::ScanReport),
             Self::Registries => Some(SchemaKind::Registries),
             Self::WorkspaceConfig => Some(SchemaKind::WorkspaceConfig),
+            Self::Memory => Some(SchemaKind::Memory),
             Self::All => None,
         }
     }
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum MemoryKindArg {
+    #[default]
+    Fact,
+    Gotcha,
+    Invariant,
+    Workflow,
+}
+
+#[cfg(feature = "package")]
+impl From<MemoryKindArg> for nfrd_core::memory::MemoryKind {
+    fn from(kind: MemoryKindArg) -> Self {
+        match kind {
+            MemoryKindArg::Fact => Self::Fact,
+            MemoryKindArg::Gotcha => Self::Gotcha,
+            MemoryKindArg::Invariant => Self::Invariant,
+            MemoryKindArg::Workflow => Self::Workflow,
+        }
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum MemoryCmd {
+    /// Propose a new learning memory entry into `.nfrd/proposed.toml` (quarantined until promoted).
+    Propose {
+        #[arg(long)]
+        id: String,
+        #[arg(long, value_enum, default_value = "fact")]
+        kind: MemoryKindArg,
+        #[arg(long)]
+        summary: String,
+        #[arg(long)]
+        command_hint: Option<String>,
+        #[arg(long)]
+        source_path: Option<String>,
+        #[arg(long, requires = "source_path")]
+        symbol_id: Option<String>,
+        #[arg(long, requires = "source_path")]
+        file_sha256: Option<String>,
+    },
+    /// List verified/stale entries from `memory.toml` (and optionally `proposed.toml`).
+    List {
+        #[arg(long, conflicts_with = "all")]
+        proposed: bool,
+        #[arg(long)]
+        all: bool,
+    },
+    /// Promote a quarantined proposal from `proposed.toml` into `memory.toml`.
+    Promote { id: String },
+    /// Reject and delete an entry from `proposed.toml`.
+    Reject { id: String },
+    /// Check verified memory entries against an AST workspace snapshot for staleness.
+    Check {
+        #[arg(long)]
+        snapshot: Option<PathBuf>,
+        #[arg(long)]
+        write: bool,
+    },
+    /// Prune stale entries from `memory.toml` (or clear `proposed.toml` with `--proposed`).
+    Prune {
+        #[arg(long)]
+        proposed: bool,
+    },
 }
 
 #[cfg(feature = "package")]
@@ -737,20 +824,177 @@ fn looks_like_explicit_local_path(target: &str) -> bool {
         || target.ends_with(".tar")
 }
 
+#[cfg(feature = "package")]
+struct SessionContext {
+    loaded_cfg: Option<LoadedWorkspaceConfig>,
+    resolved_store: Option<PathBuf>,
+    verified_memory_count: Option<usize>,
+    facts: Vec<nfrd_core::WorkspaceFact>,
+}
+
+#[cfg(feature = "package")]
+fn merge_facts(
+    cfg_facts: Vec<nfrd_core::WorkspaceFact>,
+    mem_facts: Vec<nfrd_core::WorkspaceFact>,
+) -> Result<Vec<nfrd_core::WorkspaceFact>, nfrd_core::Error> {
+    let mut merged = Vec::new();
+    for fact in cfg_facts.into_iter().chain(mem_facts) {
+        if merged
+            .iter()
+            .any(|existing: &nfrd_core::WorkspaceFact| existing.id == fact.id)
+        {
+            continue;
+        }
+        if merged.len() >= nfrd_core::economy::MAX_WORKSPACE_FACTS {
+            return Err(nfrd_core::Error::InputLimit);
+        }
+        merged.push(fact);
+    }
+    Ok(merged)
+}
+
+#[cfg(feature = "package")]
+fn handle_init_or_memory(cli: &Cli) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    match &cli.command {
+        Command::Init { dir } => {
+            let target = match cli.workspace.as_deref() {
+                Some(ws) if dir == Path::new(".") => ws,
+                Some(_) => {
+                    return Err(
+                        "pass either directory argument or --workspace with init, not both".into(),
+                    );
+                }
+                None => dir.as_path(),
+            };
+            Ok(Some(memory_cli::init_workspace(target)?))
+        }
+        Command::Memory { action } => {
+            let ws = cli.workspace.as_deref().unwrap_or_else(|| Path::new("."));
+            let clean_ws = store::clean_non_empty_path(ws)?;
+            store::ensure_existing_non_symlink_dir(&clean_ws)?;
+            let paths = memory_cli::resolve_workspace_paths(&clean_ws)?;
+            let out = run_memory_action(&paths, action)?;
+            Ok(Some(out))
+        }
+        _ => Ok(None),
+    }
+}
+
+#[cfg(feature = "package")]
+fn run_memory_action(
+    paths: &memory_cli::WorkspacePaths,
+    action: &MemoryCmd,
+) -> Result<String, String> {
+    match action {
+        MemoryCmd::Propose {
+            id,
+            kind,
+            summary,
+            command_hint,
+            source_path,
+            symbol_id,
+            file_sha256,
+        } => {
+            let anchor = match source_path {
+                Some(path) => Some(nfrd_core::memory::MemoryAnchor {
+                    source_path: path.clone(),
+                    symbol_id: symbol_id.clone(),
+                    file_sha256: file_sha256.clone(),
+                }),
+                None if symbol_id.is_some() || file_sha256.is_some() => {
+                    return Err("--symbol-id and --file-sha256 require --source-path".into());
+                }
+                None => None,
+            };
+            let entry = nfrd_core::memory::MemoryEntry {
+                id: id.clone(),
+                kind: (*kind).into(),
+                summary: summary.clone(),
+                command_hint: command_hint.clone(),
+                anchor,
+                status: nfrd_core::memory::MemoryStatus::Proposed,
+                ruleset_version: nfrd_core::security::RULESET_VERSION.to_string(),
+            };
+            memory_cli::propose(paths, entry)
+        }
+        MemoryCmd::List { proposed, all } => memory_cli::list(paths, *all, *proposed),
+        MemoryCmd::Promote { id } => memory_cli::promote(paths, id),
+        MemoryCmd::Reject { id } => memory_cli::reject(paths, id),
+        MemoryCmd::Check { snapshot, write } => {
+            memory_cli::check(paths, snapshot.as_deref(), *write)
+        }
+        MemoryCmd::Prune { proposed } => memory_cli::prune(paths, *proposed),
+    }
+}
+
+#[cfg(feature = "package")]
+fn resolve_session_context(cli: &Cli) -> Result<SessionContext, Box<dyn std::error::Error>> {
+    let ws_paths = if let Some(ws) = cli.workspace.as_deref() {
+        let clean_ws = store::clean_non_empty_path(ws)?;
+        store::ensure_existing_non_symlink_dir(&clean_ws)?;
+        let paths = memory_cli::resolve_workspace_paths(&clean_ws)?;
+        store::ensure_existing_non_symlink_dir(&paths.repo_root)?;
+        Some(paths)
+    } else {
+        None
+    };
+
+    let loaded_cfg = if let Some(cfg_path) = cli.config.as_ref() {
+        Some(load_workspace_config(cfg_path, cli.store.as_ref())?)
+    } else if let Some(paths) = ws_paths.as_ref()
+        && store::path_exists_no_symlink(&paths.config_path)?
+    {
+        Some(load_workspace_config(
+            &paths.config_path,
+            cli.store.as_ref(),
+        )?)
+    } else {
+        None
+    };
+
+    let resolved_store = match &loaded_cfg {
+        Some(loaded) => loaded.resolved_store.clone(),
+        None => clean_optional_store(cli.store.as_ref())?,
+    }
+    .or_else(|| ws_paths.as_ref().map(|p| p.store_dir.clone()));
+
+    let (verified_memory_count, mem_facts) = if let Some(paths) = ws_paths.as_ref() {
+        let facts = memory_cli::load_verified_memory_facts(paths)?;
+        (Some(facts.len()), facts)
+    } else {
+        (None, Vec::new())
+    };
+
+    let cfg_facts = loaded_cfg
+        .as_ref()
+        .map(|c| c.config.core_facts())
+        .unwrap_or_default();
+    let facts = merge_facts(cfg_facts, mem_facts)?;
+
+    Ok(SessionContext {
+        loaded_cfg,
+        resolved_store,
+        verified_memory_count,
+        facts,
+    })
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     #[cfg(feature = "package")]
-    let loaded_cfg = cli
-        .config
-        .as_ref()
-        .map(|p| load_workspace_config(p, cli.store.as_ref()))
-        .transpose()?;
+    if let Some(out) = handle_init_or_memory(&cli)? {
+        print!("{out}");
+        return Ok(());
+    }
+
     #[cfg(feature = "package")]
-    let resolved_store: Option<PathBuf> = match &loaded_cfg {
-        Some(loaded) => loaded.resolved_store.clone(),
-        None => clean_optional_store(cli.store.as_ref())?,
-    };
+    let SessionContext {
+        loaded_cfg,
+        resolved_store,
+        verified_memory_count,
+        facts: session_facts,
+    } = resolve_session_context(&cli)?;
 
     #[cfg(feature = "package")]
     match &cli.command {
@@ -997,7 +1241,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 store::doctor_with_config(
                     doctor_store.as_deref(),
                     Some((&loaded.config, effective_enable.as_slice())),
+                    verified_memory_count,
                 )?
+            } else if verified_memory_count.is_some() {
+                store::doctor_with_config(resolved_store.as_deref(), None, verified_memory_count)?
             } else {
                 store::doctor(resolved_store.as_deref())?
             };
@@ -1210,13 +1457,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let registry = Registry::new(nodes, &effective_enable)?;
     #[cfg(feature = "package")]
-    let (registry, facts) = if let Some(ref loaded) = loaded_cfg {
-        let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
-        let registry = registry.with_pruning(&policy)?;
-        let facts = loaded.config.core_facts();
-        (registry, facts)
-    } else {
-        (registry, Vec::new())
+    let (registry, facts) = {
+        let registry = if let Some(ref loaded) = loaded_cfg {
+            let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
+            registry.with_pruning(&policy)?
+        } else {
+            registry
+        };
+        (registry, session_facts)
     };
     #[cfg(not(feature = "package"))]
     let facts: Vec<nfrd_core::WorkspaceFact> = Vec::new();
@@ -1357,7 +1605,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         | Command::List
         | Command::Doctor
         | Command::Rollback { .. }
-        | Command::Pkg { .. } => {
+        | Command::Pkg { .. }
+        | Command::Init { .. }
+        | Command::Memory { .. } => {
             unreachable!()
         }
         #[cfg(feature = "ast")]
