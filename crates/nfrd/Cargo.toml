@@ -5,10 +5,11 @@ edition.workspace = true
 publish.workspace = true
 
 [features]
-default = ["engineering", "writing", "barberism", "mcp", "ast", "package"]
+default = ["engineering", "writing", "barberism", "design", "mcp", "ast", "package"]
 engineering = ["nfrd-core/engineering"]
 writing = ["nfrd-core/writing"]
 barberism = ["nfrd-core/barberism", "ast"]
+design = ["nfrd-core/design", "ast"]
 ast = ["nfrd-core/ast", "dep:serde", "dep:serde_json"]
 package = ["nfrd-core/package", "dep:serde", "dep:serde_json", "dep:getrandom"]
 mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json"]
