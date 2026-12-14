@@ -12,6 +12,8 @@ barberism = ["ast"]
 design = ["ast"]
 ast = [
     "lattice-extract/lang-rust",
+    "lattice-extract/lang-dart",
+    "lattice-extract/lang-go",
     "lattice-extract/lang-python",
     "lattice-extract/lang-js-ts",
     "lattice-extract/lang-html",

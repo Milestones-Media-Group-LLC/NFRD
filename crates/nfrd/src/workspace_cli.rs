@@ -116,6 +116,8 @@ pub fn index_workspace(root: &Path, out_path: &Path) -> Result<String, String> {
 
 fn is_supported_ext(name: &str) -> bool {
     name.ends_with(".rs")
+        || name.ends_with(".dart")
+        || name.ends_with(".go")
         || name.ends_with(".py")
         || name.ends_with(".ts")
         || name.ends_with(".tsx")
