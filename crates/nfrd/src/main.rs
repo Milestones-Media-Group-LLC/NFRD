@@ -367,6 +367,9 @@ enum Command {
     Init {
         #[arg(default_value = ".")]
         dir: PathBuf,
+        /// Discover package manifests and populate [[scopes]] in .nfrd/config.toml.
+        #[arg(long)]
+        discover: bool,
     },
     /// Manage quarantined proposals and verified persistent learning memory in `.nfrd/` (CLI-only).
     #[cfg(feature = "package")]
@@ -628,9 +631,20 @@ enum PkgCmd {
 enum WorkspaceCmd {
     /// Index bounded regular source files without following symlinks or executing code.
     Index {
+        root: Option<PathBuf>,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[cfg(feature = "package")]
+        #[arg(long)]
+        scope: Option<String>,
+    },
+    /// Discover package manifests and render or write `[[scopes]]` config (CLI-only).
+    #[cfg(feature = "package")]
+    Scopes {
+        #[arg(default_value = ".")]
         root: PathBuf,
         #[arg(long)]
-        out: PathBuf,
+        write: bool,
     },
     /// Search symbols in a verified workspace snapshot.
     Symbols {
@@ -731,6 +745,8 @@ fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, String> {
 struct LoadedWorkspaceConfig {
     config: nfrd_core::workspace_config::WorkspaceConfig,
     resolved_store: Option<PathBuf>,
+    #[cfg(feature = "ast")]
+    repo_root: PathBuf,
 }
 
 #[cfg(feature = "package")]
@@ -756,6 +772,18 @@ fn load_workspace_config(
             store::ensure_non_symlink_dir(cfg_base)?;
         }
     }
+
+    #[cfg(feature = "ast")]
+    let repo_root = if cfg_base.file_name() == Some(std::ffi::OsStr::new(memory_cli::NFRD_DIRNAME))
+    {
+        cfg_base
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf()
+    } else {
+        cfg_base.to_path_buf()
+    };
 
     let raw = store::read_bounded_utf8(&clean_cfg, MAX_WORKSPACE_CONFIG_BYTES)?;
     let config =
@@ -792,6 +820,8 @@ fn load_workspace_config(
     Ok(LoadedWorkspaceConfig {
         config,
         resolved_store,
+        #[cfg(feature = "ast")]
+        repo_root,
     })
 }
 
@@ -830,6 +860,8 @@ struct SessionContext {
     resolved_store: Option<PathBuf>,
     verified_memory_count: Option<usize>,
     facts: Vec<nfrd_core::WorkspaceFact>,
+    #[cfg(feature = "ast")]
+    ws_paths: Option<memory_cli::WorkspacePaths>,
 }
 
 #[cfg(feature = "package")]
@@ -856,7 +888,7 @@ fn merge_facts(
 #[cfg(feature = "package")]
 fn handle_init_or_memory(cli: &Cli) -> Result<Option<String>, Box<dyn std::error::Error>> {
     match &cli.command {
-        Command::Init { dir } => {
+        Command::Init { dir, discover } => {
             let target = match cli.workspace.as_deref() {
                 Some(ws) if dir == Path::new(".") => ws,
                 Some(_) => {
@@ -866,7 +898,7 @@ fn handle_init_or_memory(cli: &Cli) -> Result<Option<String>, Box<dyn std::error
                 }
                 None => dir.as_path(),
             };
-            Ok(Some(memory_cli::init_workspace(target)?))
+            Ok(Some(memory_cli::init_workspace(target, *discover)?))
         }
         Command::Memory { action } => {
             let ws = cli.workspace.as_deref().unwrap_or_else(|| Path::new("."));
@@ -976,7 +1008,201 @@ fn resolve_session_context(cli: &Cli) -> Result<SessionContext, Box<dyn std::err
         resolved_store,
         verified_memory_count,
         facts,
+        #[cfg(feature = "ast")]
+        ws_paths,
     })
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn resolve_scoped_root(scope_id: &str, session: &SessionContext) -> Result<PathBuf, String> {
+    let loaded = session.loaded_cfg.as_ref().ok_or_else(|| {
+        "--scope requires --workspace or --config with loaded workspace config".to_string()
+    })?;
+    let scope = loaded
+        .config
+        .scopes
+        .iter()
+        .find(|s| s.id == scope_id)
+        .ok_or_else(|| format!("unknown workspace scope: {scope_id}"))?;
+    let repo_root = session
+        .ws_paths
+        .as_ref()
+        .map(|p| &p.repo_root)
+        .unwrap_or(&loaded.repo_root);
+    let rel_scope = Path::new(&scope.root);
+    if scope.root != "." {
+        store::ensure_relative_components_no_symlink(repo_root, rel_scope, true)?;
+    }
+    let resolved = if scope.root == "." {
+        repo_root.clone()
+    } else if repo_root == Path::new(".") {
+        rel_scope.to_path_buf()
+    } else {
+        repo_root.join(rel_scope)
+    };
+    store::ensure_existing_non_symlink_dir(&resolved)?;
+    Ok(resolved)
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn run_workspace_index(
+    root: Option<&Path>,
+    out: Option<&Path>,
+    scope: Option<&str>,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let target_root = match (root, scope) {
+        (Some(_), Some(_)) => return Err("cannot combine <root> and --scope".into()),
+        (None, None) => {
+            return Err("provide <root> or --scope <id> with --workspace/--config".into());
+        }
+        (Some(r), None) => r.to_path_buf(),
+        (None, Some(scope_id)) => resolve_scoped_root(scope_id, session)?,
+    };
+    let out_path = match out {
+        Some(p) => p.to_path_buf(),
+        None => session
+            .ws_paths
+            .as_ref()
+            .map(|p| p.snapshot_path.clone())
+            .ok_or_else(|| "--out is required unless --workspace is set".to_string())?,
+    };
+    workspace_cli::index_workspace(&target_root, &out_path)
+}
+
+#[cfg(all(feature = "ast", not(feature = "package")))]
+fn run_workspace_index(
+    root: Option<&std::path::Path>,
+    out: Option<&std::path::Path>,
+) -> Result<String, String> {
+    let target_root = root.ok_or("provide <root> or --scope <id> with --workspace/--config")?;
+    let out_path = out.ok_or("--out is required")?;
+    workspace_cli::index_workspace(target_root, out_path)
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn run_workspace_scopes(
+    root: &Path,
+    write: bool,
+    cli_config: Option<&Path>,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let effective_root = match session.ws_paths.as_ref() {
+        Some(paths) if root == Path::new(".") => paths.repo_root.as_path(),
+        _ => root,
+    };
+    let write_cfg = if write {
+        if let Some(cfg) = cli_config {
+            Some(cfg.to_path_buf())
+        } else if let Some(paths) = session.ws_paths.as_ref() {
+            Some(paths.config_path.clone())
+        } else {
+            Some(
+                effective_root
+                    .join(memory_cli::NFRD_DIRNAME)
+                    .join(memory_cli::CONFIG_FILENAME),
+            )
+        }
+    } else {
+        None
+    };
+    workspace_cli::scopes_command(effective_root, write_cfg.as_deref())
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn append_scope_boundary_audit(
+    snap: &nfrd_core::graph::workspace::WorkspaceSnapshot,
+    mut out: String,
+    budget: usize,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let Some(loaded) = session.loaded_cfg.as_ref() else {
+        return Ok(out);
+    };
+    if loaded.config.scopes.is_empty() {
+        return Ok(out);
+    }
+    const HEADER: &str = "\n# scope_boundaries\n";
+    let max_total = budget.min(nfrd_core::security::MAX_SCAN_BYTES);
+    let used = out.len().saturating_add(HEADER.len());
+    if used > max_total {
+        return Err(
+            nfrd_core::graph::workspace::WorkspaceError::BudgetExceeded {
+                required: used,
+                budget: max_total,
+            }
+            .to_string(),
+        );
+    }
+    let remaining = max_total - used;
+    let boundary_out =
+        nfrd_core::workspace_config::audit_scope_boundaries(snap, &loaded.config.scopes, remaining)
+            .map_err(|e| e.to_string())?;
+    out.push_str(HEADER);
+    out.push_str(&boundary_out);
+    Ok(out)
+}
+
+#[cfg(feature = "ast")]
+fn run_workspace_command(
+    action: &WorkspaceCmd,
+    #[cfg(feature = "package")] cli: &Cli,
+    #[cfg(feature = "package")] session: &SessionContext,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let out = match action {
+        #[cfg(feature = "package")]
+        WorkspaceCmd::Index { root, out, scope } => {
+            run_workspace_index(root.as_deref(), out.as_deref(), scope.as_deref(), session)?
+        }
+        #[cfg(not(feature = "package"))]
+        WorkspaceCmd::Index { root, out } => run_workspace_index(root.as_deref(), out.as_deref())?,
+        #[cfg(feature = "package")]
+        WorkspaceCmd::Scopes { root, write } => {
+            run_workspace_scopes(root, *write, cli.config.as_deref(), session)?
+        }
+        WorkspaceCmd::Symbols {
+            snapshot,
+            query,
+            limit,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_symbols(query, *limit, *budget)?,
+        WorkspaceCmd::Neighbors {
+            snapshot,
+            id,
+            depth,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_neighbors(id, *depth, *budget)?,
+        WorkspaceCmd::Impact {
+            snapshot,
+            id,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_impact(id, *budget)?,
+        WorkspaceCmd::Path {
+            snapshot,
+            from,
+            to,
+            relation,
+            budget,
+        } => {
+            let rel = workspace_cli::parse_ws_relation(relation)?;
+            workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
+        }
+        WorkspaceCmd::Audit { snapshot, budget } => {
+            let snap = workspace_cli::load_snapshot(snapshot)?;
+            let out = snap.audit_architecture(*budget)?;
+            #[cfg(feature = "package")]
+            let out = append_scope_boundary_audit(&snap, out, *budget, session)?;
+            out
+        }
+        WorkspaceCmd::Diff { old, new, budget } => {
+            nfrd_core::graph::workspace::WorkspaceSnapshot::diff_snapshots(
+                &workspace_cli::load_snapshot(old)?,
+                &workspace_cli::load_snapshot(new)?,
+                *budget,
+            )?
+        }
+    };
+    Ok(out)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -989,12 +1215,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     #[cfg(feature = "package")]
+    let session = resolve_session_context(&cli)?;
+
+    #[cfg(feature = "ast")]
+    if let Command::Workspace { action } = &cli.command {
+        let out = run_workspace_command(
+            action,
+            #[cfg(feature = "package")]
+            &cli,
+            #[cfg(feature = "package")]
+            &session,
+        )?;
+        print!("{out}");
+        return Ok(());
+    }
+
+    #[cfg(feature = "package")]
     let SessionContext {
         loaded_cfg,
         resolved_store,
         verified_memory_count,
         facts: session_facts,
-    } = resolve_session_context(&cli)?;
+        ..
+    } = session;
 
     #[cfg(feature = "package")]
     match &cli.command {
@@ -1378,52 +1621,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Ok(());
         }
         _ => {}
-    }
-
-    #[cfg(feature = "ast")]
-    if let Command::Workspace { action } = &cli.command {
-        let out = match action {
-            WorkspaceCmd::Index { root, out } => workspace_cli::index_workspace(root, out)?,
-            WorkspaceCmd::Symbols {
-                snapshot,
-                query,
-                limit,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_symbols(query, *limit, *budget)?,
-            WorkspaceCmd::Neighbors {
-                snapshot,
-                id,
-                depth,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_neighbors(id, *depth, *budget)?,
-            WorkspaceCmd::Impact {
-                snapshot,
-                id,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_impact(id, *budget)?,
-            WorkspaceCmd::Path {
-                snapshot,
-                from,
-                to,
-                relation,
-                budget,
-            } => {
-                let rel = workspace_cli::parse_ws_relation(relation)?;
-                workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
-            }
-            WorkspaceCmd::Audit { snapshot, budget } => {
-                workspace_cli::load_snapshot(snapshot)?.audit_architecture(*budget)?
-            }
-            WorkspaceCmd::Diff { old, new, budget } => {
-                nfrd_core::graph::workspace::WorkspaceSnapshot::diff_snapshots(
-                    &workspace_cli::load_snapshot(old)?,
-                    &workspace_cli::load_snapshot(new)?,
-                    *budget,
-                )?
-            }
-        };
-        print!("{out}");
-        return Ok(());
     }
 
     #[cfg(feature = "package")]

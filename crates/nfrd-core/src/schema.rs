@@ -12,7 +12,7 @@ use crate::memory::{MAX_MEMORY_ENTRIES, MAX_SYMBOL_ID_LEN, MEMORY_VERSION};
 use crate::package::{MAX_PACKAGE_CAPABILITIES, MAX_PACKAGE_DEPENDENCIES, PackageError};
 use crate::registries::{MAX_PATH_STR_LEN, MAX_REGISTRIES, REGISTRIES_VERSION};
 use crate::workspace_config::{
-    MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, WORKSPACE_CONFIG_VERSION,
+    MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, MAX_WORKSPACE_SCOPES, WORKSPACE_CONFIG_VERSION,
 };
 use serde_json::{Map, Value, json};
 
@@ -616,6 +616,35 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                                 "type": ["string", "null"],
                                 "minLength": 1,
                                 "maxLength": MAX_FACT_PATH_LEN
+                            }
+                        }
+                    }
+                },
+                "scopes": {
+                    "type": "array",
+                    "maxItems": MAX_WORKSPACE_SCOPES,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "root"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "pattern": PACKAGE_ID_PATTERN
+                            },
+                            "root": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": MAX_PATH_STR_LEN
+                            },
+                            "allow_deps": {
+                                "type": "array",
+                                "maxItems": MAX_WORKSPACE_SCOPES,
+                                "uniqueItems": true,
+                                "items": {
+                                    "type": "string",
+                                    "pattern": PACKAGE_ID_PATTERN
+                                }
                             }
                         }
                     }

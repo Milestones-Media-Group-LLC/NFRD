@@ -4570,4 +4570,546 @@ summary = "Keep domain logic independent of CLI and MCP transports"
             );
         }
     }
+
+    #[cfg(all(feature = "package", not(feature = "ast")))]
+    #[test]
+    fn cli_init_discover_requires_ast_without_ast() {
+        let tmp = TempDirGuard::new("nfrd-init-discover-no-ast");
+        let ws = tmp.path().join("ws");
+        fs::create_dir_all(&ws).unwrap();
+        let out = run_cli(tmp.path(), &["init", ws.to_str().unwrap(), "--discover"]);
+        assert!(!out.status.success());
+        assert!(
+            String::from_utf8_lossy(&out.stderr)
+                .contains("init --discover requires the ast feature"),
+            "{out:?}"
+        );
+    }
+
+    #[cfg(all(feature = "package", feature = "ast"))]
+    #[test]
+    fn cli_init_discover_and_workspace_scopes_command() {
+        let tmp = TempDirGuard::new("nfrd-wave2-scopes");
+        let root = tmp.path();
+        let ws = root.join("mono");
+        let ws_arg = ws.to_str().unwrap();
+
+        fs::create_dir_all(ws.join("crates/alpha")).unwrap();
+        fs::create_dir_all(ws.join("apps/web")).unwrap();
+        fs::create_dir_all(ws.join("services/api")).unwrap();
+        fs::create_dir_all(ws.join("tools/py")).unwrap();
+        fs::create_dir_all(ws.join("mobile/app")).unwrap();
+        fs::create_dir_all(ws.join("depth6/b/c/d/e/f")).unwrap();
+        fs::create_dir_all(ws.join("depth7/b/c/d/e/f/g")).unwrap();
+        fs::create_dir_all(ws.join("ignored_pkg")).unwrap();
+        fs::create_dir_all(ws.join(".hidden_pkg")).unwrap();
+        fs::create_dir_all(ws.join("target/generated")).unwrap();
+
+        fs::write(ws.join("Cargo.toml"), "[workspace]\n").unwrap();
+        fs::write(
+            ws.join("crates/alpha/Cargo.toml"),
+            "[package]\nname=\"a\"\n",
+        )
+        .unwrap();
+        fs::write(ws.join("apps/web/package.json"), "{}\n").unwrap();
+        fs::write(ws.join("services/api/go.mod"), "module api\n").unwrap();
+        fs::write(ws.join("tools/py/pyproject.toml"), "[project]\n").unwrap();
+        fs::write(ws.join("mobile/app/pubspec.yaml"), "name: app\n").unwrap();
+        fs::write(
+            ws.join("depth6/b/c/d/e/f/Cargo.toml"),
+            "[package]\nname=\"d6\"\n",
+        )
+        .unwrap();
+        fs::write(
+            ws.join("depth7/b/c/d/e/f/g/Cargo.toml"),
+            "[package]\nname=\"d7\"\n",
+        )
+        .unwrap();
+        fs::write(
+            ws.join("ignored_pkg/Cargo.toml"),
+            "[package]\nname=\"ign\"\n",
+        )
+        .unwrap();
+        fs::write(
+            ws.join(".hidden_pkg/Cargo.toml"),
+            "[package]\nname=\"hid\"\n",
+        )
+        .unwrap();
+        fs::write(
+            ws.join("target/generated/Cargo.toml"),
+            "[package]\nname=\"tgt\"\n",
+        )
+        .unwrap();
+        fs::write(ws.join(".nfrd.ignore"), "ignored_pkg/\n").unwrap();
+        #[cfg(unix)]
+        {
+            let ext_pkg = root.join("ext_pkg");
+            fs::create_dir_all(&ext_pkg).unwrap();
+            fs::write(ext_pkg.join("Cargo.toml"), "[package]\nname=\"ext\"\n").unwrap();
+            std::os::unix::fs::symlink(&ext_pkg, ws.join("symlink_dir")).unwrap();
+            fs::create_dir_all(ws.join("symlink_file_pkg")).unwrap();
+            std::os::unix::fs::symlink(
+                ext_pkg.join("Cargo.toml"),
+                ws.join("symlink_file_pkg/Cargo.toml"),
+            )
+            .unwrap();
+        }
+
+        // Preview scopes without mutating .nfrd/:
+        let preview = run_cli(root, &["workspace", "scopes", ws_arg]);
+        assert!(preview.status.success(), "{preview:?}");
+        assert!(!ws.join(".nfrd").exists());
+        let preview_txt = String::from_utf8(preview.stdout).unwrap();
+        for expected in [
+            "apps-web",
+            "crates-alpha",
+            "services-api",
+            "tools-py",
+            "mobile-app",
+            "depth6-b-c-d-e-f",
+        ] {
+            assert!(preview_txt.contains(expected), "{preview_txt}");
+        }
+        for excluded in [
+            "pkg-root",
+            "depth7",
+            "ignored_pkg",
+            "hidden_pkg",
+            "target",
+            "symlink_dir",
+            "symlink_file_pkg",
+        ] {
+            assert!(!preview_txt.contains(excluded), "{excluded}: {preview_txt}");
+        }
+
+        // Empty repo prints comment:
+        let empty = root.join("empty");
+        fs::create_dir_all(&empty).unwrap();
+        let empty_out = run_cli(root, &["workspace", "scopes", empty.to_str().unwrap()]);
+        assert!(empty_out.status.success(), "{empty_out:?}");
+        assert_eq!(
+            String::from_utf8(empty_out.stdout).unwrap(),
+            "# no sub-package manifests discovered\n"
+        );
+
+        // Fresh init --discover creates .nfrd/config.toml with store + [[scopes]]:
+        let init_fresh = run_cli(root, &["init", ws_arg, "--discover"]);
+        assert!(init_fresh.status.success(), "{init_fresh:?}");
+        let cfg_txt = fs::read_to_string(ws.join(".nfrd/config.toml")).unwrap();
+        assert!(cfg_txt.contains("store = \"store\""), "{cfg_txt}");
+        assert!(cfg_txt.contains("[[scopes]]"), "{cfg_txt}");
+        assert!(cfg_txt.contains("crates-alpha"), "{cfg_txt}");
+        assert!(!cfg_txt.contains("ignored_pkg"), "{cfg_txt}");
+
+        // Existing config without scopes preserves enable/focus/facts and updates scopes:
+        let ws2 = root.join("existing_ws");
+        let ws2_arg = ws2.to_str().unwrap();
+        fs::create_dir_all(ws2.join("crates/one")).unwrap();
+        fs::create_dir_all(ws2.join("crates/two")).unwrap();
+        fs::write(ws2.join("crates/one/Cargo.toml"), "[package]\n").unwrap();
+        fs::write(ws2.join("crates/two/Cargo.toml"), "[package]\n").unwrap();
+        assert!(run_cli(root, &["init", ws2_arg]).status.success());
+        let custom_cfg = "\
+config_version = 1
+store = \"store\"
+enable = [\"engineering\"]
+focus = [\"engineering.*\"]
+
+[[facts]]
+id = \"repo.keep\"
+summary = \"Keep existing fact\"
+";
+        fs::write(ws2.join(".nfrd/config.toml"), custom_cfg).unwrap();
+
+        let init_update = run_cli(root, &["init", ws2_arg, "--discover"]);
+        assert!(init_update.status.success(), "{init_update:?}");
+        let init_update_txt = String::from_utf8(init_update.stdout).unwrap();
+        assert!(
+            init_update_txt.contains("updated:")
+                && init_update_txt.contains("config.toml (scopes=2)"),
+            "{init_update_txt}"
+        );
+        let updated_cfg = fs::read_to_string(ws2.join(".nfrd/config.toml")).unwrap();
+        assert!(
+            updated_cfg.contains("enable = [\"engineering\"]"),
+            "{updated_cfg}"
+        );
+        assert!(
+            updated_cfg.contains("focus = [\"engineering.*\"]"),
+            "{updated_cfg}"
+        );
+        assert!(updated_cfg.contains("repo.keep"), "{updated_cfg}");
+        assert!(updated_cfg.contains("crates-one"), "{updated_cfg}");
+        assert!(updated_cfg.contains("crates-two"), "{updated_cfg}");
+
+        // Existing config with non-empty scopes must NOT overwrite user allow_deps on init --discover:
+        let with_allow = updated_cfg.replace(
+            "root = \"crates/one\"",
+            "root = \"crates/one\"\nallow_deps = [\"crates-two\"]",
+        );
+        fs::write(ws2.join(".nfrd/config.toml"), &with_allow).unwrap();
+        let init_noop = run_cli(root, &["init", ws2_arg, "--discover"]);
+        assert!(init_noop.status.success(), "{init_noop:?}");
+        let init_noop_txt = String::from_utf8(init_noop.stdout).unwrap();
+        assert!(!init_noop_txt.contains("updated:"), "{init_noop_txt}");
+        assert!(
+            fs::read_to_string(ws2.join(".nfrd/config.toml"))
+                .unwrap()
+                .contains("allow_deps = [\"crates-two\"]")
+        );
+
+        // `workspace scopes <ws> --write` and `--workspace <ws> workspace scopes --write`:
+        let ws3 = root.join("write_ws");
+        fs::create_dir_all(ws3.join("pkg-a")).unwrap();
+        fs::write(ws3.join("pkg-a/Cargo.toml"), "[package]\n").unwrap();
+        let write_out = run_cli(
+            root,
+            &["workspace", "scopes", ws3.to_str().unwrap(), "--write"],
+        );
+        assert!(write_out.status.success(), "{write_out:?}");
+        let write_txt = String::from_utf8(write_out.stdout).unwrap();
+        assert!(write_txt.contains("updated "), "{write_txt}");
+        assert!(write_txt.contains("(scopes=1)"), "{write_txt}");
+        assert!(
+            fs::read_to_string(ws3.join(".nfrd/config.toml"))
+                .unwrap()
+                .contains("pkg-a")
+        );
+
+        fs::create_dir_all(ws3.join("pkg-b")).unwrap();
+        fs::write(ws3.join("pkg-b/go.mod"), "module b\n").unwrap();
+        let ws_write_out = run_cli(
+            root,
+            &[
+                "--workspace",
+                ws3.to_str().unwrap(),
+                "workspace",
+                "scopes",
+                "--write",
+            ],
+        );
+        assert!(ws_write_out.status.success(), "{ws_write_out:?}");
+        assert!(
+            String::from_utf8(ws_write_out.stdout)
+                .unwrap()
+                .contains("(scopes=2)")
+        );
+
+        // Adversarial: symlinked config.toml fails closed on scopes --write & init --discover:
+        #[cfg(unix)]
+        {
+            let ext_cfg = root.join("outside.toml");
+            fs::write(&ext_cfg, "config_version = 1\n").unwrap();
+            let cfg_p = ws3.join(".nfrd/config.toml");
+            fs::remove_file(&cfg_p).unwrap();
+            std::os::unix::fs::symlink(&ext_cfg, &cfg_p).unwrap();
+            assert!(
+                !run_cli(
+                    root,
+                    &["workspace", "scopes", ws3.to_str().unwrap(), "--write"],
+                )
+                .status
+                .success()
+            );
+            assert!(
+                !run_cli(root, &["init", ws3.to_str().unwrap(), "--discover"])
+                    .status
+                    .success()
+            );
+        }
+    }
+
+    #[cfg(all(feature = "package", feature = "ast"))]
+    #[test]
+    fn cli_oversized_workspace_hints_scopes_and_scoped_index_and_audit() {
+        let tmp = TempDirGuard::new("nfrd-wave2-oversized");
+        let root = tmp.path();
+
+        // 1. Oversized workspace (>512 source files) across 14 packages suggests capped [[scopes]]:
+        let huge = root.join("huge");
+        for p in 0..14usize {
+            let pkg = huge.join(format!("pkg-{p:02}"));
+            fs::create_dir_all(&pkg).unwrap();
+            fs::write(pkg.join("Cargo.toml"), "[package]\n").unwrap();
+            for f in 0..37usize {
+                fs::write(pkg.join(format!("f_{f:02}.rs")), "pub fn ok() {}\n").unwrap();
+            }
+        }
+        let huge_snap = root.join("huge.json");
+        let huge_idx = run_cli(
+            root,
+            &[
+                "workspace",
+                "index",
+                huge.to_str().unwrap(),
+                "--out",
+                huge_snap.to_str().unwrap(),
+            ],
+        );
+        assert!(!huge_idx.status.success());
+        let huge_err = String::from_utf8_lossy(&huge_idx.stderr);
+        assert!(
+            huge_err.contains("workspace file limit exceeded"),
+            "{huge_err}"
+        );
+        assert!(huge_err.contains("suggested [[scopes]]"), "{huge_err}");
+        assert!(huge_err.contains("nfrd init --discover"), "{huge_err}");
+        assert!(huge_err.contains("nfrd workspace scopes"), "{huge_err}");
+        assert!(huge_err.contains("[[scopes]]"), "{huge_err}");
+        assert!(
+            huge_err.contains("# ... 2 more scopes omitted"),
+            "{huge_err}"
+        );
+
+        // 2. Scoped indexing (--scope) and scope-boundary audit:
+        let mono = root.join("mono");
+        let mono_arg = mono.to_str().unwrap();
+        fs::create_dir_all(mono.join("apps/web")).unwrap();
+        fs::create_dir_all(mono.join("packages/shared")).unwrap();
+        fs::write(mono.join("apps/web/package.json"), "{}\n").unwrap();
+        fs::write(mono.join("packages/shared/package.json"), "{}\n").unwrap();
+        fs::write(
+            mono.join("packages/shared/util.ts"),
+            "export function helper(): number { return 1; }\n",
+        )
+        .unwrap();
+        fs::write(
+            mono.join("apps/web/index.ts"),
+            "import { helper } from '../../packages/shared/util';\nexport function run(): number { return helper(); }\n",
+        )
+        .unwrap();
+
+        assert!(
+            run_cli(root, &["init", mono_arg, "--discover"])
+                .status
+                .success()
+        );
+
+        // --workspace + --scope omits --out and defaults to <nfrd_dir>/snapshot.json:
+        let scoped_web = run_cli(
+            root,
+            &[
+                "--workspace",
+                mono_arg,
+                "workspace",
+                "index",
+                "--scope",
+                "apps-web",
+            ],
+        );
+        assert!(scoped_web.status.success(), "{scoped_web:?}");
+        let default_snap = mono.join(".nfrd/snapshot.json");
+        let web_snap_raw = fs::read_to_string(&default_snap).unwrap();
+        assert!(web_snap_raw.contains("index.ts"), "{web_snap_raw}");
+        assert!(!web_snap_raw.contains("util.ts"), "{web_snap_raw}");
+
+        // --config + --scope + --out indexes only packages-shared:
+        let shared_snap = root.join("shared.json");
+        let cfg_path = mono.join(".nfrd/config.toml");
+        let scoped_shared = run_cli(
+            root,
+            &[
+                "--config",
+                cfg_path.to_str().unwrap(),
+                "workspace",
+                "index",
+                "--scope",
+                "packages-shared",
+                "--out",
+                shared_snap.to_str().unwrap(),
+            ],
+        );
+        assert!(scoped_shared.status.success(), "{scoped_shared:?}");
+        let shared_raw = fs::read_to_string(&shared_snap).unwrap();
+        assert!(shared_raw.contains("util.ts"), "{shared_raw}");
+        assert!(!shared_raw.contains("index.ts"), "{shared_raw}");
+
+        // Adversarial --scope rejections:
+        let no_args = run_cli(root, &["workspace", "index"]);
+        assert!(!no_args.status.success());
+        assert!(
+            String::from_utf8_lossy(&no_args.stderr)
+                .contains("provide <root> or --scope <id> with --workspace/--config")
+        );
+        assert!(
+            !run_cli(root, &["workspace", "index", "--scope", "apps-web"])
+                .status
+                .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--workspace",
+                    mono_arg,
+                    "workspace",
+                    "index",
+                    mono_arg,
+                    "--scope",
+                    "apps-web",
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--workspace",
+                    mono_arg,
+                    "workspace",
+                    "index",
+                    "--scope",
+                    "nope"
+                ],
+            )
+            .status
+            .success()
+        );
+        assert!(
+            !run_cli(
+                root,
+                &[
+                    "--config",
+                    cfg_path.to_str().unwrap(),
+                    "workspace",
+                    "index",
+                    "--scope",
+                    "apps-web",
+                ],
+            )
+            .status
+            .success()
+        );
+
+        #[cfg(unix)]
+        {
+            let outside = root.join("outside_pkg");
+            fs::create_dir_all(&outside).unwrap();
+            fs::write(outside.join("lib.rs"), "pub fn x() {}\n").unwrap();
+            std::os::unix::fs::symlink(&outside, mono.join("apps/sym")).unwrap();
+            let cfg_with_sym = format!(
+                "{}\n[[scopes]]\nid = \"apps-sym\"\nroot = \"apps/sym\"\nallow_deps = []\n",
+                fs::read_to_string(&cfg_path).unwrap()
+            );
+            fs::write(&cfg_path, cfg_with_sym).unwrap();
+            let sym_idx = run_cli(
+                root,
+                &[
+                    "--workspace",
+                    mono_arg,
+                    "workspace",
+                    "index",
+                    "--scope",
+                    "apps-sym",
+                ],
+            );
+            assert!(
+                !sym_idx.status.success(),
+                "symlinked scope must fail closed"
+            );
+            fs::remove_file(mono.join("apps/sym")).unwrap();
+            // Restore clean 2-scope config:
+            let clean_cfg = fs::read_to_string(&cfg_path)
+                .unwrap()
+                .split("\n[[scopes]]\nid = \"apps-sym\"")
+                .next()
+                .unwrap()
+                .to_string();
+            fs::write(&cfg_path, clean_cfg).unwrap();
+        }
+
+        // 3. Full workspace audit with --workspace appends # scope_boundaries:
+        let full_snap = root.join("full.json");
+        assert!(
+            run_cli(
+                root,
+                &[
+                    "workspace",
+                    "index",
+                    mono_arg,
+                    "--out",
+                    full_snap.to_str().unwrap(),
+                ],
+            )
+            .status
+            .success()
+        );
+
+        let audit_plain = run_cli(root, &["workspace", "audit", full_snap.to_str().unwrap()]);
+        assert!(audit_plain.status.success(), "{audit_plain:?}");
+        let audit_plain_txt = String::from_utf8(audit_plain.stdout).unwrap();
+        assert!(!audit_plain_txt.contains("# scope_boundaries"));
+
+        let audit_scoped = run_cli(
+            root,
+            &[
+                "--workspace",
+                mono_arg,
+                "workspace",
+                "audit",
+                full_snap.to_str().unwrap(),
+            ],
+        );
+        assert!(audit_scoped.status.success(), "{audit_scoped:?}");
+        let audit_scoped_txt = String::from_utf8(audit_scoped.stdout).unwrap();
+        assert!(
+            audit_scoped_txt.contains("\n# scope_boundaries\nscopes_checked: 2\n"),
+            "{audit_scoped_txt}"
+        );
+        assert!(
+            audit_scoped_txt.contains("boundary_violations: 1"),
+            "{audit_scoped_txt}"
+        );
+        assert!(
+            audit_scoped_txt
+                .contains("apps-web\tpackages-shared\tapps/web/index.ts\tpackages/shared/util.ts"),
+            "{audit_scoped_txt}"
+        );
+
+        // Allowing the dep clears the boundary violation:
+        let orig_cfg = fs::read_to_string(&cfg_path).unwrap();
+        let allowed_cfg = orig_cfg.replace(
+            "id = \"apps-web\"\nroot = \"apps/web\"\n",
+            "id = \"apps-web\"\nroot = \"apps/web\"\nallow_deps = [\"packages-shared\"]\n",
+        );
+        assert_ne!(allowed_cfg, orig_cfg, "{orig_cfg}");
+        fs::write(&cfg_path, allowed_cfg).unwrap();
+        let audit_allowed = run_cli(
+            root,
+            &[
+                "--workspace",
+                mono_arg,
+                "workspace",
+                "audit",
+                full_snap.to_str().unwrap(),
+            ],
+        );
+        assert!(audit_allowed.status.success(), "{audit_allowed:?}");
+        assert!(
+            String::from_utf8(audit_allowed.stdout)
+                .unwrap()
+                .contains("boundary_violations: 0")
+        );
+
+        // Tight budget across architecture + scope_boundaries fails closed:
+        let tight_budget = audit_plain_txt.len() + 10;
+        let tight_out = run_cli(
+            root,
+            &[
+                "--workspace",
+                mono_arg,
+                "workspace",
+                "audit",
+                full_snap.to_str().unwrap(),
+                "--budget",
+                &tight_budget.to_string(),
+            ],
+        );
+        assert!(
+            !tight_out.status.success(),
+            "tight budget must fail closed on combined audit output"
+        );
+    }
 }
