@@ -60,14 +60,25 @@ Runtime commands (`prime`, `search`, `links`, `get`, `resolve`, `run`, `status`,
 
 `init` and `memory` subcommands remain strictly CLI-only. `crates/nfrd/src/mcp.rs` preserves the exact 9-tool read-only stdio MCP schema (`prime`, `search`, `links`, `get`, `resolve`, `run`, `scan`, `extract`, `status`).
 
+### 5. Declarative Monorepo Scopes and Boundary Enforcement
+
+`crates/nfrd-core/src/workspace_config.rs` extends `WorkspaceConfig` (`config_version = 1`, `SchemaKind::WorkspaceConfig`) with up to `MAX_WORKSPACE_SCOPES` (`64`) `[[scopes]]` entries of `WorkspaceScope { id, root, allow_deps }`:
+
+- `validate_scopes` enforces `is_valid_scope_id` (`2..=64` ASCII lowercase, digit, `-`, or `_` characters starting with a lowercase letter or digit), `is_valid_scope_root` (local relative paths without leading `/` or `:`), unique scope IDs, plus duplicate-free, non-self-referential `allow_deps` entries pointing only to declared scope IDs.
+- Manifest discovery (`crates/nfrd/src/workspace_cli.rs::discover_workspace_scopes`): `nfrd init --discover` and `nfrd workspace scopes [DIR] [--write]` walk non-symlink, non-ignored directories up to `MAX_DISCOVER_DEPTH = 6` and `MAX_DISCOVER_MANIFESTS = 512` for `Cargo.toml`, `pubspec.yaml`, `go.mod`, `package.json`, and `pyproject.toml`. `suggest_scopes_from_manifests` derives deterministic scope IDs and `render_scopes_toml` renders `[[scopes]]` blocks. `init --discover` populates `.nfrd/config.toml` when `scopes` is empty without overwriting non-empty `scopes`, while `workspace scopes --write` updates `cfg.scopes` atomically (`scopes_command`).
+- Oversized-graph auto-suggestion (`workspace_cli::format_limit_with_scope_hint`): when `nfrd workspace index` exceeds `MAX_WORKSPACE_FILES` (`512`), `MAX_WORKSPACE_BYTES` (`4 MiB`), or snapshot `WorkspaceError::Limit` ceilings, the error appends up to `MAX_HINT_SCOPES` (`12`) discovered `[[scopes]]` entries with `nfrd init --discover` and `nfrd workspace scopes <ROOT> --write` remediation hints.
+- Bounded scope indexing: `nfrd --workspace <DIR> workspace index --scope <ID>` (or `--config <PATH>`) resolves `scope.root` via `main.rs::resolve_scoped_root`, validates relative non-symlink components via `store::ensure_relative_components_no_symlink`, and indexes only that scope directory (mutually exclusive with positional `<ROOT>`).
+- Boundary enforcement: when `--workspace` or `--config` loads non-empty `[[scopes]]`, `nfrd workspace audit` runs `audit_scope_boundaries` (`main.rs::append_scope_boundary_audit`). Each `WorkspaceRelation::Imports` edge maps source and target files to their longest matching `scope.root` (`longest_matching_scope`) and reports cross-scope imports omitted from `allow_deps` under `# scope_boundaries` (`scopes_checked`, `boundary_violations`, and sanitized TSV rows `from_scope\tto_scope\tfrom_file\tto_file`) within `--budget`.
+
 ## Security & Architecture Invariants
 
-- Domain purity: ignore matching, memory validation, quarantine promotion, staleness evaluation plus schema generation reside in `crates/nfrd-core/src/ignore.rs`, `memory.rs` and `schema.rs` (`#![forbid(unsafe_code)]`, zero filesystem IO, clocks or network access).
-- Fail-closed boundaries: symlinks are rejected during directory resolution and bounded file reads; `!` negation in `.nfrd.ignore` fails parsing; `AK-*` scanner findings, ignored anchor paths, oversized stores (`> 64 KiB` or `> 128` entries) plus `Proposed` entries inside `memory.toml` fail admission.
+- Domain purity: ignore matching, memory validation, quarantine promotion, staleness evaluation, scope boundary auditing plus schema generation reside in `crates/nfrd-core/src/ignore.rs`, `memory.rs`, `workspace_config.rs` and `schema.rs` (`#![forbid(unsafe_code)]`, zero filesystem IO, clocks or network access).
+- Fail-closed boundaries: symlinks are rejected during directory resolution and bounded file reads; `!` negation in `.nfrd.ignore` fails parsing; `AK-*` scanner findings, ignored anchor paths, oversized stores (`> 64 KiB` or `> 128` entries), `Proposed` entries inside `memory.toml`, plus invalid or self-referential `[[scopes]]` entries fail admission.
 - Trust separation: verified memory entries remain `untrusted_repo_context; non_authoritative` hints in `prime` and never grant permissions or override host/user policy or `AGENTS.md`.
 
 ## Consequences
 
 - Repositories can commit `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml` plus `.nfrd/memory.toml` in Git while keeping `proposed.toml`, `snapshot.json` and `store/` local and untracked.
+- Monorepos exceeding snapshot limits can generate `[[scopes]]` via `nfrd init --discover` or `nfrd workspace scopes --write`, index individual packages via `--scope <ID>`, and check cross-scope import boundaries with `nfrd workspace audit`.
 - Anchored memory entries surface drift when checked against updated Lattice `WorkspaceSnapshot` files, preventing stale prompt hints without executing repository code.
 - Proposing, promoting, checking plus pruning learning memory requires explicit CLI invocation by a user or maintainer. MCP servers launched with `--workspace` can surface verified entries through `prime`, while write mutations remain outside MCP.
