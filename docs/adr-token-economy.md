@@ -1,80 +1,90 @@
 # ADR: Port TokenEconomizer Mechanisms into NFRD
 
-Status: **Proposed** (awaiting maintainer review; no implementation until approved per [`AGENTS.md`](../AGENTS.md)).
+Status: **Accepted & Implemented (2026-12-13)**.
 
 ## Context
 
-`NFRD` currently enforces hard UTF-8 byte ceilings on `prime`, `search`, `get`, and `resolve` (`crates/nfrd-core/src/render.rs`) and exposes an explicit opt-in session manifest (`WorkspaceConfig` in `crates/nfrd-core/src/workspace_config.rs`) alongside deterministic `.agentkit.tar` packaging (`crates/nfrd-core/src/package.rs`).
+`NFRD` enforces hard UTF-8 byte ceilings on `prime`, `search`, `get` plus `resolve` (`crates/nfrd-core/src/render.rs`), alongside explicit opt-in session manifests (`WorkspaceConfig` in `crates/nfrd-core/src/workspace_config.rs`) and deterministic `.agentkit.tar` packaging (`crates/nfrd-core/src/package.rs`).
 
-`TokenEconomizer` (originally prototyped in `AgentKit`) demonstrated five host-agnostic mechanisms that significantly reduce context-window waste and repeated tool-call churn in multi-turn agent sessions:
+`TokenEconomizer` (originally prototyped in `AgentKit`) established five host-agnostic mechanisms that cut context-window waste and repeated tool-call churn in multi-turn agent sessions:
 
 1. Token-aware budgets and adaptive projections
 2. Learned repository facts surfaced through `prime`
 3. Workspace capability pruning
 4. Loop-guard deduplication across repeated hydrations
-5. Reusable skill distribution (starting with `ponytail` and `diagram-design`)
+5. Reusable skill distribution (`ponytail` and `diagram-design`)
 
-Because **Lattice owns graphs and code intelligence, and NFRD owns trust, capability admission, and context delivery** (see [`adr-lattice-convergence.md`](adr-lattice-convergence.md)), these host-agnostic context-economy mechanisms belong in `NFRD` (`nfrd-core` domain logic projected identically to CLI and MCP), **not** in `Lattice` or host-specific shims.
+Because **Lattice owns graphs plus code intelligence while NFRD owns trust, capability admission plus context delivery** (see [`adr-lattice-convergence.md`](adr-lattice-convergence.md)), these mechanisms belong in `NFRD` (`nfrd-core` domain logic projected identically to CLI and MCP), not in `Lattice` or host-specific shims.
 
 ## Decision
 
-Adopt the five `TokenEconomizer` mechanisms in `NFRD` as pure, deterministic, fail-closed domain extensions in `nfrd-core`, projected cleanly through `nfrd` CLI and the 9-tool read-only stdio MCP server, without introducing external LLM APIs, tokenizers requiring network downloads, ambient CWD auto-loading, or silent truncation of mandatory context.
+`NFRD` implements all five `TokenEconomizer` mechanisms as pure, deterministic, fail-closed domain primitives in `crates/nfrd-core/src/economy.rs`, `render.rs`, `registry.rs` plus `workspace_config.rs`, projected through `crates/nfrd/src/main.rs` and the 9-tool read-only stdio MCP server (`crates/nfrd/src/mcp.rs`). No external LLM APIs, network tokenizers, ambient CWD auto-loading, or silent truncation of mandatory context are introduced.
 
 ### 1. Token-Aware Budgets and Adaptive Projections
 
-- **Problem:** UTF-8 byte ceilings (`budget: usize`) are a coarse proxy for model context cost, and exceeding a budget currently fails binary-all-or-nothing even when optional sections or recommendation bodies could be elided.
-- **Design:**
-  - Introduce a deterministic, offline `TokenBudget` model (e.g., conservative `cl100k`/UTF-8 byte-and-word estimator with explicit `max_tokens` alongside existing `max_bytes`; no network or external tokenizer downloads).
-  - Add explicit **Projection Tiers** (`Full`, `Compact`, `Index`, `ReferenceOnly`) in `nfrd-core::render`:
-    - Mandatory dependencies in `resolve` are **never** silently dropped or truncated (`architecture.md` invariant).
-    - Optional recommendation links, secondary examples, and verbose prose sections step down deterministically across tiers to fit the active budget, emitting an explicit `ProjectionReport` (selected tier, estimated tokens, bytes, and omitted optional IDs).
-    - If even the minimal mandatory closure exceeds the budget, fail closed with a typed `BudgetExceeded` error.
+UTF-8 byte ceilings (`budget: usize`) are a coarse proxy for model context cost, and exceeding a fixed ceiling previously failed all-or-nothing even when optional sections or recommendation links could be omitted.
+
+Implemented primitives (`crates/nfrd-core/src/economy.rs` and `crates/nfrd-core/src/render.rs`):
+
+- `TokenBudget` (`max_bytes`, `max_tokens: Option<usize>`) pairs exact UTF-8 byte ceilings (clamped to `MAX_SCAN_BYTES` via `clamped_bytes()`) with offline `estimate_tokens(text)` estimation.
+- `ProjectionTier` (`Full`, `Compact`, `Index`, `ReferenceOnly`, formatted as `full`, `compact`, `index`, `reference-only`) controls adaptive step-down in `render_projected`, `get_projected` plus `prime_projected`, returning `ProjectedOutput { text, report: ProjectionReport }`.
+- `ProjectionReport` records the selected `tier`, output `bytes`, `estimated_tokens` plus `omitted_optional` IDs. When `tier != ProjectionTier::Full` or `max_tokens` is set, rendered output appends `# projection: tier=... bytes=... est_tokens=... omitted=...`.
+- Mandatory `Relation::Requires` closure nodes in `resolve` are never dropped. `Compact` caps each node at one section and omits `Relation::Recommends` links; `Index` omits all sections; `ReferenceOnly` emits capability ID, version, kind plus required IDs only.
+- When `tier` is omitted, `select_tier` steps down from `Full` through `ReferenceOnly` until `budget.fits(&text)` passes. If an explicit tier or `ReferenceOnly` still exceeds `TokenBudget`, `excess_error` fails closed with `Error::BudgetExceeded { required, budget }`.
+- CLI commands `prime`, `get` plus `resolve` accept `--max-tokens` and `--tier`. MCP tools `prime`, `get` plus `resolve` accept `max_tokens` and `tier`.
 
 ### 2. Scanner-Verified Learned Repo Facts via `nfrd prime`
 
-- **Problem:** Agents repeatedly re-discover repo build commands, verification gates, and key entrypoints across turns.
-- **Design:**
-  - Support an explicit opt-in `facts` section (loaded only via `--config <workspace.toml>` or an explicit verified store path—never auto-loaded from CWD).
-  - Every fact entry (`id`, `summary`, `command_hint`, `source_path`) **must** pass `nfrd-core::security` non-executing lexical scanning at load time; any finding fails admission closed.
-  - Facts are rendered in `nfrd prime` under a clearly trust-scoped `workspace_facts` block, distinct from compiled built-in capabilities, and explicitly marked as non-authoritative relative to host/user authority and `AGENTS.md`.
+Agents waste turns re-discovering build commands, verification gates plus repository entrypoints.
+
+Implemented primitives (`crates/nfrd-core/src/economy.rs`, `workspace_config.rs` and `render.rs`):
+
+- `WorkspaceConfig.facts` (`Vec<ConfigFact>`, converted via `core_facts()` into `WorkspaceFact { id, summary, command_hint, source_path }`) loads only when `--config <workspace.toml>` is passed explicitly. NFRD never auto-loads config files from CWD.
+- Bounded to `MAX_WORKSPACE_FACTS = 32` entries (`MAX_FACT_ID_LEN = 64`, `MAX_FACT_SUMMARY_LEN = 256`, `MAX_FACT_CMD_LEN = 256`, `MAX_FACT_PATH_LEN = 256`).
+- `validate_workspace_fact` rejects control/BiDi characters, invalid `source_path` strings (URLs, UNC prefixes, `..` traversal) plus any field or combined text failing `nfrd-core::security::scan_text`. Both `WorkspaceConfig::validate` and `prime_projected` enforce this gate, failing closed with `Error::SecurityRejected` or `WorkspaceConfigError::SecurityRejected`.
+- `prime_projected` renders verified facts under `# workspace_facts (untrusted_repo_context; non_authoritative)`. `Full` includes `id`, `summary`, `command_hint` plus `source_path`; `Compact` keeps `id` and `summary`; `Index` and `ReferenceOnly` omit facts. Facts are marked untrusted context and carry zero authority over host/user policy or `AGENTS.md`.
 
 ### 3. `WorkspaceConfig` Capability Pruning
 
-- **Problem:** Sessions working in a single domain (e.g., Rust backend or CI/GitOps) pay prime/search token overhead for unrelated compiled or installed capabilities.
-- **Design:**
-  - Extend `WorkspaceConfig` (`crates/nfrd-core/src/workspace_config.rs`, schema `workspace-config`) with explicit `prune` / `include` capability-ID and namespace selectors (e.g., `exclude = ["writing.*"]` or `focus = ["barberism.*"]`).
-  - Pruning filters discovery (`prime`, `search`) for the session without mutating the underlying cellar (`AgentKit.lock`) or package installation state.
-  - Fail closed on dependency closure: if a retained capability has a mandatory `requires` edge to a pruned capability, reject the `WorkspaceConfig` at validation time rather than breaking resolution invariants.
+Single-domain sessions pay unnecessary `prime` and `search` token overhead for unrelated capabilities.
+
+Implemented primitives (`crates/nfrd-core/src/economy.rs`, `workspace_config.rs` and `registry.rs`):
+
+- `WorkspaceConfig` (`workspace-config` Draft 2020-12 JSON Schema in `crates/nfrd-core/src/schema.rs`) defines `focus: Vec<String>` and `exclude: Vec<String>`, each capped at `MAX_PRUNE_SELECTORS = 64`.
+- `PruningPolicy` parses exact capability IDs and `<prefix>.*` selectors (`SelectorKind::Exact`, `SelectorKind::Prefix`). `Registry::with_pruning` filters enabled session discovery (`prime`, `search`, `enabled_nodes`) without mutating `AgentKit.lock` or installed packages.
+- `Registry::with_pruning` runs `DependencyOrder` over `Relation::Requires` for retained nodes. If any retained capability requires a pruned dependency, initialization fails closed with `Error::PruningViolation`.
 
 ### 4. Loop-Guard Deduplication
 
-- **Problem:** Agents frequently call `get` or `resolve` for the same capability or section multiple times within a single session, re-paying full token cost for identical content.
-- **Design:**
-  - Add a pure, session-scoped `HydrationLedger` keyed by `(capability_id, section_id, content_sha256, projection_tier)` in `nfrd-core`, owned by the active CLI/MCP session state.
-  - When a `get` or `resolve` request hits an entry already hydrated in the current session with an identical `content_sha256`, return a compact `AlreadyHydrated` reference (including ID, SHA-256 digest, and byte/token savings) unless the caller explicitly passes `force: true` (or `fresh = true`).
-  - Keep the existing 9-tool read-only MCP inventory intact; loop-guard state is internal to the session and exposed via optional fields/flags on existing `get`/`resolve`/`status` projections.
+Agents frequently call `get` or `resolve` for the same capability within one session, paying full token cost repeatedly for unchanged text.
 
-### 5. `.agentkit.tar` Packaging for Reusable Skills (`ponytail`, `diagram-design`)
+Implemented primitives (`crates/nfrd-core/src/economy.rs`, `crates/nfrd/src/mcp.rs`):
 
-- **Problem:** Valuable reusable skills (`ponytail` / `barberism` architectural & diff auditing, `diagram-design` visual grammar & layout rules) should be distributable as versioned, signed, zero-privilege packages rather than ad-hoc prompt files copied into every repo.
-- **Design:**
-  - Package reusable declarative skill/policy bundles—starting with `ponytail` (aligned with `barberism` policy/rules) and `diagram-design`—as deterministic POSIX `ustar` `.agentkit.tar` archives using `nfrd pkg init|check|stamp` (`AgentKit.toml` + `scan-report.json` + Ed25519 `.stamp.toml`).
-  - Enforce `permissions = []` (zero ambient IO, zero subprocesses, zero network) and `<package.id>.*` namespace isolation.
-  - Serve installed bundles through `nfrd --store` / `WorkspaceConfig` and existing `StaticIndex` trust roots (`pkg index build|cosign|verify`).
+- `HydrationLedger` maintains a session-scoped FIFO-bounded cache (`MAX_LEDGER_ENTRIES = 512`) keyed by `HydrationKey { capability_id, section_id, content_sha256, tier }`.
+- `mcp::Server` holds `Arc<Mutex<HydrationLedger>>` across `get_impl` and `resolve_impl`. When `record_or_dedup` finds an existing entry with an identical SHA-256 digest and `ProjectionTier`, it returns `[already_hydrated] id=... section=... tier=... sha256=... saved_bytes=... saved_tokens=... hint=pass force=true to re-hydrate` (via `HydrationLedger::format_already_hydrated`).
+- Callers pass `force: true` on MCP `get` or `resolve` to re-hydrate full content. When a `resolve` call fails budget checks, `try_resolve_tier` discards the candidate ledger mutation so failed calls never poison deduplication state.
+- MCP `status` appends `session_hydrated_entries`, `session_dedup_hits` plus `session_saved_tokens` from `LedgerStats` while keeping the 9-tool read-only MCP schema (`prime`, `search`, `links`, `get`, `resolve`, `run`, `scan`, `extract`, `status`) intact.
+
+### 5. `.agentkit.tar` Reference Bundles (`ponytail`, `diagram-design`)
+
+Reusable policy and knowledge skill sets are packaged as versioned, zero-privilege declarative bundles instead of ad-hoc copied prompts.
+
+Implemented reference manifests:
+
+- `packages/ponytail/AgentKit.toml` (`ponytail@0.1.0`, `permissions = []`) provides `ponytail.policy`, `ponytail.architect` plus `ponytail.checklist`.
+- `packages/diagram-design/AgentKit.toml` (`diagram-design@0.1.0`, `permissions = []`) provides `diagram-design.policy`, `diagram-design.visual-grammar` plus `diagram-design.svg-checklist`.
+- Both bundles obey `<package.id>.*` namespace isolation, pass `nfrd pkg check` / `nfrd pkg stamp` plus serve via `--store`, `WorkspaceConfig` and `StaticIndex` trust roots (`nfrd pkg index build|cosign|verify`).
 
 ## Security & Architecture Invariants
 
-- **Domain purity:** All budget accounting, projection tiering, pruning validation, and deduplication ledger logic live in `nfrd-core` with discriminated enums and typed errors; CLI and MCP remain thin projections.
-- **Fail closed:** Incomplete security scans, dangling dependencies after pruning, malformed `WorkspaceConfig` selectors, or budget overflows under mandatory closure always return explicit errors.
-- **No unapproved execution:** Learned repo facts are non-executing text hints only; `.agentkit.tar` bundles remain declarative (`permissions = []`) until OS/WASM sandbox isolation is designed and approved.
-- **Testing requirements:** Each mechanism requires benign and adversarial unit fixtures in `nfrd-core` plus stdio MCP contract assertions in `tests/mcp_smoke.py` before implementation is accepted.
+- Domain purity: budget accounting, projection tiering, pruning validation, fact validation plus `HydrationLedger` reside in `crates/nfrd-core/src/economy.rs`, `render.rs`, `registry.rs` and `workspace_config.rs` with discriminated enums and typed errors. CLI and MCP act only as projections.
+- Fail closed: incomplete security scans, dangling `Relation::Requires` edges after pruning, invalid selectors, malformed `WorkspaceConfig` fields, or budget overflows under mandatory closure return explicit errors.
+- No unapproved execution: workspace facts are non-executing text hints only, while `.agentkit.tar` bundles remain zero-privilege (`permissions = []`) until OS/WASM sandbox isolation is designed and approved.
 
 ## Consequences
 
-- **Positive:** Measurable reduction in `prime`/`search`/`resolve` token consumption, elimination of redundant `get`/`resolve` hydration loops, and clean distribution of `ponytail` and `diagram-design` via NFRD's existing signed `.agentkit.tar` pipeline.
-- **Trade-offs:** Adds an optional `TokenBudget` estimation layer alongside exact UTF-8 byte budgets and introduces stateful session tracking for loop-guard deduplication in `nfrd::mcp`.
-- **Next steps (pending approval):**
-  1. Maintainer review and acceptance of this ADR.
-  2. Implement `TokenBudget` + `ProjectionTier` and `HydrationLedger` in `nfrd-core` with adversarial fixtures.
-  3. Extend `WorkspaceConfig` (`workspace-config` JSON Schema) with `prune`/`facts` + scanner gate.
-  4. Package `ponytail` and `diagram-design` `.agentkit.tar` reference bundles and verify via `nfrd pkg check` / `nfrd doctor`.
+- `prime`, `get` plus `resolve` adapt deterministically to token and byte ceilings without dropping mandatory dependencies, while MCP sessions skip redundant hydrations and report exact `session_saved_tokens` in `status`.
+- Adding `TokenBudget` introduces a conservative offline token estimate alongside exact UTF-8 byte limits, while `mcp::Server` holds per-process `HydrationLedger` state protected by a mutex.
+- Verification rests on `economy`, `workspace_config` plus `mcp::tests` unit tests alongside `tests/mcp_smoke.py` stdio contract checks.
+
+
