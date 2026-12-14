@@ -1,25 +1,26 @@
 <p align="center">
-  <img src="assets/branding/banner-dark.svg" alt="NFRD — Intelligence, engineered. Capability infrastructure for AI agents." width="100%">
+  <img src="assets/branding/banner-dark.svg" alt="NFRD: Intelligence, engineered. Capability infrastructure for AI agents." width="100%">
 </p>
 
 # NFRD
 
-**Intelligence, engineered.** NFRD (pronounced *inferred*) is local-first, security-first capability infrastructure for AI agents. Think Homebrew for agent context and toolkits, with graph-driven discovery and inspectable dependencies built in.
+**Intelligence, engineered.** NFRD (pronounced *inferred*) is local-first, security-first capability infrastructure for AI agents. Think Homebrew for agent context and toolkits, with graph-driven discovery and compiled AST auditing built in.
 
-Instead of copying skill directories or stuffing every instruction into a prompt, author reusable capabilities, discover relevant context on demand, and resolve required dependencies deterministically through a native Rust CLI or lightweight stdio MCP server.
+Instead of copying skill directories or stuffing every rule into prose prompts, NFRD compiles deterministic checks and structured capabilities into a single native Rust binary exposed over CLI or a bounded stdio MCP server.
 
-**Developer preview · Rust-native · Powered by Lattice**
+**Apache-2.0 · Rust-native · Powered by Lattice**
 
-[Quick start](#quick-start) · [Technical guide](docs/usage.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Roadmap](docs/roadmap.md)
+[Quick start](#quick-start) · [Technical guide](docs/usage.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md)
 
 ## Discover. Resolve. Verify. Equip.
 
 | | What NFRD provides |
 | --- | --- |
-| **Discover** | Search personas, policies, knowledge and built-in skills; follow graph relationships and inspect impact. |
-| **Resolve** | Hydrate required context in deterministic dependency order, subject to explicit byte budgets and enablement. |
-| **Verify** | Inspect skills, MCP tool schemas, manifests and source without executing inspected inputs; verify digests and signed static indexes. |
-| **Equip** | Deliver capabilities through a local CLI or bounded stdio MCP session, independent of any particular LLM vendor. |
+| **Discover** | Search personas, policies, knowledge, and compiled skills; inspect workspace code graphs and monorepo `[[scopes]]` boundaries. |
+| **Resolve** | Hydrate required context in deterministic dependency order with explicit byte budgets and session deduplication. |
+| **Verify** | Run compiled Tree-sitter AST audits (`barberism.audit` for Rust, Dart/Flutter, Go, Python, and TypeScript/JS), prose audits (`writing.humanizer.analyze`), and non-executing security scans (`nfrd scan`). |
+| **Learn** | Maintain split-trust workspace memory (`.nfrd/proposed.toml` to `.nfrd/memory.toml`) gated by scanner admission and Lattice AST staleness pruning. |
+| **Equip** | Expose capabilities through a local CLI or a 9-tool read-only stdio MCP server (`< 4 KiB` combined tool schema), independent of any LLM vendor. |
 
 ## Architecture
 
@@ -27,25 +28,50 @@ Instead of copying skill directories or stuffing every instruction into a prompt
   <img src="assets/branding/architecture.svg" alt="NFRD capability infrastructure architecture: authored context and local packages pass through inspection, dependency resolution and verification, then reach the CLI and stdio MCP." width="100%">
 </p>
 
-NFRD separates authoring, package administration and agent-facing discovery. The pure Rust core shares graph and extraction infrastructure with Lattice; the CLI and MCP server are projections of that core, not separate implementations. Administrative package commands are CLI-only.
+NFRD separates authoring, package administration, and agent-facing discovery. `nfrd-core` shares graph and Tree-sitter extraction infrastructure with [Lattice](https://github.com/Milestones-Media-Group-LLC/lattice). The CLI and MCP server are thin projections over that core, and administrative commands (`init`, `memory`, `pkg`, `install`, `workspace index`) remain CLI-only.
 
 ## Quick start
 
-This repository is a developer preview, not a public package release. The build requires authenticated access to the pinned private Lattice Git repository.
+### Install
+
+Download a prebuilt archive from [GitHub Releases](https://github.com/Milestones-Media-Group-LLC/NFRD/releases), or install from source with Rust stable:
 
 ```sh
-cargo build --locked --release -p nfrd
-./target/release/nfrd --enable engineering prime
-./target/release/nfrd --enable engineering search "architect review" --budget 4096
-./target/release/nfrd --enable engineering resolve arch rev --format yaml
-./target/release/nfrd doctor
+cargo install --git https://github.com/Milestones-Media-Group-LLC/NFRD --locked nfrd
 ```
 
-Once `nfrd` is on your PATH, you can optionally add `alias nf='nfrd'` to your shell configuration (PowerShell: `Set-Alias nf nfrd`). Check for an existing `nf` command first.
-
-### Inspect before trusting
+Or clone and build locally:
 
 ```sh
+git clone https://github.com/Milestones-Media-Group-LLC/NFRD.git
+cd NFRD
+cargo build --locked --release -p nfrd
+```
+
+### Initialize a repository and discover monorepo scopes
+
+```sh
+# Create .nfrd/config.toml, .nfrd.ignore, and memory stores, auto-discovering [[scopes]]
+nfrd init --discover
+
+# Preview or update discovered package scopes at any time
+nfrd workspace scopes .
+
+# Index a bounded scope and audit cross-scope import boundaries
+nfrd --workspace . workspace index --scope <scope-id>
+nfrd --workspace . workspace audit
+```
+
+### Run compiled AST and prose audits
+
+```sh
+# Deterministic AST simplicity audit (Rust, Dart/Flutter, Go, Python, TypeScript/JS)
+nfrd --enable barberism run barberism.audit --stdin < src/lib.rs
+
+# Deterministic prose audit
+nfrd --enable writing run writing.humanizer.analyze --stdin < docs/adr.md
+
+# Non-executing security scan (text, MCP tool schemas, or manifests; supports SARIF)
 nfrd scan < SKILL.md
 nfrd scan --target mcp-tools --format sarif < tools.json
 nfrd audit
@@ -53,36 +79,44 @@ nfrd audit
 
 A clean scan is not a safety certificate. A valid signature attributes an artifact to its signer; it does not establish that the artifact is safe.
 
-### Connect your agent
+### Connect your agent (stdio MCP)
 
 ```json
 {
   "mcpServers": {
     "nfrd": {
-      "command": "/absolute/path/to/nfrd",
-      "args": ["--enable", "engineering", "serve", "--stdio"]
+      "command": "nfrd",
+      "args": [
+        "--workspace", "/absolute/path/to/repo",
+        "--enable", "engineering",
+        "--enable", "barberism",
+        "serve", "--stdio"
+      ]
     }
   }
 }
 ```
 
-The exact configuration wrapper depends on the host. A short project-specific `AGENTS.md` or startup hook can direct the host to discover capabilities with `prime`. NFRD does not override host policies.
+Workspace configuration is strictly opt-in via `--workspace` or `--config`. NFRD never auto-loads files from the ambient working directory.
 
 ## What's available today
 
-The current framework includes bounded graph discovery and extraction, CLI workspace snapshots, non-executing security inspection, a local declarative package cellar, bounded SemVer dependency resolution, rollback history, offline threshold-signed static indexes, anti-rollback registry pins, and explicit workspace session configuration.
+The current release covers four core subsystems:
 
-Packages are currently zero-privilege declarative personas, policies and knowledge. Built-in executable skills are separately compiled and explicitly enabled. Remote HTTP registry fetching and untrusted binary/WASM execution are not supported. No quantitative performance or token-savings claims are made without measured evidence.
+- Workspace and monorepo harness: `.nfrd/` layout, additive `.nfrd.ignore` with non-overridable sensitive-file protection, declarative `[[scopes]]` boundaries, `nfrd init --discover`, oversized-graph scope suggestions, and `workspace audit`.
+- Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar audits, and `engineering` policies.
+- Persistent learning memory: split-trust `proposed.toml` to `memory.toml` promotion with closed Draft 2020-12 JSON Schema validation, scanner screening, and Lattice-backed staleness checks.
+- Declarative package cellar: local `.agentkit.tar` bundles, `AgentKit.lock`, SemVer dependency solver, rollback history, offline Ed25519 M-of-N signed indexes, and anti-rollback registry pins.
 
-For installation, package authoring, signed indexes, schemas, graph commands, MCP contracts and development tests, see the **[complete technical usage guide](docs/usage.md)**.
+Packages are zero-privilege declarative personas, policies, and knowledge (`permissions = []`). Remote HTTP registry fetching and untrusted binary/WASM execution are not supported.
 
-## Project status
+For full CLI commands, package authoring, signed indexes, JSON schemas, and MCP contracts, see the [complete technical usage guide](docs/usage.md).
 
-NFRD was previously named AgentKit. Existing v1 package filenames, schema identifiers, signing domains and cellar paths are intentionally retained for compatibility; see the [technical guide](docs/usage.md#naming-and-compatibility).
+## License
 
-The repository is private and no public license has been selected. Public distribution remains subject to a maintainer licensing decision and dependency-access readiness.
+Licensed under the [Apache License, Version 2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for clean-room attributions and grammar crate notices.
 
 ---
 
-**NFRD — Discover. Resolve. Verify. Equip.**  
+NFRD: Discover. Resolve. Verify. Equip.  
 A Milestones Media Group project.
