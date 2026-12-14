@@ -39,6 +39,12 @@
 - Added opt-in **Humanizer** (`writing` feature: `writing.humanizer` editorial policy + `writing.humanizer.analyze` pure-Rust `HUM-001`..`HUM-016` prose slop & burstiness detector, zero input reflection).
 - Added opt-in **Barberism** (`barberism` feature, inspired by Ponytail: `barberism.policy`, `barberism.architect`, `barberism.audit` Lattice Tree-sitter AST `BRB-001`..`BRB-010` bloat auditor, `barberism.diff-audit` `BRD-001`..`BRD-006` diff scope auditor, plus CLI-only `workspace audit` & `workspace diff` backed by `lattice-graph` passes) and `nfrd run --stdin` bounded to 64 KiB, while keeping the exact 9-tool read-only MCP schema intact.
 
-## F3-2 — Next compiled UI/Design skills & F4 expansion
-- F3-2: UI UX Pro Max (backed by Lattice `Bm25Index<K>` + W3C DTCG/CSS tokens) and unified Impeccable / Hallmark / Diagram Design static HTML/CSS/SVG/OKLCH detectors.
+## F3-2 — Compiled UI/Design skills & Token Economy (implemented)
+- Added opt-in **Design** feature (`design` feature in `crates/nfrd-core/src/catalog.rs` and `crates/nfrd-core/src/skills/design.rs`): `design.policy`, `design.architect`, UI UX Pro Max recommender (`design.ui-ux.recommend`) backed by `lattice_graph::semantic::Bm25Index<K>` across 13 domain profiles with OKLCH palettes and W3C DTCG templates, plus unified static UI auditor (`design.ui-audit`) implementing `DSN-001`..`DSN-014` across HTML, CSS, SVG (`lattice_extract::ast`) and W3C DTCG JSON (`lang:html|css|svg|dtcg`, bounded to `MAX_SCAN_BYTES` / `MAX_FINDINGS = 128`, zero input reflection).
+- Implemented the **Token Economy ADR** ([`adr-token-economy.md`](adr-token-economy.md)): offline `TokenBudget` (`estimate_tokens`), 4-tier `ProjectionTier` (`full`, `compact`, `index`, `reference-only`), `ProjectionReport` / `ProjectedOutput`, `render_projected`, `get_projected` plus `prime_projected` (`--max-tokens` and `--tier` on CLI; `max_tokens`, `tier`, `force`, `HydrationLedger` deduplication plus `status` session counters on the 9-tool read-only MCP server).
+- Extended `WorkspaceConfig` (`workspace-config` Draft 2020-12 schema) with `focus` / `exclude` capability pruning (`PruningPolicy` with fail-closed `DependencyOrder` closure check in `Registry::with_pruning`) and scanner-verified non-authoritative `facts` (`WorkspaceFact`, rendered under `# workspace_facts`).
+- Added zero-privilege (`permissions = []`) declarative reference bundles under `packages/ponytail/AgentKit.toml` and `packages/diagram-design/AgentKit.toml`.
+
+## F4 — Future expansion
 - F4: last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
+

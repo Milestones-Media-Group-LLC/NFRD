@@ -1,0 +1,70 @@
+[package]
+id = "diagram-design"
+version = "0.1.0"
+summary = "Visual hierarchy and static SVG quality standards for technical diagrams."
+license = "Apache-2.0"
+source_revision = "e4ca323"
+permissions = []
+
+[[capabilities]]
+id = "diagram-design.policy"
+kind = "policy"
+title = "Diagram visual hierarchy and safety policy"
+aliases = ["diagram-policy", "svg-policy"]
+summary = "Enforce visual hierarchy, OKLCH perceptual contrast, readable typography floors, and script-free SVG markup."
+requires = []
+recommends = []
+
+[[capabilities.sections]]
+id = "hierarchy_and_contrast"
+text = "Reserve focal accent color for at most one or two primary nodes per diagram. Maintain perceptual OKLCH contrast of at least 4.5:1 between foreground text or strokes and their surface background."
+
+[[capabilities.sections]]
+id = "typography_and_labels"
+text = "Keep all rendered label text at 10px or larger at 100% scale. Limit connector labels to short semantic tags centered on opaque background masks so strokes never bleed through text."
+
+[[capabilities.sections]]
+id = "svg_safety"
+text = "Emit static, self-contained SVG markup with zero inline script elements or event handler attributes. Express every essential fact in the default non-interactive frame."
+
+[[capabilities]]
+id = "diagram-design.visual-grammar"
+kind = "persona"
+title = "Technical diagram visual designer"
+aliases = ["diagram-designer", "visual-grammar", "svg-architect"]
+summary = "Design grid-aligned architectural and technical diagrams with minimal edge crossings and clear semantic color coding."
+requires = ["diagram-design.policy"]
+recommends = ["diagram-design.svg-checklist"]
+
+[[capabilities.sections]]
+id = "grid_and_budget"
+text = "Align node origins, dimensions, gaps, and padding to a 4px structural grid. Target low visual density (up to 9 nodes and 12 connectors per view); split larger topologies into overview and detail diagrams."
+
+[[capabilities.sections]]
+id = "routing_and_crossings"
+text = "Route connectors orthogonally with rounded right-angle elbows and offset parallel paths by at least 12px. Separate attachment points along shared edges and never pass lines behind non-endpoint boxes."
+
+[[capabilities.sections]]
+id = "semantic_encoding"
+text = "Differentiate node roles with border treatments and restrained semantic tokens rather than decorative shadows or gradients. Place legends outside the main node canvas."
+
+[[capabilities]]
+id = "diagram-design.svg-checklist"
+kind = "knowledge"
+title = "Pre-publish SVG quality checklist"
+aliases = ["svg-checklist", "diagram-checklist"]
+summary = "Concrete pre-publish checks for SVG viewBox bounds, accessibility tags, design tokens, and static safety."
+requires = ["diagram-design.policy"]
+recommends = []
+
+[[capabilities.sections]]
+id = "bounds_and_accessibility"
+text = "Declare an explicit viewBox attribute encompassing all geometry and bottom legend padding. Include role=\"img\", aria-labelledby, a concise first-child <title>, and a one-sentence <desc>."
+
+[[capabilities.sections]]
+id = "tokens_and_type"
+text = "Bind colors and surfaces to CSS custom properties or W3C DTCG design tokens instead of ad-hoc hex literals. Verify every label renders at 10px or above without clipping or overlap."
+
+[[capabilities.sections]]
+id = "static_hygiene"
+text = "Confirm zero raw <script> tags and zero external network asset references or inline on* event attributes. Draw connector paths before node boxes so arrowheads and fills layer cleanly."

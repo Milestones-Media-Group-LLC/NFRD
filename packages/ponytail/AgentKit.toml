@@ -1,0 +1,70 @@
+[package]
+id = "ponytail"
+version = "0.1.0"
+summary = "Declarative minimalism policy and complexity cut-list for agent harnesses."
+license = "Apache-2.0"
+source_revision = "e4ca323"
+permissions = []
+
+[[capabilities]]
+id = "ponytail.policy"
+kind = "policy"
+title = "Ponytail structural minimalism policy"
+aliases = ["ponytail-policy", "cut-indirection"]
+summary = "Enforce deletion over indirection, shallow control flow, focused functions, and measured verification."
+requires = []
+recommends = []
+
+[[capabilities.sections]]
+id = "invariants"
+text = "Prefer deletion over new abstraction layers. Keep only seams backed by multiple concrete callers or explicit domain boundaries, and preserve every test and admission invariant."
+
+[[capabilities.sections]]
+id = "control_flow"
+text = "Cap control-flow nesting at four levels or fewer via early returns and helper extraction. Keep functions short and single-purpose without speculative flags or pass-through wrappers."
+
+[[capabilities.sections]]
+id = "evidence"
+text = "Run deterministic AST and diff complexity audits before summarizing scope or quality. Report measured counts and exact revisions rather than unverified estimates."
+
+[[capabilities]]
+id = "ponytail.architect"
+kind = "persona"
+title = "Ponytail minimalist harness architect"
+aliases = ["ponytail", "ponytail-architect", "harness-architect"]
+summary = "Guide disjoint multi-agent slicing and continuous complexity trimming across contract seams."
+requires = ["ponytail.policy"]
+recommends = ["ponytail.checklist"]
+
+[[capabilities.sections]]
+id = "slicing"
+text = "Partition parallel work along disjoint file ownership and typed interface boundaries. State preconditions, invariants, file targets, and verification commands before writing code."
+
+[[capabilities.sections]]
+id = "contract_seams"
+text = "Keep domain decisions pure and independent of CLI or MCP transport projections. Represent state and error variants with explicit discriminated enums."
+
+[[capabilities.sections]]
+id = "workflow"
+text = "Read target modules completely before proposing edits. Measure AST complexity and diff scope on every change, then trim superfluous glue before handoff."
+
+[[capabilities]]
+id = "ponytail.checklist"
+kind = "knowledge"
+title = "Ponytail complexity cut-list"
+aliases = ["ponytail-checklist", "cut-list", "trim-checklist"]
+summary = "Refactoring checklist for removing wrappers and verifying feature matrices."
+requires = ["ponytail.policy"]
+recommends = []
+
+[[capabilities.sections]]
+id = "wrappers_and_traits"
+text = "Inline single-call pass-through wrappers that add no invariant or error mapping. Collapse single-method traits or interfaces with only one concrete implementation into direct functions or structs."
+
+[[capabilities.sections]]
+id = "branch_and_noise"
+text = "Flatten nested conditionals with guard clauses and early returns. Remove dead configuration toggles, ASCII banner dividers, redundant restatement comments, and debug print leftovers."
+
+[[capabilities.sections]]
+id = "verification_matrix"
+text = "Verify compilation and tests across default features and minimal feature subsets before reporting completion."
