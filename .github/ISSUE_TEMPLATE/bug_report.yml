@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a defect, false positive/negative, or unexpected failure in NFRD
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Command, flags, and minimal input fixture (do not include secrets or private code).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NFRD version / commit SHA and OS
+      placeholder: "nfrd 0.1.0 (abc1234) on macOS arm64 / Linux x86_64"
+    validations:
+      required: true
