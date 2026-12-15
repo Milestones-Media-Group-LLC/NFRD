@@ -695,7 +695,7 @@ dependencies = [
 [[package]]
 name = "lattice-core"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=8158867ea79628cb87934537a6dabe256c7cb730#8158867ea79628cb87934537a6dabe256c7cb730"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=9eab2fb0bc168c6beaac6255390cb20024bc8553#9eab2fb0bc168c6beaac6255390cb20024bc8553"
 dependencies = [
  "anyhow",
  "hex",
@@ -707,7 +707,7 @@ dependencies = [
 [[package]]
 name = "lattice-extract"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=8158867ea79628cb87934537a6dabe256c7cb730#8158867ea79628cb87934537a6dabe256c7cb730"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=9eab2fb0bc168c6beaac6255390cb20024bc8553#9eab2fb0bc168c6beaac6255390cb20024bc8553"
 dependencies = [
  "anyhow",
  "ignore",
@@ -728,7 +728,7 @@ dependencies = [
 [[package]]
 name = "lattice-graph"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=8158867ea79628cb87934537a6dabe256c7cb730#8158867ea79628cb87934537a6dabe256c7cb730"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=9eab2fb0bc168c6beaac6255390cb20024bc8553#9eab2fb0bc168c6beaac6255390cb20024bc8553"
 dependencies = [
  "anyhow",
  "lattice-core",
