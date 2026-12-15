@@ -114,6 +114,7 @@ jobs:
       - name: "Publish GitHub Release"
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -122,6 +123,7 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
           gh release create "${TAG}" dist/* \
+            --repo "${GH_REPO}" \
             --title "NFRD ${TAG}" \
             --generate-notes \
             ${PRERELEASE_FLAG}
