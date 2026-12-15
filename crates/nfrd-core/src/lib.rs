@@ -29,6 +29,8 @@ pub mod solver;
 #[cfg(feature = "package")]
 pub mod stamp;
 #[cfg(feature = "package")]
+mod upstreams;
+#[cfg(feature = "package")]
 pub mod workspace_config;
 
 pub use catalog::{

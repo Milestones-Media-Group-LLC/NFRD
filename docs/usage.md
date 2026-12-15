@@ -54,12 +54,13 @@ Enabling `design` exposes four built-in capabilities backed by `crates/nfrd-core
 Enabling `barberism` exposes four built-in capabilities backed by `crates/nfrd-core/src/skills/barberism.rs`:
 
 - `barberism.policy` (policy) and `barberism.architect` (persona): structural minimalism guardrails and complexity thresholds.
-- `barberism.audit` (skill): pure-Rust static Tree-sitter bloat auditor (`BRB-001`..`BRB-010`) reading up to `64 KiB` via `nfrd run --stdin`. Prefix input with an optional first line `lang:<name>` (`rust`/`rs`, `dart`/`flutter`, `go`/`golang`, `python`/`py`, `typescript`/`ts`, `tsx`, `javascript`/`js`, `html`/`htm`/`svg`, `css`) or omit it for heuristic detection. Dart calibration skips `BRB-006` trivial-wrapper findings on `@override` methods and `=>` arrow expression bodies and flags empty `catch` blocks under `BRB-010`. Emits `verdict` (`Trim`, `Review`, `Bloated`) and TSV findings without echoing raw source snippets.
+- `barberism.audit` (skill): pure-Rust static Tree-sitter bloat auditor (`BRB-001`..`BRB-010`) reading up to `64 KiB` via `nfrd run --stdin` or `--file <PATH>` (rejecting symlinks). Pass `--lang <NAME>` (`rust`/`rs`, `dart`/`flutter`, `go`/`golang`, `python`/`py`, `typescript`/`ts`, `tsx`, `javascript`/`js`, `html`/`htm`/`svg`, `css`), prefix stdin with a first line `lang:<name>`, or let `--file` infer `<name>` from the file extension (or omit it for heuristic detection). Dart calibration skips `BRB-006` trivial-wrapper findings on `@override` methods and `=>` arrow expression bodies and flags empty `catch` blocks under `BRB-010`. Emits `verdict` (`Trim`, `Review`, `Bloated`) and TSV findings without echoing raw source snippets.
 - `barberism.diff-audit` (skill): unified diff scope auditor (`BRD-001`..`BRD-006`).
 
 ```sh
+./target/release/nfrd --enable barberism run barberism.audit --file crates/nfrd-core/src/upstreams.rs
 printf 'lang:dart\nclass Greeter { @override String toString() => "hi"; }\n' | ./target/release/nfrd --enable barberism run barberism.audit --stdin
-printf 'lang:go\npackage main\nfunc helper() int { return 1 }\n' | ./target/release/nfrd --enable barberism run barberism.audit --stdin
+./target/release/nfrd --enable barberism run barberism.audit --lang go --stdin < main.go
 ```
 
 `nfrd-core` consumes pinned `lattice-core`, `lattice-graph`, and `lattice-extract` (`docs-md` only under `--no-default-features`, zero Tree-sitter C grammars and zero process-spawning modules). Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p nfrd --no-default-features`. Feature and package enablement is explicit per invocation/server session.
@@ -142,6 +143,7 @@ source_path = "Cargo.toml"
 
 - `focus` and `exclude` (up to `64` selectors each, exact IDs or `<prefix>.*`) filter enabled capabilities for `prime` and `search` without mutating `AgentKit.lock` or installed packages. Pruning is fail-closed over mandatory dependency closure: `Registry::with_pruning` computes `DependencyOrder` along `requires` edges for retained nodes and fails with `PruningViolation` if any retained capability requires a pruned dependency.
 - `[[facts]]` (up to `32` entries with `id`, `summary`, optional `command_hint`, optional `source_path`) must pass path/control/BiDi checks and `nfrd-core::security::scan_text` at config load and again in `prime_projected`; any finding fails admission closed (`SecurityRejected`). Verified entries render in `prime` under `# workspace_facts (untrusted_repo_context; non_authoritative)` at `full` and `compact` tiers. They are untrusted non-executing text hints and never override host policy, user authority, or `AGENTS.md`.
+- `[[upstreams]]` (`F4-1`, up to `32` entries with `id`, `transport = "stdio" | "streamable-http"`, bounded `timeout_ms` / `max_response_bytes`, optional `pass_env` allowlist): `stdio` entries declare a clean binary/path `command` and `args`; `streamable-http` entries require `https://` or loopback `http://` URLs with zero embedded userinfo/credentials. Forbidden auth headers (`Authorization`, `Cookie`, `X-Api-Key`, etc.) and secret-like header values (`Bearer `, `ghp_`, etc.) fail closed with `SecurityRejected`.
 
 ### Reference declarative packages (`packages/ponytail`, `packages/diagram-design`)
 
@@ -239,7 +241,7 @@ See [SECURITY.md](../SECURITY.md) and [security architecture](security-architect
 ```sh
 nfrd scan < SKILL.md
 nfrd scan --target mcp-tools --format sarif < tools.json
-nfrd scan --target python < script.py
+nfrd scan --target python --file script.py
 nfrd audit
 ```
 
@@ -255,7 +257,7 @@ nfrd workspace index . --out snapshot.json
 nfrd --workspace . workspace index --scope app
 nfrd workspace symbols snapshot.json scan_target
 nfrd workspace impact snapshot.json sym:crates/nfrd-core/src/security.rs::scan_target@235
-nfrd --workspace . workspace audit .nfrd/snapshot.json
+nfrd --workspace . workspace audit --snapshot .nfrd/snapshot.json
 ```
 
 ## Development

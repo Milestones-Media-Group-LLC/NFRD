@@ -12,7 +12,10 @@ use crate::memory::{MAX_MEMORY_ENTRIES, MAX_SYMBOL_ID_LEN, MEMORY_VERSION};
 use crate::package::{MAX_PACKAGE_CAPABILITIES, MAX_PACKAGE_DEPENDENCIES, PackageError};
 use crate::registries::{MAX_PATH_STR_LEN, MAX_REGISTRIES, REGISTRIES_VERSION};
 use crate::workspace_config::{
-    MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, MAX_WORKSPACE_SCOPES, WORKSPACE_CONFIG_VERSION,
+    MAX_UPSTREAM_ARG_LEN, MAX_UPSTREAM_ARGS, MAX_UPSTREAM_ENV_KEYS, MAX_UPSTREAM_HEADER_NAME_LEN,
+    MAX_UPSTREAM_HEADER_VAL_LEN, MAX_UPSTREAM_RESPONSE_BYTES, MAX_UPSTREAM_TIMEOUT_MS,
+    MAX_UPSTREAM_URL_LEN, MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, MAX_WORKSPACE_SCOPES,
+    MAX_WORKSPACE_UPSTREAMS, MIN_UPSTREAM_BYTES, MIN_UPSTREAM_TIMEOUT_MS, WORKSPACE_CONFIG_VERSION,
 };
 use serde_json::{Map, Value, json};
 
@@ -20,6 +23,8 @@ const DRAFT_2020_12: &str = "https://json-schema.org/draft/2020-12/schema";
 const PACKAGE_ID_PATTERN: &str = "^[a-z0-9][a-z0-9_-]{1,63}$";
 const CAP_ID_PATTERN: &str = "^[a-z0-9._-]+$";
 const SELECTOR_PATTERN: &str = "^[a-z0-9._-]+(\\.\\*)?$";
+const ENV_NAME_PATTERN: &str = "^[A-Z_][A-Z0-9_]{0,63}$";
+const HEADER_NAME_PATTERN: &str = "^[A-Za-z0-9_-]{1,64}$";
 const SEMVER_PATTERN: &str = "^(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})$";
 const HEX64_PATTERN: &str = "^[0-9a-f]{64}$";
 const HEX128_PATTERN: &str = "^[0-9a-f]{128}$";
@@ -645,6 +650,77 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                                     "type": "string",
                                     "pattern": PACKAGE_ID_PATTERN
                                 }
+                            }
+                        }
+                    }
+                },
+                "upstreams": {
+                    "type": "array",
+                    "maxItems": MAX_WORKSPACE_UPSTREAMS,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "transport"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "pattern": PACKAGE_ID_PATTERN
+                            },
+                            "transport": {
+                                "type": "string",
+                                "enum": ["stdio", "streamable-http"]
+                            },
+                            "enabled": { "type": "boolean" },
+                            "command": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": MAX_UPSTREAM_ARG_LEN
+                            },
+                            "args": {
+                                "type": "array",
+                                "maxItems": MAX_UPSTREAM_ARGS,
+                                "items": {
+                                    "type": "string",
+                                    "maxLength": MAX_UPSTREAM_ARG_LEN
+                                }
+                            },
+                            "url": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": MAX_UPSTREAM_URL_LEN
+                            },
+                            "pass_env": {
+                                "type": "array",
+                                "maxItems": MAX_UPSTREAM_ENV_KEYS,
+                                "uniqueItems": true,
+                                "items": {
+                                    "type": "string",
+                                    "pattern": ENV_NAME_PATTERN
+                                }
+                            },
+                            "headers": {
+                                "type": "object",
+                                "maxProperties": MAX_UPSTREAM_ENV_KEYS,
+                                "propertyNames": {
+                                    "type": "string",
+                                    "maxLength": MAX_UPSTREAM_HEADER_NAME_LEN,
+                                    "pattern": HEADER_NAME_PATTERN
+                                },
+                                "additionalProperties": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": MAX_UPSTREAM_HEADER_VAL_LEN
+                                }
+                            },
+                            "max_bytes": {
+                                "type": ["integer", "null"],
+                                "minimum": MIN_UPSTREAM_BYTES,
+                                "maximum": MAX_UPSTREAM_RESPONSE_BYTES
+                            },
+                            "timeout_ms": {
+                                "type": ["integer", "null"],
+                                "minimum": MIN_UPSTREAM_TIMEOUT_MS,
+                                "maximum": MAX_UPSTREAM_TIMEOUT_MS
                             }
                         }
                     }
