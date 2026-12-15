@@ -9,7 +9,6 @@ use nfrd_core::{
 use rmcp::schemars;
 #[cfg(feature = "package")]
 use std::path::Path;
-#[cfg(any(feature = "package", feature = "ast"))]
 use std::path::PathBuf;
 
 #[cfg(feature = "mcp")]
@@ -242,18 +241,27 @@ enum Command {
     /// Execute an enabled native skill; input is literal text, never a command.
     Run {
         id: String,
-        #[arg(long, conflicts_with = "stdin", required_unless_present = "stdin")]
+        #[arg(long, conflicts_with_all = ["stdin", "file"], required_unless_present_any = ["stdin", "file"])]
         input: Option<String>,
         /// Read literal UTF-8 skill input from stdin (bounded to 64 KiB).
-        #[arg(long, conflicts_with = "input", required_unless_present = "input")]
+        #[arg(long, conflicts_with_all = ["input", "file"], required_unless_present_any = ["input", "file"])]
         stdin: bool,
+        /// Read literal UTF-8 skill input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long, conflicts_with_all = ["input", "stdin"], required_unless_present_any = ["input", "stdin"])]
+        file: Option<PathBuf>,
+        /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
+        #[arg(long)]
+        lang: Option<String>,
     },
-    /// Inspect UTF-8 input from stdin without executing it. Exits 2 on findings or incomplete coverage.
+    /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
         #[arg(long, value_enum, default_value = "skill-text")]
         target: ScanKind,
         #[arg(long, value_enum, default_value = "tsv")]
         format: ScanEncoding,
+        /// Read literal UTF-8 input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long)]
+        file: Option<PathBuf>,
     },
     /// Extract bounded topology from literal UTF-8 stdin; never execute input.
     Extract {
@@ -684,7 +692,19 @@ enum WorkspaceCmd {
     },
     /// Audit repository-scale architecture (cycles, fan-out, god nodes, boundary leaks, orphans).
     Audit {
-        snapshot: PathBuf,
+        #[arg(
+            value_name = "SNAPSHOT",
+            required_unless_present = "snapshot_flag",
+            conflicts_with = "snapshot_flag"
+        )]
+        snapshot: Option<PathBuf>,
+        /// Alternate flag form for the verified workspace snapshot JSON path.
+        #[arg(
+            long = "snapshot",
+            value_name = "SNAPSHOT",
+            conflicts_with = "snapshot"
+        )]
+        snapshot_flag: Option<PathBuf>,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
     },
@@ -1187,8 +1207,16 @@ fn run_workspace_command(
             let rel = workspace_cli::parse_ws_relation(relation)?;
             workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
         }
-        WorkspaceCmd::Audit { snapshot, budget } => {
-            let snap = workspace_cli::load_snapshot(snapshot)?;
+        WorkspaceCmd::Audit {
+            snapshot,
+            snapshot_flag,
+            budget,
+        } => {
+            let snap_path = snapshot
+                .as_ref()
+                .or(snapshot_flag.as_ref())
+                .ok_or("snapshot path required")?;
+            let snap = workspace_cli::load_snapshot(snap_path)?;
             let out = snap.audit_architecture(*budget)?;
             #[cfg(feature = "package")]
             let out = append_scope_boundary_audit(&snap, out, *budget, session)?;
@@ -1726,14 +1754,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )?
             .text
         }
-        Command::Run { id, input, stdin } => {
-            let text = if stdin {
-                use nfrd_core::security::MAX_SCAN_BYTES;
-                use std::io::Read;
-                let mut bytes = Vec::new();
-                std::io::stdin()
-                    .take((MAX_SCAN_BYTES + 1) as u64)
-                    .read_to_end(&mut bytes)?;
+        Command::Run {
+            id,
+            input,
+            stdin,
+            file,
+            lang,
+        } => {
+            use nfrd_core::security::MAX_SCAN_BYTES;
+            let raw = if stdin {
+                let bytes = read_bounded_cli_bytes(None, MAX_SCAN_BYTES)?;
+                if bytes.len() > MAX_SCAN_BYTES {
+                    return Err(nfrd_core::Error::InputLimit.into());
+                }
+                String::from_utf8(bytes)?
+            } else if let Some(path) = file.as_deref() {
+                let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
                 if bytes.len() > MAX_SCAN_BYTES {
                     return Err(nfrd_core::Error::InputLimit.into());
                 }
@@ -1741,15 +1777,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 input.unwrap_or_default()
             };
-            registry.run(&id, &text)?
+            let prepared =
+                apply_cli_lang(&id, raw, lang.as_deref(), file.as_deref(), MAX_SCAN_BYTES)?;
+            registry.run(&id, &prepared)?
         }
-        Command::Scan { target, format } => {
+        Command::Scan {
+            target,
+            format,
+            file,
+        } => {
             use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
-            use std::io::Read;
-            let mut bytes = Vec::new();
-            std::io::stdin()
-                .take((MAX_SCAN_BYTES + 1) as u64)
-                .read_to_end(&mut bytes)?;
+            let bytes = read_bounded_cli_bytes(file.as_deref(), MAX_SCAN_BYTES)?;
             let report = if bytes.len() > MAX_SCAN_BYTES {
                 Report {
                     verdict: Verdict::Incomplete,
@@ -1812,4 +1850,103 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     print!("{output}");
     Ok(())
+}
+
+fn read_bounded_cli_bytes(
+    file: Option<&std::path::Path>,
+    max_bytes: usize,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    match file {
+        Some(path) => {
+            if path.as_os_str().is_empty() {
+                return Err("empty --file path rejected".into());
+            }
+            let meta =
+                std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            if meta.file_type().is_symlink() {
+                return Err(format!("symlink file rejected: {}", path.display()).into());
+            }
+            if !meta.is_file() {
+                return Err(format!("expected regular file: {}", path.display()).into());
+            }
+            std::fs::File::open(path)?
+                .take((max_bytes + 1) as u64)
+                .read_to_end(&mut bytes)?;
+        }
+        None => {
+            std::io::stdin()
+                .take((max_bytes + 1) as u64)
+                .read_to_end(&mut bytes)?;
+        }
+    }
+    Ok(bytes)
+}
+
+fn infer_skill_lang(skill_id: &str, path: &std::path::Path) -> Option<&'static str> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    match skill_id {
+        "barberism.audit" => match ext.as_str() {
+            "rs" => Some("rust"),
+            "dart" => Some("dart"),
+            "go" => Some("go"),
+            "py" => Some("python"),
+            "ts" | "tsx" | "mts" | "cts" => Some("typescript"),
+            "js" | "jsx" | "mjs" | "cjs" => Some("javascript"),
+            _ => None,
+        },
+        "design.ui-audit" => match ext.as_str() {
+            "html" | "htm" => Some("html"),
+            "css" => Some("css"),
+            "svg" => Some("svg"),
+            "json" => Some("dtcg"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn apply_cli_lang(
+    skill_id: &str,
+    text: String,
+    explicit_lang: Option<&str>,
+    file: Option<&std::path::Path>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let resolved = if let Some(raw) = explicit_lang {
+        let trimmed = raw.trim().to_ascii_lowercase();
+        let valid = !trimmed.is_empty()
+            && trimmed.len() <= 32
+            && trimmed
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'));
+        if !valid {
+            return Err(format!("invalid --lang value: {raw}").into());
+        }
+        Some((trimmed, true))
+    } else if let Some(path) = file {
+        infer_skill_lang(skill_id, path).map(|s| (s.to_string(), false))
+    } else {
+        None
+    };
+
+    let Some((lang, is_explicit)) = resolved else {
+        return Ok(text);
+    };
+    let has_lang_header = text
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .is_some_and(|line| line.trim_start().to_ascii_lowercase().starts_with("lang:"));
+    if has_lang_header {
+        if is_explicit {
+            return Err("input already starts with a `lang:` header; omit --lang".into());
+        }
+        return Ok(text);
+    }
+    let out = format!("lang:{lang}\n{text}");
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
 }
