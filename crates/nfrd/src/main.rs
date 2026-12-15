@@ -1233,8 +1233,42 @@ fn run_workspace_command(
     Ok(out)
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let cli = Cli::parse();
+fn main() -> std::process::ExitCode {
+    #[cfg(target_os = "windows")]
+    {
+        match std::thread::Builder::new()
+            .name("nfrd-main".to_string())
+            .stack_size(8 * 1024 * 1024)
+            .spawn(run_main_exit)
+        {
+            Ok(handle) => match handle.join() {
+                Ok(code) => code,
+                Err(payload) => std::panic::resume_unwind(payload),
+            },
+            Err(err) => {
+                eprintln!("Error: {err:?}");
+                std::process::ExitCode::FAILURE
+            }
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        run_main_exit()
+    }
+}
+
+fn run_main_exit() -> std::process::ExitCode {
+    match run_main() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Error: {err:?}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn run_main() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = Box::new(Cli::parse());
 
     #[cfg(feature = "package")]
     if let Some(out) = handle_init_or_memory(&cli)? {
@@ -1243,7 +1277,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     #[cfg(feature = "package")]
-    let session = resolve_session_context(&cli)?;
+    let session = Box::new(resolve_session_context(&cli)?);
 
     #[cfg(feature = "ast")]
     if let Command::Workspace { action } = &cli.command {
@@ -1265,7 +1299,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         verified_memory_count,
         facts: session_facts,
         ..
-    } = session;
+    } = *session;
 
     #[cfg(feature = "package")]
     match &cli.command {
