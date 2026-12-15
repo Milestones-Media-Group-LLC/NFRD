@@ -13,6 +13,14 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{self, Write as _};
 
+use crate::upstreams::validate_upstreams;
+pub use crate::upstreams::{
+    MAX_UPSTREAM_ARG_LEN, MAX_UPSTREAM_ARGS, MAX_UPSTREAM_ENV_KEYS, MAX_UPSTREAM_HEADER_NAME_LEN,
+    MAX_UPSTREAM_HEADER_VAL_LEN, MAX_UPSTREAM_RESPONSE_BYTES, MAX_UPSTREAM_TIMEOUT_MS,
+    MAX_UPSTREAM_URL_LEN, MAX_WORKSPACE_UPSTREAMS, MIN_UPSTREAM_BYTES, MIN_UPSTREAM_TIMEOUT_MS,
+    UpstreamTransport, WorkspaceUpstream,
+};
+
 pub const WORKSPACE_CONFIG_VERSION: u32 = 1;
 pub const MAX_WORKSPACE_CONFIG_BYTES: usize = 32 * 1024;
 pub const MAX_WORKSPACE_ENABLE: usize = 64;
@@ -127,6 +135,8 @@ pub struct WorkspaceConfig {
     pub facts: Vec<ConfigFact>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scopes: Vec<WorkspaceScope>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub upstreams: Vec<WorkspaceUpstream>,
 }
 
 impl Default for WorkspaceConfig {
@@ -141,6 +151,7 @@ impl Default for WorkspaceConfig {
             exclude: Vec::new(),
             facts: Vec::new(),
             scopes: Vec::new(),
+            upstreams: Vec::new(),
         }
     }
 }
@@ -304,7 +315,8 @@ impl WorkspaceConfig {
         PruningPolicy::parse(&self.focus, &self.exclude)
             .map_err(WorkspaceConfigError::InvalidSelector)?;
         validate_facts(&self.facts)?;
-        validate_scopes(&self.scopes)
+        validate_scopes(&self.scopes)?;
+        validate_upstreams(&self.upstreams)
     }
 
     pub fn pruning_policy(&self) -> Result<PruningPolicy, WorkspaceConfigError> {
