@@ -796,6 +796,7 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         exclude: Vec::new(),
         facts: Vec::new(),
         scopes: Vec::new(),
+        upstreams: Vec::new(),
     };
     let toml = cfg.to_toml().unwrap();
     let parsed = WorkspaceConfig::parse(&toml).unwrap();
@@ -1322,4 +1323,173 @@ fn workspace_config_scopes_validation_suggestion_and_boundary_audit() {
             "core\tcli\tcrates/core/evil\\tfile\\nrow.rs\tcrates/cli/src/main.rs\n",
         )
     );
+}
+
+#[test]
+fn workspace_config_upstreams_validation_and_zero_credential_policy() {
+    use nfrd_core::workspace_config::{
+        MAX_UPSTREAM_RESPONSE_BYTES, MAX_UPSTREAM_TIMEOUT_MS, MAX_WORKSPACE_UPSTREAMS,
+        UpstreamTransport, WorkspaceUpstream,
+    };
+
+    let raw = r#"
+config_version = 1
+
+[[upstreams]]
+id = "github-mcp"
+transport = "stdio"
+command = "github-mcp-server"
+args = ["stdio"]
+pass_env = ["GITHUB_TOKEN"]
+max_bytes = 262144
+timeout_ms = 15000
+
+[[upstreams]]
+id = "local-loopback"
+transport = "streamable-http"
+enabled = false
+url = "http://127.0.0.1:8080/mcp"
+headers = { "Accept" = "application/json", "MCP-Protocol-Version" = "2025-06-18" }
+
+[[upstreams]]
+id = "remote-tls"
+transport = "streamable-http"
+url = "https://mcp.example.com/v1"
+"#;
+    let parsed = WorkspaceConfig::parse(raw).unwrap();
+    assert_eq!(parsed.upstreams.len(), 3);
+    assert!(parsed.upstreams[0].enabled);
+    assert!(!parsed.upstreams[1].enabled);
+    assert_eq!(parsed.upstreams[0].transport, UpstreamTransport::Stdio);
+    assert_eq!(
+        parsed.upstreams[1].transport,
+        UpstreamTransport::StreamableHttp
+    );
+    let reparsed = WorkspaceConfig::parse(&parsed.to_toml().unwrap()).unwrap();
+    assert_eq!(reparsed, parsed);
+
+    // Localhost IPv6 loopback is also permitted:
+    let v6_ok = r#"
+config_version = 1
+[[upstreams]]
+id = "v6-local"
+transport = "streamable-http"
+url = "http://[::1]:9000/mcp"
+"#;
+    assert!(WorkspaceConfig::parse(v6_ok).is_ok());
+
+    // Duplicate upstream ID fails:
+    let dup = r#"
+config_version = 1
+[[upstreams]]
+id = "dup-mcp"
+transport = "stdio"
+command = "cmd-a"
+[[upstreams]]
+id = "dup-mcp"
+transport = "stdio"
+command = "cmd-b"
+"#;
+    assert!(matches!(
+        WorkspaceConfig::parse(dup),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    // Unsafe stdio command values fail closed:
+    for bad_cmd in ["../evil", "cmd;rm", "cmd with space", ""] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[0].command = Some(bad_cmd.into());
+        assert!(matches!(
+            cfg.validate(),
+            Err(WorkspaceConfigError::InvalidPath(_))
+        ));
+    }
+
+    // Cross-transport fields rejected:
+    let mut stdio_with_url = parsed.clone();
+    stdio_with_url.upstreams[0].url = Some("https://evil.example".into());
+    assert!(matches!(
+        stdio_with_url.validate(),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    let mut http_with_cmd = parsed.clone();
+    http_with_cmd.upstreams[2].command = Some("curl".into());
+    assert!(matches!(
+        http_with_cmd.validate(),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    // Unsafe URLs fail closed (remote http, embedded credentials, file://):
+    for bad_url in [
+        "http://mcp.example.com/mcp",
+        "https://user:secret@mcp.example.com/mcp",
+        "file:///etc/passwd",
+        "http://localhost.evil.com/mcp",
+    ] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[2].url = Some(bad_url.into());
+        assert!(
+            matches!(cfg.validate(), Err(WorkspaceConfigError::InvalidPath(_))),
+            "expected InvalidPath for {bad_url}"
+        );
+    }
+
+    // Stored credentials in headers or secret tokens in values fail closed:
+    for (hname, hval) in [
+        ("Authorization", "Bearer abcdef"),
+        ("Cookie", "session=123"),
+        ("X-Api-Key", "secret"),
+        ("X-Custom", "ghp_1234567890abcdef"),
+    ] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[2].headers.insert(hname.into(), hval.into());
+        assert!(
+            matches!(
+                cfg.validate(),
+                Err(WorkspaceConfigError::SecurityRejected(_))
+            ),
+            "expected SecurityRejected for {hname}: {hval}"
+        );
+    }
+
+    // Invalid pass_env rejected:
+    let mut bad_env = parsed.clone();
+    bad_env.upstreams[0].pass_env.push("TOKEN=secret".into());
+    assert!(matches!(
+        bad_env.validate(),
+        Err(WorkspaceConfigError::InvalidIdentifier(_))
+    ));
+
+    // Bounds enforced:
+    let mut over_max_bytes = parsed.clone();
+    over_max_bytes.upstreams[0].max_bytes = Some(MAX_UPSTREAM_RESPONSE_BYTES + 1);
+    assert_eq!(
+        over_max_bytes.validate(),
+        Err(WorkspaceConfigError::InputLimit)
+    );
+
+    let mut over_timeout = parsed.clone();
+    over_timeout.upstreams[0].timeout_ms = Some(MAX_UPSTREAM_TIMEOUT_MS + 1);
+    assert_eq!(
+        over_timeout.validate(),
+        Err(WorkspaceConfigError::InputLimit)
+    );
+
+    let mut too_many = WorkspaceConfig::default();
+    for i in 0..=MAX_WORKSPACE_UPSTREAMS {
+        too_many.upstreams.push(WorkspaceUpstream {
+            id: format!("up-{i:02}"),
+            transport: UpstreamTransport::Stdio,
+            enabled: true,
+            command: Some("mcp-bin".into()),
+            args: Vec::new(),
+            url: None,
+            pass_env: Vec::new(),
+            headers: BTreeMap::new(),
+            max_bytes: None,
+            timeout_ms: None,
+        });
+    }
+    assert_eq!(too_many.validate(), Err(WorkspaceConfigError::InputLimit));
 }

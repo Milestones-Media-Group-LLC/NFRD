@@ -19,7 +19,8 @@ use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value}
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
 use nfrd_core::workspace_config::{
-    ConfigFact, WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceScope,
+    ConfigFact, UpstreamTransport, WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceScope,
+    WorkspaceUpstream,
 };
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -742,7 +743,9 @@ fn assert_all_objects_closed(schema: &Value, path: &str) {
     let Some(obj) = schema.as_object() else {
         return;
     };
-    let is_dep_map = path.ends_with(".dependencies") || path == "workspace-config.packages";
+    let is_dep_map = path.ends_with(".dependencies")
+        || path == "workspace-config.packages"
+        || path == "workspace-config.upstreams[].headers";
     if obj.get("type").and_then(Value::as_str) == Some("object") && !is_dep_map {
         assert_eq!(
             obj.get("additionalProperties"),
@@ -769,6 +772,19 @@ fn check_pattern(pat: &str, s: &str) -> bool {
                 && b.iter().all(|c| {
                     c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_')
                 })
+        }
+        "^[A-Z_][A-Z0-9_]{0,63}$" => {
+            let b = s.as_bytes();
+            (1..=64).contains(&b.len())
+                && (b[0].is_ascii_uppercase() || b[0] == b'_')
+                && b.iter()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_')
+        }
+        "^[A-Za-z0-9_-]{1,64}$" => {
+            let b = s.as_bytes();
+            (1..=64).contains(&b.len())
+                && b.iter()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
         }
         "^[a-z0-9._-]+$" => {
             !s.is_empty()
@@ -1154,6 +1170,32 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
                 allow_deps: vec!["core".into()],
             },
         ],
+        upstreams: vec![
+            WorkspaceUpstream {
+                id: "github-mcp".into(),
+                transport: UpstreamTransport::Stdio,
+                enabled: true,
+                command: Some("gh-mcp".into()),
+                args: vec!["stdio".into()],
+                url: None,
+                pass_env: vec!["GITHUB_TOKEN".into()],
+                headers: BTreeMap::new(),
+                max_bytes: Some(262_144),
+                timeout_ms: Some(15_000),
+            },
+            WorkspaceUpstream {
+                id: "local-http".into(),
+                transport: UpstreamTransport::StreamableHttp,
+                enabled: false,
+                command: None,
+                args: Vec::new(),
+                url: Some("https://mcp.example.com/v1".into()),
+                pass_env: Vec::new(),
+                headers: BTreeMap::from([("Accept".into(), "application/json".into())]),
+                max_bytes: None,
+                timeout_ms: None,
+            },
+        ],
     };
     assert_all_objects_closed(&ws_schema, "workspace-config");
     assert_eq!(
@@ -1162,6 +1204,10 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     );
     assert_eq!(
         ws_schema["properties"]["scopes"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        ws_schema["properties"]["upstreams"]["items"]["additionalProperties"],
         Value::Bool(false)
     );
     validate_against_schema(
@@ -1521,13 +1567,71 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         .is_err()
     );
 
-    let mut bad_scope_allow_dep_id = ws_full;
+    let mut bad_scope_allow_dep_id = ws_full.clone();
     bad_scope_allow_dep_id.scopes[1].allow_deps[0] = "BAD DEP".into();
     assert!(
         validate_against_schema(
             &ws_schema,
             &serde_json::to_value(&bad_scope_allow_dep_id).unwrap(),
             "bad_scope_allow_dep_id"
+        )
+        .is_err()
+    );
+
+    // Negative schema cases for upstreams[]:
+    let mut extra_upstream_field = serde_json::to_value(&ws_full).unwrap();
+    extra_upstream_field["upstreams"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(
+        validate_against_schema(&ws_schema, &extra_upstream_field, "extra_upstream_field").is_err()
+    );
+
+    let mut bad_upstream_transport = serde_json::to_value(&ws_full).unwrap();
+    bad_upstream_transport["upstreams"][0]["transport"] = Value::String("websocket".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &bad_upstream_transport,
+            "bad_upstream_transport"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_env = ws_full.clone();
+    bad_upstream_env.upstreams[0]
+        .pass_env
+        .push("lowercase_env".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_env).unwrap(),
+            "bad_upstream_env"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_timeout = ws_full.clone();
+    bad_upstream_timeout.upstreams[0].timeout_ms = Some(10);
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_timeout).unwrap(),
+            "bad_upstream_timeout"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_header = ws_full;
+    bad_upstream_header.upstreams[1]
+        .headers
+        .insert("Bad Header".into(), "ok".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_header).unwrap(),
+            "bad_upstream_header"
         )
         .is_err()
     );
