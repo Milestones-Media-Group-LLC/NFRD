@@ -39,6 +39,31 @@
 - Added opt-in **Humanizer** (`writing` feature: `writing.humanizer` editorial policy + `writing.humanizer.analyze` pure-Rust `HUM-001`..`HUM-016` prose slop & burstiness detector, zero input reflection).
 - Added opt-in **Barberism** (`barberism` feature, inspired by Ponytail: `barberism.policy`, `barberism.architect`, `barberism.audit` Lattice Tree-sitter AST `BRB-001`..`BRB-010` bloat auditor, `barberism.diff-audit` `BRD-001`..`BRD-006` diff scope auditor, plus CLI-only `workspace audit` & `workspace diff` backed by `lattice-graph` passes) and `nfrd run --stdin` bounded to 64 KiB, while keeping the exact 9-tool read-only MCP schema intact.
 
-## F3-2 — Next compiled UI/Design skills & F4 expansion
-- F3-2: UI UX Pro Max (backed by Lattice `Bm25Index<K>` + W3C DTCG/CSS tokens) and unified Impeccable / Hallmark / Diagram Design static HTML/CSS/SVG/OKLCH detectors.
-- F4: last30days/Scrapling, REA (authorized investigation), and Onyx (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
+## F3-2 — Compiled UI/Design skills & Token Economy (implemented)
+- Added opt-in **Design** feature (`design` feature in `crates/nfrd-core/src/catalog.rs` and `crates/nfrd-core/src/skills/design.rs`): `design.policy`, `design.architect`, UI UX Pro Max recommender (`design.ui-ux.recommend`) backed by `lattice_graph::semantic::Bm25Index<K>` across 13 domain profiles with OKLCH palettes and W3C DTCG templates, plus unified static UI auditor (`design.ui-audit`) implementing `DSN-001`..`DSN-014` across HTML, CSS, SVG (`lattice_extract::ast`) and W3C DTCG JSON (`lang:html|css|svg|dtcg`, bounded to `MAX_SCAN_BYTES` / `MAX_FINDINGS = 128`, zero input reflection).
+- Implemented the **Token Economy ADR** ([`adr-token-economy.md`](adr-token-economy.md)): offline `TokenBudget` (`estimate_tokens`), 4-tier `ProjectionTier` (`full`, `compact`, `index`, `reference-only`), `ProjectionReport` / `ProjectedOutput`, `render_projected`, `get_projected` plus `prime_projected` (`--max-tokens` and `--tier` on CLI; `max_tokens`, `tier`, `force`, `HydrationLedger` deduplication plus `status` session counters on the 9-tool read-only MCP server).
+- Extended `WorkspaceConfig` (`workspace-config` Draft 2020-12 schema) with `focus` / `exclude` capability pruning (`PruningPolicy` with fail-closed `DependencyOrder` closure check in `Registry::with_pruning`) and scanner-verified non-authoritative `facts` (`WorkspaceFact`, rendered under `# workspace_facts`).
+- Added zero-privilege (`permissions = []`) declarative reference bundles under `packages/ponytail/AgentKit.toml` and `packages/diagram-design/AgentKit.toml`.
+
+## F3-3 — .nfrd/ workspace layout, .nfrd.ignore & persistent learning memory (implemented)
+- Implemented the **Learning Memory ADR** ([`adr-learning-memory.md`](adr-learning-memory.md)): Git-modeled `.nfrd/` workspace layout (`nfrd init`: `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml`, `.nfrd/memory.toml`) and explicit `--workspace <DIR>` session opt-in (zero ambient CWD loading, CLI-only `init` / `memory`, exact 9-tool read-only MCP schema preserved).
+- Added additive-only `.nfrd.ignore` rules (`crates/nfrd-core/src/ignore.rs`: `IgnoreRules`, non-overridable sensitive filenames and hardcoded directories, `!` negation rejected, bounded to `32 KiB` / `256` rules) enforced in both `nfrd workspace index` and memory anchor validation.
+- Added quarantined persistent learning memory (`crates/nfrd-core/src/memory.rs` and `crates/nfrd/src/memory_cli.rs`: `MemoryStore`, `MemoryEntry`, `MemoryKind`, `MemoryStatus`, `MemoryAnchor`, `StalenessReport`) via `nfrd memory propose|list|promote|reject|check|prune` with `proposed.toml` quarantine, `AK-*` security scanning, Lattice `WorkspaceSnapshot` staleness invalidation (`missing_file`, `file_changed`, `missing_symbol`), and closed Draft 2020-12 `SchemaKind::Memory` (`urn:agentkit:schema:v1:memory`, expanding `pkg schema all` to 9 formats).
+- Added Dart/Flutter (`lang-dart`) and Go (`lang-go`) Tree-sitter AST support under `ast` (`crates/nfrd-core/Cargo.toml`) in both `barberism.audit` (`lang:dart`/`flutter`, `lang:go`/`golang`, Dart `@override` annotation and `=>` expression-body `BRB-006` calibration, Dart empty `catch` `BRB-010`) and `nfrd workspace index` (`.dart` and `.go` ingestion).
+- Added declarative monorepo `[[scopes]]` boundaries (`WorkspaceScope { id, root, allow_deps }` in `crates/nfrd-core/src/workspace_config.rs` and `SchemaKind::WorkspaceConfig`), manifest-driven `nfrd init --discover` and `nfrd workspace scopes [DIR] [--write]`, oversized-graph `suggested [[scopes]]` auto-suggestions on `workspace index` limits (`format_limit_with_scope_hint`), `--scope <ID>` bounded indexing, and `audit_scope_boundaries` enforcement in `nfrd workspace audit`.
+
+## F4 — Transparent MCP Aggregator & schema collapsing (planned)
+- Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
+- Opt-in local MCP aggregation configured explicitly in `.nfrd/config.toml` (zero ambient CWD discovery), indexing upstream stdio and Streamable HTTP MCP servers behind NFRD's constant-size meta-tool surface (`< 4 KiB` combined schema).
+- Zero-touch authentication transparency: NFRD never terminates OAuth, inspects tokens, stores credentials, or logs auth headers; credentials pass end-to-end to upstream servers.
+- Mandatory `mcp-tools` scanner admission (`AK-*` rules) on every upstream tool schema before indexing, paired with `TokenBudget`, `ProjectionTier`, and `HydrationLedger` deduplication.
+
+## F5 — Sandboxed programmatic execution ("Code Mode") (planned)
+- Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
+- Opt-in isolated workflow runtime (evaluating Wasmtime/WASI or embedded JS/TS isolate) with zero ambient filesystem/network access, strict memory ceilings, CPU/instruction fuel limits, and hard timeouts.
+- Capability-gated typed bindings restricted to explicitly enabled and scanner-admitted upstream tools and compiled NFRD skills, executing loops, pagination, joins, and filtering locally so only compact, byte-budgeted projections return to the model.
+- Requires F4 admission gates, adversarial sandbox/resource-exhaustion fixtures, and continued CLI-only isolation for administrative commands (`init`, `memory`, `pkg`, `install`).
+
+## F6 — Future domain package expansion
+- `last30days`/`Scrapling`, `REA` (authorized investigation), and `Onyx` (provider integration rather than a full platform rewrite). Reassess dependencies, redistribution rights and external services per package.
+

@@ -17,6 +17,7 @@ inspired by open-source skills and grammar crates:
      plus repo-scale `lattice-graph` architecture checks in
      `crates/nfrd-core/src/graph/workspace.rs`.
 
-3. **Tree-sitter HTML & CSS Grammars (via `lattice-extract`)**
-   - `tree-sitter-html` (MIT License)
-   - `tree-sitter-css` (MIT License)
+3. **Tree-sitter Language Grammars (via `lattice-extract`)**
+   - `tree-sitter-rust`, `tree-sitter-python`, `tree-sitter-typescript`, `tree-sitter-javascript` (MIT License)
+   - `tree-sitter-dart`, `tree-sitter-go` (MIT License)
+   - `tree-sitter-html`, `tree-sitter-css` (MIT License)

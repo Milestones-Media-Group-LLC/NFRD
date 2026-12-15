@@ -131,6 +131,10 @@ pub struct RawWorkspaceFile {
 fn classify_ext(path: &str) -> Option<(CodeLang, &'static str)> {
     if path.ends_with(".rs") {
         Some((CodeLang::Rust, "rust"))
+    } else if path.ends_with(".dart") {
+        Some((CodeLang::Dart, "dart"))
+    } else if path.ends_with(".go") {
+        Some((CodeLang::Go, "go"))
     } else if path.ends_with(".py") {
         Some((CodeLang::Python, "python"))
     } else if path.ends_with(".ts") || path.ends_with(".tsx") || path.ends_with(".js") {

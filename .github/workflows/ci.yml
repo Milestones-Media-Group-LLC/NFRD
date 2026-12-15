@@ -10,10 +10,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  pull-requests: read
 env:
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
 jobs:
+  tree:
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate.yml@main
+    with:
+      name: nfrd-ci-heavy
+      prefix: refs/mmg/gate
+      enabled: ${{ vars.LAYERED_CI == 'true' }}
+
   test:
+    needs: tree
+    if: >-
+      github.base_ref == 'main' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' ||
+      (needs.tree.outputs.hit != 'true' && (github.event_name != 'pull_request' || needs.tree.outputs.code == 'true'))
     strategy:
       fail-fast: false
       matrix:
@@ -24,7 +36,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: "Detect Lattice read credentials"
+      - name: "Detect optional Lattice read credentials"
         id: lattice_creds
         shell: bash
         env:
@@ -37,7 +49,7 @@ jobs:
           elif [ "$HAS_PAT" = "true" ]; then
             echo "mode=pat" >> "$GITHUB_OUTPUT"
           else
-            echo "mode=none" >> "$GITHUB_OUTPUT"
+            echo "mode=public" >> "$GITHUB_OUTPUT"
           fi
       - name: "Mint read-only GitHub App token for Lattice"
         id: lattice_app_token
@@ -49,18 +61,16 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: lattice
           permission-contents: read
-      - name: "Configure read access to private Lattice dependency"
+      - name: "Configure optional read access to Lattice dependency"
+        if: steps.lattice_creds.outputs.mode != 'public'
         shell: bash
         env:
-          CRED_MODE: ${{ steps.lattice_creds.outputs.mode }}
           READ_TOKEN: ${{ steps.lattice_creds.outputs.mode == 'app' && steps.lattice_app_token.outputs.token || secrets.LATTICE_READ_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ "$CRED_MODE" == "none" || -z "${READ_TOKEN}" ]]; then
-            echo "::error::Missing Lattice read credentials. Configure MMG_CI_READ_APP_ID + MMG_CI_READ_APP_PRIVATE_KEY (or LATTICE_READ_TOKEN)." >&2
-            exit 1
+          if [[ -n "${READ_TOKEN}" ]]; then
+            git config --global "url.https://x-access-token:${READ_TOKEN}@github.com/Milestones-Media-Group-LLC/lattice.git.insteadOf" "https://github.com/Milestones-Media-Group-LLC/lattice.git"
           fi
-          git config --global "url.https://x-access-token:${READ_TOKEN}@github.com/Milestones-Media-Group-LLC/lattice.git.insteadOf" "https://github.com/Milestones-Media-Group-LLC/lattice.git"
       - run: rustup update stable && rustup component add rustfmt clippy --toolchain stable
       - run: cargo +stable fmt --all -- --check
       - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
@@ -81,3 +91,18 @@ jobs:
             target/release/nfrd
             target/release/nfrd.exe
             Cargo.lock
+
+  record:
+    needs: [tree, test]
+    if: >-
+      vars.LAYERED_CI == 'true' && needs.tree.outputs.hit != 'true' &&
+      needs.test.result == 'success' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      contents: write
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate-record.yml@main
+    with:
+      name: nfrd-ci-heavy
+      prefix: refs/mmg/gate
+      enabled: ${{ vars.LAYERED_CI == 'true' }}

@@ -11,11 +11,10 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
-  packages: read
 
 jobs:
   auto-promote:
-    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-auto-promote.yml@v0.1.0-rc.7
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-auto-promote.yml@main
     with:
       target_sha: ""
       merge_method: "MERGE"

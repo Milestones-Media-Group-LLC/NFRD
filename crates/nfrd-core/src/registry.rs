@@ -18,6 +18,7 @@ pub enum Error {
     NotExecutable(String),
     InputLimit,
     SecurityRejected(String),
+    PruningViolation(String),
 }
 
 impl fmt::Display for Error {
@@ -56,6 +57,7 @@ pub struct Resolved<'a> {
 pub struct Registry {
     nodes: BTreeMap<Cow<'static, str>, Capability>,
     enabled: BTreeSet<Feature>,
+    pruned: BTreeSet<Cow<'static, str>>,
     graph: Graph<Cow<'static, str>, Relation>,
 }
 
@@ -108,8 +110,42 @@ impl Registry {
         Ok(Self {
             nodes: index,
             enabled,
+            pruned: BTreeSet::new(),
             graph,
         })
+    }
+
+    pub fn with_pruning(mut self, policy: &crate::economy::PruningPolicy) -> Result<Self, Error> {
+        if policy.is_empty() {
+            return Ok(self);
+        }
+        let mut retained_ids = Vec::new();
+        let mut pruned_candidates = BTreeSet::new();
+        for node in self.nodes.values() {
+            if !self.enabled.contains(&node.feature) {
+                continue;
+            }
+            if !self.pruned.contains(&node.id) && policy.retains(node.id.as_ref()) {
+                retained_ids.push(node.id.clone());
+            } else {
+                pruned_candidates.insert(node.id.clone());
+            }
+        }
+        let order = DependencyOrder {
+            roots: retained_ids,
+            relation: Relation::Requires,
+        }
+        .execute(&self.graph)
+        .map_err(graph_error)?;
+        for dep_id in order {
+            if pruned_candidates.contains(&dep_id) {
+                return Err(Error::PruningViolation(format!(
+                    "pruning policy excludes mandatory dependency {dep_id}"
+                )));
+            }
+        }
+        self.pruned = pruned_candidates;
+        Ok(self)
     }
 
     pub fn features(&self) -> impl Iterator<Item = &Feature> + '_ {
@@ -123,7 +159,7 @@ impl Registry {
     pub fn enabled_nodes(&self) -> impl Iterator<Item = &Capability> {
         self.nodes
             .values()
-            .filter(|n| self.enabled.contains(&n.feature))
+            .filter(|n| self.enabled.contains(&n.feature) && !self.pruned.contains(&n.id))
     }
 
     pub fn get(&self, id: &str) -> Result<&Capability, Error> {
@@ -147,7 +183,7 @@ impl Registry {
     }
 
     fn check_enabled<'a>(&self, node: &'a Capability) -> Result<&'a Capability, Error> {
-        if !self.enabled.contains(&node.feature) {
+        if !self.enabled.contains(&node.feature) || self.pruned.contains(&node.id) {
             return Err(Error::Disabled(node.id.to_string()));
         }
         Ok(node)
@@ -276,43 +312,69 @@ impl Registry {
             ids: &[node.id.as_ref()],
         })?;
         match node.content {
-            Content::Skill(Skill::TextMetrics) => Ok(format!(
-                "bytes: {}\nscalars: {}\nwords: {}\n",
-                input.len(),
-                input.chars().count(),
-                input.split_whitespace().count()
-            )),
-            Content::Skill(Skill::HumanizerAnalyze) => {
-                #[cfg(feature = "writing")]
-                {
-                    crate::skills::humanizer::analyze(input)
-                }
-                #[cfg(not(feature = "writing"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
-            Content::Skill(Skill::BarberismAudit) => {
-                #[cfg(feature = "barberism")]
-                {
-                    crate::skills::barberism::audit_source(input)
-                }
-                #[cfg(not(feature = "barberism"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
-            Content::Skill(Skill::BarberismDiffAudit) => {
-                #[cfg(feature = "barberism")]
-                {
-                    crate::skills::barberism::audit_diff(input)
-                }
-                #[cfg(not(feature = "barberism"))]
-                {
-                    Err(Error::Disabled(node.id.to_string()))
-                }
-            }
+            Content::Skill(skill) => execute_skill(&node.id, skill, input),
             _ => Err(Error::NotExecutable(node.id.to_string())),
+        }
+    }
+}
+
+fn execute_skill(_id: &str, skill: Skill, input: &str) -> Result<String, Error> {
+    match skill {
+        Skill::TextMetrics => Ok(format!(
+            "bytes: {}\nscalars: {}\nwords: {}\n",
+            input.len(),
+            input.chars().count(),
+            input.split_whitespace().count()
+        )),
+        Skill::HumanizerAnalyze => {
+            #[cfg(feature = "writing")]
+            {
+                crate::skills::humanizer::analyze(input)
+            }
+            #[cfg(not(feature = "writing"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::BarberismAudit => {
+            #[cfg(feature = "barberism")]
+            {
+                crate::skills::barberism::audit_source(input)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::BarberismDiffAudit => {
+            #[cfg(feature = "barberism")]
+            {
+                crate::skills::barberism::audit_diff(input)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::UiUxRecommend => {
+            #[cfg(feature = "design")]
+            {
+                crate::skills::design::recommend_ui_ux(input)
+            }
+            #[cfg(not(feature = "design"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
+        Skill::DesignUiAudit => {
+            #[cfg(feature = "design")]
+            {
+                crate::skills::design::audit_ui(input)
+            }
+            #[cfg(not(feature = "design"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ pub enum Feature {
     Engineering,
     Writing,
     Barberism,
+    Design,
     Package(Cow<'static, str>),
 }
 
@@ -16,6 +17,7 @@ impl Feature {
             Self::Engineering => "engineering",
             Self::Writing => "writing",
             Self::Barberism => "barberism",
+            Self::Design => "design",
             Self::Package(name) => name.as_ref(),
         }
     }
@@ -72,6 +74,8 @@ pub enum Skill {
     HumanizerAnalyze,
     BarberismAudit,
     BarberismDiffAudit,
+    UiUxRecommend,
+    DesignUiAudit,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -232,7 +236,60 @@ const BARBERISM_DIFF_ALIASES: &[Cow<'static, str>] = &[
 ];
 const BARBERISM_DIFF_LINKS: &[Link] = &[Link::borrowed("barberism.policy", Relation::Requires)];
 
-/// Built-in core, engineering, writing (Humanizer), and Barberism capabilities.
+const DESIGN_POLICY_ALIASES: &[Cow<'static, str>] =
+    &[Cow::Borrowed("design-policy"), Cow::Borrowed("ui-craft")];
+const DESIGN_POLICY_SECTIONS: &[Section] = &[
+    Section::borrowed(
+        "contrast_accessibility",
+        "Enforce WCAG 2.1 contrast floors (4.5:1 body, 3:1 large text and UI components), visible :focus-visible indicators, semantic landmarks, accessible labels, and prefers-reduced-motion.",
+    ),
+    Section::borrowed(
+        "palettes_tokens",
+        "Define perceptual OKLCH palettes and W3C DTCG semantic tokens ($type/$value) instead of ad-hoc hex values or harsh #000000/#ffffff pairs.",
+    ),
+    Section::borrowed(
+        "svg_safety",
+        "Provide explicit viewBox and <title> or aria-label on SVGs. Reject embedded <script>, inline on* event handlers, and inline style attributes.",
+    ),
+];
+
+const DESIGN_ARCHITECT_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("design"),
+    Cow::Borrowed("ui-architect"),
+    Cow::Borrowed("design-system"),
+];
+const DESIGN_ARCHITECT_SECTIONS: &[Section] = &[
+    Section::borrowed(
+        "workflow",
+        "Run design.ui-ux.recommend to select a domain profile and OKLCH/DTCG palette, then run design.ui-audit on HTML, CSS, SVG, and token artifacts until verdict is Clean.",
+    ),
+    Section::borrowed(
+        "craft",
+        "Commit to typography hierarchy, restrained accent usage, crisp spacing rhythm, and accessible contrast without decorative AI-slop gradients.",
+    ),
+];
+const DESIGN_ARCHITECT_LINKS: &[Link] = &[
+    Link::borrowed("design.policy", Relation::Requires),
+    Link::borrowed("design.ui-ux.recommend", Relation::Recommends),
+    Link::borrowed("design.ui-audit", Relation::Recommends),
+];
+
+const UI_UX_RECOMMEND_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("ui-ux-pro-max"),
+    Cow::Borrowed("ui-recommend"),
+    Cow::Borrowed("design-recommend"),
+];
+const UI_UX_RECOMMEND_LINKS: &[Link] = &[Link::borrowed("design.policy", Relation::Requires)];
+
+const DESIGN_UI_AUDIT_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("ui-audit"),
+    Cow::Borrowed("impeccable"),
+    Cow::Borrowed("hallmark"),
+    Cow::Borrowed("diagram-audit"),
+];
+const DESIGN_UI_AUDIT_LINKS: &[Link] = &[Link::borrowed("design.policy", Relation::Requires)];
+
+/// Built-in core, engineering, writing (Humanizer), Barberism, and Design capabilities.
 /// Zero heap string allocations via static `Cow::Borrowed` slices.
 pub fn builtin() -> Vec<Capability> {
     let mut nodes = vec![Capability {
@@ -383,6 +440,66 @@ pub fn builtin() -> Vec<Capability> {
                 sections: Cow::Borrowed(&[]),
                 links: Cow::Borrowed(BARBERISM_DIFF_LINKS),
                 content: Content::Skill(Skill::BarberismDiffAudit),
+                provenance: Provenance::Builtin,
+            },
+        ]);
+    }
+    if cfg!(feature = "design") {
+        nodes.extend([
+            Capability {
+                id: Cow::Borrowed("design.policy"),
+                feature: Feature::Design,
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("UI craft and accessibility policy"),
+                aliases: Cow::Borrowed(DESIGN_POLICY_ALIASES),
+                summary: Cow::Borrowed(
+                    "Enforce WCAG 2.1 contrast, OKLCH palettes, W3C DTCG tokens, and SVG safety.",
+                ),
+                sections: Cow::Borrowed(DESIGN_POLICY_SECTIONS),
+                links: Cow::Borrowed(&[]),
+                content: Content::Policy,
+                provenance: Provenance::Builtin,
+            },
+            Capability {
+                id: Cow::Borrowed("design.architect"),
+                feature: Feature::Design,
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("UI and design-system architect"),
+                aliases: Cow::Borrowed(DESIGN_ARCHITECT_ALIASES),
+                summary: Cow::Borrowed(
+                    "Design intentional interfaces with domain profiles, perceptual palettes, and clean artifact audits.",
+                ),
+                sections: Cow::Borrowed(DESIGN_ARCHITECT_SECTIONS),
+                links: Cow::Borrowed(DESIGN_ARCHITECT_LINKS),
+                content: Content::Persona,
+                provenance: Provenance::Builtin,
+            },
+            Capability {
+                id: Cow::Borrowed("design.ui-ux.recommend"),
+                feature: Feature::Design,
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("UI/UX domain profile recommender"),
+                aliases: Cow::Borrowed(UI_UX_RECOMMEND_ALIASES),
+                summary: Cow::Borrowed(
+                    "Recommend deterministic UI/UX profiles, typography pairings, OKLCH palettes, and DTCG templates.",
+                ),
+                sections: Cow::Borrowed(&[]),
+                links: Cow::Borrowed(UI_UX_RECOMMEND_LINKS),
+                content: Content::Skill(Skill::UiUxRecommend),
+                provenance: Provenance::Builtin,
+            },
+            Capability {
+                id: Cow::Borrowed("design.ui-audit"),
+                feature: Feature::Design,
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("Static UI/SVG/DTCG artifact auditor"),
+                aliases: Cow::Borrowed(DESIGN_UI_AUDIT_ALIASES),
+                summary: Cow::Borrowed(
+                    "Audit HTML, CSS, SVG, and DTCG token JSON for contrast, craft, accessibility, and SVG script hazards.",
+                ),
+                sections: Cow::Borrowed(&[]),
+                links: Cow::Borrowed(DESIGN_UI_AUDIT_LINKS),
+                content: Content::Skill(Skill::DesignUiAudit),
                 provenance: Provenance::Builtin,
             },
         ]);

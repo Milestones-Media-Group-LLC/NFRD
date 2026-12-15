@@ -4,17 +4,24 @@ use nfrd_core::hash::sha256_hex;
 use nfrd_core::history::{
     CellarHistory, HistoryAction, HistoryError, MAX_HISTORY_BYTES, MAX_HISTORY_ENTRIES,
 };
+use nfrd_core::ignore::IgnoreRules;
 use nfrd_core::index::{
     IndexError, IndexSignature, OutdatedStatus, StaticIndex, TrustRoot, TrustedKey,
     build_static_index, canonical_index_message, check_outdated, cosign_static_index,
     is_valid_key_id, render_outdated_json, render_outdated_tsv, verify_static_index,
+};
+use nfrd_core::memory::{
+    MEMORY_VERSION, MemoryAnchor, MemoryEntry, MemoryKind, MemoryStatus, MemoryStore,
 };
 use nfrd_core::package::{LockEntry, Lockfile, PackageManifest, validate_package};
 use nfrd_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
-use nfrd_core::workspace_config::{WORKSPACE_CONFIG_VERSION, WorkspaceConfig};
+use nfrd_core::workspace_config::{
+    ConfigFact, UpstreamTransport, WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceScope,
+    WorkspaceUpstream,
+};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -736,7 +743,9 @@ fn assert_all_objects_closed(schema: &Value, path: &str) {
     let Some(obj) = schema.as_object() else {
         return;
     };
-    let is_dep_map = path.ends_with(".dependencies") || path == "workspace-config.packages";
+    let is_dep_map = path.ends_with(".dependencies")
+        || path == "workspace-config.packages"
+        || path == "workspace-config.upstreams[].headers";
     if obj.get("type").and_then(Value::as_str) == Some("object") && !is_dep_map {
         assert_eq!(
             obj.get("additionalProperties"),
@@ -764,9 +773,29 @@ fn check_pattern(pat: &str, s: &str) -> bool {
                     c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_')
                 })
         }
+        "^[A-Z_][A-Z0-9_]{0,63}$" => {
+            let b = s.as_bytes();
+            (1..=64).contains(&b.len())
+                && (b[0].is_ascii_uppercase() || b[0] == b'_')
+                && b.iter()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_')
+        }
+        "^[A-Za-z0-9_-]{1,64}$" => {
+            let b = s.as_bytes();
+            (1..=64).contains(&b.len())
+                && b.iter()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+        }
         "^[a-z0-9._-]+$" => {
             !s.is_empty()
                 && s.bytes().all(|c| {
+                    c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'-' | b'_')
+                })
+        }
+        "^[a-z0-9._-]+(\\.\\*)?$" => {
+            let stem = s.strip_suffix(".*").unwrap_or(s);
+            !stem.is_empty()
+                && stem.bytes().all(|c| {
                     c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'-' | b'_')
                 })
         }
@@ -943,7 +972,7 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
 fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     let all: Value = serde_json::from_str(&all_schemas_json().unwrap()).unwrap();
     let all_obj = all.as_object().unwrap();
-    assert_eq!(SchemaKind::all().len(), 8);
+    assert_eq!(SchemaKind::all().len(), 9);
     assert_eq!(all_obj.len(), SchemaKind::all().len());
 
     for &kind in SchemaKind::all() {
@@ -1113,11 +1142,186 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         enable: vec!["core".into(), "engineering".into(), "pkg-one".into()],
         packages: ws_pkgs,
         default_registry: Some("main-reg".into()),
+        focus: vec!["engineering.*".into(), "core.text-metrics".into()],
+        exclude: vec!["engineering.reviewer".into()],
+        facts: vec![
+            ConfigFact {
+                id: "repo.check".into(),
+                summary: "Run workspace test suite".into(),
+                command_hint: Some("cargo test --locked".into()),
+                source_path: Some("Cargo.toml".into()),
+            },
+            ConfigFact {
+                id: "repo.min".into(),
+                summary: "Minimal fact omitting optional fields".into(),
+                command_hint: None,
+                source_path: None,
+            },
+        ],
+        scopes: vec![
+            WorkspaceScope {
+                id: "core".into(),
+                root: "crates/core".into(),
+                allow_deps: vec![],
+            },
+            WorkspaceScope {
+                id: "cli".into(),
+                root: "crates/cli".into(),
+                allow_deps: vec!["core".into()],
+            },
+        ],
+        upstreams: vec![
+            WorkspaceUpstream {
+                id: "github-mcp".into(),
+                transport: UpstreamTransport::Stdio,
+                enabled: true,
+                command: Some("gh-mcp".into()),
+                args: vec!["stdio".into()],
+                url: None,
+                pass_env: vec!["GITHUB_TOKEN".into()],
+                headers: BTreeMap::new(),
+                max_bytes: Some(262_144),
+                timeout_ms: Some(15_000),
+            },
+            WorkspaceUpstream {
+                id: "local-http".into(),
+                transport: UpstreamTransport::StreamableHttp,
+                enabled: false,
+                command: None,
+                args: Vec::new(),
+                url: Some("https://mcp.example.com/v1".into()),
+                pass_env: Vec::new(),
+                headers: BTreeMap::from([("Accept".into(), "application/json".into())]),
+                max_bytes: None,
+                timeout_ms: None,
+            },
+        ],
     };
+    assert_all_objects_closed(&ws_schema, "workspace-config");
+    assert_eq!(
+        ws_schema["properties"]["facts"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        ws_schema["properties"]["scopes"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        ws_schema["properties"]["upstreams"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
     validate_against_schema(
         &ws_schema,
         &serde_json::to_value(&ws_full).unwrap(),
         "workspace_config_full",
+    )
+    .unwrap();
+    let ws_roundtrip = WorkspaceConfig::parse(&ws_full.to_toml().unwrap()).unwrap();
+    assert_eq!(ws_roundtrip, ws_full);
+    validate_against_schema(
+        &ws_schema,
+        &serde_json::to_value(&ws_roundtrip).unwrap(),
+        "workspace_config_roundtrip",
+    )
+    .unwrap();
+
+    // 9. Memory (empty default and full with/without anchor, all kinds & statuses):
+    let mem_schema = schema_value(SchemaKind::Memory);
+    assert_all_objects_closed(&mem_schema, "memory");
+    assert_eq!(
+        mem_schema["properties"]["entries"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        mem_schema["properties"]["entries"]["items"]["properties"]["anchor"]["additionalProperties"],
+        Value::Bool(false)
+    );
+
+    let mem_min = MemoryStore::default();
+    validate_against_schema(
+        &mem_schema,
+        &serde_json::to_value(&mem_min).unwrap(),
+        "memory_min",
+    )
+    .unwrap();
+
+    let mem_full = MemoryStore {
+        memory_version: MEMORY_VERSION,
+        entries: vec![
+            MemoryEntry {
+                id: "core.fact".into(),
+                kind: MemoryKind::Fact,
+                summary: "Pure domain logic lives in nfrd-core.".into(),
+                command_hint: Some("cargo test --locked -p nfrd-core".into()),
+                anchor: Some(MemoryAnchor {
+                    source_path: "crates/nfrd-core/src/lib.rs".into(),
+                    symbol_id: Some("sym:crates/nfrd-core/src/lib.rs::builtin@1".into()),
+                    file_sha256: Some(sha256_hex(b"lib.rs")),
+                }),
+                status: MemoryStatus::Verified,
+                ruleset_version: RULESET_VERSION.into(),
+            },
+            MemoryEntry {
+                id: "repo.gotcha".into(),
+                kind: MemoryKind::Gotcha,
+                summary: "Never bypass symlink checks when loading workspace state.".into(),
+                command_hint: None,
+                anchor: Some(MemoryAnchor {
+                    source_path: "crates/nfrd/src/memory_cli.rs".into(),
+                    symbol_id: None,
+                    file_sha256: None,
+                }),
+                status: MemoryStatus::Proposed,
+                ruleset_version: RULESET_VERSION.into(),
+            },
+            MemoryEntry {
+                id: "repo.invariant".into(),
+                kind: MemoryKind::Invariant,
+                summary: "CLI and MCP are projections of nfrd-core.".into(),
+                command_hint: None,
+                anchor: None,
+                status: MemoryStatus::Verified,
+                ruleset_version: RULESET_VERSION.into(),
+            },
+            MemoryEntry {
+                id: "repo.workflow".into(),
+                kind: MemoryKind::Workflow,
+                summary: "Run memory check after indexing workspace snapshots.".into(),
+                command_hint: Some("nfrd memory check".into()),
+                anchor: Some(MemoryAnchor {
+                    source_path: "crates/nfrd/src/main.rs".into(),
+                    symbol_id: Some("file:crates/nfrd/src/main.rs".into()),
+                    file_sha256: Some(sha256_hex(b"main.rs")),
+                }),
+                status: MemoryStatus::Stale,
+                ruleset_version: RULESET_VERSION.into(),
+            },
+        ],
+    };
+    validate_against_schema(
+        &mem_schema,
+        &serde_json::to_value(&mem_full).unwrap(),
+        "memory_full",
+    )
+    .unwrap();
+    let all_statuses = [
+        MemoryStatus::Proposed,
+        MemoryStatus::Verified,
+        MemoryStatus::Stale,
+    ];
+    let mem_roundtrip = MemoryStore::parse(
+        &mem_full
+            .to_toml(&IgnoreRules::default(), &all_statuses)
+            .unwrap(),
+        &IgnoreRules::default(),
+        &all_statuses,
+    )
+    .unwrap();
+    assert_eq!(mem_roundtrip.entries.len(), 4);
+    validate_against_schema(
+        &mem_schema,
+        &serde_json::to_value(&mem_roundtrip).unwrap(),
+        "memory_roundtrip",
     )
     .unwrap();
 
@@ -1202,7 +1406,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         )
         .is_err()
     );
-    let mut reserved_pkg_ws = ws_full;
+    let mut reserved_pkg_ws = ws_full.clone();
     reserved_pkg_ws
         .packages
         .insert("engineering".into(), "^1.0.0".into());
@@ -1220,4 +1424,290 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         .unwrap()
         .insert("unexpected".into(), Value::Bool(true));
     assert!(validate_against_schema(&ws_schema, &extra_ws, "extra_ws").is_err());
+
+    // Negative schema cases for WorkspaceConfig focus/exclude selectors and facts[] items:
+    for bad_sel in ["*", "*.policy", "eng.*.x", "BadSelector", "eng/sub", ""] {
+        let mut bad_focus = ws_full.clone();
+        bad_focus.focus = vec![bad_sel.into()];
+        assert!(
+            validate_against_schema(
+                &ws_schema,
+                &serde_json::to_value(&bad_focus).unwrap(),
+                "bad_focus_selector"
+            )
+            .is_err(),
+            "expected schema error for focus={bad_sel:?}"
+        );
+
+        let mut bad_exclude = ws_full.clone();
+        bad_exclude.exclude = vec![bad_sel.into()];
+        assert!(
+            validate_against_schema(
+                &ws_schema,
+                &serde_json::to_value(&bad_exclude).unwrap(),
+                "bad_exclude_selector"
+            )
+            .is_err(),
+            "expected schema error for exclude={bad_sel:?}"
+        );
+    }
+
+    let mut dup_focus = ws_full.clone();
+    dup_focus.focus.push("engineering.*".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&dup_focus).unwrap(),
+            "dup_focus_selector"
+        )
+        .is_err()
+    );
+
+    let mut extra_fact_field = serde_json::to_value(&ws_full).unwrap();
+    extra_fact_field["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&ws_schema, &extra_fact_field, "extra_fact_field").is_err());
+
+    let mut missing_summary_fact = serde_json::to_value(&ws_full).unwrap();
+    missing_summary_fact["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("summary");
+    assert!(
+        validate_against_schema(&ws_schema, &missing_summary_fact, "missing_summary_fact").is_err()
+    );
+
+    let mut missing_id_fact = serde_json::to_value(&ws_full).unwrap();
+    missing_id_fact["facts"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("id");
+    assert!(validate_against_schema(&ws_schema, &missing_id_fact, "missing_id_fact").is_err());
+
+    let mut bad_fact_id = ws_full.clone();
+    bad_fact_id.facts[0].id = "BadFactId".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_fact_id).unwrap(),
+            "bad_fact_id"
+        )
+        .is_err()
+    );
+
+    let mut empty_fact_summary = ws_full.clone();
+    empty_fact_summary.facts[0].summary = String::new();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&empty_fact_summary).unwrap(),
+            "empty_fact_summary"
+        )
+        .is_err()
+    );
+
+    // Negative schema cases for WorkspaceConfig scopes[] items:
+    let mut extra_scope_field = serde_json::to_value(&ws_full).unwrap();
+    extra_scope_field["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&ws_schema, &extra_scope_field, "extra_scope_field").is_err());
+
+    let mut bad_scope_id = ws_full.clone();
+    bad_scope_id.scopes[0].id = "BAD ID".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_scope_id).unwrap(),
+            "bad_scope_id"
+        )
+        .is_err()
+    );
+
+    let mut missing_scope_root = serde_json::to_value(&ws_full).unwrap();
+    missing_scope_root["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("root");
+    assert!(
+        validate_against_schema(&ws_schema, &missing_scope_root, "missing_scope_root").is_err()
+    );
+
+    let mut missing_scope_id = serde_json::to_value(&ws_full).unwrap();
+    missing_scope_id["scopes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("id");
+    assert!(validate_against_schema(&ws_schema, &missing_scope_id, "missing_scope_id").is_err());
+
+    let mut empty_scope_root = ws_full.clone();
+    empty_scope_root.scopes[0].root = String::new();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&empty_scope_root).unwrap(),
+            "empty_scope_root"
+        )
+        .is_err()
+    );
+
+    let mut dup_scope_allow_deps = ws_full.clone();
+    dup_scope_allow_deps.scopes[1]
+        .allow_deps
+        .push("core".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&dup_scope_allow_deps).unwrap(),
+            "dup_scope_allow_deps"
+        )
+        .is_err()
+    );
+
+    let mut bad_scope_allow_dep_id = ws_full.clone();
+    bad_scope_allow_dep_id.scopes[1].allow_deps[0] = "BAD DEP".into();
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_scope_allow_dep_id).unwrap(),
+            "bad_scope_allow_dep_id"
+        )
+        .is_err()
+    );
+
+    // Negative schema cases for upstreams[]:
+    let mut extra_upstream_field = serde_json::to_value(&ws_full).unwrap();
+    extra_upstream_field["upstreams"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(
+        validate_against_schema(&ws_schema, &extra_upstream_field, "extra_upstream_field").is_err()
+    );
+
+    let mut bad_upstream_transport = serde_json::to_value(&ws_full).unwrap();
+    bad_upstream_transport["upstreams"][0]["transport"] = Value::String("websocket".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &bad_upstream_transport,
+            "bad_upstream_transport"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_env = ws_full.clone();
+    bad_upstream_env.upstreams[0]
+        .pass_env
+        .push("lowercase_env".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_env).unwrap(),
+            "bad_upstream_env"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_timeout = ws_full.clone();
+    bad_upstream_timeout.upstreams[0].timeout_ms = Some(10);
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_timeout).unwrap(),
+            "bad_upstream_timeout"
+        )
+        .is_err()
+    );
+
+    let mut bad_upstream_header = ws_full;
+    bad_upstream_header.upstreams[1]
+        .headers
+        .insert("Bad Header".into(), "ok".into());
+    assert!(
+        validate_against_schema(
+            &ws_schema,
+            &serde_json::to_value(&bad_upstream_header).unwrap(),
+            "bad_upstream_header"
+        )
+        .is_err()
+    );
+
+    // Negative schema cases for Memory root, entries[], and entries[].anchor:
+    let mut extra_mem_root = serde_json::to_value(&mem_min).unwrap();
+    extra_mem_root
+        .as_object_mut()
+        .unwrap()
+        .insert("unexpected".into(), Value::Bool(true));
+    assert!(validate_against_schema(&mem_schema, &extra_mem_root, "extra_mem_root").is_err());
+
+    let mut extra_mem_entry = serde_json::to_value(&mem_full).unwrap();
+    extra_mem_entry["entries"][0]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&mem_schema, &extra_mem_entry, "extra_mem_entry").is_err());
+
+    let mut extra_mem_anchor = serde_json::to_value(&mem_full).unwrap();
+    extra_mem_anchor["entries"][0]["anchor"]
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".into(), Value::Bool(true));
+    assert!(validate_against_schema(&mem_schema, &extra_mem_anchor, "extra_mem_anchor").is_err());
+
+    let mut bad_mem_kind = serde_json::to_value(&mem_full).unwrap();
+    bad_mem_kind["entries"][0]["kind"] = Value::String("opinion".into());
+    assert!(validate_against_schema(&mem_schema, &bad_mem_kind, "bad_mem_kind").is_err());
+
+    let mut bad_mem_status = serde_json::to_value(&mem_full).unwrap();
+    bad_mem_status["entries"][0]["status"] = Value::String("approved".into());
+    assert!(validate_against_schema(&mem_schema, &bad_mem_status, "bad_mem_status").is_err());
+
+    let mut missing_mem_ruleset = serde_json::to_value(&mem_full).unwrap();
+    missing_mem_ruleset["entries"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("ruleset_version");
+    assert!(
+        validate_against_schema(&mem_schema, &missing_mem_ruleset, "missing_mem_ruleset").is_err()
+    );
+
+    for bad_sha in ["abcd", &"A".repeat(64), &"g".repeat(64)] {
+        let mut bad_mem_sha = mem_full.clone();
+        bad_mem_sha.entries[0].anchor.as_mut().unwrap().file_sha256 = Some(bad_sha.into());
+        assert!(
+            validate_against_schema(
+                &mem_schema,
+                &serde_json::to_value(&bad_mem_sha).unwrap(),
+                "bad_mem_sha"
+            )
+            .is_err(),
+            "expected schema rejection for file_sha256={bad_sha}"
+        );
+    }
+
+    let mut empty_mem_summary = mem_full.clone();
+    empty_mem_summary.entries[0].summary = String::new();
+    assert!(
+        validate_against_schema(
+            &mem_schema,
+            &serde_json::to_value(&empty_mem_summary).unwrap(),
+            "empty_mem_summary"
+        )
+        .is_err()
+    );
+
+    let mut bad_mem_ver = mem_min;
+    bad_mem_ver.memory_version = 2;
+    assert!(
+        validate_against_schema(
+            &mem_schema,
+            &serde_json::to_value(&bad_mem_ver).unwrap(),
+            "bad_mem_ver"
+        )
+        .is_err()
+    );
 }

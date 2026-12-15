@@ -1,16 +1,20 @@
 #![forbid(unsafe_code)]
 use clap::{Parser, Subcommand, ValueEnum};
 use nfrd_core::security::{ScanFormat, ScanTarget};
-use nfrd_core::{Format, LinkMode, Query, Registry, Request, bounded_index, get, prime, render};
+use nfrd_core::{
+    Format, LinkMode, ProjectedOutput, ProjectionTier, Query, Registry, Request, TokenBudget,
+    bounded_index, get_projected, prime_projected, render_projected,
+};
 #[cfg(feature = "mcp")]
 use rmcp::schemars;
 #[cfg(feature = "package")]
 use std::path::Path;
-#[cfg(any(feature = "package", feature = "ast"))]
 use std::path::PathBuf;
 
 #[cfg(feature = "mcp")]
 mod mcp;
+#[cfg(feature = "package")]
+mod memory_cli;
 #[cfg(feature = "package")]
 mod pkg_cli;
 #[cfg(feature = "package")]
@@ -36,6 +40,27 @@ impl From<Encoding> for Format {
             Encoding::Markdown => Self::Markdown,
             Encoding::Yaml => Self::Yaml,
             Encoding::Tsv => Self::Tsv,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "kebab-case"))]
+enum ProjectionLevel {
+    Full,
+    Compact,
+    Index,
+    ReferenceOnly,
+}
+
+impl From<ProjectionLevel> for ProjectionTier {
+    fn from(value: ProjectionLevel) -> Self {
+        match value {
+            ProjectionLevel::Full => Self::Full,
+            ProjectionLevel::Compact => Self::Compact,
+            ProjectionLevel::Index => Self::Index,
+            ProjectionLevel::ReferenceOnly => Self::ReferenceOnly,
         }
     }
 }
@@ -151,6 +176,10 @@ struct Cli {
     #[cfg(feature = "package")]
     #[arg(long, global = true)]
     config: Option<PathBuf>,
+    /// Optional .nfrd workspace directory (repo root or .nfrd dir); never auto-loaded from CWD.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    workspace: Option<PathBuf>,
     #[command(subcommand)]
     command: Command,
 }
@@ -161,6 +190,10 @@ enum Command {
     Prime {
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Find enabled capabilities by ID, keyword, alias, or fuzzy match.
     Search {
@@ -187,6 +220,10 @@ enum Command {
         format: Encoding,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Compile mandatory context with dependencies deduplicated.
     Resolve {
@@ -196,22 +233,35 @@ enum Command {
         format: Encoding,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
     },
     /// Execute an enabled native skill; input is literal text, never a command.
     Run {
         id: String,
-        #[arg(long, conflicts_with = "stdin", required_unless_present = "stdin")]
+        #[arg(long, conflicts_with_all = ["stdin", "file"], required_unless_present_any = ["stdin", "file"])]
         input: Option<String>,
         /// Read literal UTF-8 skill input from stdin (bounded to 64 KiB).
-        #[arg(long, conflicts_with = "input", required_unless_present = "input")]
+        #[arg(long, conflicts_with_all = ["input", "file"], required_unless_present_any = ["input", "file"])]
         stdin: bool,
+        /// Read literal UTF-8 skill input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long, conflicts_with_all = ["input", "stdin"], required_unless_present_any = ["input", "stdin"])]
+        file: Option<PathBuf>,
+        /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
+        #[arg(long)]
+        lang: Option<String>,
     },
-    /// Inspect UTF-8 input from stdin without executing it. Exits 2 on findings or incomplete coverage.
+    /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
         #[arg(long, value_enum, default_value = "skill-text")]
         target: ScanKind,
         #[arg(long, value_enum, default_value = "tsv")]
         format: ScanEncoding,
+        /// Read literal UTF-8 input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long)]
+        file: Option<PathBuf>,
     },
     /// Extract bounded topology from literal UTF-8 stdin; never execute input.
     Extract {
@@ -320,6 +370,21 @@ enum Command {
         #[command(subcommand)]
         action: WorkspaceCmd,
     },
+    /// Initialize a `.nfrd/` workspace, `.nfrd.ignore`, `config.toml`, and `memory.toml` (CLI-only).
+    #[cfg(feature = "package")]
+    Init {
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+        /// Discover package manifests and populate [[scopes]] in .nfrd/config.toml.
+        #[arg(long)]
+        discover: bool,
+    },
+    /// Manage quarantined proposals and verified persistent learning memory in `.nfrd/` (CLI-only).
+    #[cfg(feature = "package")]
+    Memory {
+        #[command(subcommand)]
+        action: MemoryCmd,
+    },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]
     Serve {
@@ -347,6 +412,7 @@ enum SchemaTarget {
     ScanReport,
     Registries,
     WorkspaceConfig,
+    Memory,
     All,
 }
 
@@ -363,9 +429,77 @@ impl SchemaTarget {
             Self::ScanReport => Some(SchemaKind::ScanReport),
             Self::Registries => Some(SchemaKind::Registries),
             Self::WorkspaceConfig => Some(SchemaKind::WorkspaceConfig),
+            Self::Memory => Some(SchemaKind::Memory),
             Self::All => None,
         }
     }
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+enum MemoryKindArg {
+    #[default]
+    Fact,
+    Gotcha,
+    Invariant,
+    Workflow,
+}
+
+#[cfg(feature = "package")]
+impl From<MemoryKindArg> for nfrd_core::memory::MemoryKind {
+    fn from(kind: MemoryKindArg) -> Self {
+        match kind {
+            MemoryKindArg::Fact => Self::Fact,
+            MemoryKindArg::Gotcha => Self::Gotcha,
+            MemoryKindArg::Invariant => Self::Invariant,
+            MemoryKindArg::Workflow => Self::Workflow,
+        }
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Subcommand)]
+enum MemoryCmd {
+    /// Propose a new learning memory entry into `.nfrd/proposed.toml` (quarantined until promoted).
+    Propose {
+        #[arg(long)]
+        id: String,
+        #[arg(long, value_enum, default_value = "fact")]
+        kind: MemoryKindArg,
+        #[arg(long)]
+        summary: String,
+        #[arg(long)]
+        command_hint: Option<String>,
+        #[arg(long)]
+        source_path: Option<String>,
+        #[arg(long, requires = "source_path")]
+        symbol_id: Option<String>,
+        #[arg(long, requires = "source_path")]
+        file_sha256: Option<String>,
+    },
+    /// List verified/stale entries from `memory.toml` (and optionally `proposed.toml`).
+    List {
+        #[arg(long, conflicts_with = "all")]
+        proposed: bool,
+        #[arg(long)]
+        all: bool,
+    },
+    /// Promote a quarantined proposal from `proposed.toml` into `memory.toml`.
+    Promote { id: String },
+    /// Reject and delete an entry from `proposed.toml`.
+    Reject { id: String },
+    /// Check verified memory entries against an AST workspace snapshot for staleness.
+    Check {
+        #[arg(long)]
+        snapshot: Option<PathBuf>,
+        #[arg(long)]
+        write: bool,
+    },
+    /// Prune stale entries from `memory.toml` (or clear `proposed.toml` with `--proposed`).
+    Prune {
+        #[arg(long)]
+        proposed: bool,
+    },
 }
 
 #[cfg(feature = "package")]
@@ -505,9 +639,20 @@ enum PkgCmd {
 enum WorkspaceCmd {
     /// Index bounded regular source files without following symlinks or executing code.
     Index {
+        root: Option<PathBuf>,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[cfg(feature = "package")]
+        #[arg(long)]
+        scope: Option<String>,
+    },
+    /// Discover package manifests and render or write `[[scopes]]` config (CLI-only).
+    #[cfg(feature = "package")]
+    Scopes {
+        #[arg(default_value = ".")]
         root: PathBuf,
         #[arg(long)]
-        out: PathBuf,
+        write: bool,
     },
     /// Search symbols in a verified workspace snapshot.
     Symbols {
@@ -547,7 +692,19 @@ enum WorkspaceCmd {
     },
     /// Audit repository-scale architecture (cycles, fan-out, god nodes, boundary leaks, orphans).
     Audit {
-        snapshot: PathBuf,
+        #[arg(
+            value_name = "SNAPSHOT",
+            required_unless_present = "snapshot_flag",
+            conflicts_with = "snapshot_flag"
+        )]
+        snapshot: Option<PathBuf>,
+        /// Alternate flag form for the verified workspace snapshot JSON path.
+        #[arg(
+            long = "snapshot",
+            value_name = "SNAPSHOT",
+            conflicts_with = "snapshot"
+        )]
+        snapshot_flag: Option<PathBuf>,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
     },
@@ -575,17 +732,19 @@ fn status(registry: &Registry) -> String {
     )
 }
 
-fn resolve(
+fn resolve_projected(
     registry: &Registry,
     ids: &[String],
     format: Encoding,
-    budget: usize,
-) -> Result<String, nfrd_core::Error> {
+    budget: TokenBudget,
+    tier: Option<ProjectionTier>,
+) -> Result<ProjectedOutput, nfrd_core::Error> {
     let ids: Vec<_> = ids.iter().map(String::as_str).collect();
-    render(
+    render_projected(
         &registry.resolve(Request { ids: &ids })?,
         format.into(),
         budget,
+        tier,
     )
 }
 
@@ -606,6 +765,8 @@ fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, String> {
 struct LoadedWorkspaceConfig {
     config: nfrd_core::workspace_config::WorkspaceConfig,
     resolved_store: Option<PathBuf>,
+    #[cfg(feature = "ast")]
+    repo_root: PathBuf,
 }
 
 #[cfg(feature = "package")]
@@ -631,6 +792,18 @@ fn load_workspace_config(
             store::ensure_non_symlink_dir(cfg_base)?;
         }
     }
+
+    #[cfg(feature = "ast")]
+    let repo_root = if cfg_base.file_name() == Some(std::ffi::OsStr::new(memory_cli::NFRD_DIRNAME))
+    {
+        cfg_base
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf()
+    } else {
+        cfg_base.to_path_buf()
+    };
 
     let raw = store::read_bounded_utf8(&clean_cfg, MAX_WORKSPACE_CONFIG_BYTES)?;
     let config =
@@ -667,6 +840,8 @@ fn load_workspace_config(
     Ok(LoadedWorkspaceConfig {
         config,
         resolved_store,
+        #[cfg(feature = "ast")]
+        repo_root,
     })
 }
 
@@ -699,20 +874,432 @@ fn looks_like_explicit_local_path(target: &str) -> bool {
         || target.ends_with(".tar")
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let cli = Cli::parse();
+#[cfg(feature = "package")]
+struct SessionContext {
+    loaded_cfg: Option<LoadedWorkspaceConfig>,
+    resolved_store: Option<PathBuf>,
+    verified_memory_count: Option<usize>,
+    facts: Vec<nfrd_core::WorkspaceFact>,
+    #[cfg(feature = "ast")]
+    ws_paths: Option<memory_cli::WorkspacePaths>,
+}
 
-    #[cfg(feature = "package")]
-    let loaded_cfg = cli
-        .config
-        .as_ref()
-        .map(|p| load_workspace_config(p, cli.store.as_ref()))
-        .transpose()?;
-    #[cfg(feature = "package")]
-    let resolved_store: Option<PathBuf> = match &loaded_cfg {
+#[cfg(feature = "package")]
+fn merge_facts(
+    cfg_facts: Vec<nfrd_core::WorkspaceFact>,
+    mem_facts: Vec<nfrd_core::WorkspaceFact>,
+) -> Result<Vec<nfrd_core::WorkspaceFact>, nfrd_core::Error> {
+    let mut merged = Vec::new();
+    for fact in cfg_facts.into_iter().chain(mem_facts) {
+        if merged
+            .iter()
+            .any(|existing: &nfrd_core::WorkspaceFact| existing.id == fact.id)
+        {
+            continue;
+        }
+        if merged.len() >= nfrd_core::economy::MAX_WORKSPACE_FACTS {
+            return Err(nfrd_core::Error::InputLimit);
+        }
+        merged.push(fact);
+    }
+    Ok(merged)
+}
+
+#[cfg(feature = "package")]
+fn handle_init_or_memory(cli: &Cli) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    match &cli.command {
+        Command::Init { dir, discover } => {
+            let target = match cli.workspace.as_deref() {
+                Some(ws) if dir == Path::new(".") => ws,
+                Some(_) => {
+                    return Err(
+                        "pass either directory argument or --workspace with init, not both".into(),
+                    );
+                }
+                None => dir.as_path(),
+            };
+            Ok(Some(memory_cli::init_workspace(target, *discover)?))
+        }
+        Command::Memory { action } => {
+            let ws = cli.workspace.as_deref().unwrap_or_else(|| Path::new("."));
+            let clean_ws = store::clean_non_empty_path(ws)?;
+            store::ensure_existing_non_symlink_dir(&clean_ws)?;
+            let paths = memory_cli::resolve_workspace_paths(&clean_ws)?;
+            let out = run_memory_action(&paths, action)?;
+            Ok(Some(out))
+        }
+        _ => Ok(None),
+    }
+}
+
+#[cfg(feature = "package")]
+fn run_memory_action(
+    paths: &memory_cli::WorkspacePaths,
+    action: &MemoryCmd,
+) -> Result<String, String> {
+    match action {
+        MemoryCmd::Propose {
+            id,
+            kind,
+            summary,
+            command_hint,
+            source_path,
+            symbol_id,
+            file_sha256,
+        } => {
+            let anchor = match source_path {
+                Some(path) => Some(nfrd_core::memory::MemoryAnchor {
+                    source_path: path.clone(),
+                    symbol_id: symbol_id.clone(),
+                    file_sha256: file_sha256.clone(),
+                }),
+                None if symbol_id.is_some() || file_sha256.is_some() => {
+                    return Err("--symbol-id and --file-sha256 require --source-path".into());
+                }
+                None => None,
+            };
+            let entry = nfrd_core::memory::MemoryEntry {
+                id: id.clone(),
+                kind: (*kind).into(),
+                summary: summary.clone(),
+                command_hint: command_hint.clone(),
+                anchor,
+                status: nfrd_core::memory::MemoryStatus::Proposed,
+                ruleset_version: nfrd_core::security::RULESET_VERSION.to_string(),
+            };
+            memory_cli::propose(paths, entry)
+        }
+        MemoryCmd::List { proposed, all } => memory_cli::list(paths, *all, *proposed),
+        MemoryCmd::Promote { id } => memory_cli::promote(paths, id),
+        MemoryCmd::Reject { id } => memory_cli::reject(paths, id),
+        MemoryCmd::Check { snapshot, write } => {
+            memory_cli::check(paths, snapshot.as_deref(), *write)
+        }
+        MemoryCmd::Prune { proposed } => memory_cli::prune(paths, *proposed),
+    }
+}
+
+#[cfg(feature = "package")]
+fn resolve_session_context(cli: &Cli) -> Result<SessionContext, Box<dyn std::error::Error>> {
+    let ws_paths = if let Some(ws) = cli.workspace.as_deref() {
+        let clean_ws = store::clean_non_empty_path(ws)?;
+        store::ensure_existing_non_symlink_dir(&clean_ws)?;
+        let paths = memory_cli::resolve_workspace_paths(&clean_ws)?;
+        store::ensure_existing_non_symlink_dir(&paths.repo_root)?;
+        Some(paths)
+    } else {
+        None
+    };
+
+    let loaded_cfg = if let Some(cfg_path) = cli.config.as_ref() {
+        Some(load_workspace_config(cfg_path, cli.store.as_ref())?)
+    } else if let Some(paths) = ws_paths.as_ref()
+        && store::path_exists_no_symlink(&paths.config_path)?
+    {
+        Some(load_workspace_config(
+            &paths.config_path,
+            cli.store.as_ref(),
+        )?)
+    } else {
+        None
+    };
+
+    let resolved_store = match &loaded_cfg {
         Some(loaded) => loaded.resolved_store.clone(),
         None => clean_optional_store(cli.store.as_ref())?,
+    }
+    .or_else(|| ws_paths.as_ref().map(|p| p.store_dir.clone()));
+
+    let (verified_memory_count, mem_facts) = if let Some(paths) = ws_paths.as_ref() {
+        let facts = memory_cli::load_verified_memory_facts(paths)?;
+        (Some(facts.len()), facts)
+    } else {
+        (None, Vec::new())
     };
+
+    let cfg_facts = loaded_cfg
+        .as_ref()
+        .map(|c| c.config.core_facts())
+        .unwrap_or_default();
+    let facts = merge_facts(cfg_facts, mem_facts)?;
+
+    Ok(SessionContext {
+        loaded_cfg,
+        resolved_store,
+        verified_memory_count,
+        facts,
+        #[cfg(feature = "ast")]
+        ws_paths,
+    })
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn resolve_scoped_root(scope_id: &str, session: &SessionContext) -> Result<PathBuf, String> {
+    let loaded = session.loaded_cfg.as_ref().ok_or_else(|| {
+        "--scope requires --workspace or --config with loaded workspace config".to_string()
+    })?;
+    let scope = loaded
+        .config
+        .scopes
+        .iter()
+        .find(|s| s.id == scope_id)
+        .ok_or_else(|| format!("unknown workspace scope: {scope_id}"))?;
+    let repo_root = session
+        .ws_paths
+        .as_ref()
+        .map(|p| &p.repo_root)
+        .unwrap_or(&loaded.repo_root);
+    let rel_scope = Path::new(&scope.root);
+    if scope.root != "." {
+        store::ensure_relative_components_no_symlink(repo_root, rel_scope, true)?;
+    }
+    let resolved = if scope.root == "." {
+        repo_root.clone()
+    } else if repo_root == Path::new(".") {
+        rel_scope.to_path_buf()
+    } else {
+        repo_root.join(rel_scope)
+    };
+    store::ensure_existing_non_symlink_dir(&resolved)?;
+    Ok(resolved)
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn run_workspace_index(
+    root: Option<&Path>,
+    out: Option<&Path>,
+    scope: Option<&str>,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let target_root = match (root, scope) {
+        (Some(_), Some(_)) => return Err("cannot combine <root> and --scope".into()),
+        (None, None) => {
+            return Err("provide <root> or --scope <id> with --workspace/--config".into());
+        }
+        (Some(r), None) => r.to_path_buf(),
+        (None, Some(scope_id)) => resolve_scoped_root(scope_id, session)?,
+    };
+    let out_path = match out {
+        Some(p) => p.to_path_buf(),
+        None => session
+            .ws_paths
+            .as_ref()
+            .map(|p| p.snapshot_path.clone())
+            .ok_or_else(|| "--out is required unless --workspace is set".to_string())?,
+    };
+    workspace_cli::index_workspace(&target_root, &out_path)
+}
+
+#[cfg(all(feature = "ast", not(feature = "package")))]
+fn run_workspace_index(
+    root: Option<&std::path::Path>,
+    out: Option<&std::path::Path>,
+) -> Result<String, String> {
+    let target_root = root.ok_or("provide <root> or --scope <id> with --workspace/--config")?;
+    let out_path = out.ok_or("--out is required")?;
+    workspace_cli::index_workspace(target_root, out_path)
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn run_workspace_scopes(
+    root: &Path,
+    write: bool,
+    cli_config: Option<&Path>,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let effective_root = match session.ws_paths.as_ref() {
+        Some(paths) if root == Path::new(".") => paths.repo_root.as_path(),
+        _ => root,
+    };
+    let write_cfg = if write {
+        if let Some(cfg) = cli_config {
+            Some(cfg.to_path_buf())
+        } else if let Some(paths) = session.ws_paths.as_ref() {
+            Some(paths.config_path.clone())
+        } else {
+            Some(
+                effective_root
+                    .join(memory_cli::NFRD_DIRNAME)
+                    .join(memory_cli::CONFIG_FILENAME),
+            )
+        }
+    } else {
+        None
+    };
+    workspace_cli::scopes_command(effective_root, write_cfg.as_deref())
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+fn append_scope_boundary_audit(
+    snap: &nfrd_core::graph::workspace::WorkspaceSnapshot,
+    mut out: String,
+    budget: usize,
+    session: &SessionContext,
+) -> Result<String, String> {
+    let Some(loaded) = session.loaded_cfg.as_ref() else {
+        return Ok(out);
+    };
+    if loaded.config.scopes.is_empty() {
+        return Ok(out);
+    }
+    const HEADER: &str = "\n# scope_boundaries\n";
+    let max_total = budget.min(nfrd_core::security::MAX_SCAN_BYTES);
+    let used = out.len().saturating_add(HEADER.len());
+    if used > max_total {
+        return Err(
+            nfrd_core::graph::workspace::WorkspaceError::BudgetExceeded {
+                required: used,
+                budget: max_total,
+            }
+            .to_string(),
+        );
+    }
+    let remaining = max_total - used;
+    let boundary_out =
+        nfrd_core::workspace_config::audit_scope_boundaries(snap, &loaded.config.scopes, remaining)
+            .map_err(|e| e.to_string())?;
+    out.push_str(HEADER);
+    out.push_str(&boundary_out);
+    Ok(out)
+}
+
+#[cfg(feature = "ast")]
+fn run_workspace_command(
+    action: &WorkspaceCmd,
+    #[cfg(feature = "package")] cli: &Cli,
+    #[cfg(feature = "package")] session: &SessionContext,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let out = match action {
+        #[cfg(feature = "package")]
+        WorkspaceCmd::Index { root, out, scope } => {
+            run_workspace_index(root.as_deref(), out.as_deref(), scope.as_deref(), session)?
+        }
+        #[cfg(not(feature = "package"))]
+        WorkspaceCmd::Index { root, out } => run_workspace_index(root.as_deref(), out.as_deref())?,
+        #[cfg(feature = "package")]
+        WorkspaceCmd::Scopes { root, write } => {
+            run_workspace_scopes(root, *write, cli.config.as_deref(), session)?
+        }
+        WorkspaceCmd::Symbols {
+            snapshot,
+            query,
+            limit,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_symbols(query, *limit, *budget)?,
+        WorkspaceCmd::Neighbors {
+            snapshot,
+            id,
+            depth,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_neighbors(id, *depth, *budget)?,
+        WorkspaceCmd::Impact {
+            snapshot,
+            id,
+            budget,
+        } => workspace_cli::load_snapshot(snapshot)?.query_impact(id, *budget)?,
+        WorkspaceCmd::Path {
+            snapshot,
+            from,
+            to,
+            relation,
+            budget,
+        } => {
+            let rel = workspace_cli::parse_ws_relation(relation)?;
+            workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
+        }
+        WorkspaceCmd::Audit {
+            snapshot,
+            snapshot_flag,
+            budget,
+        } => {
+            let snap_path = snapshot
+                .as_ref()
+                .or(snapshot_flag.as_ref())
+                .ok_or("snapshot path required")?;
+            let snap = workspace_cli::load_snapshot(snap_path)?;
+            let out = snap.audit_architecture(*budget)?;
+            #[cfg(feature = "package")]
+            let out = append_scope_boundary_audit(&snap, out, *budget, session)?;
+            out
+        }
+        WorkspaceCmd::Diff { old, new, budget } => {
+            nfrd_core::graph::workspace::WorkspaceSnapshot::diff_snapshots(
+                &workspace_cli::load_snapshot(old)?,
+                &workspace_cli::load_snapshot(new)?,
+                *budget,
+            )?
+        }
+    };
+    Ok(out)
+}
+
+fn main() -> std::process::ExitCode {
+    #[cfg(target_os = "windows")]
+    {
+        match std::thread::Builder::new()
+            .name("nfrd-main".to_string())
+            .stack_size(8 * 1024 * 1024)
+            .spawn(run_main_exit)
+        {
+            Ok(handle) => match handle.join() {
+                Ok(code) => code,
+                Err(payload) => std::panic::resume_unwind(payload),
+            },
+            Err(err) => {
+                eprintln!("Error: {err:?}");
+                std::process::ExitCode::FAILURE
+            }
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        run_main_exit()
+    }
+}
+
+fn run_main_exit() -> std::process::ExitCode {
+    match run_main() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Error: {err:?}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn run_main() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = Box::new(Cli::parse());
+
+    #[cfg(feature = "package")]
+    if let Some(out) = handle_init_or_memory(&cli)? {
+        print!("{out}");
+        return Ok(());
+    }
+
+    #[cfg(feature = "package")]
+    let session = Box::new(resolve_session_context(&cli)?);
+
+    #[cfg(feature = "ast")]
+    if let Command::Workspace { action } = &cli.command {
+        let out = run_workspace_command(
+            action,
+            #[cfg(feature = "package")]
+            &cli,
+            #[cfg(feature = "package")]
+            &session,
+        )?;
+        print!("{out}");
+        return Ok(());
+    }
+
+    #[cfg(feature = "package")]
+    let SessionContext {
+        loaded_cfg,
+        resolved_store,
+        verified_memory_count,
+        facts: session_facts,
+        ..
+    } = *session;
 
     #[cfg(feature = "package")]
     match &cli.command {
@@ -959,7 +1546,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 store::doctor_with_config(
                     doctor_store.as_deref(),
                     Some((&loaded.config, effective_enable.as_slice())),
+                    verified_memory_count,
                 )?
+            } else if verified_memory_count.is_some() {
+                store::doctor_with_config(resolved_store.as_deref(), None, verified_memory_count)?
             } else {
                 store::doctor(resolved_store.as_deref())?
             };
@@ -1095,52 +1685,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => {}
     }
 
-    #[cfg(feature = "ast")]
-    if let Command::Workspace { action } = &cli.command {
-        let out = match action {
-            WorkspaceCmd::Index { root, out } => workspace_cli::index_workspace(root, out)?,
-            WorkspaceCmd::Symbols {
-                snapshot,
-                query,
-                limit,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_symbols(query, *limit, *budget)?,
-            WorkspaceCmd::Neighbors {
-                snapshot,
-                id,
-                depth,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_neighbors(id, *depth, *budget)?,
-            WorkspaceCmd::Impact {
-                snapshot,
-                id,
-                budget,
-            } => workspace_cli::load_snapshot(snapshot)?.query_impact(id, *budget)?,
-            WorkspaceCmd::Path {
-                snapshot,
-                from,
-                to,
-                relation,
-                budget,
-            } => {
-                let rel = workspace_cli::parse_ws_relation(relation)?;
-                workspace_cli::load_snapshot(snapshot)?.query_path(from, to, rel, *budget)?
-            }
-            WorkspaceCmd::Audit { snapshot, budget } => {
-                workspace_cli::load_snapshot(snapshot)?.audit_architecture(*budget)?
-            }
-            WorkspaceCmd::Diff { old, new, budget } => {
-                nfrd_core::graph::workspace::WorkspaceSnapshot::diff_snapshots(
-                    &workspace_cli::load_snapshot(old)?,
-                    &workspace_cli::load_snapshot(new)?,
-                    *budget,
-                )?
-            }
-        };
-        print!("{out}");
-        return Ok(());
-    }
-
     #[cfg(feature = "package")]
     let effective_enable = merge_enable(loaded_cfg.as_ref().map(|c| &c.config), &cli.enable);
     #[cfg(not(feature = "package"))]
@@ -1171,8 +1715,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     let registry = Registry::new(nodes, &effective_enable)?;
+    #[cfg(feature = "package")]
+    let (registry, facts) = {
+        let registry = if let Some(ref loaded) = loaded_cfg {
+            let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
+            registry.with_pruning(&policy)?
+        } else {
+            registry
+        };
+        (registry, session_facts)
+    };
+    #[cfg(not(feature = "package"))]
+    let facts: Vec<nfrd_core::WorkspaceFact> = Vec::new();
+
     let output = match cli.command {
-        Command::Prime { budget } => prime(&registry, budget)?,
+        Command::Prime {
+            budget,
+            max_tokens,
+            tier,
+        } => {
+            prime_projected(
+                &registry,
+                &facts,
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
         Command::Search {
             query,
             limit,
@@ -1190,20 +1759,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             section,
             format,
             budget,
-        } => get(&registry, &id, section.as_deref(), format.into(), budget)?,
+            max_tokens,
+            tier,
+        } => {
+            get_projected(
+                &registry,
+                &id,
+                section.as_deref(),
+                format.into(),
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
         Command::Resolve {
             ids,
             format,
             budget,
-        } => resolve(&registry, &ids, format, budget)?,
-        Command::Run { id, input, stdin } => {
-            let text = if stdin {
-                use nfrd_core::security::MAX_SCAN_BYTES;
-                use std::io::Read;
-                let mut bytes = Vec::new();
-                std::io::stdin()
-                    .take((MAX_SCAN_BYTES + 1) as u64)
-                    .read_to_end(&mut bytes)?;
+            max_tokens,
+            tier,
+        } => {
+            resolve_projected(
+                &registry,
+                &ids,
+                format,
+                TokenBudget::new(budget, max_tokens),
+                tier.map(Into::into),
+            )?
+            .text
+        }
+        Command::Run {
+            id,
+            input,
+            stdin,
+            file,
+            lang,
+        } => {
+            use nfrd_core::security::MAX_SCAN_BYTES;
+            let raw = if stdin {
+                let bytes = read_bounded_cli_bytes(None, MAX_SCAN_BYTES)?;
+                if bytes.len() > MAX_SCAN_BYTES {
+                    return Err(nfrd_core::Error::InputLimit.into());
+                }
+                String::from_utf8(bytes)?
+            } else if let Some(path) = file.as_deref() {
+                let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
                 if bytes.len() > MAX_SCAN_BYTES {
                     return Err(nfrd_core::Error::InputLimit.into());
                 }
@@ -1211,15 +1811,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 input.unwrap_or_default()
             };
-            registry.run(&id, &text)?
+            let prepared =
+                apply_cli_lang(&id, raw, lang.as_deref(), file.as_deref(), MAX_SCAN_BYTES)?;
+            registry.run(&id, &prepared)?
         }
-        Command::Scan { target, format } => {
+        Command::Scan {
+            target,
+            format,
+            file,
+        } => {
             use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
-            use std::io::Read;
-            let mut bytes = Vec::new();
-            std::io::stdin()
-                .take((MAX_SCAN_BYTES + 1) as u64)
-                .read_to_end(&mut bytes)?;
+            let bytes = read_bounded_cli_bytes(file.as_deref(), MAX_SCAN_BYTES)?;
             let report = if bytes.len() > MAX_SCAN_BYTES {
                 Report {
                     verdict: Verdict::Incomplete,
@@ -1263,7 +1865,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .build()?
-                .block_on(mcp::serve(registry));
+                .block_on(mcp::serve(registry, facts));
         }
         #[cfg(feature = "package")]
         Command::Install { .. }
@@ -1272,7 +1874,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         | Command::List
         | Command::Doctor
         | Command::Rollback { .. }
-        | Command::Pkg { .. } => {
+        | Command::Pkg { .. }
+        | Command::Init { .. }
+        | Command::Memory { .. } => {
             unreachable!()
         }
         #[cfg(feature = "ast")]
@@ -1280,4 +1884,103 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     print!("{output}");
     Ok(())
+}
+
+fn read_bounded_cli_bytes(
+    file: Option<&std::path::Path>,
+    max_bytes: usize,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    match file {
+        Some(path) => {
+            if path.as_os_str().is_empty() {
+                return Err("empty --file path rejected".into());
+            }
+            let meta =
+                std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            if meta.file_type().is_symlink() {
+                return Err(format!("symlink file rejected: {}", path.display()).into());
+            }
+            if !meta.is_file() {
+                return Err(format!("expected regular file: {}", path.display()).into());
+            }
+            std::fs::File::open(path)?
+                .take((max_bytes + 1) as u64)
+                .read_to_end(&mut bytes)?;
+        }
+        None => {
+            std::io::stdin()
+                .take((max_bytes + 1) as u64)
+                .read_to_end(&mut bytes)?;
+        }
+    }
+    Ok(bytes)
+}
+
+fn infer_skill_lang(skill_id: &str, path: &std::path::Path) -> Option<&'static str> {
+    let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+    match skill_id {
+        "barberism.audit" => match ext.as_str() {
+            "rs" => Some("rust"),
+            "dart" => Some("dart"),
+            "go" => Some("go"),
+            "py" => Some("python"),
+            "ts" | "tsx" | "mts" | "cts" => Some("typescript"),
+            "js" | "jsx" | "mjs" | "cjs" => Some("javascript"),
+            _ => None,
+        },
+        "design.ui-audit" => match ext.as_str() {
+            "html" | "htm" => Some("html"),
+            "css" => Some("css"),
+            "svg" => Some("svg"),
+            "json" => Some("dtcg"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn apply_cli_lang(
+    skill_id: &str,
+    text: String,
+    explicit_lang: Option<&str>,
+    file: Option<&std::path::Path>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let resolved = if let Some(raw) = explicit_lang {
+        let trimmed = raw.trim().to_ascii_lowercase();
+        let valid = !trimmed.is_empty()
+            && trimmed.len() <= 32
+            && trimmed
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'));
+        if !valid {
+            return Err(format!("invalid --lang value: {raw}").into());
+        }
+        Some((trimmed, true))
+    } else if let Some(path) = file {
+        infer_skill_lang(skill_id, path).map(|s| (s.to_string(), false))
+    } else {
+        None
+    };
+
+    let Some((lang, is_explicit)) = resolved else {
+        return Ok(text);
+    };
+    let has_lang_header = text
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .is_some_and(|line| line.trim_start().to_ascii_lowercase().starts_with("lang:"));
+    if has_lang_header {
+        if is_explicit {
+            return Err("input already starts with a `lang:` header; omit --lang".into());
+        }
+        return Ok(text);
+    }
+    let out = format!("lang:{lang}\n{text}");
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
 }

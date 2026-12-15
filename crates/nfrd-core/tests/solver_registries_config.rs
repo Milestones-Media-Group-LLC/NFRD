@@ -1,5 +1,9 @@
 #![cfg(feature = "package")]
 
+use nfrd_core::graph::workspace::{
+    EdgeConfidence, SNAPSHOT_SCHEMA_VERSION, WorkspaceEdge, WorkspaceError, WorkspaceFileRecord,
+    WorkspaceNode, WorkspaceRelation, WorkspaceSnapshot,
+};
 use nfrd_core::hash::sha256_hex;
 use nfrd_core::index::{TrustRoot, VerifiedIndex, build_static_index, verify_static_index};
 use nfrd_core::package::{VerifiedPackage, validate_package, validate_package_set};
@@ -13,8 +17,9 @@ use nfrd_core::solver::{
 };
 use nfrd_core::stamp::{public_key_hex, stamp_package};
 use nfrd_core::workspace_config::{
-    MAX_WORKSPACE_CONFIG_BYTES, MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES,
-    WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceConfigError,
+    MAX_WORKSPACE_CONFIG_BYTES, MAX_WORKSPACE_ENABLE, MAX_WORKSPACE_PACKAGES, MAX_WORKSPACE_SCOPES,
+    WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceConfigError, WorkspaceScope,
+    audit_scope_boundaries, is_valid_scope_id, render_scopes_toml, suggest_scopes_from_manifests,
 };
 use std::collections::BTreeMap;
 
@@ -787,6 +792,11 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         enable: vec!["core".into(), "engineering".into(), "alpha".into()],
         packages: pkgs,
         default_registry: Some("main-reg".into()),
+        focus: Vec::new(),
+        exclude: Vec::new(),
+        facts: Vec::new(),
+        scopes: Vec::new(),
+        upstreams: Vec::new(),
     };
     let toml = cfg.to_toml().unwrap();
     let parsed = WorkspaceConfig::parse(&toml).unwrap();
@@ -918,4 +928,568 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         WorkspaceConfig::parse(&" ".repeat(MAX_WORKSPACE_CONFIG_BYTES + 1)),
         Err(WorkspaceConfigError::InputLimit)
     );
+}
+
+#[test]
+fn workspace_config_scopes_validation_suggestion_and_boundary_audit() {
+    // 1. Valid WorkspaceConfig with scopes (including forward allow_deps reference) roundtrips:
+    let valid_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\n\
+         id = \"cli\"\n\
+         root = \"crates/cli\"\n\
+         allow_deps = [\"core\"]\n\n\
+         [[scopes]]\n\
+         id = \"core\"\n\
+         root = \"crates/core\"\n"
+    );
+    let parsed_valid = WorkspaceConfig::parse(&valid_toml).unwrap();
+    assert_eq!(parsed_valid.scopes.len(), 2);
+    assert_eq!(
+        WorkspaceConfig::parse(&parsed_valid.to_toml().unwrap()).unwrap(),
+        parsed_valid
+    );
+
+    // 2. Adversarial WorkspaceConfig::parse scope rejections:
+    // 2a. Duplicate scope IDs:
+    let dup_id_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"core\"\nroot = \"crates/core\"\n\n\
+         [[scopes]]\nid = \"core\"\nroot = \"crates/other\"\n"
+    );
+    assert!(matches!(
+        WorkspaceConfig::parse(&dup_id_toml),
+        Err(WorkspaceConfigError::Malformed(msg)) if msg.contains("duplicate scope id")
+    ));
+
+    // 2b. Invalid scope IDs:
+    let long_id = "x".repeat(65);
+    for bad_id in [
+        "BAD ID",
+        "a",
+        "-core",
+        "_core",
+        "Core",
+        "",
+        long_id.as_str(),
+    ] {
+        assert!(!is_valid_scope_id(bad_id), "expected invalid id {bad_id:?}");
+        let bad_id_toml = format!(
+            "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+             [[scopes]]\nid = \"{bad_id}\"\nroot = \"crates/core\"\n"
+        );
+        assert_eq!(
+            WorkspaceConfig::parse(&bad_id_toml),
+            Err(WorkspaceConfigError::InvalidIdentifier(bad_id.into())),
+            "expected InvalidIdentifier for scope id={bad_id:?}"
+        );
+    }
+
+    // 2c. Absolute root ("/etc", "C:\\abs"), traversal root ("../escape"), and BiDi/empty paths:
+    for bad_root in [
+        "/etc",
+        "C:\\\\abs",
+        "../escape",
+        "crates/../escape",
+        "\\\\\\\\unc\\\\share",
+        "crates/\u{202e}core",
+        "",
+    ] {
+        let bad_root_toml = format!(
+            "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+             [[scopes]]\nid = \"core\"\nroot = \"{bad_root}\"\n"
+        );
+        assert!(
+            matches!(
+                WorkspaceConfig::parse(&bad_root_toml),
+                Err(WorkspaceConfigError::InvalidPath(_))
+            ),
+            "expected InvalidPath for root={bad_root:?}"
+        );
+    }
+
+    // 2d. Self-dependency in allow_deps:
+    let self_dep_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"core\"\nroot = \"crates/core\"\nallow_deps = [\"core\"]\n"
+    );
+    assert!(matches!(
+        WorkspaceConfig::parse(&self_dep_toml),
+        Err(WorkspaceConfigError::Malformed(msg)) if msg.contains("cannot allow_deps on itself")
+    ));
+
+    // 2e. Unknown allow_deps target:
+    let unknown_dep_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"cli\"\nroot = \"crates/cli\"\nallow_deps = [\"missing-scope\"]\n"
+    );
+    assert!(matches!(
+        WorkspaceConfig::parse(&unknown_dep_toml),
+        Err(WorkspaceConfigError::Malformed(msg)) if msg.contains("unknown allow_deps target")
+    ));
+
+    // 2f. Duplicate allow_deps, invalid allow_deps ID, unknown field, and scope count limit:
+    let dup_dep_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"core\"\nroot = \"crates/core\"\n\n\
+         [[scopes]]\nid = \"cli\"\nroot = \"crates/cli\"\nallow_deps = [\"core\", \"core\"]\n"
+    );
+    assert!(matches!(
+        WorkspaceConfig::parse(&dup_dep_toml),
+        Err(WorkspaceConfigError::Malformed(msg)) if msg.contains("duplicate allow_deps")
+    ));
+
+    let bad_dep_id_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"cli\"\nroot = \"crates/cli\"\nallow_deps = [\"BAD\"]\n"
+    );
+    assert_eq!(
+        WorkspaceConfig::parse(&bad_dep_id_toml),
+        Err(WorkspaceConfigError::InvalidIdentifier("BAD".into()))
+    );
+
+    let extra_scope_field_toml = format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n\
+         [[scopes]]\nid = \"core\"\nroot = \"crates/core\"\nextra = true\n"
+    );
+    assert!(matches!(
+        WorkspaceConfig::parse(&extra_scope_field_toml),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    let mut too_many_scopes = WorkspaceConfig::default();
+    for i in 0..=MAX_WORKSPACE_SCOPES {
+        too_many_scopes.scopes.push(WorkspaceScope {
+            id: format!("scope-{i:02}"),
+            root: format!("crates/scope-{i:02}"),
+            allow_deps: Vec::new(),
+        });
+    }
+    assert_eq!(
+        too_many_scopes.validate(),
+        Err(WorkspaceConfigError::InputLimit)
+    );
+
+    // 3. suggest_scopes_from_manifests & render_scopes_toml:
+    // 3a. Root-only manifest preserves "." as "pkg-root" and roundtrips through WorkspaceConfig::parse:
+    let root_only = suggest_scopes_from_manifests(&["Cargo.toml".into(), "./Cargo.toml".into()]);
+    assert_eq!(
+        root_only,
+        vec![WorkspaceScope {
+            id: "pkg-root".into(),
+            root: ".".into(),
+            allow_deps: Vec::new(),
+        }]
+    );
+    let root_only_cfg = WorkspaceConfig::parse(&format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n{}",
+        render_scopes_toml(&root_only)
+    ))
+    .unwrap();
+    assert_eq!(root_only_cfg.scopes, root_only);
+
+    // 3b. Root + nested manifests skip root ".", normalize '/' & punctuation,
+    // ignore hostile paths, and disambiguate collisions deterministically:
+    let manifests = vec![
+        "Cargo.toml".into(),
+        "./Cargo.toml".into(),
+        "crates/core/Cargo.toml".into(),
+        "apps\\web-app/package.json".into(),
+        "apps/web-app-2/Cargo.toml".into(),
+        "apps/web.app/pyproject.toml".into(),
+        "apps/web_app/go.mod".into(),
+        "packages/api v2/pubspec.yaml".into(),
+        "x/Cargo.toml".into(),
+        "_internal/Cargo.toml".into(),
+        // Hostile / invalid manifest paths must be ignored:
+        "../escape/Cargo.toml".into(),
+        "a/../b/Cargo.toml".into(),
+        "/etc/Cargo.toml".into(),
+        "C:\\abs\\Cargo.toml".into(),
+        "apps/\u{202e}evil/Cargo.toml".into(),
+        "bad/\0/Cargo.toml".into(),
+        String::new(),
+    ];
+    let suggested = suggest_scopes_from_manifests(&manifests);
+    let mut reversed_manifests = manifests;
+    reversed_manifests.reverse();
+    assert_eq!(
+        suggest_scopes_from_manifests(&reversed_manifests),
+        suggested,
+        "scope suggestion must be deterministic across input orderings"
+    );
+    let expected_suggested = vec![
+        WorkspaceScope {
+            id: "apps-web-app".into(),
+            root: "apps/web-app".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "apps-web-app-2".into(),
+            root: "apps/web-app-2".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "apps-web-app-3".into(),
+            root: "apps/web.app".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "apps-web_app".into(),
+            root: "apps/web_app".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "crates-core".into(),
+            root: "crates/core".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "packages-api-v2".into(),
+            root: "packages/api v2".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "pkg-_internal".into(),
+            root: "_internal".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "pkg-x".into(),
+            root: "x".into(),
+            allow_deps: Vec::new(),
+        },
+    ];
+    assert_eq!(suggested, expected_suggested);
+    assert!(suggested.iter().all(|s| s.root != "."));
+
+    let rendered_scopes = render_scopes_toml(&suggested);
+    let roundtrip_cfg = WorkspaceConfig::parse(&format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n{rendered_scopes}"
+    ))
+    .unwrap();
+    assert_eq!(roundtrip_cfg.scopes, suggested);
+
+    // 4. audit_scope_boundaries against deterministic WorkspaceSnapshot:
+    let scopes = vec![
+        WorkspaceScope {
+            id: "core".into(),
+            root: "crates/core".into(),
+            allow_deps: Vec::new(),
+        },
+        WorkspaceScope {
+            id: "cli".into(),
+            root: "crates/cli".into(),
+            allow_deps: vec!["core".into()],
+        },
+    ];
+    let rendered_with_deps = render_scopes_toml(&scopes);
+    let roundtrip_with_deps = WorkspaceConfig::parse(&format!(
+        "config_version = {WORKSPACE_CONFIG_VERSION}\n\n{rendered_with_deps}"
+    ))
+    .unwrap();
+    assert_eq!(roundtrip_with_deps.scopes, scopes);
+
+    let mk_snapshot = |edges: Vec<WorkspaceEdge>| -> WorkspaceSnapshot {
+        let mut snap = WorkspaceSnapshot {
+            schema_version: SNAPSHOT_SCHEMA_VERSION,
+            extractor_version: "nfrd-test".into(),
+            snapshot_sha256: String::new(),
+            files: vec![
+                WorkspaceFileRecord {
+                    path: "crates/cli/src/main.rs".into(),
+                    sha256: sha256_hex(b"cli"),
+                    bytes: 3,
+                    language: "rust".into(),
+                    has_syntax_errors: false,
+                },
+                WorkspaceFileRecord {
+                    path: "crates/core/src/lib.rs".into(),
+                    sha256: sha256_hex(b"core"),
+                    bytes: 4,
+                    language: "rust".into(),
+                    has_syntax_errors: false,
+                },
+            ],
+            skipped_files: Vec::new(),
+            unsupported_files: Vec::new(),
+            nodes: vec![
+                WorkspaceNode {
+                    id: "file:crates/cli/src/main.rs".into(),
+                    kind: "file".into(),
+                    file: "crates/cli/src/main.rs".into(),
+                    line: 1,
+                },
+                WorkspaceNode {
+                    id: "file:crates/core/src/lib.rs".into(),
+                    kind: "file".into(),
+                    file: "crates/core/src/lib.rs".into(),
+                    line: 1,
+                },
+            ],
+            edges,
+        };
+        snap.snapshot_sha256 = snap.compute_digest();
+        snap.verify_integrity().unwrap();
+        snap
+    };
+
+    // 4a. Allowed Imports edge (cli -> core) + non-Imports edge (core -> cli Calls) passes with 0 violations:
+    let snap_allowed = mk_snapshot(vec![
+        WorkspaceEdge {
+            from: "file:crates/cli/src/main.rs".into(),
+            relation: WorkspaceRelation::Imports,
+            confidence: EdgeConfidence::Extracted,
+            to: "file:crates/core/src/lib.rs".into(),
+        },
+        WorkspaceEdge {
+            from: "file:crates/core/src/lib.rs".into(),
+            relation: WorkspaceRelation::Calls,
+            confidence: EdgeConfidence::Extracted,
+            to: "file:crates/cli/src/main.rs".into(),
+        },
+    ]);
+    let ok_report = audit_scope_boundaries(&snap_allowed, &scopes, 8192).unwrap();
+    assert_eq!(
+        ok_report,
+        "scopes_checked: 2\nboundary_violations: 0\nfrom_scope\tto_scope\tfrom_file\tto_file\n"
+    );
+
+    // 4b. Disallowed Imports edge (core -> cli) reports boundary_violations: 1 with exact TSV row:
+    let snap_violation = mk_snapshot(vec![
+        WorkspaceEdge {
+            from: "file:crates/cli/src/main.rs".into(),
+            relation: WorkspaceRelation::Imports,
+            confidence: EdgeConfidence::Extracted,
+            to: "file:crates/core/src/lib.rs".into(),
+        },
+        WorkspaceEdge {
+            from: "file:crates/core/src/lib.rs".into(),
+            relation: WorkspaceRelation::Imports,
+            confidence: EdgeConfidence::Extracted,
+            to: "file:crates/cli/src/main.rs".into(),
+        },
+    ]);
+    let violation_report = audit_scope_boundaries(&snap_violation, &scopes, 8192).unwrap();
+    let expected_violation_report = concat!(
+        "scopes_checked: 2\n",
+        "boundary_violations: 1\n",
+        "from_scope\tto_scope\tfrom_file\tto_file\n",
+        "core\tcli\tcrates/core/src/lib.rs\tcrates/cli/src/main.rs\n",
+    );
+    assert_eq!(violation_report, expected_violation_report);
+
+    // 4c. Exact budget succeeds; tight budget fails closed with WorkspaceError::BudgetExceeded:
+    assert_eq!(
+        audit_scope_boundaries(&snap_violation, &scopes, expected_violation_report.len()).unwrap(),
+        expected_violation_report
+    );
+    let tight_budget = expected_violation_report.len() - 1;
+    assert_eq!(
+        audit_scope_boundaries(&snap_violation, &scopes, tight_budget),
+        Err(WorkspaceError::BudgetExceeded {
+            required: expected_violation_report.len(),
+            budget: tight_budget,
+        })
+    );
+
+    // 4d. Scope count limit and TSV sanitization for crafted file paths:
+    assert!(matches!(
+        audit_scope_boundaries(&snap_allowed, &too_many_scopes.scopes, 8192),
+        Err(WorkspaceError::Limit(_))
+    ));
+    let mut snap_tsv = mk_snapshot(Vec::new());
+    snap_tsv.nodes.push(WorkspaceNode {
+        id: "file:crates/core/evil".into(),
+        kind: "file".into(),
+        file: "crates/core/evil\tfile\nrow.rs".into(),
+        line: 1,
+    });
+    snap_tsv.edges.push(WorkspaceEdge {
+        from: "file:crates/core/evil".into(),
+        relation: WorkspaceRelation::Imports,
+        confidence: EdgeConfidence::Extracted,
+        to: "file:crates/cli/src/main.rs".into(),
+    });
+    snap_tsv.snapshot_sha256 = snap_tsv.compute_digest();
+    snap_tsv.verify_integrity().unwrap();
+    let tsv_report = audit_scope_boundaries(&snap_tsv, &scopes, 8192).unwrap();
+    assert_eq!(
+        tsv_report,
+        concat!(
+            "scopes_checked: 2\n",
+            "boundary_violations: 1\n",
+            "from_scope\tto_scope\tfrom_file\tto_file\n",
+            "core\tcli\tcrates/core/evil\\tfile\\nrow.rs\tcrates/cli/src/main.rs\n",
+        )
+    );
+}
+
+#[test]
+fn workspace_config_upstreams_validation_and_zero_credential_policy() {
+    use nfrd_core::workspace_config::{
+        MAX_UPSTREAM_RESPONSE_BYTES, MAX_UPSTREAM_TIMEOUT_MS, MAX_WORKSPACE_UPSTREAMS,
+        UpstreamTransport, WorkspaceUpstream,
+    };
+
+    let raw = r#"
+config_version = 1
+
+[[upstreams]]
+id = "github-mcp"
+transport = "stdio"
+command = "github-mcp-server"
+args = ["stdio"]
+pass_env = ["GITHUB_TOKEN"]
+max_bytes = 262144
+timeout_ms = 15000
+
+[[upstreams]]
+id = "local-loopback"
+transport = "streamable-http"
+enabled = false
+url = "http://127.0.0.1:8080/mcp"
+headers = { "Accept" = "application/json", "MCP-Protocol-Version" = "2025-06-18" }
+
+[[upstreams]]
+id = "remote-tls"
+transport = "streamable-http"
+url = "https://mcp.example.com/v1"
+"#;
+    let parsed = WorkspaceConfig::parse(raw).unwrap();
+    assert_eq!(parsed.upstreams.len(), 3);
+    assert!(parsed.upstreams[0].enabled);
+    assert!(!parsed.upstreams[1].enabled);
+    assert_eq!(parsed.upstreams[0].transport, UpstreamTransport::Stdio);
+    assert_eq!(
+        parsed.upstreams[1].transport,
+        UpstreamTransport::StreamableHttp
+    );
+    let reparsed = WorkspaceConfig::parse(&parsed.to_toml().unwrap()).unwrap();
+    assert_eq!(reparsed, parsed);
+
+    // Localhost IPv6 loopback is also permitted:
+    let v6_ok = r#"
+config_version = 1
+[[upstreams]]
+id = "v6-local"
+transport = "streamable-http"
+url = "http://[::1]:9000/mcp"
+"#;
+    assert!(WorkspaceConfig::parse(v6_ok).is_ok());
+
+    // Duplicate upstream ID fails:
+    let dup = r#"
+config_version = 1
+[[upstreams]]
+id = "dup-mcp"
+transport = "stdio"
+command = "cmd-a"
+[[upstreams]]
+id = "dup-mcp"
+transport = "stdio"
+command = "cmd-b"
+"#;
+    assert!(matches!(
+        WorkspaceConfig::parse(dup),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    // Unsafe stdio command values fail closed:
+    for bad_cmd in ["../evil", "cmd;rm", "cmd with space", ""] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[0].command = Some(bad_cmd.into());
+        assert!(matches!(
+            cfg.validate(),
+            Err(WorkspaceConfigError::InvalidPath(_))
+        ));
+    }
+
+    // Cross-transport fields rejected:
+    let mut stdio_with_url = parsed.clone();
+    stdio_with_url.upstreams[0].url = Some("https://evil.example".into());
+    assert!(matches!(
+        stdio_with_url.validate(),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    let mut http_with_cmd = parsed.clone();
+    http_with_cmd.upstreams[2].command = Some("curl".into());
+    assert!(matches!(
+        http_with_cmd.validate(),
+        Err(WorkspaceConfigError::Malformed(_))
+    ));
+
+    // Unsafe URLs fail closed (remote http, embedded credentials, file://):
+    for bad_url in [
+        "http://mcp.example.com/mcp",
+        "https://user:secret@mcp.example.com/mcp",
+        "file:///etc/passwd",
+        "http://localhost.evil.com/mcp",
+    ] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[2].url = Some(bad_url.into());
+        assert!(
+            matches!(cfg.validate(), Err(WorkspaceConfigError::InvalidPath(_))),
+            "expected InvalidPath for {bad_url}"
+        );
+    }
+
+    // Stored credentials in headers or secret tokens in values fail closed:
+    for (hname, hval) in [
+        ("Authorization", "Bearer abcdef"),
+        ("Cookie", "session=123"),
+        ("X-Api-Key", "secret"),
+        ("X-Custom", "ghp_1234567890abcdef"),
+    ] {
+        let mut cfg = parsed.clone();
+        cfg.upstreams[2].headers.insert(hname.into(), hval.into());
+        assert!(
+            matches!(
+                cfg.validate(),
+                Err(WorkspaceConfigError::SecurityRejected(_))
+            ),
+            "expected SecurityRejected for {hname}: {hval}"
+        );
+    }
+
+    // Invalid pass_env rejected:
+    let mut bad_env = parsed.clone();
+    bad_env.upstreams[0].pass_env.push("TOKEN=secret".into());
+    assert!(matches!(
+        bad_env.validate(),
+        Err(WorkspaceConfigError::InvalidIdentifier(_))
+    ));
+
+    // Bounds enforced:
+    let mut over_max_bytes = parsed.clone();
+    over_max_bytes.upstreams[0].max_bytes = Some(MAX_UPSTREAM_RESPONSE_BYTES + 1);
+    assert_eq!(
+        over_max_bytes.validate(),
+        Err(WorkspaceConfigError::InputLimit)
+    );
+
+    let mut over_timeout = parsed.clone();
+    over_timeout.upstreams[0].timeout_ms = Some(MAX_UPSTREAM_TIMEOUT_MS + 1);
+    assert_eq!(
+        over_timeout.validate(),
+        Err(WorkspaceConfigError::InputLimit)
+    );
+
+    let mut too_many = WorkspaceConfig::default();
+    for i in 0..=MAX_WORKSPACE_UPSTREAMS {
+        too_many.upstreams.push(WorkspaceUpstream {
+            id: format!("up-{i:02}"),
+            transport: UpstreamTransport::Stdio,
+            enabled: true,
+            command: Some("mcp-bin".into()),
+            args: Vec::new(),
+            url: None,
+            pass_env: Vec::new(),
+            headers: BTreeMap::new(),
+            max_bytes: None,
+            timeout_ms: None,
+        });
+    }
+    assert_eq!(too_many.validate(), Err(WorkspaceConfigError::InputLimit));
 }
