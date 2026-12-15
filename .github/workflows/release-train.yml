@@ -1,6 +1,6 @@
 name: "Release Train"
 
-# Composes gitops brick-release-train.yml@v0.1.0-rc.7.
+# Composes gitops-public brick-release-train.yml@main.
 # Repo variables: RC_TRAIN_ENABLED ('true' to allow push/timer cuts), RC_TRAIN_SIZE (default 5).
 # Label an open PR `train:hold` to block cuts.
 on:
@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   train:
-    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-release-train.yml@v0.1.0-rc.7
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-release-train.yml@main
     with:
       enabled: ${{ vars.RC_TRAIN_ENABLED == 'true' }}
       size: ${{ fromJSON(inputs.size || vars.RC_TRAIN_SIZE || '5') }}
