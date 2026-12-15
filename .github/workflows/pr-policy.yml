@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [integration, main]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 concurrency:
   group: pr-policy-${{ github.event.pull_request.number || github.ref }}
@@ -11,21 +13,13 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
+  pull-requests: read
 
 jobs:
   enforce-branch-policy:
-    name: "Validate PR Promotion Source"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    container:
-      image: ghcr.io/milestones-media-group-llc/gitops/ci-gitops:integration
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: "Evaluate Modified Git Flow branch policy"
-        run: mmg-pr-policy --event-path "$GITHUB_EVENT_PATH"
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-pr-policy.yml@main
+    with:
+      allow_fork_branches: true
+      require_maintainer_review: true
+      exempt_authors: "jlambright"
+    secrets: inherit

@@ -1004,12 +1004,13 @@ pub fn list(store_dir: Option<&Path>) -> Result<String, String> {
 }
 
 pub fn doctor(store_dir: Option<&Path>) -> Result<String, String> {
-    doctor_with_config(store_dir, None)
+    doctor_with_config(store_dir, None, None)
 }
 
 pub(crate) fn doctor_with_config(
     store_dir: Option<&Path>,
     config: Option<(&WorkspaceConfig, &[String])>,
+    verified_memory_count: Option<usize>,
 ) -> Result<String, String> {
     let builtins = builtin();
     audit_catalog(&builtins)?;
@@ -1094,7 +1095,9 @@ pub(crate) fn doctor_with_config(
                 "workspace default_registry not configured in store: {default_reg}"
             ));
         }
-        Registry::new(nodes, effective_enable).map_err(|e| e.to_string())?
+        let registry = Registry::new(nodes, effective_enable).map_err(|e| e.to_string())?;
+        let policy = cfg.pruning_policy().map_err(|e| e.to_string())?;
+        registry.with_pruning(&policy).map_err(|e| e.to_string())?
     } else {
         Registry::new(nodes, &[]).map_err(|e| e.to_string())?
     };
@@ -1109,6 +1112,9 @@ pub(crate) fn doctor_with_config(
     );
     if config.is_some() {
         out.push_str("workspace_config: verified\n");
+    }
+    if let Some(count) = verified_memory_count {
+        let _ = writeln!(out, "memory_entries_verified: {count}");
     }
     Ok(out)
 }

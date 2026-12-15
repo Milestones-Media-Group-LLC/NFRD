@@ -92,6 +92,34 @@ fn has_test_attribute(node: ast::tree_sitter::Node<'_>, bytes: &[u8]) -> bool {
     false
 }
 
+fn has_dart_override_annotation(node: ast::tree_sitter::Node<'_>, bytes: &[u8]) -> bool {
+    fn prev_has_override(start: ast::tree_sitter::Node<'_>, bytes: &[u8]) -> bool {
+        let mut prev = start.prev_named_sibling();
+        while let Some(p) = prev {
+            if matches!(
+                p.kind(),
+                "comment" | "documentation_comment" | "line_comment" | "block_comment"
+            ) {
+                prev = p.prev_named_sibling();
+                continue;
+            }
+            if p.kind() != "annotation" {
+                break;
+            }
+            if node_text(p, bytes).contains("override") {
+                return true;
+            }
+            prev = p.prev_named_sibling();
+        }
+        false
+    }
+    prev_has_override(node, bytes)
+        || node
+            .parent()
+            .filter(|p| p.kind() == "method_signature")
+            .is_some_and(|p| prev_has_override(p, bytes))
+}
+
 fn has_banner_divider(comment_text: &str) -> bool {
     for line in comment_text.split('\n') {
         let mut run = 0usize;
@@ -125,9 +153,34 @@ fn line_prefix_is_whitespace(lines: &[&str], row: usize, col: usize) -> bool {
 }
 
 fn count_parameters(fn_node: ast::tree_sitter::Node<'_>) -> usize {
-    let params_node = fn_node
+    let sig_node = if fn_node.kind() == "method_signature" {
+        let mut c = fn_node.walk();
+        fn_node
+            .named_children(&mut c)
+            .find(|ch| {
+                matches!(
+                    ch.kind(),
+                    "function_signature"
+                        | "constructor_signature"
+                        | "factory_constructor_signature"
+                        | "operator_signature"
+                        | "setter_signature"
+                )
+            })
+            .unwrap_or(fn_node)
+    } else {
+        fn_node
+    };
+    let params_node = sig_node
         .child_by_field_name("parameters")
-        .or_else(|| fn_node.child_by_field_name("formal_parameters"));
+        .filter(|p| p.kind() != "type_parameters")
+        .or_else(|| sig_node.child_by_field_name("formal_parameters"))
+        .or_else(|| {
+            let mut c = sig_node.walk();
+            sig_node
+                .named_children(&mut c)
+                .find(|ch| matches!(ch.kind(), "formal_parameter_list" | "parameter_list"))
+        });
     let Some(pnode) = params_node else {
         return 0;
     };
@@ -135,7 +188,14 @@ fn count_parameters(fn_node: ast::tree_sitter::Node<'_>) -> usize {
     let mut cursor = pnode.walk();
     for child in pnode.named_children(&mut cursor) {
         let k = child.kind();
-        if !matches!(
+        if k == "optional_formal_parameters" {
+            let mut oc = child.walk();
+            for opt in child.named_children(&mut oc) {
+                if opt.kind() == "formal_parameter" {
+                    count += 1;
+                }
+            }
+        } else if !matches!(
             k,
             "self_parameter" | "comment" | "line_comment" | "block_comment"
         ) {
@@ -150,25 +210,51 @@ fn body_stats(
     fn_node: ast::tree_sitter::Node<'_>,
     bytes: &[u8],
 ) -> (usize, usize, bool) {
-    let Some(body) = fn_node.child_by_field_name("body") else {
+    let body = if lang == Lang::Dart {
+        fn_node
+            .next_named_sibling()
+            .filter(|s| s.kind() == "function_body")
+            .or_else(|| fn_node.child_by_field_name("body"))
+    } else {
+        fn_node.child_by_field_name("body")
+    };
+    let Some(body) = body else {
         return (0, 0, false);
     };
-    let is_block = matches!(body.kind(), "block" | "statement_block");
+    let dart_block = if lang == Lang::Dart && body.kind() == "function_body" {
+        let mut c = body.walk();
+        body.named_children(&mut c).find(|ch| ch.kind() == "block")
+    } else {
+        None
+    };
+    let body_txt = node_text(body, bytes);
+    let is_dart_arrow =
+        lang == Lang::Dart && (body_txt.trim_start().starts_with("=>") || dart_block.is_none());
+    let stats_node = dart_block.unwrap_or(body);
+    let is_block = matches!(
+        stats_node.kind(),
+        "block" | "statement_block" | "function_body"
+    );
     let mut stmts = 0usize;
-    let mut cursor = body.walk();
-    for child in body.named_children(&mut cursor) {
-        if !matches!(child.kind(), "comment" | "line_comment" | "block_comment") {
+    let mut cursor = stats_node.walk();
+    for child in stats_node.named_children(&mut cursor) {
+        if !matches!(
+            child.kind(),
+            "comment" | "line_comment" | "block_comment" | "documentation_comment"
+        ) {
             stmts += 1;
         }
     }
-    let body_txt = node_text(body, bytes);
+    let stats_txt = node_text(stats_node, bytes);
     let inner = match lang {
-        Lang::Rust | Lang::JavaScript | Lang::TypeScript | Lang::Tsx => body_txt
-            .trim()
-            .strip_prefix('{')
-            .and_then(|s| s.strip_suffix('}'))
-            .unwrap_or(body_txt),
-        _ => body_txt,
+        Lang::Rust | Lang::Go | Lang::Dart | Lang::JavaScript | Lang::TypeScript | Lang::Tsx => {
+            stats_txt
+                .trim()
+                .strip_prefix('{')
+                .and_then(|s| s.strip_suffix('}'))
+                .unwrap_or(stats_txt)
+        }
+        _ => stats_txt,
     };
     let body_lines = inner
         .split('\n')
@@ -182,7 +268,11 @@ fn body_stats(
                 && !l.starts_with("*/")
         })
         .count();
-    (body_lines, stmts, is_block || lang == Lang::Python)
+    (
+        body_lines,
+        stmts,
+        (is_block || lang == Lang::Python) && !is_dart_arrow,
+    )
 }
 
 fn infer_language(src: &str) -> Lang {
@@ -190,12 +280,25 @@ fn infer_language(src: &str) -> Lang {
     if lower.contains("fn ")
         || lower.contains("pub fn ")
         || lower.contains("impl ")
-        || lower.contains("struct ")
         || lower.contains("trait ")
         || lower.contains("use std::")
         || lower.contains("#[cfg(")
         || lower.contains("#[test]")
     {
+        return Lang::Rust;
+    }
+    if lower.contains("package ") && lower.contains("func ") {
+        return Lang::Go;
+    }
+    if lower.contains("import 'package:")
+        || lower.contains("import \"package:")
+        || lower.contains("extends statelesswidget")
+        || lower.contains("extends statefulwidget")
+        || lower.contains("widget build(")
+    {
+        return Lang::Dart;
+    }
+    if lower.contains("struct ") {
         return Lang::Rust;
     }
     if lower.contains("def ")
@@ -227,38 +330,33 @@ fn infer_language(src: &str) -> Lang {
     Lang::Rust
 }
 
+fn parse_lang_spec(spec: &str) -> Result<Lang, Error> {
+    match spec {
+        "rust" | "rs" => Ok(Lang::Rust),
+        "dart" | "flutter" => Ok(Lang::Dart),
+        "go" | "golang" => Ok(Lang::Go),
+        "python" | "py" => Ok(Lang::Python),
+        "typescript" | "ts" => Ok(Lang::TypeScript),
+        "tsx" => Ok(Lang::Tsx),
+        "javascript" | "js" => Ok(Lang::JavaScript),
+        "html" | "htm" | "svg" => Ok(Lang::Html),
+        "css" => Ok(Lang::Css),
+        _ => Err(Error::NotFound("unsupported language directive".into())),
+    }
+}
+
 fn parse_lang_header(normalized: &str) -> Result<(Lang, &str, usize), Error> {
     if let Some((first_line, rest)) = normalized.split_once('\n') {
         let trimmed = first_line.trim();
         if trimmed.len() >= 5 && trimmed[..5].eq_ignore_ascii_case("lang:") {
             let spec = trimmed[5..].trim().to_ascii_lowercase();
-            let lang = match spec.as_str() {
-                "rust" | "rs" => Lang::Rust,
-                "python" | "py" => Lang::Python,
-                "typescript" | "ts" => Lang::TypeScript,
-                "tsx" => Lang::Tsx,
-                "javascript" | "js" => Lang::JavaScript,
-                "html" | "htm" | "svg" => Lang::Html,
-                "css" => Lang::Css,
-                _ => return Err(Error::NotFound("unsupported language directive".into())),
-            };
-            return Ok((lang, rest, 1));
+            return Ok((parse_lang_spec(&spec)?, rest, 1));
         }
     } else {
         let trimmed = normalized.trim();
         if trimmed.len() >= 5 && trimmed[..5].eq_ignore_ascii_case("lang:") {
             let spec = trimmed[5..].trim().to_ascii_lowercase();
-            let lang = match spec.as_str() {
-                "rust" | "rs" => Lang::Rust,
-                "python" | "py" => Lang::Python,
-                "typescript" | "ts" => Lang::TypeScript,
-                "tsx" => Lang::Tsx,
-                "javascript" | "js" => Lang::JavaScript,
-                "html" | "htm" | "svg" => Lang::Html,
-                "css" => Lang::Css,
-                _ => return Err(Error::NotFound("unsupported language directive".into())),
-            };
-            return Ok((lang, "", 1));
+            return Ok((parse_lang_spec(&spec)?, "", 1));
         }
     }
     Ok((infer_language(normalized), normalized, 0))
@@ -522,7 +620,14 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         }
 
         // Imports
-        if matches!(kind, "use_declaration" | "import_statement" | "import_from_statement") {
+        if matches!(
+            kind,
+            "use_declaration"
+                | "import_statement"
+                | "import_from_statement"
+                | "import_spec"
+                | "import_or_export"
+        ) {
             imports_count += 1;
             first_import_line.get_or_insert(line);
         }
@@ -584,6 +689,28 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
                     action: "Handle or rethrow errors explicitly instead of leaving empty catch blocks.",
                 });
             }
+        } else if lang == Lang::Dart
+            && kind == "catch_clause"
+            && let Some(block) = node
+                .next_named_sibling()
+                .filter(|s| s.kind() == "block")
+        {
+            let mut cursor = block.walk();
+            let non_comment = block
+                .named_children(&mut cursor)
+                .filter(|c| !matches!(c.kind(), "comment" | "documentation_comment"))
+                .count();
+            if non_comment == 0 {
+                findings.push(AuditFinding {
+                    rule: "BRB-010",
+                    severity: Severity::Review,
+                    category: "swallowed_error_or_panic_density",
+                    line,
+                    value: 1,
+                    threshold: 0,
+                    action: "Handle or rethrow errors explicitly instead of leaving empty catch blocks.",
+                });
+            }
         }
 
         // Rust unwrap / expect outside test scopes
@@ -612,9 +739,19 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
             return Ok(());
         }
 
-        // Function scopes (Rust, Python, JS/TS/TSX)
+        // Function scopes (Rust, Dart, Go, Python, JS/TS/TSX)
         let is_fn = match lang {
             Lang::Rust => kind == "function_item",
+            Lang::Go => matches!(kind, "function_declaration" | "method_declaration"),
+            Lang::Dart => {
+                kind == "method_signature"
+                    || (matches!(
+                        kind,
+                        "function_signature" | "getter_signature" | "setter_signature"
+                    ) && !node
+                        .parent()
+                        .is_some_and(|p| p.kind() == "method_signature"))
+            }
             Lang::Python => kind == "function_definition",
             Lang::JavaScript | Lang::TypeScript | Lang::Tsx => {
                 matches!(kind, "function_declaration" | "method_definition")
@@ -630,16 +767,26 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         };
 
         if is_fn {
-            let fn_lines = node
-                .end_position()
-                .row
-                .saturating_sub(node.start_position().row)
-                + 1;
+            let dart_body = if lang == Lang::Dart {
+                node.next_named_sibling()
+                    .filter(|s| s.kind() == "function_body")
+            } else {
+                None
+            };
+            let end_row = dart_body
+                .map_or_else(|| node.end_position().row, |b| b.end_position().row);
+            let fn_end_byte = dart_body.map_or(end_byte, |b| b.end_byte());
+            let fn_depth = if dart_body.is_some() {
+                depth.saturating_sub(1)
+            } else {
+                depth
+            };
+            let fn_lines = end_row.saturating_sub(node.start_position().row) + 1;
             let params = count_parameters(node);
             let (body_nonblank_lines, stmt_count, is_concrete) = body_stats(lang, node, bytes);
             fn_stack.push(ActiveFn {
-                depth,
-                end_byte,
+                depth: fn_depth,
+                end_byte: fn_end_byte,
                 line,
                 fn_lines,
                 params,
@@ -650,14 +797,15 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
                 control_depths: Vec::new(),
                 call_count: 0,
                 is_concrete,
-                in_trait_or_interface: !trait_scopes.is_empty(),
+                in_trait_or_interface: !trait_scopes.is_empty()
+                    || (lang == Lang::Dart && has_dart_override_annotation(node, bytes)),
                 in_test: !test_scopes.is_empty(),
             });
             return Ok(());
         }
 
         if let Some(active) = fn_stack.last_mut() {
-            if matches!(kind, "call_expression" | "call" | "macro_invocation") {
+            if matches!(kind, "call_expression" | "call" | "macro_invocation" | "argument_part") {
                 active.call_count += 1;
             }
             let is_else_if = node
@@ -669,11 +817,15 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
                     | "if_statement"
                     | "match_expression"
                     | "switch_statement"
+                    | "expression_switch_statement"
+                    | "type_switch_statement"
+                    | "select_statement"
                     | "for_expression"
                     | "for_statement"
                     | "for_in_statement"
                     | "while_expression"
                     | "while_statement"
+                    | "do_statement"
                     | "loop_expression"
                     | "try_statement"
                     | "with_statement"
@@ -691,16 +843,24 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
                     | "elif_clause"
                     | "match_arm"
                     | "switch_case"
+                    | "switch_statement_case"
+                    | "switch_expression_case"
+                    | "expression_case"
+                    | "type_case"
+                    | "communication_case"
                     | "for_expression"
                     | "for_statement"
                     | "for_in_statement"
                     | "while_expression"
                     | "while_statement"
+                    | "do_statement"
                     | "loop_expression"
                     | "catch_clause"
                     | "except_clause"
                     | "ternary_expression"
                     | "conditional_expression"
+                    | "logical_and_expression"
+                    | "logical_or_expression"
             ) || (matches!(kind, "binary_expression" | "boolean_operator")
                 && matches!(
                     node.child_by_field_name("operator")

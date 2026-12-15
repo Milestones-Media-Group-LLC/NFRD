@@ -304,6 +304,157 @@ mod barberism_tests {
         assert!(!sprawl_out.contains(canary_file), "{sprawl_out}");
         assert!(!sprawl_out.contains(canary_val), "{sprawl_out}");
     }
+
+    #[test]
+    fn barberism_audits_dart_flutter_without_false_positive_arrow_or_override_wrappers() {
+        let reg = barber_registry();
+        let clean = "\
+import 'package:flutter/widgets.dart';
+
+String get topGreeting => buildGreeting();
+Future<void> syncArrow(int x) async => notify(x);
+
+class GreetingCard extends StatelessWidget {
+  const GreetingCard({super.key, required this.label});
+
+  final String label;
+
+  String get formattedLabel => normalizeLabel(label);
+
+  String helperArrow(String value) => formatValue(value);
+
+  @override
+  Widget build(BuildContext context) {
+    return renderCard(context);
+  }
+}
+";
+        let clean_out = reg.run("barberism.audit", clean).unwrap();
+        assert!(clean_out.contains("lang: dart"), "{clean_out}");
+        assert!(clean_out.contains("syntax_errors: false"), "{clean_out}");
+        assert!(clean_out.contains("functions: 5"), "{clean_out}");
+        assert!(clean_out.contains("verdict: Trim"), "{clean_out}");
+        assert!(clean_out.contains("findings: 0"), "{clean_out}");
+
+        let canary = "CANARY_DART_SECRET";
+        let mut bloated = String::from(
+            "import 'package:flutter/widgets.dart';\n\nclass LeakyService {\n  int forwardWork(int x) {\n    return delegate(x);\n  }\n\n",
+        );
+        bloated.push_str(&format!(
+            "  int {canary}(int a, int b, int c, int d, int e, int f) {{\n"
+        ));
+        bloated.push_str("    try {\n      riskyCall();\n    } catch (e) {}\n");
+        bloated.push_str(
+            "    if (a > 0) { if (b > 0) { if (c > 0) { if (d > 0) { if (e > 0) { return f; } } } } }\n",
+        );
+        bloated.push_str("    var acc = 0;\n");
+        for i in 0..12 {
+            bloated.push_str(&format!("    if (a == {i} && b > 0) {{ acc += 1; }}\n"));
+        }
+        for i in 0..55 {
+            bloated.push_str(&format!("    acc += {i};\n"));
+        }
+        bloated.push_str("    return acc;\n  }\n}\n");
+
+        let bloated_out = reg.run("barberism.audit", &bloated).unwrap();
+        assert!(bloated_out.contains("lang: dart"), "{bloated_out}");
+        assert!(
+            bloated_out.contains("syntax_errors: false"),
+            "{bloated_out}"
+        );
+        assert!(bloated_out.contains("verdict: Bloated"), "{bloated_out}");
+        for rule in [
+            "BRB-001", "BRB-002", "BRB-003", "BRB-004", "BRB-006", "BRB-010",
+        ] {
+            assert!(
+                bloated_out.contains(rule),
+                "missing {rule} in:\n{bloated_out}"
+            );
+        }
+        assert!(
+            !bloated_out.contains(canary),
+            "canary leaked:\n{bloated_out}"
+        );
+    }
+
+    #[test]
+    fn barberism_audits_go_functions_and_ignores_idiomatic_single_method_interfaces() {
+        let reg = barber_registry();
+        let clean = "\
+package iohelp
+
+import \"io\"
+
+type Reader interface {
+\tRead(p []byte) (int, error)
+}
+
+type bytesReader struct {
+\tdata []byte
+}
+
+func (r *bytesReader) Read(p []byte) (int, error) {
+\tif len(r.data) == 0 {
+\t\treturn 0, io.EOF
+\t}
+\tn := copy(p, r.data)
+\tr.data = r.data[n:]
+\treturn n, nil
+}
+
+func readAll(r Reader) int {
+\tbuf := make([]byte, 16)
+\tn, _ := r.Read(buf)
+\treturn n
+}
+";
+        let clean_out = reg.run("barberism.audit", clean).unwrap();
+        assert!(clean_out.contains("lang: go"), "{clean_out}");
+        assert!(clean_out.contains("syntax_errors: false"), "{clean_out}");
+        assert!(clean_out.contains("verdict: Trim"), "{clean_out}");
+        assert!(clean_out.contains("findings: 0"), "{clean_out}");
+        assert!(!clean_out.contains("BRB-005"), "{clean_out}");
+
+        let canary = "CANARY_GO_SECRET";
+        let mut bloated = String::from(
+            "package bloat\n\ntype Reader interface {\n\tRead(p []byte) (int, error)\n}\n\n",
+        );
+        bloated.push_str(&format!(
+            "func {canary}(a int, b int, c int, d int, e int, f int) int {{\n"
+        ));
+        bloated.push_str(
+            "\tif a > 0 {\n\t\tif b > 0 {\n\t\t\tif c > 0 {\n\t\t\t\tif d > 0 {\n\t\t\t\t\tif e > 0 {\n\t\t\t\t\t\treturn f\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n",
+        );
+        bloated.push_str("\tacc := 0\n");
+        for i in 0..12 {
+            bloated.push_str(&format!(
+                "\tif a == {i} && b > 0 {{\n\t\tacc += {i}\n\t}}\n"
+            ));
+        }
+        for i in 0..30 {
+            bloated.push_str(&format!("\tacc += {i}\n"));
+        }
+        bloated.push_str("\treturn acc\n}\n");
+
+        let bloated_out = reg.run("barberism.audit", &bloated).unwrap();
+        assert!(bloated_out.contains("lang: go"), "{bloated_out}");
+        assert!(
+            bloated_out.contains("syntax_errors: false"),
+            "{bloated_out}"
+        );
+        assert!(bloated_out.contains("verdict: Bloated"), "{bloated_out}");
+        for rule in ["BRB-001", "BRB-002", "BRB-003", "BRB-004"] {
+            assert!(
+                bloated_out.contains(rule),
+                "missing {rule} in:\n{bloated_out}"
+            );
+        }
+        assert!(!bloated_out.contains("BRB-005"), "{bloated_out}");
+        assert!(
+            !bloated_out.contains(canary),
+            "canary leaked:\n{bloated_out}"
+        );
+    }
 }
 
 #[cfg(feature = "ast")]

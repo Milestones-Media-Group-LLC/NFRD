@@ -1,9 +1,4 @@
-name: "MMG Auto-Merge FIFO Queue & Rebaser"
-
-# Composes directly from gitops brick-merge-queue.yml.
-# Alternative (step-level customization): use container `ci-gitops` or
-# `uses: Milestones-Media-Group-LLC/gitops/actions/mint-sync-token@integration`
-# + `uses: Milestones-Media-Group-LLC/gitops/actions/merge-queue@integration`.
+name: "Auto-Merge FIFO Queue & Rebaser"
 
 on:
   issue_comment:
@@ -36,7 +31,6 @@ permissions:
   issues: write
   checks: read
   statuses: read
-  packages: read
 
 jobs:
   merge-queue:
@@ -48,7 +42,7 @@ jobs:
       (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'integration' || github.event.pull_request.base.ref == 'main') && (github.event.action == 'auto_merge_enabled' || github.event.action == 'auto_merge_disabled' || (github.event.action == 'closed' && github.event.pull_request.merged == false))) ||
       (github.event_name == 'check_suite' && (github.event.check_suite.conclusion == 'failure' || github.event.check_suite.conclusion == 'timed_out' || github.event.check_suite.conclusion == 'startup_failure')) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/rebase') || contains(github.event.comment.body, '@mmg-bot rebase')))
-    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-merge-queue.yml@integration
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-merge-queue.yml@main
     with:
       base_branch: ${{ inputs.base_branch || 'integration' }}
       allowed_base_refs: "integration,main"
