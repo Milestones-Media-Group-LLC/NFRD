@@ -14,7 +14,16 @@ permissions:
 env:
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
 jobs:
+  tree:
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate.yml@main
+    with:
+      name: nfrd-ci-heavy
+      prefix: refs/mmg/gate
+      enabled: ${{ vars.LAYERED_CI == 'true' }}
+
   test:
+    needs: tree
+    if: needs.tree.outputs.hit != 'true' && (github.event_name != 'pull_request' || needs.tree.outputs.code == 'true' || github.base_ref == 'main')
     strategy:
       fail-fast: false
       matrix:
@@ -80,3 +89,18 @@ jobs:
             target/release/nfrd
             target/release/nfrd.exe
             Cargo.lock
+
+  record:
+    needs: [tree, test]
+    if: >-
+      vars.LAYERED_CI == 'true' && needs.tree.outputs.hit != 'true' &&
+      needs.test.result == 'success' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      contents: write
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate-record.yml@main
+    with:
+      name: nfrd-ci-heavy
+      prefix: refs/mmg/gate
+      enabled: ${{ vars.LAYERED_CI == 'true' }}
