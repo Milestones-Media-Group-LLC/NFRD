@@ -23,7 +23,9 @@ jobs:
 
   test:
     needs: tree
-    if: needs.tree.outputs.hit != 'true' && (github.event_name != 'pull_request' || needs.tree.outputs.code == 'true' || github.base_ref == 'main')
+    if: >-
+      github.base_ref == 'main' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' ||
+      (needs.tree.outputs.hit != 'true' && (github.event_name != 'pull_request' || needs.tree.outputs.code == 'true'))
     strategy:
       fail-fast: false
       matrix:
