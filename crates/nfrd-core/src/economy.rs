@@ -122,6 +122,72 @@ impl TokenBudget {
     }
 }
 
+/// Formats a deterministic 1-line meter trailer whose `bytes=` and `est_tokens=`
+/// self-consistently include the trailer itself.
+fn append_meter(body: &str, prefix: &str, suffix: &str) -> String {
+    let sep = if body.is_empty() || body.ends_with('\n') {
+        ""
+    } else {
+        "\n"
+    };
+    let mut b = body.len();
+    let mut tok = estimate_tokens(body);
+    for _ in 0..8 {
+        let candidate = format!("{body}{sep}{prefix} bytes={b} est_tokens={tok}{suffix}\n");
+        let next_b = candidate.len();
+        let next_tok = estimate_tokens(&candidate);
+        if next_b == b && next_tok == tok {
+            return candidate;
+        }
+        b = next_b;
+        tok = next_tok;
+    }
+    format!("{body}{sep}{prefix} bytes={b} est_tokens={tok}{suffix}\n")
+}
+
+/// Appends the always-on 1-line `# projection:` meter to `body`.
+/// Includes `omitted=<n>` only when `omitted_count > 0` and session savings only when `dedup_hits > 0`.
+pub fn append_projection_meter(
+    body: &str,
+    tier: ProjectionTier,
+    omitted_count: usize,
+    stats: Option<&LedgerStats>,
+) -> String {
+    let prefix = format!("# projection: tier={}", tier.as_str());
+    let mut suffix = String::new();
+    if omitted_count > 0 {
+        use std::fmt::Write as _;
+        let _ = write!(suffix, " omitted={omitted_count}");
+    }
+    if let Some(s) = stats
+        && s.dedup_hits > 0
+    {
+        use std::fmt::Write as _;
+        let _ = write!(
+            suffix,
+            " dedup_hits={} saved_tokens={}",
+            s.dedup_hits, s.saved_tokens
+        );
+    }
+    append_meter(body, &prefix, &suffix)
+}
+
+/// Appends the always-on 1-line `# search:` meter to `body`.
+/// Includes session savings only when `dedup_hits > 0`.
+pub fn append_search_meter(body: &str, matches: usize, stats: Option<&LedgerStats>) -> String {
+    let prefix = format!("# search: matches={matches}");
+    let suffix = match stats {
+        Some(s) if s.dedup_hits > 0 => {
+            format!(
+                " dedup_hits={} saved_tokens={}",
+                s.dedup_hits, s.saved_tokens
+            )
+        }
+        _ => String::new(),
+    };
+    append_meter(body, &prefix, &suffix)
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ProjectionReport {
     pub tier: ProjectionTier,
