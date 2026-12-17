@@ -10,6 +10,7 @@ Use the configured NFRD MCP `prime` when available, then search/resolve relevant
 - Do not introduce LLM APIs, shell execution, network, dynamic package loading or upstream skill ports into the initial framework without an approved design.
 - Do not silently truncate required context or activate unapproved features.
 - Test exact revision and report unverified behavior. Do not claim parity or compilation without evidence.
+- Keep CLI entry stacks clean without `.cargo/config.toml` global linker flags (use `#[cfg(target_os = "windows")]` 8 MiB `std::thread::Builder` plus boxed CLI state), and never let `tree`-gate caching skip the 3-OS `test` matrix on `main` promotions.
 
 ## Security invariants
 
