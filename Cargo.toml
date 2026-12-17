@@ -13,9 +13,9 @@ categories = ["command-line-utilities", "development-tools"]
 publish = false
 
 [workspace.dependencies]
-lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "49c9b58e2151eb8dc5ce3ba45dfbb3651ba856bd" }
-lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "49c9b58e2151eb8dc5ce3ba45dfbb3651ba856bd", default-features = false, features = ["docs-md"] }
-lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "49c9b58e2151eb8dc5ce3ba45dfbb3651ba856bd" }
+lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cff3416a33d4e13c9a76621fc15bc27ee141e911" }
+lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cff3416a33d4e13c9a76621fc15bc27ee141e911", default-features = false, features = ["docs-md"] }
+lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "cff3416a33d4e13c9a76621fc15bc27ee141e911" }
 
 [profile.release]
 lto = "thin"
