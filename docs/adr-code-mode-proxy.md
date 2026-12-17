@@ -49,10 +49,15 @@ Once `F4` aggregation and admission gates are verified, NFRD introduces an opt-i
 - Domain policy, schema admission, capability projection, and budget accounting remain pure in `nfrd-core`; transport and sandbox adapters stay behind explicit feature flags (`--no-default-features` remains pure std).
 - Neither `F4` nor `F5` is enabled by default; both require explicit workspace opt-in and feature flags.
 - Upstream credentials and OAuth tokens are never written to `.nfrd/`, snapshots, memory stores, or diagnostic logs.
+- **No-redirect Streamable HTTP policy (`UPSTREAM_HTTP_FOLLOW_REDIRECTS = false`):** Upstream Streamable HTTP requests must never follow HTTP redirects, preventing cross-origin leakage of `Authorization` or session headers.
+- **Ambient environment scrubbing for stdio subprocesses (`should_scrub_ambient_env`):** Spawning a stdio upstream must scrub sensitive ambient host variables matching `*KEY*`, `*SECRET*`, `*TOKEN*`, `*PASSWORD*`, `*CREDENTIAL*`, `AUTHORIZATION`, or `COOKIE`, forwarding only explicitly allowlisted `pass_env` entries plus safe baseline variables.
+- **Private temp-file offloading for binary/media payloads (`OFFLOAD_MEDIA_BYTES`, `should_offload_media`):** Upstream `image/*`, `audio/*`, and oversized binary blobs (`>= OFFLOAD_MEDIA_BYTES`) must offload to mode `0600` temporary files instead of flooding model context with inline base64.
+- **Bounded, cycle-checked `tools/list` pagination (`MAX_TOOLS_LIST_PAGES`, `PaginationGuard`):** Upstream `tools/list` traversal must reject empty cursors, repeated cursors (cycles), and responses exceeding `MAX_TOOLS_LIST_PAGES` pages.
 - Every new proxy transport rule and sandbox boundary requires both benign and adversarial test fixtures (schema poisoning, resource exhaustion, infinite loops, memory bombs, escape attempts, and unauthorized tool invocation) before release admission.
 
 ## Consequences
 
 - **Local-first and vendor-neutral.** Unlike cloud-hosted code-execution sandboxes tied to a single platform, NFRD runs locally as a single Rust binary across any MCP-compatible host (Claude, Gemini, Cursor, or local models) while integrating directly with Lattice code graphs and `.nfrd/` verified memory.
 - **Staged complexity.** Shipping `F4` (transparent aggregation and schema collapsing) before `F5` (sandboxed execution) delivers immediate token savings and schema-poisoning defense without taking on runtime isolation risk prematurely.
+- **Deferred persistent stdio daemons (`ponytail`).** Persistent stdio MCP daemon processes over `0600` Unix sockets are explicitly deferred until `F4` transport is implemented and measured cold-start latency justifies daemon lifecycle complexity.
 - **Dependency discipline.** Sandbox runtime selection in `F5` will be evaluated against binary size, cross-platform build reliability (Linux, macOS, Windows), auditability, and `#![forbid(unsafe_code)]` compatibility before any crate is added to `Cargo.toml`.
