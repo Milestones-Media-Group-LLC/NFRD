@@ -28,8 +28,7 @@ pub mod skills;
 pub mod solver;
 #[cfg(feature = "package")]
 pub mod stamp;
-#[cfg(feature = "package")]
-mod upstreams;
+pub mod upstreams;
 #[cfg(feature = "package")]
 pub mod workspace_config;
 
