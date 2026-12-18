@@ -1,0 +1,25 @@
+version: 1
+graph_id: nfrd
+path_base: repository_root
+nodes:
+  - id: nfrd
+    path: .
+    files:
+      - Cargo.toml
+    related: []
+    tests: []
+    contracts: []
+  - id: crates_nfrd
+    path: crates/nfrd
+    files:
+      - crates/nfrd/Cargo.toml
+    related: []
+    tests: []
+    contracts: []
+  - id: crates_nfrd_core
+    path: crates/nfrd-core
+    files:
+      - crates/nfrd-core/Cargo.toml
+    related: []
+    tests: []
+    contracts: []
