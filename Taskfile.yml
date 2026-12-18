@@ -50,6 +50,18 @@ tasks:
       - cargo test --locked -p nfrd --no-default-features
       - cargo test --locked -p nfrd-core --no-default-features --features ast
 
+  verify:context:
+    desc: Validate .context/ entrypoint and knowledge graph
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - |
+        set -eu
+        test -f .context/index.md
+        test -f .context/graph/knowledge_graph.yaml
+        if [ -x ../../bin/mono ]; then
+          (cd ../.. && ./bin/mono verify-context)
+        fi
+
   check:
     desc: Run read-only quality gate (fmt, lint, test)
     cmds:
