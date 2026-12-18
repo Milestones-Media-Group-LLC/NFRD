@@ -28,8 +28,7 @@ pub mod skills;
 pub mod solver;
 #[cfg(feature = "package")]
 pub mod stamp;
-#[cfg(feature = "package")]
-mod upstreams;
+pub mod upstreams;
 #[cfg(feature = "package")]
 pub mod workspace_config;
 
@@ -38,11 +37,13 @@ pub use catalog::{
 };
 pub use economy::{
     HydrationHit, HydrationLedger, LedgerStats, ProjectedOutput, ProjectionReport, ProjectionTier,
-    PruningPolicy, TokenBudget, WorkspaceFact, estimate_tokens,
+    PruningPolicy, TokenBudget, WorkspaceFact, append_projection_meter, append_search_meter,
+    estimate_tokens,
 };
 pub use ignore::{IgnoreError, IgnoreRules};
 pub use registry::{Error, LinkMode, Query, Registry, Request, Resolved};
 pub use render::{
-    Format, bounded_index, get, get_projected, index, prime, prime_projected, render,
-    render_projected,
+    Format, bounded_index, bounded_index_with_stats, get, get_projected, get_projected_with_stats,
+    index, prime, prime_projected, prime_projected_with_stats, render, render_nodes_at_tier,
+    render_projected, render_projected_with_stats,
 };

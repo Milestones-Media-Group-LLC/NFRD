@@ -4,8 +4,8 @@ use super::{
     Format, field, prime_base, quoted, render_markdown_node, render_tsv_node, render_yaml_node,
 };
 use crate::economy::{
-    MAX_WORKSPACE_FACTS, ProjectedOutput, ProjectionReport, ProjectionTier, TokenBudget,
-    WorkspaceFact, estimate_tokens, validate_workspace_fact,
+    LedgerStats, MAX_WORKSPACE_FACTS, ProjectedOutput, ProjectionReport, ProjectionTier,
+    TokenBudget, WorkspaceFact, append_projection_meter, estimate_tokens, validate_workspace_fact,
 };
 use crate::{Capability, Error, Registry, Relation, Resolved};
 use std::fmt::Write as _;
@@ -96,7 +96,7 @@ fn render_reference_only_node(output: &mut String, node: &Capability, format: Fo
     }
 }
 
-pub(super) fn render_nodes_at_tier(
+pub fn render_nodes_at_tier(
     resolved: &Resolved<'_>,
     format: Format,
     tier: ProjectionTier,
@@ -118,44 +118,13 @@ pub(super) fn render_nodes_at_tier(
     (output, omitted_optional)
 }
 
-fn append_projection_trailer(body: &str, tier: ProjectionTier, omitted_count: usize) -> String {
-    let sep = if body.is_empty() || body.ends_with('\n') {
-        ""
-    } else {
-        "\n"
-    };
-    let mut b = body.len();
-    let mut tok = estimate_tokens(body);
-    for _ in 0..8 {
-        let candidate = format!(
-            "{body}{sep}# projection: tier={} bytes={b} est_tokens={tok} omitted={omitted_count}\n",
-            tier.as_str()
-        );
-        let next_b = candidate.len();
-        let next_tok = estimate_tokens(&candidate);
-        if next_b == b && next_tok == tok {
-            return candidate;
-        }
-        b = next_b;
-        tok = next_tok;
-    }
-    format!(
-        "{body}{sep}# projection: tier={} bytes={b} est_tokens={tok} omitted={omitted_count}\n",
-        tier.as_str()
-    )
-}
-
 fn finalize_tier_output(
     body: String,
     omitted_optional: Vec<String>,
     tier: ProjectionTier,
-    budget: TokenBudget,
+    stats: Option<&LedgerStats>,
 ) -> (String, Vec<String>) {
-    let text = if tier != ProjectionTier::Full || budget.max_tokens.is_some() {
-        append_projection_trailer(&body, tier, omitted_optional.len())
-    } else {
-        body
-    };
+    let text = append_projection_meter(&body, tier, omitted_optional.len(), stats);
     (text, omitted_optional)
 }
 
@@ -212,9 +181,20 @@ pub fn render_projected(
     budget: TokenBudget,
     requested_tier: Option<ProjectionTier>,
 ) -> Result<ProjectedOutput, Error> {
+    render_projected_with_stats(resolved, format, budget, requested_tier, None)
+}
+
+/// Adaptive projection of resolved capabilities with optional session dedup stats on the meter.
+pub fn render_projected_with_stats(
+    resolved: &Resolved<'_>,
+    format: Format,
+    budget: TokenBudget,
+    requested_tier: Option<ProjectionTier>,
+    stats: Option<&LedgerStats>,
+) -> Result<ProjectedOutput, Error> {
     select_tier(budget, requested_tier, |tier| {
         let (body, omitted) = render_nodes_at_tier(resolved, format, tier);
-        finalize_tier_output(body, omitted, tier, budget)
+        finalize_tier_output(body, omitted, tier, stats)
     })
 }
 
@@ -307,6 +287,17 @@ pub fn prime_projected(
     budget: TokenBudget,
     requested_tier: Option<ProjectionTier>,
 ) -> Result<ProjectedOutput, Error> {
+    prime_projected_with_stats(registry, facts, budget, requested_tier, None)
+}
+
+/// Adaptive `prime` projection with optional session dedup stats on the 1-line meter.
+pub fn prime_projected_with_stats(
+    registry: &Registry,
+    facts: &[WorkspaceFact],
+    budget: TokenBudget,
+    requested_tier: Option<ProjectionTier>,
+    stats: Option<&LedgerStats>,
+) -> Result<ProjectedOutput, Error> {
     if facts.len() > MAX_WORKSPACE_FACTS {
         return Err(Error::InputLimit);
     }
@@ -316,7 +307,7 @@ pub fn prime_projected(
 
     select_tier(budget, requested_tier, |tier| {
         let (body, omitted) = render_prime_tier(registry, facts, tier);
-        finalize_tier_output(body, omitted, tier, budget)
+        finalize_tier_output(body, omitted, tier, stats)
     })
 }
 
@@ -329,17 +320,31 @@ pub fn get_projected(
     budget: TokenBudget,
     requested_tier: Option<ProjectionTier>,
 ) -> Result<ProjectedOutput, Error> {
+    get_projected_with_stats(registry, id, section, format, budget, requested_tier, None)
+}
+
+/// Adaptive single-node/section projection with optional session dedup stats on the 1-line meter.
+pub fn get_projected_with_stats(
+    registry: &Registry,
+    id: &str,
+    section: Option<&str>,
+    format: Format,
+    budget: TokenBudget,
+    requested_tier: Option<ProjectionTier>,
+    stats: Option<&LedgerStats>,
+) -> Result<ProjectedOutput, Error> {
     let node = registry.get(id)?;
     registry.resolve(crate::Request {
         ids: &[node.id.as_ref()],
     })?;
     let body = match section {
         None => {
-            return render_projected(
+            return render_projected_with_stats(
                 &Resolved { nodes: vec![node] },
                 format,
                 budget,
                 requested_tier,
+                stats,
             );
         }
         Some("summary") => node.summary.to_string(),
@@ -352,7 +357,7 @@ pub fn get_projected(
             .to_string(),
     };
     let tier = requested_tier.unwrap_or(ProjectionTier::Full);
-    let (text, omitted_optional) = finalize_tier_output(body, Vec::new(), tier, budget);
+    let (text, omitted_optional) = finalize_tier_output(body, Vec::new(), tier, stats);
     if !budget.fits(&text) {
         return Err(budget.excess_error(&text));
     }

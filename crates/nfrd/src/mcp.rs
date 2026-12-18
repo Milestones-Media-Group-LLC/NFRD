@@ -5,8 +5,9 @@ use super::{
 use nfrd_core::security::MAX_SCAN_BYTES;
 use nfrd_core::{
     Capability, Error, Format, HydrationHit, HydrationLedger, ProjectionTier, Query, Registry,
-    Request, Resolved, TokenBudget, WorkspaceFact, bounded_index, get_projected, prime_projected,
-    render_projected,
+    Request, Resolved, TokenBudget, WorkspaceFact, append_projection_meter,
+    bounded_index_with_stats, get_projected, get_projected_with_stats, prime_projected_with_stats,
+    render_nodes_at_tier, render_projected, render_projected_with_stats,
 };
 use rmcp::{
     RoleServer, ServiceExt,
@@ -109,9 +110,8 @@ fn single_node_text(
     node: &Capability,
     format: Format,
     tier: ProjectionTier,
-    has_token_budget: bool,
 ) -> Result<String, Error> {
-    let probe = TokenBudget::new(MAX_SCAN_BYTES, has_token_budget.then_some(usize::MAX));
+    let probe = TokenBudget::bytes_only(MAX_SCAN_BYTES);
     render_projected(&Resolved { nodes: vec![node] }, format, probe, Some(tier)).map(|p| p.text)
 }
 
@@ -131,13 +131,12 @@ fn partition_tier_nodes<'a>(
     ledger: &HydrationLedger,
     format: Format,
     tier: ProjectionTier,
-    has_tok: bool,
 ) -> Result<(HydrationLedger, Vec<HydrationHit>, Vec<&'a Capability>), Error> {
     let mut next_ledger = ledger.clone();
     let mut already_hits = Vec::new();
     let mut fresh_nodes = Vec::new();
     for &node in nodes {
-        let single = single_node_text(node, format, tier, has_tok)?;
+        let single = single_node_text(node, format, tier)?;
         match next_ledger.record_or_dedup(&node.id, None, &single, tier, false) {
             Some(hit) => already_hits.push(hit),
             None => fresh_nodes.push(node),
@@ -166,9 +165,8 @@ fn try_resolve_tier(
     budget: TokenBudget,
     tier: ProjectionTier,
 ) -> TierOutcome {
-    let has_tok = budget.max_tokens.is_some();
     let (next_ledger, already_hits, fresh_nodes) =
-        match partition_tier_nodes(&resolved.nodes, ledger, format, tier, has_tok) {
+        match partition_tier_nodes(&resolved.nodes, ledger, format, tier) {
             Ok(parts) => parts,
             Err(err) => {
                 return TierOutcome::Over {
@@ -179,21 +177,15 @@ fn try_resolve_tier(
         };
 
     let fresh_empty = fresh_nodes.is_empty();
-    let probe = TokenBudget::new(MAX_SCAN_BYTES, has_tok.then_some(usize::MAX));
-    let mut combined = if fresh_empty {
-        String::new()
+    let (mut combined, omitted_count) = if fresh_empty {
+        (String::new(), 0)
     } else {
-        match render_projected(&Resolved { nodes: fresh_nodes }, format, probe, Some(tier)) {
-            Ok(out) => out.text,
-            Err(err) => {
-                return TierOutcome::Over {
-                    err,
-                    can_step_down: true,
-                };
-            }
-        }
+        let (body, omitted) = render_nodes_at_tier(&Resolved { nodes: fresh_nodes }, format, tier);
+        (body, omitted.len())
     };
     append_already_hits(&mut combined, &already_hits);
+    let stats = next_ledger.stats();
+    let combined = append_projection_meter(&combined, tier, omitted_count, Some(&stats));
 
     if budget.fits(&combined) {
         TierOutcome::Fit {
@@ -214,7 +206,9 @@ impl Server {
         let format: Format = args.format.unwrap_or_default().into();
         let budget = TokenBudget::new(args.budget.unwrap_or(DEFAULT_BUDGET), args.max_tokens);
         let requested_tier = args.tier.map(Into::into);
-        let out = get_projected(
+        let force = args.force.unwrap_or(false);
+
+        let base = get_projected(
             &self.registry,
             &node.id,
             args.section.as_deref(),
@@ -223,16 +217,60 @@ impl Server {
             requested_tier,
         )?;
         let mut ledger = self.ledger.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(hit) = ledger.record_or_dedup(
+        let current_stats = ledger.stats();
+        let mut next_ledger = ledger.clone();
+        if let Some(hit) = next_ledger.record_or_dedup(
             &node.id,
             args.section.as_deref(),
-            &out.text,
-            out.report.tier,
-            args.force.unwrap_or(false),
+            &base.text,
+            base.report.tier,
+            force,
         ) {
-            Ok(HydrationLedger::format_already_hydrated(&hit))
-        } else {
+            let stub = HydrationLedger::format_already_hydrated(&hit);
+            let next_stats = next_ledger.stats();
+            let final_text = append_projection_meter(&stub, base.report.tier, 0, Some(&next_stats));
+            if !budget.fits(&final_text) {
+                return Err(budget.excess_error(&final_text));
+            }
+            *ledger = next_ledger;
+            return Ok(final_text);
+        }
+
+        if current_stats.dedup_hits > 0 {
+            let out = get_projected_with_stats(
+                &self.registry,
+                &node.id,
+                args.section.as_deref(),
+                format,
+                budget,
+                requested_tier,
+                Some(&current_stats),
+            )?;
+            if out.report.tier != base.report.tier {
+                let mut retry_ledger = ledger.clone();
+                let retry_base = get_projected(
+                    &self.registry,
+                    &node.id,
+                    args.section.as_deref(),
+                    format,
+                    TokenBudget::bytes_only(MAX_SCAN_BYTES),
+                    Some(out.report.tier),
+                )?;
+                retry_ledger.record_or_dedup(
+                    &node.id,
+                    args.section.as_deref(),
+                    &retry_base.text,
+                    out.report.tier,
+                    force,
+                );
+                *ledger = retry_ledger;
+            } else {
+                *ledger = next_ledger;
+            }
             Ok(out.text)
+        } else {
+            *ledger = next_ledger;
+            Ok(base.text)
         }
     }
 
@@ -244,17 +282,35 @@ impl Server {
         let requested_tier = args.tier.map(Into::into);
 
         if resolved.nodes.is_empty() {
-            return render_projected(&resolved, format, budget, requested_tier).map(|p| p.text);
+            let stats = self
+                .ledger
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .stats();
+            return render_projected_with_stats(
+                &resolved,
+                format,
+                budget,
+                requested_tier,
+                Some(&stats),
+            )
+            .map(|p| p.text);
         }
 
         if args.force.unwrap_or(false) {
-            let out = render_projected(&resolved, format, budget, requested_tier)?;
-            let has_tok = budget.max_tokens.is_some();
+            let mut ledger = self.ledger.lock().unwrap_or_else(|p| p.into_inner());
+            let stats = ledger.stats();
+            let out = render_projected_with_stats(
+                &resolved,
+                format,
+                budget,
+                requested_tier,
+                Some(&stats),
+            )?;
             let mut single_texts = Vec::with_capacity(resolved.nodes.len());
             for node in &resolved.nodes {
-                single_texts.push(single_node_text(node, format, out.report.tier, has_tok)?);
+                single_texts.push(single_node_text(node, format, out.report.tier)?);
             }
-            let mut ledger = self.ledger.lock().unwrap_or_else(|p| p.into_inner());
             for (node, text) in resolved.nodes.iter().zip(single_texts.iter()) {
                 ledger.record_or_dedup(&node.id, None, text, out.report.tier, true);
             }
@@ -292,12 +348,18 @@ impl Server {
         description = "Start here before substantial work: discover enabled personas, policies, packages and native skills, their shortcut IDs, and how to hydrate context. Budget is UTF-8 bytes, not tokens."
     )]
     fn prime(&self, Parameters(args): Parameters<PrimeArgs>) -> CallToolResult {
+        let stats = self
+            .ledger
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .stats();
         result(
-            prime_projected(
+            prime_projected_with_stats(
                 &self.registry,
                 &self.facts,
                 TokenBudget::new(args.budget.unwrap_or(DEFAULT_BUDGET), args.max_tokens),
                 args.tier.map(Into::into),
+                Some(&stats),
             )
             .map(|p| p.text),
         )
@@ -307,13 +369,24 @@ impl Server {
         description = "Search enabled agent context and skills by ID, alias, intent keywords or fuzzy terms. Returns a byte-budgeted compact TSV index."
     )]
     fn search(&self, Parameters(args): Parameters<SearchArgs>) -> CallToolResult {
+        let stats = self
+            .ledger
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .stats();
         result(
             self.registry
                 .search(Query {
                     text: &args.query,
                     limit: args.limit.unwrap_or(10),
                 })
-                .and_then(|nodes| bounded_index(nodes, args.budget.unwrap_or(DEFAULT_BUDGET))),
+                .and_then(|nodes| {
+                    bounded_index_with_stats(
+                        nodes,
+                        args.budget.unwrap_or(DEFAULT_BUDGET),
+                        Some(&stats),
+                    )
+                }),
         )
     }
 
@@ -558,6 +631,21 @@ mod tests {
         })))
         .unwrap();
         assert!(prime_full.contains("repo.check") && prime_full.contains("cargo test"));
+        assert!(
+            prime_full.contains("# projection: tier=full "),
+            "{prime_full}"
+        );
+        assert!(!prime_full.contains("omitted="), "{prime_full}");
+        assert!(!prime_full.contains("dedup_hits="), "{prime_full}");
+
+        let s1 = call_text(srv.search(Parameters(SearchArgs {
+            query: "arch".into(),
+            limit: None,
+            budget: None,
+        })))
+        .unwrap();
+        assert!(s1.contains("# search: matches="), "{s1}");
+        assert!(!s1.contains("dedup_hits="), "{s1}");
 
         let prime_ref = call_text(srv.prime(Parameters(PrimeArgs {
             budget: None,
@@ -572,11 +660,48 @@ mod tests {
 
         let g1 = get_call(&srv, "simple", None, None).unwrap();
         assert!(g1.contains("engineering.simplicity"));
+        assert!(g1.contains("# projection: tier=full "), "{g1}");
+        assert!(!g1.contains("dedup_hits="), "{g1}");
+
         let g2 = get_call(&srv, "engineering.simplicity", None, None).unwrap();
         assert!(g2.starts_with("[already_hydrated] id=engineering.simplicity"));
+        assert!(g2.contains("# projection: tier=full "), "{g2}");
+        assert!(g2.contains("dedup_hits=1 saved_tokens="), "{g2}");
+
+        let g3 = get_call(&srv, "engineering.simplicity", None, Some(true)).unwrap();
         assert_eq!(
-            get_call(&srv, "engineering.simplicity", None, Some(true)).unwrap(),
-            g1
+            g3.rsplit_once("# projection:").unwrap().0,
+            g1.rsplit_once("# projection:").unwrap().0
+        );
+        assert!(g3.contains("dedup_hits=1 saved_tokens="), "{g3}");
+
+        // Session savings now appear on prime and search footers too, respecting budgets:
+        let prime_after = call_text(srv.prime(Parameters(PrimeArgs {
+            budget: None,
+            max_tokens: None,
+            tier: None,
+        })))
+        .unwrap();
+        assert!(
+            prime_after.contains("dedup_hits=1 saved_tokens="),
+            "{prime_after}"
+        );
+
+        let s2 = call_text(srv.search(Parameters(SearchArgs {
+            query: "arch".into(),
+            limit: None,
+            budget: None,
+        })))
+        .unwrap();
+        assert!(s2.contains("# search: matches="), "{s2}");
+        assert!(s2.contains("dedup_hits=1 saved_tokens="), "{s2}");
+        assert!(
+            call_text(srv.search(Parameters(SearchArgs {
+                query: "arch".into(),
+                limit: None,
+                budget: Some(s2.len() - 1),
+            })))
+            .is_err()
         );
     }
 
