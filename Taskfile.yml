@@ -12,6 +12,15 @@ tasks:
       - task --list
     silent: true
 
+  build:
+    desc: Build release `nfrd` binary into target/release/nfrd (auto-skips when up to date)
+    dir: "{{.NFRD_ROOT}}"
+    status:
+      - test -x "{{.NFRD_BIN}}"
+      - test -z "$(find "{{.NFRD_ROOT}}/crates" "{{.NFRD_ROOT}}/Cargo.toml" "{{.NFRD_ROOT}}/Cargo.lock" -newer "{{.NFRD_BIN}}" 2>/dev/null)"
+    cmds:
+      - cargo build --locked --release -p nfrd
+
   fmt:
     desc: Verify Rust formatting across the NFRD workspace
     dir: "{{.NFRD_ROOT}}"
@@ -25,25 +34,21 @@ tasks:
       - cargo fmt --all
 
   lint:
-    desc: Run Clippy across the NFRD workspace with warnings denied
+    desc: Run strict Clippy lints across workspace feature combinations with warnings denied
     dir: "{{.NFRD_ROOT}}"
     cmds:
       - cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - cargo clippy --locked -p nfrd-core --all-targets --no-default-features -- -D warnings
+      - cargo clippy --locked -p nfrd --all-targets --no-default-features -- -D warnings
 
   test:
-    desc: Run all NFRD workspace tests
+    desc: Run Rust workspace unit and integration tests across feature combinations
     dir: "{{.NFRD_ROOT}}"
     cmds:
       - cargo test --locked --workspace --all-features
-
-  build:
-    desc: Build release `nfrd` binary into target/release/nfrd (auto-skips when up to date)
-    dir: "{{.NFRD_ROOT}}"
-    status:
-      - test -x "{{.NFRD_BIN}}"
-      - test -z "$(find "{{.NFRD_ROOT}}/crates" "{{.NFRD_ROOT}}/Cargo.toml" "{{.NFRD_ROOT}}/Cargo.lock" -newer "{{.NFRD_BIN}}" 2>/dev/null)"
-    cmds:
-      - cargo build --locked --release -p nfrd
+      - cargo test --locked -p nfrd-core --no-default-features
+      - cargo test --locked -p nfrd --no-default-features
+      - cargo test --locked -p nfrd-core --no-default-features --features ast
 
   check:
     desc: Run read-only quality gate (fmt, lint, test)
