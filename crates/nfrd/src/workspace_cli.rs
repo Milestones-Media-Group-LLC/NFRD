@@ -473,6 +473,7 @@ pub fn parse_ws_relation(s: &str) -> Result<WorkspaceRelation, String> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
     use super::*;
 
     #[cfg(unix)]
