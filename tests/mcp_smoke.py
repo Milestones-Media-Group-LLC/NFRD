@@ -371,10 +371,19 @@ try:
 
     g1 = text(get_dedup_client.call("get", {"id": "engineering.simplicity"}))
     assert "## Simplicity policy [engineering.simplicity@0.1.0]" in g1
+    assert "# projection: tier=full " in g1 and "dedup_hits=" not in g1, g1
     g2 = text(get_dedup_client.call("get", {"id": "engineering.simplicity"}))
     assert g2.startswith("[already_hydrated] id=engineering.simplicity "), g2
+    assert "# projection: tier=full " in g2 and "dedup_hits=1 saved_tokens=" in g2, g2
     g3 = text(get_dedup_client.call("get", {"id": "engineering.simplicity", "force": True}))
-    assert g3 == g1
+    assert g3.rsplit("# projection:", 1)[0] == g1.rsplit("# projection:", 1)[0], (g3, g1)
+    assert "dedup_hits=1 saved_tokens=" in g3, g3
+
+    p_after_dedup = text(get_dedup_client.call("prime", {}))
+    assert "# projection: tier=full " in p_after_dedup and "dedup_hits=1 saved_tokens=" in p_after_dedup, p_after_dedup
+    s_after_dedup = text(get_dedup_client.call("search", {"query": "simplicity"}))
+    assert "# search: matches=" in s_after_dedup and "dedup_hits=1 saved_tokens=" in s_after_dedup, s_after_dedup
+    assert rejected(get_dedup_client.call("search", {"query": "simplicity", "budget": len(s_after_dedup.encode("utf-8")) - 1}))
 
     st_get = parse_kv_status(text(get_dedup_client.call("status", {})))
     assert int(st_get["session_hydrated_entries"]) == 1, st_get
@@ -420,9 +429,10 @@ try:
     assert rejected(resolve_dedup_client.call("resolve", {"ids": ["arch"], "budget": 8}))
     assert text(resolve_dedup_client.call("status", {})) == st_before_fail
 
-    # resolve(["arch"], force=True) re-hydrates both in full:
+    # resolve(["arch"], force=True) re-hydrates both in full with session savings on footer:
     r4 = text(resolve_dedup_client.call("resolve", {"ids": ["arch"], "force": True}))
-    assert r4 == r1
+    assert r4.rsplit("# projection:", 1)[0] == r1.rsplit("# projection:", 1)[0], (r4, r1)
+    assert "dedup_hits=3 saved_tokens=" in r4, r4
 
     st_res = parse_kv_status(text(resolve_dedup_client.call("status", {})))
     assert int(st_res["session_hydrated_entries"]) == 3, st_res

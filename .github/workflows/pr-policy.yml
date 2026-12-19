@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [integration, main]
+  merge_group:
+    types: [checks_requested]
   pull_request_review:
     types: [submitted, dismissed]
 
@@ -21,5 +23,5 @@ jobs:
     with:
       allow_fork_branches: true
       require_maintainer_review: true
-      exempt_authors: "jlambright"
+      exempt_authors: "jlambright,mmg-monorepo-manager[bot]"
     secrets: inherit
