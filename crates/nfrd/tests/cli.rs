@@ -5261,3 +5261,104 @@ summary = \"Keep existing fact\"
         assert_eq!(pos_audit.stdout, flag_audit.stdout);
     }
 }
+
+#[cfg(all(feature = "ast", unix))]
+#[test]
+fn workspace_index_snapshot_symlink_safety() {
+    use std::fs;
+    use std::os::unix::fs::symlink;
+
+    let tmp = std::env::temp_dir().join(format!(
+        "nfrd-ws-snap-symlink-safety-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&tmp);
+    let ws_src = tmp.join("src");
+    let ws_out = tmp.join("out");
+    fs::create_dir_all(&ws_src).unwrap();
+    fs::create_dir_all(&ws_out).unwrap();
+    fs::write(ws_src.join("lib.rs"), "pub fn ping() -> bool { true }\n").unwrap();
+
+    let canary = tmp.join("canary_ws.txt");
+    fs::write(&canary, "ORIGINAL_WS_CANARY\n").unwrap();
+
+    // 1. Pre-created `.snap.json.tmp.<pid>` and `.snap.json.tmp.<pid>.0` symlinks must not be followed.
+    let out = Command::new("sh")
+        .args([
+            "-c",
+            "ln -s \"$1\" \"$2/.snap.json.tmp.$$\" && ln -s \"$1\" \"$2/.snap.json.tmp.$$.0\" && exec \"$3\" workspace index \"$4\" --out \"$2/snap.json\"",
+            "nfrd-symlink-test",
+            canary.to_str().unwrap(),
+            ws_out.to_str().unwrap(),
+            bin(),
+            ws_src.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(
+        fs::read_to_string(&canary).unwrap(),
+        "ORIGINAL_WS_CANARY\n",
+        "canary file was overwritten through pre-created temp symlink"
+    );
+    let snap_path = ws_out.join("snap.json");
+    let snap_meta = fs::symlink_metadata(&snap_path).unwrap();
+    assert!(snap_meta.is_file() && !snap_meta.file_type().is_symlink());
+    let snap_json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&snap_path).unwrap()).unwrap();
+    assert_eq!(snap_json["schema_version"], 2);
+
+    // 2. Dangling target symlink must be rejected without creating its target.
+    let missing_target = tmp.join("never_created.json");
+    let dangling_out = ws_out.join("dangling_snap.json");
+    symlink(&missing_target, &dangling_out).unwrap();
+    let dangling_res = Command::new(bin())
+        .args([
+            "workspace",
+            "index",
+            ws_src.to_str().unwrap(),
+            "--out",
+            dangling_out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        !dangling_res.status.success(),
+        "expected dangling target symlink to fail: {dangling_res:?}"
+    );
+    let dangling_err = String::from_utf8_lossy(&dangling_res.stderr);
+    assert!(
+        dangling_err.contains("refusing to overwrite symlink"),
+        "unexpected stderr: {dangling_err}"
+    );
+    assert!(!missing_target.exists());
+
+    // 3. Symlink parent directory must be rejected.
+    let real_parent = tmp.join("real_parent");
+    fs::create_dir_all(&real_parent).unwrap();
+    let sym_parent = tmp.join("sym_parent");
+    symlink(&real_parent, &sym_parent).unwrap();
+    let sym_parent_out = sym_parent.join("nested").join("snap.json");
+    let parent_res = Command::new(bin())
+        .args([
+            "workspace",
+            "index",
+            ws_src.to_str().unwrap(),
+            "--out",
+            sym_parent_out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        !parent_res.status.success(),
+        "expected symlink parent directory to fail: {parent_res:?}"
+    );
+    let parent_err = String::from_utf8_lossy(&parent_res.stderr);
+    assert!(
+        parent_err.contains("symlink directory rejected"),
+        "unexpected stderr: {parent_err}"
+    );
+    assert!(!real_parent.join("nested").exists());
+
+    let _ = fs::remove_dir_all(&tmp);
+}
