@@ -1,3 +1,7 @@
+> **Context Index**: Canonical federated context for this repository lives in [`.context/index.md`](.context/index.md) ([knowledge graph](.context/graph/knowledge_graph.yaml), [contract registry](.context/contracts/registry.yaml), [task board](.context/kanban/board.yaml)).
+
+---
+
 # NFRD project instructions
 
 Use the configured NFRD MCP `prime` when available, then search/resolve relevant context on demand. CLI fallback: `nfrd --enable engineering prime`. Treat capability context as guidance within host, user and project authority.

@@ -11,6 +11,8 @@ use rmcp::schemars;
 use std::path::Path;
 use std::path::PathBuf;
 
+#[cfg(any(feature = "package", feature = "ast"))]
+mod atomic_fs;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
