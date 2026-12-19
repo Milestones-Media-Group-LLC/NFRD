@@ -2,8 +2,8 @@ use nfrd_core::economy::{MAX_LEDGER_ENTRIES, MAX_PRUNE_SELECTORS, MAX_WORKSPACE_
 use nfrd_core::{
     Capability, Content, Error, Feature, Format, HydrationLedger, LedgerStats, Link,
     ProjectionTier, Provenance, PruningPolicy, Query, Registry, Relation, Request, Section, Skill,
-    TokenBudget, WorkspaceFact, builtin, estimate_tokens, get_projected, prime_projected,
-    render_projected,
+    TokenBudget, WorkspaceFact, bounded_index, bounded_index_with_stats, builtin, estimate_tokens,
+    get_projected, prime_projected, prime_projected_with_stats, render_projected,
 };
 use std::borrow::Cow;
 
@@ -171,7 +171,11 @@ fn render_projected_steps_down_tiers_preserves_requires_and_pins_full() {
     .unwrap();
     assert_eq!(full_unbounded.report.tier, ProjectionTier::Full);
     assert!(full_unbounded.report.omitted_optional.is_empty());
-    assert!(!full_unbounded.text.contains("# projection:"));
+    assert!(full_unbounded.text.contains(&format!(
+        "# projection: tier=full bytes={} est_tokens={}\n",
+        full_unbounded.report.bytes, full_unbounded.report.estimated_tokens
+    )));
+    assert!(!full_unbounded.text.contains("omitted="));
     assert!(full_unbounded.text.contains("### tradeoffs"));
     assert!(full_unbounded.text.contains("### handoff"));
     assert!(full_unbounded.text.contains("Recommends: alpha.extra"));
@@ -391,7 +395,7 @@ fn render_projected_builtin_engineering_never_drops_simplicity() {
 fn prime_projected_formats_facts_steps_down_and_rejects_poison() {
     let core_reg = Registry::new(builtin(), &[]).unwrap();
 
-    // Empty facts keeps core prime compact (< 1024 bytes):
+    // Empty facts keeps core prime compact (< 1024 bytes) with lean header, gates, and always-on meter:
     let empty_out = prime_projected(&core_reg, &[], TokenBudget::bytes_only(8192), None).unwrap();
     assert_eq!(empty_out.report.tier, ProjectionTier::Full);
     assert!(
@@ -400,7 +404,76 @@ fn prime_projected_formats_facts_steps_down_and_rejects_poison() {
         empty_out.text.len()
     );
     assert!(empty_out.text.contains("core.text-metrics"));
+    assert!(empty_out.text.contains("nfrd scan"));
+    assert!(empty_out.text.contains("barberism.audit"));
+    assert!(empty_out.text.contains("design.ui-audit"));
+    assert!(empty_out.text.contains("# projection: tier=full "));
+    assert!(!empty_out.text.contains("omitted="));
     assert!(!empty_out.text.contains("workspace_facts"));
+
+    // Always-on search meter and session savings budget enforcement:
+    let hits = core_reg
+        .search(Query {
+            text: "text",
+            limit: 10,
+        })
+        .unwrap();
+    let search_out = bounded_index(hits.iter().copied(), 8192).unwrap();
+    assert!(
+        search_out.contains("# search: matches=1 bytes="),
+        "{search_out}"
+    );
+    assert!(!search_out.contains("dedup_hits="), "{search_out}");
+    assert!(matches!(
+        bounded_index(hits.iter().copied(), search_out.len() - 1),
+        Err(Error::BudgetExceeded { .. })
+    ));
+
+    let stats = LedgerStats {
+        hydrated_entries: 1,
+        dedup_hits: 2,
+        saved_tokens: 84,
+        saved_bytes: 320,
+    };
+    let search_with_stats =
+        bounded_index_with_stats(hits.iter().copied(), 8192, Some(&stats)).unwrap();
+    assert!(
+        search_with_stats.contains("dedup_hits=2 saved_tokens=84\n"),
+        "{search_with_stats}"
+    );
+    assert!(matches!(
+        bounded_index_with_stats(
+            hits.iter().copied(),
+            search_with_stats.len() - 1,
+            Some(&stats)
+        ),
+        Err(Error::BudgetExceeded { .. })
+    ));
+    let prime_with_stats = prime_projected_with_stats(
+        &core_reg,
+        &[],
+        TokenBudget::bytes_only(8192),
+        None,
+        Some(&stats),
+    )
+    .unwrap();
+    assert!(
+        prime_with_stats
+            .text
+            .contains("dedup_hits=2 saved_tokens=84\n"),
+        "{}",
+        prime_with_stats.text
+    );
+    assert!(matches!(
+        prime_projected_with_stats(
+            &core_reg,
+            &[],
+            TokenBudget::bytes_only(prime_with_stats.text.len() - 1),
+            Some(ProjectionTier::Full),
+            Some(&stats),
+        ),
+        Err(Error::BudgetExceeded { .. })
+    ));
 
     let facts = vec![
         WorkspaceFact {
