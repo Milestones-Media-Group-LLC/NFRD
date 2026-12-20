@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+vars:
+  NFRD_ROOT: "{{.TASKFILE_DIR}}"
+  NFRD_BIN: "{{.NFRD_ROOT}}/target/release/nfrd"
+
+tasks:
+  default:
+    desc: List available NFRD tasks
+    cmds:
+      - task --list
+    silent: true
+
+  build:
+    desc: Build release `nfrd` binary into target/release/nfrd (auto-skips when up to date)
+    dir: "{{.NFRD_ROOT}}"
+    status:
+      - test -x "{{.NFRD_BIN}}"
+      - test -z "$(find "{{.NFRD_ROOT}}/crates" "{{.NFRD_ROOT}}/Cargo.toml" "{{.NFRD_ROOT}}/Cargo.lock" -newer "{{.NFRD_BIN}}" 2>/dev/null)"
+    cmds:
+      - cargo build --locked --release -p nfrd
+
+  fmt:
+    desc: Verify Rust formatting across the NFRD workspace
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - cargo fmt --all -- --check
+
+  fmt:fix:
+    desc: Format Rust code across the NFRD workspace in place
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - cargo fmt --all
+
+  lint:
+    desc: Run strict Clippy lints across workspace feature combinations with warnings denied
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - cargo clippy --locked -p nfrd-core --all-targets --no-default-features -- -D warnings
+      - cargo clippy --locked -p nfrd --all-targets --no-default-features -- -D warnings
+
+  test:
+    desc: Run Rust workspace unit and integration tests across feature combinations
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - cargo test --locked --workspace --all-features
+      - cargo test --locked -p nfrd-core --no-default-features
+      - cargo test --locked -p nfrd --no-default-features
+      - cargo test --locked -p nfrd-core --no-default-features --features ast
+
+  verify:context:
+    desc: Validate .context/ entrypoint and knowledge graph
+    dir: "{{.NFRD_ROOT}}"
+    cmds:
+      - |
+        set -eu
+        test -f .context/index.md
+        test -f .context/graph/knowledge_graph.yaml
+        if [ -x ../../bin/mono ]; then
+          (cd ../.. && ./bin/mono verify-context)
+        fi
+
+  check:
+    desc: Run read-only quality gate (fmt, lint, test)
+    cmds:
+      - task: fmt
+      - task: lint
+      - task: test

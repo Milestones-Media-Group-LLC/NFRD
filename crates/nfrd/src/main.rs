@@ -11,6 +11,8 @@ use rmcp::schemars;
 use std::path::Path;
 use std::path::PathBuf;
 
+#[cfg(any(feature = "package", feature = "ast"))]
+mod atomic_fs;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
@@ -500,6 +502,17 @@ enum MemoryCmd {
         #[arg(long)]
         proposed: bool,
     },
+    /// Import Junie session traces into quarantined `.nfrd/proposed.toml` (LLM-free, scanner-gated).
+    ImportJunie {
+        #[arg(long)]
+        sessions_dir: Option<PathBuf>,
+        #[arg(long)]
+        project: Option<PathBuf>,
+        #[arg(long, default_value_t = 50)]
+        max_sessions: usize,
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 #[cfg(feature = "package")]
@@ -976,6 +989,18 @@ fn run_memory_action(
             memory_cli::check(paths, snapshot.as_deref(), *write)
         }
         MemoryCmd::Prune { proposed } => memory_cli::prune(paths, *proposed),
+        MemoryCmd::ImportJunie {
+            sessions_dir,
+            project,
+            max_sessions,
+            dry_run,
+        } => memory_cli::import_junie(
+            paths,
+            sessions_dir.as_deref(),
+            project.as_deref(),
+            *max_sessions,
+            *dry_run,
+        ),
     }
 }
 

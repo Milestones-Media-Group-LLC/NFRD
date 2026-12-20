@@ -16,8 +16,8 @@ use nfrd_core::workspace_config::{
 };
 #[cfg(feature = "package")]
 use std::fmt::Write as _;
-use std::fs::{self, OpenOptions};
-use std::io::{ErrorKind, Read, Write};
+use std::fs;
+use std::io::{ErrorKind, Read};
 use std::path::Path;
 
 const MAX_SNAPSHOT_FILE_BYTES: u64 = 8 * 1024 * 1024;
@@ -430,42 +430,7 @@ fn walk_dir(
 }
 
 fn atomic_write_snapshot(out_path: &Path, json: &str) -> Result<(), String> {
-    if out_path.exists() {
-        let meta =
-            fs::symlink_metadata(out_path).map_err(|e| format!("{}: {e}", out_path.display()))?;
-        if meta.file_type().is_symlink() {
-            return Err(format!("symlink output rejected: {}", out_path.display()));
-        }
-    }
-    let parent = out_path.parent().unwrap_or_else(|| Path::new("."));
-    if !parent.as_os_str().is_empty() {
-        fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-    }
-    let tmp = parent.join(format!(
-        ".{}.tmp.{}",
-        out_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("snapshot"),
-        std::process::id()
-    ));
-    let mut f = OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .open(&tmp)
-        .map_err(|e| format!("{}: {e}", tmp.display()))?;
-    f.write_all(json.as_bytes())
-        .and_then(|()| f.sync_all())
-        .map_err(|e| {
-            let _ = fs::remove_file(&tmp);
-            format!("{}: {e}", tmp.display())
-        })?;
-    drop(f);
-    fs::rename(&tmp, out_path).map_err(|e| {
-        let _ = fs::remove_file(&tmp);
-        format!("{}: {e}", out_path.display())
-    })
+    crate::atomic_fs::atomic_write(out_path, json)
 }
 
 pub fn load_snapshot(path: &Path) -> Result<WorkspaceSnapshot, String> {
@@ -503,5 +468,84 @@ pub fn parse_ws_relation(s: &str) -> Result<WorkspaceRelation, String> {
         "references" => Ok(WorkspaceRelation::References),
         "has-effect" | "has_effect" => Ok(WorkspaceRelation::HasEffect),
         _ => Err(format!("unknown workspace relation: {s}")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn atomic_write_snapshot_ignores_precreated_temp_symlinks() {
+        let pid = std::process::id();
+        let tmp = std::env::temp_dir().join(format!("nfrd-snap-tmp-sym-{pid}"));
+        let _ = fs::remove_dir_all(&tmp);
+        let out_dir = tmp.join("out");
+        fs::create_dir_all(&out_dir).unwrap();
+
+        let canary = tmp.join("canary.txt");
+        fs::write(&canary, "ORIGINAL_CANARY\n").unwrap();
+
+        // Pre-create both the legacy `.snap.json.tmp.<pid>` symlink and upcoming sequenced slots.
+        std::os::unix::fs::symlink(&canary, out_dir.join(format!(".snap.json.tmp.{pid}"))).unwrap();
+        let seq = crate::atomic_fs::current_write_seq();
+        for offset in 0..4 {
+            std::os::unix::fs::symlink(
+                &canary,
+                out_dir.join(format!(".snap.json.tmp.{pid}.{}", seq + offset)),
+            )
+            .unwrap();
+        }
+
+        let snap_path = out_dir.join("snap.json");
+        atomic_write_snapshot(&snap_path, "{\"ok\":true}\n").unwrap();
+
+        assert_eq!(fs::read_to_string(&canary).unwrap(), "ORIGINAL_CANARY\n");
+        assert_eq!(fs::read_to_string(&snap_path).unwrap(), "{\"ok\":true}\n");
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn atomic_write_snapshot_rejects_dangling_target_symlink() {
+        let pid = std::process::id();
+        let tmp = std::env::temp_dir().join(format!("nfrd-snap-dangling-{pid}"));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let missing_target = tmp.join("nonexistent.json");
+        let dangling_link = tmp.join("snap.json");
+        std::os::unix::fs::symlink(&missing_target, &dangling_link).unwrap();
+
+        let err = atomic_write_snapshot(&dangling_link, "{\"ok\":true}\n").unwrap_err();
+        assert!(
+            err.contains("refusing to overwrite symlink"),
+            "unexpected error: {err}"
+        );
+        assert!(!missing_target.exists());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn atomic_write_snapshot_rejects_symlink_parent_directory() {
+        let pid = std::process::id();
+        let tmp = std::env::temp_dir().join(format!("nfrd-snap-parent-sym-{pid}"));
+        let _ = fs::remove_dir_all(&tmp);
+        let real_dir = tmp.join("real");
+        fs::create_dir_all(&real_dir).unwrap();
+
+        let sym_parent = tmp.join("sym_parent");
+        std::os::unix::fs::symlink(&real_dir, &sym_parent).unwrap();
+
+        let err = atomic_write_snapshot(&sym_parent.join("nested/snap.json"), "{\"ok\":true}\n")
+            .unwrap_err();
+        assert!(
+            err.contains("symlink directory rejected"),
+            "unexpected error: {err}"
+        );
+        assert!(!real_dir.join("nested").exists());
+        let _ = fs::remove_dir_all(&tmp);
     }
 }
