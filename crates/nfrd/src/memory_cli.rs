@@ -413,7 +413,9 @@ pub fn prune(paths: &WorkspacePaths, prune_proposed: bool) -> Result<String, Str
 fn default_junie_sessions_dir() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
-        .ok_or_else(|| "cannot locate home directory; pass --sessions-dir explicitly".to_string())?;
+        .ok_or_else(|| {
+            "cannot locate home directory; pass --sessions-dir explicitly".to_string()
+        })?;
     Ok(PathBuf::from(home).join(".junie").join("sessions"))
 }
 
@@ -446,14 +448,15 @@ pub fn import_junie(
     let target_project = match project_override {
         Some(p) => normalize_dir_for_match(p),
         None => {
-            let abs = fs::canonicalize(&paths.repo_root)
-                .unwrap_or_else(|_| paths.repo_root.clone());
+            let abs =
+                fs::canonicalize(&paths.repo_root).unwrap_or_else(|_| paths.repo_root.clone());
             normalize_dir_for_match(&abs)
         }
     };
 
     let mut session_dirs: Vec<PathBuf> = Vec::new();
-    for entry in fs::read_dir(&sessions_dir).map_err(|e| format!("{}: {e}", sessions_dir.display()))?
+    for entry in
+        fs::read_dir(&sessions_dir).map_err(|e| format!("{}: {e}", sessions_dir.display()))?
     {
         let entry = entry.map_err(|e| format!("{}: {e}", sessions_dir.display()))?;
         let path = entry.path();
@@ -526,11 +529,8 @@ pub fn import_junie(
     if !dry_run && !report.proposed_entries.is_empty() {
         let mut proposed =
             load_memory_store_file(&paths.proposed_path, &ignore, &[MemoryStatus::Proposed])?;
-        let existing_ids: std::collections::BTreeSet<String> = proposed
-            .entries
-            .iter()
-            .map(|e| e.id.clone())
-            .collect();
+        let existing_ids: std::collections::BTreeSet<String> =
+            proposed.entries.iter().map(|e| e.id.clone()).collect();
         for entry in &report.proposed_entries {
             if existing_ids.contains(&entry.id) {
                 duplicates += 1;

@@ -321,7 +321,8 @@ impl JunieTraceAggregator {
                 TerminalOutcome::Canceled => self.stats.terminal_canceled += 1,
                 TerminalOutcome::InProgress => continue,
             }
-            if !self.commands.contains_key(&cmd) && self.commands.len() >= MAX_JUNIE_TRACKED_COMMANDS
+            if !self.commands.contains_key(&cmd)
+                && self.commands.len() >= MAX_JUNIE_TRACKED_COMMANDS
             {
                 continue;
             }
