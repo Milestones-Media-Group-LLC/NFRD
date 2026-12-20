@@ -11,6 +11,8 @@ pub mod ignore;
 #[cfg(feature = "package")]
 pub mod index;
 #[cfg(feature = "package")]
+pub mod junie;
+#[cfg(feature = "package")]
 pub mod memory;
 #[cfg(feature = "package")]
 pub mod package;
