@@ -409,3 +409,199 @@ pub fn prune(paths: &WorkspacePaths, prune_proposed: bool) -> Result<String, Str
     }
     Ok(format!("pruned_stale: {removed}\n"))
 }
+
+fn default_junie_sessions_dir() -> Result<PathBuf, String> {
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .ok_or_else(|| "cannot locate home directory; pass --sessions-dir explicitly".to_string())?;
+    Ok(PathBuf::from(home).join(".junie").join("sessions"))
+}
+
+fn normalize_dir_for_match(path: &Path) -> String {
+    let raw = path.to_string_lossy();
+    raw.trim_end_matches(['/', '\\']).to_string()
+}
+
+pub fn import_junie(
+    paths: &WorkspacePaths,
+    sessions_dir_override: Option<&Path>,
+    project_override: Option<&Path>,
+    max_sessions: usize,
+    dry_run: bool,
+) -> Result<String, String> {
+    use nfrd_core::junie::{
+        JunieTraceAggregator, MAX_JUNIE_EVENTS_BYTES, MAX_JUNIE_SUMMARY_BYTES, parse_summary,
+    };
+
+    store::ensure_non_symlink_dir(&paths.repo_root)?;
+    store::ensure_non_symlink_dir(&paths.nfrd_dir)?;
+    let ignore = load_ignore_rules(&paths.repo_root)?;
+
+    let sessions_dir = match sessions_dir_override {
+        Some(p) => store::clean_non_empty_path(p)?,
+        None => default_junie_sessions_dir()?,
+    };
+    store::ensure_non_symlink_dir(&sessions_dir)?;
+
+    let target_project = match project_override {
+        Some(p) => normalize_dir_for_match(p),
+        None => {
+            let abs = fs::canonicalize(&paths.repo_root)
+                .unwrap_or_else(|_| paths.repo_root.clone());
+            normalize_dir_for_match(&abs)
+        }
+    };
+
+    let mut session_dirs: Vec<PathBuf> = Vec::new();
+    for entry in fs::read_dir(&sessions_dir).map_err(|e| format!("{}: {e}", sessions_dir.display()))?
+    {
+        let entry = entry.map_err(|e| format!("{}: {e}", sessions_dir.display()))?;
+        let path = entry.path();
+        let meta = match fs::symlink_metadata(&path) {
+            Ok(m) => m,
+            Err(_) => continue,
+        };
+        if meta.file_type().is_symlink() || !meta.is_dir() {
+            continue;
+        }
+        if path
+            .file_name()
+            .and_then(OsStr::to_str)
+            .is_some_and(|n| n.starts_with("session-"))
+        {
+            session_dirs.push(path);
+        }
+    }
+    session_dirs.sort();
+    session_dirs.reverse();
+
+    let mut agg = JunieTraceAggregator::new();
+    let mut sessions_scanned = 0usize;
+    let mut sessions_matched = 0usize;
+    let mut skipped_oversize = 0usize;
+
+    for dir in session_dirs {
+        if sessions_matched >= max_sessions {
+            break;
+        }
+        let summary_path = dir.join("summary.json");
+        let events_path = dir.join("events.jsonl");
+        if !store::path_exists_no_symlink(&summary_path)?
+            || !store::path_exists_no_symlink(&events_path)?
+        {
+            continue;
+        }
+        sessions_scanned += 1;
+        let summary_raw = match store::read_bounded_utf8(&summary_path, MAX_JUNIE_SUMMARY_BYTES) {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        let summary = match parse_summary(&summary_raw) {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        let session_project = normalize_dir_for_match(Path::new(&summary.project_dir));
+        let matches = session_project == target_project
+            || session_project.starts_with(&format!("{target_project}/"))
+            || session_project.starts_with(&format!("{target_project}\\"));
+        if !matches {
+            continue;
+        }
+        let events_raw = match store::read_bounded_utf8(&events_path, MAX_JUNIE_EVENTS_BYTES) {
+            Ok(s) => s,
+            Err(_) => {
+                skipped_oversize += 1;
+                continue;
+            }
+        };
+        sessions_matched += 1;
+        agg.ingest_summary(&summary);
+        agg.ingest_events(&summary.session_id, &events_raw);
+    }
+
+    let report = agg.finalize(&ignore);
+    let mut added = 0usize;
+    let mut duplicates = 0usize;
+
+    if !dry_run && !report.proposed_entries.is_empty() {
+        let mut proposed =
+            load_memory_store_file(&paths.proposed_path, &ignore, &[MemoryStatus::Proposed])?;
+        let existing_ids: std::collections::BTreeSet<String> = proposed
+            .entries
+            .iter()
+            .map(|e| e.id.clone())
+            .collect();
+        for entry in &report.proposed_entries {
+            if existing_ids.contains(&entry.id) {
+                duplicates += 1;
+                continue;
+            }
+            if proposed.propose(entry.clone(), &ignore).is_ok() {
+                added += 1;
+            }
+        }
+        if added > 0 {
+            let rendered = proposed
+                .to_toml(&ignore, &[MemoryStatus::Proposed])
+                .map_err(|e| e.to_string())?;
+            store::atomic_write(&paths.proposed_path, &rendered)?;
+        }
+    }
+
+    let mut out = format!(
+        "sessions_scanned: {sessions_scanned}\n\
+         sessions_matched: {sessions_matched}\n\
+         skipped_oversize: {skipped_oversize}\n\
+         malformed_lines: {}\n\
+         terminal_completed: {}\n\
+         terminal_failed: {}\n\
+         terminal_canceled: {}\n\
+         tokens_input: {}\n\
+         tokens_output: {}\n\
+         cost_usd: {:.4}\n\
+         candidates: {}\n\
+         skipped_security: {}\n",
+        report.stats.malformed_lines,
+        report.stats.terminal_completed,
+        report.stats.terminal_failed,
+        report.stats.terminal_canceled,
+        report.stats.total_input_tokens,
+        report.stats.total_output_tokens,
+        report.stats.total_cost_usd,
+        report.proposed_entries.len(),
+        report.stats.skipped_security,
+    );
+    if !report.stats.tool_counts.is_empty() {
+        let tools = report
+            .stats
+            .tool_counts
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let _ = writeln!(out, "tools: {tools}");
+    }
+    if dry_run {
+        let _ = writeln!(out, "mode: dry-run (proposed.toml unchanged)");
+    } else {
+        let _ = writeln!(
+            out,
+            "proposed_added: {added}\nproposed_duplicates: {duplicates}\npath: {}",
+            paths.proposed_path.display()
+        );
+    }
+    if !report.proposed_entries.is_empty() {
+        out.push_str("id\tkind\tsummary\tcommand_hint\n");
+        for entry in &report.proposed_entries {
+            let _ = writeln!(
+                out,
+                "{}\t{}\t{}\t{}",
+                escape_tsv(&entry.id),
+                entry.kind.as_str(),
+                escape_tsv(&entry.summary),
+                escape_tsv(entry.command_hint.as_deref().unwrap_or("-")),
+            );
+        }
+    }
+    Ok(out)
+}
