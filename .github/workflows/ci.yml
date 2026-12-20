@@ -26,7 +26,7 @@ jobs:
   test:
     needs: tree
     if: >-
-      github.base_ref == 'main' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' ||
+      github.base_ref == 'main' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'merge_group' ||
       (needs.tree.outputs.hit != 'true' && (github.event_name != 'pull_request' || needs.tree.outputs.code == 'true'))
     strategy:
       fail-fast: false
