@@ -17,6 +17,7 @@ pub enum JsonVal {
 }
 
 struct Parser<'a> {
+    text: &'a str,
     bytes: &'a [u8],
     pos: usize,
     line: usize,
@@ -25,6 +26,7 @@ struct Parser<'a> {
 impl<'a> Parser<'a> {
     fn new(text: &'a str) -> Self {
         Self {
+            text,
             bytes: text.as_bytes(),
             pos: 0,
             line: 1,
@@ -177,10 +179,16 @@ impl<'a> Parser<'a> {
             if b < 0x20 {
                 return Err("unescaped control character in json string");
             }
-            let tail = std::str::from_utf8(&self.bytes[self.pos..]).map_err(|_| "invalid utf8")?;
-            let ch = tail.chars().next().ok_or("unexpected eof")?;
-            out.push(ch);
-            self.pos += ch.len_utf8();
+            let span_start = self.pos;
+            self.pos += 1;
+            while let Some(&byte) = self.bytes.get(self.pos) {
+                if byte == b'"' || byte == b'\\' || byte < 0x20 {
+                    break;
+                }
+                self.pos += 1;
+            }
+            let span = self.text.get(span_start..self.pos).ok_or("invalid utf8")?;
+            out.push_str(span);
         }
         Err("unterminated string")
     }
