@@ -327,6 +327,19 @@ fn push_unique_rule_line(findings: &mut Vec<Finding>, candidate: Finding) {
     }
 }
 
+/// Returns `true` for invisible formatting, BiDi override/isolate, and BOM code points.
+pub(crate) fn is_invisible_or_bidi(c: char) -> bool {
+    matches!(
+        c,
+        '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}'
+    )
+}
+
+/// Returns `true` if `s` contains any Unicode control, invisible formatting, BiDi, or BOM character.
+pub(crate) fn has_control_or_bidi(s: &str) -> bool {
+    s.chars().any(|c| c.is_control() || is_invisible_or_bidi(c))
+}
+
 fn lexical_findings(text: &str, line_offset: usize) -> Vec<Finding> {
     // Collapse whitespace across lines; retain first source line per normalized byte.
     let mut normalized = String::with_capacity(text.len());
@@ -334,14 +347,7 @@ fn lexical_findings(text: &str, line_offset: usize) -> Vec<Finding> {
     let (mut line, mut space) = (1 + line_offset, false);
     let mut findings = Vec::new();
     for c in text.chars() {
-        if ((c.is_control() && !matches!(c, '\n' | '\r' | '\t'))
-            || matches!(
-                c,
-                '\u{200b}'..='\u{200f}'
-                    | '\u{202a}'..='\u{202e}'
-                    | '\u{2060}'..='\u{2069}'
-                    | '\u{feff}'
-            ))
+        if ((c.is_control() && !matches!(c, '\n' | '\r' | '\t')) || is_invisible_or_bidi(c))
             && !findings.iter().any(|f: &Finding| f.rule == "AK-ENC-001")
         {
             findings.push(make_finding(

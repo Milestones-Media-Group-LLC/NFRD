@@ -1493,3 +1493,92 @@ command = "cmd-b"
     }
     assert_eq!(too_many.validate(), Err(WorkspaceConfigError::InputLimit));
 }
+
+#[test]
+fn workspace_config_upstreams_reject_zero_width_word_joiner_and_bom() {
+    use nfrd_core::workspace_config::{UpstreamTransport, WorkspaceUpstream};
+
+    let base_stdio = || WorkspaceConfig {
+        config_version: WORKSPACE_CONFIG_VERSION,
+        upstreams: vec![WorkspaceUpstream {
+            id: "stdio-up".into(),
+            transport: UpstreamTransport::Stdio,
+            enabled: true,
+            command: Some("mcp-bin".into()),
+            args: vec!["--flag".into()],
+            url: None,
+            pass_env: Vec::new(),
+            headers: BTreeMap::new(),
+            max_bytes: None,
+            timeout_ms: None,
+        }],
+        ..WorkspaceConfig::default()
+    };
+
+    let base_http = || WorkspaceConfig {
+        config_version: WORKSPACE_CONFIG_VERSION,
+        upstreams: vec![WorkspaceUpstream {
+            id: "http-up".into(),
+            transport: UpstreamTransport::StreamableHttp,
+            enabled: true,
+            command: None,
+            args: Vec::new(),
+            url: Some("https://mcp.example.com/v1".into()),
+            pass_env: Vec::new(),
+            headers: BTreeMap::from([("Accept".into(), "application/json".into())]),
+            max_bytes: None,
+            timeout_ms: None,
+        }],
+        ..WorkspaceConfig::default()
+    };
+
+    // Benign baselines pass:
+    base_stdio().validate().unwrap();
+    base_http().validate().unwrap();
+
+    for ch in ['\u{200b}', '\u{2060}', '\u{feff}'] {
+        // Stdio command rejects invisible/BOM characters:
+        let mut bad_cmd = base_stdio();
+        bad_cmd.upstreams[0].command = Some(format!("mcp{ch}bin"));
+        assert!(
+            matches!(
+                bad_cmd.validate(),
+                Err(WorkspaceConfigError::InvalidPath(_))
+            ),
+            "expected InvalidPath for stdio command containing U+{:04X}",
+            ch as u32
+        );
+
+        // Stdio argument rejects invisible/BOM characters:
+        let mut bad_arg = base_stdio();
+        bad_arg.upstreams[0].args = vec![format!("--flag{ch}val")];
+        assert!(
+            matches!(bad_arg.validate(), Err(WorkspaceConfigError::Malformed(_))),
+            "expected Malformed for stdio arg containing U+{:04X}",
+            ch as u32
+        );
+
+        // HTTP URL rejects invisible/BOM characters:
+        let mut bad_url = base_http();
+        bad_url.upstreams[0].url = Some(format!("https://mcp.example.com/v1{ch}x"));
+        assert!(
+            matches!(
+                bad_url.validate(),
+                Err(WorkspaceConfigError::InvalidPath(_))
+            ),
+            "expected InvalidPath for upstream url containing U+{:04X}",
+            ch as u32
+        );
+
+        // HTTP header value rejects invisible/BOM characters:
+        let mut bad_hdr = base_http();
+        bad_hdr.upstreams[0]
+            .headers
+            .insert("X-Custom".into(), format!("value{ch}hidden"));
+        assert!(
+            matches!(bad_hdr.validate(), Err(WorkspaceConfigError::Malformed(_))),
+            "expected Malformed for upstream header value containing U+{:04X}",
+            ch as u32
+        );
+    }
+}
