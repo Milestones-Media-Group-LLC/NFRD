@@ -1,6 +1,8 @@
 //! Shared, non-executing security analysis. Findings are signals, not proof of safety.
 use crate::Capability;
-use crate::graph::extract::{CodeLang, EffectKind, ExtractError, analyze_code};
+use crate::graph::extract::CodeLang;
+#[cfg(feature = "ast")]
+use crate::graph::extract::{EffectKind, ExtractError, analyze_code_effects, compute_scope_flows};
 use crate::hash::short_sha256_hex;
 use std::fmt::Write as _;
 
@@ -435,14 +437,35 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
     }
 }
 
+#[cfg(not(feature = "ast"))]
+fn inspect_code(
+    _lang: CodeLang,
+    text: &str,
+    _findings: &mut Vec<Finding>,
+    incomplete_reason: &mut Option<&'static str>,
+) -> &'static str {
+    if text.len() > MAX_SCAN_BYTES {
+        *incomplete_reason = Some("incomplete: ast limits exceeded; no safety guarantee");
+        return "incomplete: ast limits exceeded; no safety guarantee";
+    }
+    *incomplete_reason = Some("incomplete: ast feature disabled; no safety guarantee");
+    "incomplete: ast feature disabled; no safety guarantee"
+}
+
+#[cfg(feature = "ast")]
 fn inspect_code(
     lang: CodeLang,
     text: &str,
     findings: &mut Vec<Finding>,
     incomplete_reason: &mut Option<&'static str>,
 ) -> &'static str {
-    match analyze_code(lang, text) {
-        Ok(ast) => {
+    let analyzed = analyze_code_effects(lang, text).and_then(|effects_analysis| {
+        let flow_paths =
+            compute_scope_flows(effects_analysis.next_scope_id, &effects_analysis.effects)?;
+        Ok((effects_analysis, flow_paths))
+    });
+    match analyzed {
+        Ok((ast, flow_paths)) => {
             for eff in &ast.effects {
                 push_unique_rule_line(
                     findings,
@@ -456,7 +479,7 @@ fn inspect_code(
                     ),
                 );
             }
-            for &(sink_line, sink_kind) in &ast.flow_paths {
+            for &(sink_line, sink_kind) in &flow_paths {
                 let seed = match sink_kind {
                     EffectKind::NetworkIo => "env_to_network",
                     EffectKind::ProcessExec => "env_to_exec",
