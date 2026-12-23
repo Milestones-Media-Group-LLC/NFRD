@@ -21,7 +21,7 @@ pub const TRUST_ROOT_VERSION: u32 = 1;
 pub const MAX_INDEX_BYTES: usize = 256 * 1024;
 pub const MAX_INDEX_ENTRIES: usize = 512;
 pub const MAX_TRUST_KEYS: usize = 32;
-const INDEX_DOMAIN: &str = "agentkit-index-v1";
+const INDEX_DOMAIN: &str = "nfrd-index-v1";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum IndexError {

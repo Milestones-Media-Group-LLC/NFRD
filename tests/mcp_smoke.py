@@ -154,7 +154,7 @@ try:
         }
     )
     sarif = text(client.call("scan", {"text": poison_tools, "target": "mcp-tools", "format": "sarif"}))
-    assert "AK-MCP-001" in sarif and "CANARY_MCP" not in sarif
+    assert "NFRD-MCP-001" in sarif and "CANARY_MCP" not in sarif
 
     graph = text(client.call("extract", {"kind": "skill-text", "text": payload}))
     local_graph = subprocess.run(
@@ -167,7 +167,7 @@ try:
     )
     assert local_graph.returncode == 0, local_graph
     assert local_graph.stdout.strip() == graph.strip()
-    assert "finding:AK-PI-001" in graph and "PRIVATE_CANARY" not in graph
+    assert "finding:NFRD-PI-001" in graph and "PRIVATE_CANARY" not in graph
 
     # Rust AST extraction parity without identifier leakage:
     rust_src = 'pub fn PRIVATE_CANARY() { let _ = std::process::Command::new("id"); }\n'
@@ -197,7 +197,7 @@ try:
     pkg_dir = os.path.join(tmp_dir, "pkg")
     store_dir = os.path.join(tmp_dir, "store")
     os.makedirs(pkg_dir, exist_ok=True)
-    with open(os.path.join(pkg_dir, "AgentKit.toml"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(pkg_dir, "Nfrd.toml"), "w", encoding="utf-8") as fh:
         fh.write(
             '[package]\n'
             'id = "mcp-guide"\n'

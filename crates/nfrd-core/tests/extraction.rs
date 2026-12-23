@@ -34,7 +34,9 @@ fn security_extraction_reuses_scanner_and_is_not_dataflow() {
     assert_eq!(report.coverage, Coverage::LexicalOnly);
     assert_eq!(
         report.nodes[1].kind,
-        NodeKind::Finding { rule: "AK-PI-001" }
+        NodeKind::Finding {
+            rule: "NFRD-PI-001"
+        }
     );
     assert_eq!(
         report.graph.path(&0, &1, Relation::HasFinding).unwrap(),

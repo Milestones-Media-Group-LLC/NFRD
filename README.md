@@ -106,7 +106,7 @@ The current release covers four core subsystems:
 - Workspace and monorepo harness: `.nfrd/` layout, additive `.nfrd.ignore` with non-overridable sensitive-file protection, declarative `[[scopes]]` boundaries, `nfrd init --discover`, oversized-graph scope suggestions, and `workspace audit`.
 - Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar audits, and `engineering` policies.
 - Persistent learning memory: split-trust `proposed.toml` to `memory.toml` promotion with closed Draft 2020-12 JSON Schema validation, scanner screening, and Lattice-backed staleness checks.
-- Declarative package cellar: local `.agentkit.tar` bundles, `AgentKit.lock`, SemVer dependency solver, rollback history, offline Ed25519 M-of-N signed indexes, and anti-rollback registry pins.
+- Declarative package cellar: local `.nfrd.tar` bundles, `Nfrd.lock`, SemVer dependency solver, rollback history, offline Ed25519 M-of-N signed indexes, and anti-rollback registry pins.
 
 Packages are zero-privilege declarative personas, policies, and knowledge (`permissions = []`). Remote HTTP registry fetching and untrusted binary/WASM execution are not supported.
 
