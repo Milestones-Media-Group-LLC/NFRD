@@ -5,7 +5,9 @@
 #[cfg(not(feature = "ast"))]
 use super::extract::analyze_code;
 #[cfg(feature = "ast")]
-use super::extract::analyze_code_path;
+use super::extract::analyze_code_effects_path;
+#[cfg(all(test, feature = "ast"))]
+use super::extract::test_counters;
 use super::{
     Graph, GraphError,
     extract::CodeLang,
@@ -269,7 +271,7 @@ pub fn build_snapshot(
         #[cfg(feature = "ast")]
         {
             // Enforce NFRD's bounded AST limits and collect security effects first.
-            let analysis = analyze_code_path(&item.rel_path, code_lang, &item.content)
+            let analysis = analyze_code_effects_path(&item.rel_path, code_lang, &item.content)
                 .map_err(|e| WorkspaceError::InvalidInput(format!("{}: {e:?}", item.rel_path)))?;
             let digest = sha256_hex(item.content.as_bytes());
             let extractor = registry.match_file(&item.rel_path).ok_or_else(|| {
@@ -278,6 +280,8 @@ pub fn build_snapshot(
                     item.rel_path
                 ))
             })?;
+            #[cfg(test)]
+            test_counters::record_workspace_lattice_extract();
             let ext = extractor
                 .extract(&lattice_core::FileInput {
                     rel_path: &item.rel_path,
