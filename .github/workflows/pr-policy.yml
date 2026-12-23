@@ -14,12 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: write
   contents: read
   pull-requests: read
 
 jobs:
   enforce-branch-policy:
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-pr-policy.yml@main
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-pr-policy.yml@v0.2.0
     with:
       allow_fork_branches: true
       require_maintainer_review: true
