@@ -120,7 +120,7 @@ jobs:
           txt = p.read_text()
           updated, n = re.subn(
               r"(lattice-(?:core|extract|graph)\s*=\s*\{[^}]*)(?:rev|tag)\s*=\s*\"[^\"]+\"",
-              rf"\g<1>tag = \"{tag}\"",
+              lambda m: f"{m.group(1)}tag = {chr(34)}{tag}{chr(34)}",
               txt,
           )
           if n != 3:
