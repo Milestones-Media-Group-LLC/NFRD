@@ -573,7 +573,7 @@ fn registry_state_paths_roundtrip_rollback_and_limits() {
         "/var/lib/nfrd/index.toml",
         "/",
         "/tmp/nfrd/",
-        ".agentkit/store",
+        ".nfrd/store",
         ".",
         "./store",
         "C:\\nfrd\\dist",
@@ -788,7 +788,7 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
     pkgs.insert("beta".into(), ">=0.2.0, <0.4.0".into());
     let cfg = WorkspaceConfig {
         config_version: WORKSPACE_CONFIG_VERSION,
-        store: Some(".agentkit/store".into()),
+        store: Some(".nfrd/store".into()),
         enable: vec!["core".into(), "engineering".into(), "alpha".into()],
         packages: pkgs,
         default_registry: Some("main-reg".into()),

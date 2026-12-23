@@ -178,7 +178,7 @@ fn memory_schema(schema_id: String) -> Value {
 }
 
 pub fn schema_value(kind: SchemaKind) -> Value {
-    let schema_id = format!("urn:agentkit:schema:v1:{}", kind.slug());
+    let schema_id = format!("urn:nfrd:schema:v1:{}", kind.slug());
     match kind {
         SchemaKind::Manifest => json!({
             "$schema": DRAFT_2020_12,

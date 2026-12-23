@@ -986,7 +986,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         );
         assert_eq!(
             parsed["$id"],
-            Value::String(format!("urn:agentkit:schema:v1:{}", kind.slug()))
+            Value::String(format!("urn:nfrd:schema:v1:{}", kind.slug()))
         );
         assert_all_objects_closed(&parsed, kind.slug());
     }
@@ -1112,7 +1112,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
             name: "main-reg".into(),
             index_path: "/var/lib/nfrd/index.toml".into(),
             dist_dir: "C:\\nfrd\\dist".into(),
-            trust_root_path: ".agentkit/trust-root.toml".into(),
+            trust_root_path: ".nfrd/trust-root.toml".into(),
             trust_root_sha256: sha256_hex(b"trust-root"),
             last_verified_seq: 3,
         }],
@@ -1138,7 +1138,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     ws_pkgs.insert("pkg-one".into(), "^1.0.0".into());
     let ws_full = WorkspaceConfig {
         config_version: WORKSPACE_CONFIG_VERSION,
-        store: Some(".agentkit/store".into()),
+        store: Some(".nfrd/store".into()),
         enable: vec!["core".into(), "engineering".into(), "pkg-one".into()],
         packages: ws_pkgs,
         default_registry: Some("main-reg".into()),

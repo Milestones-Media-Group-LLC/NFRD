@@ -170,7 +170,7 @@ struct Cli {
     /// Enable a compiled feature or installed cellar package for this session.
     #[arg(long, global = true)]
     enable: Vec<String>,
-    /// Optional local cellar store directory containing AgentKit.lock.
+    /// Optional local cellar store directory containing Nfrd.lock.
     #[cfg(feature = "package")]
     #[arg(long, global = true)]
     store: Option<PathBuf>,
@@ -280,7 +280,7 @@ enum Command {
     #[cfg(feature = "package")]
     Install {
         targets: Vec<String>,
-        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.agentkit.tar` target.
+        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.nfrd.tar` target.
         #[arg(
             long,
             requires = "trusted_key",
@@ -293,7 +293,7 @@ enum Command {
         /// Verify and resolve targets against a signed static package index file.
         #[arg(long, conflicts_with_all = ["stamp", "registry"])]
         from_index: Option<PathBuf>,
-        /// Distribution directory containing `.agentkit.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        /// Distribution directory containing `.nfrd.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
         #[arg(long, requires = "from_index", conflicts_with_all = ["stamp", "registry"])]
         dist: Option<PathBuf>,
         /// M-of-N trust root TOML file for verifying `--from-index`.
@@ -319,7 +319,7 @@ enum Command {
         /// Signed static package index file.
         #[arg(long, conflicts_with = "registry")]
         from_index: Option<PathBuf>,
-        /// Distribution directory containing `.agentkit.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        /// Distribution directory containing `.nfrd.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
         #[arg(long, requires = "from_index", conflicts_with = "registry")]
         dist: Option<PathBuf>,
         /// M-of-N trust root TOML file for verifying `--from-index`.
@@ -526,7 +526,7 @@ enum IndexCmd {
         #[arg(long, default_value_t = 1)]
         threshold: usize,
     },
-    /// Build and sign a deterministic StaticIndex from `.agentkit.tar` + `.stamp.toml` pairs in DIR.
+    /// Build and sign a deterministic StaticIndex from `.nfrd.tar` + `.stamp.toml` pairs in DIR.
     Build {
         dist_dir: PathBuf,
         #[arg(long)]
@@ -584,7 +584,7 @@ enum RegistryCmd {
 #[cfg(feature = "package")]
 #[derive(Subcommand)]
 enum PkgCmd {
-    /// Scaffold a zero-permission AgentKit.toml in DIR.
+    /// Scaffold a zero-permission Nfrd.toml in DIR.
     Init {
         dir: PathBuf,
         #[arg(long)]
@@ -594,7 +594,7 @@ enum PkgCmd {
     Check { path: PathBuf },
     /// Generate an Ed25519 signing key file (hex seed, mode 0600 on Unix). Prints the public key.
     Keygen { out: PathBuf },
-    /// Build a deterministic `.agentkit.tar` bundle and Ed25519 `.stamp.toml` into `--out`.
+    /// Build a deterministic `.nfrd.tar` bundle and Ed25519 `.stamp.toml` into `--out`.
     Stamp {
         path: PathBuf,
         #[arg(long, default_value = "dist")]
@@ -604,7 +604,7 @@ enum PkgCmd {
         #[arg(long)]
         key_env: Option<String>,
     },
-    /// Unpack and re-admit a `.agentkit.tar` bundle and verify its `.stamp.toml`; `--trusted-key` pins the signer.
+    /// Unpack and re-admit a `.nfrd.tar` bundle and verify its `.stamp.toml`; `--trusted-key` pins the signer.
     Verify {
         archive: PathBuf,
         stamp: PathBuf,
@@ -770,7 +770,7 @@ fn clean_optional_store(explicit: Option<&PathBuf>) -> Result<Option<PathBuf>, S
 fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, String> {
     match clean_optional_store(explicit)? {
         Some(p) => Ok(p),
-        None => Ok(PathBuf::from(".agentkit/store")),
+        None => Ok(PathBuf::from(".nfrd/store")),
     }
 }
 
@@ -1350,9 +1350,7 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
                     return Err("--dry-run cannot be used with local --stamp install".into());
                 }
                 if targets.len() != 1 {
-                    return Err(
-                        "local --stamp install requires exactly one .agentkit.tar path".into(),
-                    );
+                    return Err("local --stamp install requires exactly one .nfrd.tar path".into());
                 }
                 print!(
                     "{}",

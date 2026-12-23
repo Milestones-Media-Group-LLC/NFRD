@@ -826,7 +826,7 @@ fn memory_schema_is_draft_2020_12_closed_and_validates_fields() {
     );
     assert_eq!(
         schema["$id"],
-        Value::String("urn:agentkit:schema:v1:memory".into())
+        Value::String("urn:nfrd:schema:v1:memory".into())
     );
     assert_eq!(schema["additionalProperties"], Value::Bool(false));
     assert_eq!(
