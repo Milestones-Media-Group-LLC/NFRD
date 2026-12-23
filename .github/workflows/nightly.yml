@@ -1,0 +1,88 @@
+name: "Nightly Dev Release"
+
+# Cuts an immutable prerelease tag `v<next>-nightly.YYYYMMDD` from `integration`
+# when there are new commits since the last tag, and moves the floating `nightly`
+# alias tag/release to point to it (for downloads/discovery only; never pin Cargo.toml to `nightly`).
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Cut a nightly even if no new commits since the last tag"
+        type: boolean
+        default: false
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    name: "Cut immutable nightly tag & update nightly alias"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration
+          fetch-depth: 0
+
+      - name: "Compute immutable nightly tag and cut prerelease"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          LAST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -n1 || true)"
+          LAST_SHA=""
+          if [ -n "$LAST_TAG" ]; then
+            LAST_SHA="$(git rev-list -n1 "$LAST_TAG" || true)"
+          fi
+
+          if [ "$FORCE" != "true" ] && [ -n "$LAST_SHA" ] && [ "$LAST_SHA" = "$HEAD_SHA" ]; then
+            echo "No new commits on integration since ${LAST_TAG} (${LAST_SHA:0:7}); skipping nightly."
+            exit 0
+          fi
+
+          BASE_VER="$(python3 -c 'import re, pathlib; m = re.search(r"version\s*=\s*\"(\d+\.\d+\.\d+)\"", pathlib.Path("Cargo.toml").read_text()); print(m.group(1))')"
+          IFS=. read -r MAJ MIN PAT <<< "$BASE_VER"
+          NEXT_VER="${MAJ}.$((MIN + 1)).0"
+          DATE_STR="$(date -u +%Y%m%d)"
+          NIGHTLY_TAG="v${NEXT_VER}-nightly.${DATE_STR}"
+
+          if git rev-parse "refs/tags/${NIGHTLY_TAG}" >/dev/null 2>&1; then
+            NIGHTLY_TAG="${NIGHTLY_TAG}.$(date -u +%H%M)"
+          fi
+
+          echo "Cutting immutable prerelease tag: ${NIGHTLY_TAG} -> ${HEAD_SHA:0:7}"
+          gh release create "$NIGHTLY_TAG" \
+            --repo "$REPO" \
+            --target "$HEAD_SHA" \
+            --prerelease \
+            --title "NFRD ${NIGHTLY_TAG}" \
+            --notes "Immutable nightly prerelease from \`integration\` (${HEAD_SHA:0:7}). Previous tag: \`${LAST_TAG:-none}\`."
+
+          # Update floating `nightly` alias tag (discovery/downloads only — do not pin Cargo.toml to `nightly`).
+          git tag -fa nightly "$HEAD_SHA" -m "Floating nightly alias -> ${NIGHTLY_TAG} (${HEAD_SHA:0:7})"
+          git push origin refs/tags/nightly --force
+
+          if gh release view nightly --repo "$REPO" >/dev/null 2>&1; then
+            gh release edit nightly --repo "$REPO" \
+              --target "$HEAD_SHA" \
+              --prerelease \
+              --title "NFRD nightly (alias → ${NIGHTLY_TAG})" \
+              --notes "Floating alias pointing to immutable prerelease [\`${NIGHTLY_TAG}\`](https://github.com/${REPO}/releases/tag/${NIGHTLY_TAG}) (${HEAD_SHA:0:7}).\n\n> **Note:** Pin \`Cargo.toml\` to the immutable tag \`${NIGHTLY_TAG}\`, not \`nightly\`."
+          else
+            gh release create nightly \
+              --repo "$REPO" \
+              --target "$HEAD_SHA" \
+              --prerelease \
+              --title "NFRD nightly (alias → ${NIGHTLY_TAG})" \
+              --notes "Floating alias pointing to immutable prerelease [\`${NIGHTLY_TAG}\`](https://github.com/${REPO}/releases/tag/${NIGHTLY_TAG}) (${HEAD_SHA:0:7}).\n\n> **Note:** Pin \`Cargo.toml\` to the immutable tag \`${NIGHTLY_TAG}\`, not \`nightly\`."
+          fi
