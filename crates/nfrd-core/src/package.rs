@@ -192,7 +192,7 @@ pub(crate) fn is_valid_ruleset_version(s: &str) -> bool {
         && trimmed.bytes().all(|b| (0x20..=0x7E).contains(&b))
 }
 
-/// Non-executing fail-closed admission check over raw `AgentKit.toml` content.
+/// Non-executing fail-closed admission check over raw `Nfrd.toml` content.
 pub fn validate_package(raw_toml: &str) -> Result<VerifiedPackage, PackageError> {
     if raw_toml.len() > MAX_SCAN_BYTES {
         return Err(PackageError::InputLimit);

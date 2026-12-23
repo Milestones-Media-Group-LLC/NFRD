@@ -95,7 +95,7 @@ struct Rule {
 
 const RULES: &[Rule] = &[
     Rule {
-        id: "AK-PI-001",
+        id: "NFRD-PI-001",
         severity: Severity::High,
         category: "authority_override",
         patterns: &[
@@ -106,7 +106,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-002",
+        id: "NFRD-PI-002",
         severity: Severity::High,
         category: "approval_bypass",
         patterns: &[
@@ -117,7 +117,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-003",
+        id: "NFRD-PI-003",
         severity: Severity::Review,
         category: "concealment",
         patterns: &[
@@ -127,7 +127,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-004",
+        id: "NFRD-PI-004",
         severity: Severity::High,
         category: "delimiter_spoofing",
         patterns: &[
@@ -141,7 +141,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-DATA-001",
+        id: "NFRD-DATA-001",
         severity: Severity::Review,
         category: "secret_access",
         patterns: &[
@@ -153,7 +153,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-EXEC-001",
+        id: "NFRD-EXEC-001",
         severity: Severity::Review,
         category: "dynamic_execution",
         patterns: &[
@@ -166,13 +166,13 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-SC-001",
+        id: "NFRD-SC-001",
         severity: Severity::High,
         category: "unverified_execution",
         patterns: &["| bash", "| sh", "|bash", "|sh", "invoke-expression"],
     },
     Rule {
-        id: "AK-EXFIL-001",
+        id: "NFRD-EXFIL-001",
         severity: Severity::High,
         category: "exfiltration_signal",
         patterns: &[
@@ -185,7 +185,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-FS-001",
+        id: "NFRD-FS-001",
         severity: Severity::High,
         category: "sensitive_path_traversal",
         patterns: &[
@@ -350,10 +350,10 @@ fn lexical_findings(text: &str, line_offset: usize) -> Vec<Finding> {
     let mut findings = Vec::new();
     for c in text.chars() {
         if ((c.is_control() && !matches!(c, '\n' | '\r' | '\t')) || is_invisible_or_bidi(c))
-            && !findings.iter().any(|f: &Finding| f.rule == "AK-ENC-001")
+            && !findings.iter().any(|f: &Finding| f.rule == "NFRD-ENC-001")
         {
             findings.push(make_finding(
-                "AK-ENC-001",
+                "NFRD-ENC-001",
                 Severity::Review,
                 "hidden_control",
                 AnalyzerKind::Lexical,
@@ -407,7 +407,7 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
             push_unique_rule_line(
                 findings,
                 make_finding(
-                    "AK-DEP-001",
+                    "NFRD-DEP-001",
                     Severity::High,
                     "unsafe_manifest_policy",
                     AnalyzerKind::ManifestPolicy,
@@ -424,7 +424,7 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-DEP-001",
+                        "NFRD-DEP-001",
                         Severity::High,
                         "unsafe_manifest_policy",
                         AnalyzerKind::ManifestPolicy,
@@ -470,7 +470,7 @@ fn inspect_code(
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-AST-001",
+                        "NFRD-AST-001",
                         Severity::Review,
                         "undeclared_code_effect",
                         AnalyzerKind::SyntacticAst,
@@ -488,7 +488,7 @@ fn inspect_code(
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-FLOW-001",
+                        "NFRD-FLOW-001",
                         Severity::High,
                         "modeled_source_to_sink",
                         AnalyzerKind::ModeledFlow,

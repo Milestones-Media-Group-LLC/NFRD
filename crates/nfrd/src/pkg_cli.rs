@@ -76,7 +76,7 @@ fn resolve_manifest_path(p: &Path) -> Result<PathBuf, String> {
         return Err(format!("symlink rejected: {}", clean.display()));
     }
     if meta.is_dir() {
-        Ok(clean.join("AgentKit.toml"))
+        Ok(clean.join("Nfrd.toml"))
     } else {
         Ok(clean)
     }
@@ -139,7 +139,7 @@ pub fn init(dir: &Path, id: &str) -> Result<String, String> {
     }
     let clean_dir = clean_non_empty_path(dir)?;
     ensure_non_symlink_dir(&clean_dir)?;
-    let target = clean_dir.join("AgentKit.toml");
+    let target = clean_dir.join("Nfrd.toml");
     if fs::symlink_metadata(&target).is_ok() {
         return Err(format!("{} already exists", target.display()));
     }
@@ -196,7 +196,7 @@ pub fn stamp(
 
     let s = &bundle.stamp;
     let base = format!("{}-{}", s.id, s.version);
-    let archive_out = clean_out.join(format!("{base}.agentkit.tar"));
+    let archive_out = clean_out.join(format!("{base}.nfrd.tar"));
     let stamp_out = clean_out.join(format!("{base}.stamp.toml"));
     atomic_write_bytes(&archive_out, &bundle.archive)?;
     atomic_write(&stamp_out, &s.to_toml().map_err(|e| e.to_string())?)?;
@@ -390,7 +390,7 @@ pub fn index_build(
         let Some(name) = entry.file_name().to_str().map(str::to_string) else {
             continue;
         };
-        if let Some(stem) = name.strip_suffix(".agentkit.tar") {
+        if let Some(stem) = name.strip_suffix(".nfrd.tar") {
             archives.insert(stem.to_string(), path);
         } else if let Some(stem) = name.strip_suffix(".stamp.toml") {
             stamps.insert(stem.to_string(), path);
@@ -400,14 +400,14 @@ pub fn index_build(
     for stem in archives.keys() {
         if !stamps.contains_key(stem) {
             return Err(format!(
-                "orphan archive without matching .stamp.toml: {stem}.agentkit.tar"
+                "orphan archive without matching .stamp.toml: {stem}.nfrd.tar"
             ));
         }
     }
     for stem in stamps.keys() {
         if !archives.contains_key(stem) {
             return Err(format!(
-                "orphan stamp without matching .agentkit.tar: {stem}.stamp.toml"
+                "orphan stamp without matching .nfrd.tar: {stem}.stamp.toml"
             ));
         }
     }

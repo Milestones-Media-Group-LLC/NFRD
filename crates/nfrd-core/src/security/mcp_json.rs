@@ -325,7 +325,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
         )) = obj_get(entries, "name")
         else {
             issues.push(McpIssue {
-                rule: "AK-MCP-001",
+                rule: "NFRD-MCP-001",
                 severity: super::Severity::High,
                 category: "mcp_tool_poisoning",
                 line: entries.first().map_or(1, |(_, _, l)| *l),
@@ -340,7 +340,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'));
         if !valid_name || !seen_names.insert(name.clone()) {
             issues.push(McpIssue {
-                rule: "AK-MCP-001",
+                rule: "NFRD-MCP-001",
                 severity: super::Severity::High,
                 category: "mcp_tool_poisoning",
                 line: *name_line,
@@ -358,7 +358,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
         {
             if desc.len() > MAX_DESCRIPTION_BYTES {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-001",
+                    rule: "NFRD-MCP-001",
                     severity: super::Severity::High,
                     category: "mcp_tool_poisoning",
                     line: *desc_line,
@@ -372,7 +372,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
                 .to_lowercase();
             if let Some(pat) = POISON_PATTERNS.iter().find(|p| normalized.contains(**p)) {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-001",
+                    rule: "NFRD-MCP-001",
                     severity: super::Severity::High,
                     category: "mcp_tool_poisoning",
                     line: *desc_line,
@@ -388,7 +388,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
             };
             if allows_extra {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-002",
+                    rule: "NFRD-MCP-002",
                     severity: super::Severity::Review,
                     category: "mcp_open_schema",
                     line: *schema_line,
@@ -397,7 +397,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
             }
         } else {
             issues.push(McpIssue {
-                rule: "AK-MCP-002",
+                rule: "NFRD-MCP-002",
                 severity: super::Severity::Review,
                 category: "mcp_open_schema",
                 line: *name_line,
