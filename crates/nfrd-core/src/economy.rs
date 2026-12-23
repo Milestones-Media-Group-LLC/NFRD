@@ -210,19 +210,6 @@ pub struct WorkspaceFact {
     pub source_path: Option<String>,
 }
 
-fn has_control_or_bidi(s: &str) -> bool {
-    s.chars().any(|c| {
-        c.is_control()
-            || matches!(
-                c,
-                '\u{200b}'..='\u{200f}'
-                    | '\u{202a}'..='\u{202e}'
-                    | '\u{2060}'..='\u{2069}'
-                    | '\u{feff}'
-            )
-    })
-}
-
 fn is_valid_fact_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= MAX_FACT_ID_LEN
@@ -292,7 +279,7 @@ fn validate_fact_text(
     if value.len() > max_len {
         return Err(format!("fact '{fact_id}' {field} exceeds {max_len} bytes"));
     }
-    if has_control_or_bidi(value) {
+    if crate::security::has_control_or_bidi(value) {
         return Err(format!(
             "fact '{fact_id}' {field} contains forbidden control or BiDi characters"
         ));
