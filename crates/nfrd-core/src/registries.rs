@@ -67,16 +67,7 @@ pub fn is_valid_local_path_str(path: &str) -> bool {
     if path.is_empty() || path.len() > MAX_PATH_STR_LEN || path.trim() != path {
         return false;
     }
-    if path.chars().any(|c| {
-        c.is_control()
-            || matches!(
-                c,
-                '\u{200b}'..='\u{200f}'
-                    | '\u{202a}'..='\u{202e}'
-                    | '\u{2060}'..='\u{2069}'
-                    | '\u{feff}'
-            )
-    }) {
+    if crate::security::has_control_or_bidi(path) {
         return false;
     }
     if path.contains("://")

@@ -4,9 +4,9 @@ Status: **Accepted & Implemented (2026-12-13)**.
 
 ## Context
 
-`NFRD` enforces hard UTF-8 byte ceilings on `prime`, `search`, `get` plus `resolve` (`crates/nfrd-core/src/render.rs`), alongside explicit opt-in session manifests (`WorkspaceConfig` in `crates/nfrd-core/src/workspace_config.rs`) and deterministic `.agentkit.tar` packaging (`crates/nfrd-core/src/package.rs`).
+`NFRD` enforces hard UTF-8 byte ceilings on `prime`, `search`, `get` plus `resolve` (`crates/nfrd-core/src/render.rs`), alongside explicit opt-in session manifests (`WorkspaceConfig` in `crates/nfrd-core/src/workspace_config.rs`) and deterministic `.nfrd.tar` packaging (`crates/nfrd-core/src/package.rs`).
 
-`TokenEconomizer` (originally prototyped in `AgentKit`) established five host-agnostic mechanisms that cut context-window waste and repeated tool-call churn in multi-turn agent sessions:
+`TokenEconomizer` establishes five host-agnostic mechanisms that cut context-window waste and repeated tool-call churn in multi-turn agent sessions:
 
 1. Token-aware budgets and adaptive projections
 2. Learned repository facts surfaced through `prime`
@@ -51,7 +51,7 @@ Single-domain sessions pay unnecessary `prime` and `search` token overhead for u
 Implemented primitives (`crates/nfrd-core/src/economy.rs`, `workspace_config.rs` and `registry.rs`):
 
 - `WorkspaceConfig` (`workspace-config` Draft 2020-12 JSON Schema in `crates/nfrd-core/src/schema.rs`) defines `focus: Vec<String>` and `exclude: Vec<String>`, each capped at `MAX_PRUNE_SELECTORS = 64`.
-- `PruningPolicy` parses exact capability IDs and `<prefix>.*` selectors (`SelectorKind::Exact`, `SelectorKind::Prefix`). `Registry::with_pruning` filters enabled session discovery (`prime`, `search`, `enabled_nodes`) without mutating `AgentKit.lock` or installed packages.
+- `PruningPolicy` parses exact capability IDs and `<prefix>.*` selectors (`SelectorKind::Exact`, `SelectorKind::Prefix`). `Registry::with_pruning` filters enabled session discovery (`prime`, `search`, `enabled_nodes`) without mutating `Nfrd.lock` or installed packages.
 - `Registry::with_pruning` runs `DependencyOrder` over `Relation::Requires` for retained nodes. If any retained capability requires a pruned dependency, initialization fails closed with `Error::PruningViolation`.
 
 ### 4. Loop-Guard Deduplication
@@ -65,21 +65,21 @@ Implemented primitives (`crates/nfrd-core/src/economy.rs`, `crates/nfrd/src/mcp.
 - Callers pass `force: true` on MCP `get` or `resolve` to re-hydrate full content. When a `resolve` call fails budget checks, `try_resolve_tier` discards the candidate ledger mutation so failed calls never poison deduplication state.
 - MCP `status` appends `session_hydrated_entries`, `session_dedup_hits` plus `session_saved_tokens` from `LedgerStats`, and MCP `prime`, `search`, `get`, and `resolve` append `dedup_hits=... saved_tokens=...` on their 1-line meter whenever dedup savings have been recorded (accounted for within `TokenBudget`), while keeping the 9-tool read-only MCP schema (`prime`, `search`, `links`, `get`, `resolve`, `run`, `scan`, `extract`, `status`) intact.
 
-### 5. `.agentkit.tar` Reference Bundles (`ponytail`, `diagram-design`)
+### 5. `.nfrd.tar` Reference Bundles (`ponytail`, `diagram-design`)
 
 Reusable policy and knowledge skill sets are packaged as versioned, zero-privilege declarative bundles instead of ad-hoc copied prompts.
 
 Implemented reference manifests:
 
-- `packages/ponytail/AgentKit.toml` (`ponytail@0.1.0`, `permissions = []`) provides `ponytail.policy`, `ponytail.architect` plus `ponytail.checklist`.
-- `packages/diagram-design/AgentKit.toml` (`diagram-design@0.1.0`, `permissions = []`) provides `diagram-design.policy`, `diagram-design.visual-grammar` plus `diagram-design.svg-checklist`.
+- `packages/ponytail/Nfrd.toml` (`ponytail@0.1.0`, `permissions = []`) provides `ponytail.policy`, `ponytail.architect` plus `ponytail.checklist`.
+- `packages/diagram-design/Nfrd.toml` (`diagram-design@0.1.0`, `permissions = []`) provides `diagram-design.policy`, `diagram-design.visual-grammar` plus `diagram-design.svg-checklist`.
 - Both bundles obey `<package.id>.*` namespace isolation, pass `nfrd pkg check` / `nfrd pkg stamp` plus serve via `--store`, `WorkspaceConfig` and `StaticIndex` trust roots (`nfrd pkg index build|cosign|verify`).
 
 ## Security & Architecture Invariants
 
 - Domain purity: budget accounting, projection tiering, pruning validation, fact validation plus `HydrationLedger` reside in `crates/nfrd-core/src/economy.rs`, `render.rs`, `registry.rs` and `workspace_config.rs` with discriminated enums and typed errors. CLI and MCP act only as projections.
 - Fail closed: incomplete security scans, dangling `Relation::Requires` edges after pruning, invalid selectors, malformed `WorkspaceConfig` fields, or budget overflows under mandatory closure return explicit errors.
-- No unapproved execution: workspace facts are non-executing text hints only, while `.agentkit.tar` bundles remain zero-privilege (`permissions = []`) until OS/WASM sandbox isolation is designed and approved.
+- No unapproved execution: workspace facts are non-executing text hints only, while `.nfrd.tar` bundles remain zero-privilege (`permissions = []`) until OS/WASM sandbox isolation is designed and approved.
 
 ## Consequences
 

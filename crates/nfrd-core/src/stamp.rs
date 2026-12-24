@@ -11,9 +11,9 @@ use std::fmt::Write as _;
 
 pub const STAMP_VERSION: u32 = 1;
 pub const MAX_ARCHIVE_BYTES: usize = 192 * 1024;
-pub const ARCHIVE_MANIFEST_NAME: &str = "AgentKit.toml";
+pub const ARCHIVE_MANIFEST_NAME: &str = "Nfrd.toml";
 pub const ARCHIVE_SCAN_REPORT_NAME: &str = "scan-report.json";
-const DOMAIN: &str = "agentkit-stamp-v1";
+const DOMAIN: &str = "nfrd-stamp-v1";
 const TAR_BLOCK: usize = 512;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -177,7 +177,7 @@ fn write_tar_entry(out: &mut Vec<u8>, name: &str, data: &[u8]) -> Result<(), Sta
 }
 
 /// Build a byte-for-byte deterministic POSIX `ustar` archive containing
-/// `AgentKit.toml` and `scan-report.json` in canonical sorted order.
+/// `Nfrd.toml` and `scan-report.json` in canonical sorted order.
 pub fn build_archive(raw_toml: &str, scan_report_json: &str) -> Result<Vec<u8>, StampError> {
     if raw_toml.len() > MAX_SCAN_BYTES || scan_report_json.len() > MAX_SCAN_BYTES {
         return Err(StampError::InputLimit);
@@ -227,7 +227,7 @@ fn is_safe_archive_entry_name(name: &str) -> bool {
         && name.bytes().all(|b| (0x21..=0x7E).contains(&b))
 }
 
-/// Strictly parse and validate a canonical `.agentkit.tar` archive without executing
+/// Strictly parse and validate a canonical `.nfrd.tar` archive without executing
 /// or writing anything to disk. Rejects traversal, symlinks, hardlinks, PAX/GNU extensions,
 /// checksum errors, duplicate/unexpected entries, covert padding bytes, and size abuse.
 pub fn extract_archive(bytes: &[u8]) -> Result<ExtractedArchive, StampError> {
@@ -335,7 +335,7 @@ pub fn extract_archive(bytes: &[u8]) -> Result<ExtractedArchive, StampError> {
         match name {
             ARCHIVE_MANIFEST_NAME => {
                 if manifest_toml.replace(text).is_some() {
-                    return Err(StampError::Archive("duplicate AgentKit.toml entry".into()));
+                    return Err(StampError::Archive("duplicate Nfrd.toml entry".into()));
                 }
             }
             ARCHIVE_SCAN_REPORT_NAME => {
@@ -358,7 +358,7 @@ pub fn extract_archive(bytes: &[u8]) -> Result<ExtractedArchive, StampError> {
         return Err(StampError::Archive("missing canonical EOF trailer".into()));
     }
     let manifest_toml =
-        manifest_toml.ok_or_else(|| StampError::Archive("missing AgentKit.toml entry".into()))?;
+        manifest_toml.ok_or_else(|| StampError::Archive("missing Nfrd.toml entry".into()))?;
     let scan_report_json = scan_report_json
         .ok_or_else(|| StampError::Archive("missing scan-report.json entry".into()))?;
     Ok(ExtractedArchive {
@@ -383,8 +383,8 @@ pub fn check_package(raw_toml: &str) -> Result<CheckSummary, StampError> {
     })
 }
 
-/// Admit the manifest (fail closed), pack a deterministic `.agentkit.tar` bundle
-/// containing `AgentKit.toml` and `scan-report.json`, and sign the release stamp.
+/// Admit the manifest (fail closed), pack a deterministic `.nfrd.tar` bundle
+/// containing `Nfrd.toml` and `scan-report.json`, and sign the release stamp.
 pub fn stamp_package(raw_toml: &str, seed: &[u8; 32]) -> Result<ReleaseBundle, StampError> {
     let pkg = validate_package(raw_toml)?;
     let scan_json = manifest_scan_json(raw_toml);
@@ -427,10 +427,10 @@ impl Stamp {
     }
 }
 
-/// Strictly verify an `.agentkit.tar` release bundle against its `.stamp.toml`:
+/// Strictly verify an `.nfrd.tar` release bundle against its `.stamp.toml`:
 /// 1. Verifies exact `archive_sha256` over the raw archive bytes.
 /// 2. Unpacks the canonical `ustar` archive without executing or touching the filesystem.
-/// 3. Re-admits `AgentKit.toml` under the current scanner ruleset (fail closed).
+/// 3. Re-admits `Nfrd.toml` under the current scanner ruleset (fail closed).
 /// 4. Recomputes every stamped field and verifies the embedded `scan-report.json`.
 /// 5. Strictly verifies the Ed25519 signature (`verify_strict`).
 /// 6. If `trusted_key` (64 lowercase hex chars) is given, pins the signer or fails closed.

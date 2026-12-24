@@ -47,7 +47,6 @@ pub fn is_hardcoded_ignored_dir(name: &str) -> bool {
             | ".hg"
             | ".svn"
             | ".nfrd"
-            | ".agentkit"
             | "target"
             | "node_modules"
             | ".venv"
@@ -106,7 +105,7 @@ impl IgnoreRules {
         let mut rules = Vec::new();
         for (idx, line_str) in raw.lines().enumerate() {
             let line = idx + 1;
-            if has_control_or_bidi(line_str) {
+            if crate::security::has_control_or_bidi(line_str) {
                 return Err(IgnoreError::InvalidRule {
                     line,
                     reason: "control, NUL, or BiDi override characters are forbidden",
@@ -152,19 +151,6 @@ impl IgnoreRules {
             .iter()
             .any(|rule| rule_matches(rule, &segments, dir_segments))
     }
-}
-
-fn has_control_or_bidi(s: &str) -> bool {
-    s.chars().any(|c| {
-        c.is_control()
-            || matches!(
-                c,
-                '\u{200b}'..='\u{200f}'
-                    | '\u{202a}'..='\u{202e}'
-                    | '\u{2060}'..='\u{2069}'
-                    | '\u{feff}'
-            )
-    })
 }
 
 fn parse_rule_line(line: usize, rule: &str) -> Result<IgnoreRule, IgnoreError> {

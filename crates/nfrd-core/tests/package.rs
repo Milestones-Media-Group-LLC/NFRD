@@ -222,7 +222,7 @@ mod stamp_tests {
         // 1. Path traversal in entry name rejected:
         let mut trav = base.clone();
         trav[..100].fill(0);
-        let bad_name = b"../AgentKit.toml";
+        let bad_name = b"../Nfrd.toml";
         trav[..bad_name.len()].copy_from_slice(bad_name);
         recompute_tar_checksum(&mut trav[..512]);
         assert!(matches!(

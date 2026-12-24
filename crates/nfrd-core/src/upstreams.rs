@@ -201,17 +201,6 @@ pub struct WorkspaceUpstream {
 }
 
 #[cfg(feature = "package")]
-fn has_control_or_bidi(s: &str) -> bool {
-    s.chars().any(|c| {
-        c.is_control()
-            || matches!(
-                c,
-                '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'
-            )
-    })
-}
-
-#[cfg(feature = "package")]
 fn is_valid_env_name(name: &str) -> bool {
     let bytes = name.as_bytes();
     (1..=64).contains(&bytes.len())
@@ -225,7 +214,7 @@ fn is_valid_env_name(name: &str) -> bool {
 fn is_valid_stdio_command(cmd: &str) -> bool {
     !cmd.is_empty()
         && cmd.len() <= MAX_UPSTREAM_ARG_LEN
-        && !has_control_or_bidi(cmd)
+        && !crate::security::has_control_or_bidi(cmd)
         && !cmd.chars().any(char::is_whitespace)
         && !cmd.contains("..")
         && !cmd.contains([';', '|', '&', '$', '`', '>', '<'])
@@ -235,7 +224,7 @@ fn is_valid_stdio_command(cmd: &str) -> bool {
 fn is_valid_upstream_url(url: &str) -> bool {
     if url.is_empty()
         || url.len() > MAX_UPSTREAM_URL_LEN
-        || has_control_or_bidi(url)
+        || crate::security::has_control_or_bidi(url)
         || url.chars().any(char::is_whitespace)
     {
         return false;
@@ -324,7 +313,10 @@ fn validate_upstream_headers(
                 "upstream {id} must not store auth credentials in header {name}"
             )));
         }
-        if val.is_empty() || val.len() > MAX_UPSTREAM_HEADER_VAL_LEN || has_control_or_bidi(val) {
+        if val.is_empty()
+            || val.len() > MAX_UPSTREAM_HEADER_VAL_LEN
+            || crate::security::has_control_or_bidi(val)
+        {
             return Err(WorkspaceConfigError::Malformed(format!(
                 "invalid header value for {name} in upstream {id}"
             )));
@@ -373,7 +365,7 @@ fn validate_stdio_upstream(u: &WorkspaceUpstream) -> Result<(), WorkspaceConfigE
         return Err(WorkspaceConfigError::InputLimit);
     }
     for arg in &u.args {
-        if arg.len() > MAX_UPSTREAM_ARG_LEN || has_control_or_bidi(arg) {
+        if arg.len() > MAX_UPSTREAM_ARG_LEN || crate::security::has_control_or_bidi(arg) {
             return Err(WorkspaceConfigError::Malformed(format!(
                 "invalid argument in stdio upstream {}",
                 u.id

@@ -11,6 +11,8 @@ pub mod ignore;
 #[cfg(feature = "package")]
 pub mod index;
 #[cfg(feature = "package")]
+pub mod junie;
+#[cfg(feature = "package")]
 pub mod memory;
 #[cfg(feature = "package")]
 pub mod package;
@@ -28,6 +30,10 @@ pub mod skills;
 pub mod solver;
 #[cfg(feature = "package")]
 pub mod stamp;
+#[cfg(feature = "package")]
+pub mod trace;
+#[cfg(feature = "package")]
+pub mod upstream_catalog;
 pub mod upstreams;
 #[cfg(feature = "package")]
 pub mod workspace_config;

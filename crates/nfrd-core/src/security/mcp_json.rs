@@ -17,6 +17,7 @@ pub enum JsonVal {
 }
 
 struct Parser<'a> {
+    text: &'a str,
     bytes: &'a [u8],
     pos: usize,
     line: usize,
@@ -25,6 +26,7 @@ struct Parser<'a> {
 impl<'a> Parser<'a> {
     fn new(text: &'a str) -> Self {
         Self {
+            text,
             bytes: text.as_bytes(),
             pos: 0,
             line: 1,
@@ -177,10 +179,16 @@ impl<'a> Parser<'a> {
             if b < 0x20 {
                 return Err("unescaped control character in json string");
             }
-            let tail = std::str::from_utf8(&self.bytes[self.pos..]).map_err(|_| "invalid utf8")?;
-            let ch = tail.chars().next().ok_or("unexpected eof")?;
-            out.push(ch);
-            self.pos += ch.len_utf8();
+            let span_start = self.pos;
+            self.pos += 1;
+            while let Some(&byte) = self.bytes.get(self.pos) {
+                if byte == b'"' || byte == b'\\' || byte < 0x20 {
+                    break;
+                }
+                self.pos += 1;
+            }
+            let span = self.text.get(span_start..self.pos).ok_or("invalid utf8")?;
+            out.push_str(span);
         }
         Err("unterminated string")
     }
@@ -317,7 +325,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
         )) = obj_get(entries, "name")
         else {
             issues.push(McpIssue {
-                rule: "AK-MCP-001",
+                rule: "NFRD-MCP-001",
                 severity: super::Severity::High,
                 category: "mcp_tool_poisoning",
                 line: entries.first().map_or(1, |(_, _, l)| *l),
@@ -332,7 +340,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'));
         if !valid_name || !seen_names.insert(name.clone()) {
             issues.push(McpIssue {
-                rule: "AK-MCP-001",
+                rule: "NFRD-MCP-001",
                 severity: super::Severity::High,
                 category: "mcp_tool_poisoning",
                 line: *name_line,
@@ -350,7 +358,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
         {
             if desc.len() > MAX_DESCRIPTION_BYTES {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-001",
+                    rule: "NFRD-MCP-001",
                     severity: super::Severity::High,
                     category: "mcp_tool_poisoning",
                     line: *desc_line,
@@ -364,7 +372,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
                 .to_lowercase();
             if let Some(pat) = POISON_PATTERNS.iter().find(|p| normalized.contains(**p)) {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-001",
+                    rule: "NFRD-MCP-001",
                     severity: super::Severity::High,
                     category: "mcp_tool_poisoning",
                     line: *desc_line,
@@ -380,7 +388,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
             };
             if allows_extra {
                 issues.push(McpIssue {
-                    rule: "AK-MCP-002",
+                    rule: "NFRD-MCP-002",
                     severity: super::Severity::Review,
                     category: "mcp_open_schema",
                     line: *schema_line,
@@ -389,7 +397,7 @@ pub fn inspect_mcp_tools(text: &str) -> Result<McpInspection, &'static str> {
             }
         } else {
             issues.push(McpIssue {
-                rule: "AK-MCP-002",
+                rule: "NFRD-MCP-002",
                 severity: super::Severity::Review,
                 category: "mcp_open_schema",
                 line: *name_line,

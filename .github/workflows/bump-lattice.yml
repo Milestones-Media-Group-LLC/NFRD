@@ -5,8 +5,8 @@ on:
     types: [lattice-updated]
   workflow_dispatch:
     inputs:
-      sha:
-        description: "Target Lattice commit SHA (defaults to latest lattice/integration)"
+      tag:
+        description: "Target Lattice release tag (e.g. v0.2.0-dev.1; defaults to latest tag)"
         required: false
         default: ""
 
@@ -23,7 +23,7 @@ env:
 
 jobs:
   bump-lattice:
-    name: "Update pinned Lattice rev and open PR"
+    name: "Update pinned Lattice tag and open PR"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -91,41 +91,40 @@ jobs:
           fi
           git config --global "url.https://x-access-token:${READ_TOKEN}@github.com/Milestones-Media-Group-LLC/lattice.git.insteadOf" "https://github.com/Milestones-Media-Group-LLC/lattice.git"
 
-      - name: "Resolve target Lattice SHA"
+      - name: "Resolve target Lattice release tag"
         id: target
         env:
-          PAYLOAD_SHA: ${{ github.event.client_payload.sha || '' }}
-          INPUT_SHA: ${{ inputs.sha || '' }}
+          PAYLOAD_TAG: ${{ github.event.client_payload.tag || '' }}
+          INPUT_TAG: ${{ inputs.tag || '' }}
         run: |
           set -euo pipefail
-          SHA="${INPUT_SHA:-$PAYLOAD_SHA}"
-          if [[ -z "$SHA" ]]; then
-            SHA=$(git ls-remote https://github.com/Milestones-Media-Group-LLC/lattice.git refs/heads/integration | awk '{print $1}')
+          TAG="${INPUT_TAG:-$PAYLOAD_TAG}"
+          if [[ -z "$TAG" ]]; then
+            TAG=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/Milestones-Media-Group-LLC/lattice.git 'refs/tags/v*' | head -n1 | awk -F/ '{print $NF}')
           fi
-          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Invalid Lattice SHA: '$SHA'" >&2
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid Lattice release tag: '$TAG'" >&2
             exit 1
           fi
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "short_sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: "Update Cargo.toml and Cargo.lock"
         env:
-          TARGET_SHA: ${{ steps.target.outputs.sha }}
+          TARGET_TAG: ${{ steps.target.outputs.tag }}
         run: |
           set -euo pipefail
           python3 -c '
           import pathlib, re, os
-          sha = os.environ["TARGET_SHA"]
+          tag = os.environ["TARGET_TAG"]
           p = pathlib.Path("Cargo.toml")
           txt = p.read_text()
           updated, n = re.subn(
-              r"(lattice-(?:core|extract|graph)\s*=\s*\{[^}]*rev\s*=\s*\")[0-9a-f]{40}(\")",
-              rf"\g<1>{sha}\g<2>",
+              r"(lattice-(?:core|extract|graph)\s*=\s*\{[^}]*)(?:rev|tag)\s*=\s*\"[^\"]+\"",
+              lambda m: f"{m.group(1)}tag = {chr(34)}{tag}{chr(34)}",
               txt,
           )
           if n != 3:
-              raise SystemExit(f"Expected 3 lattice rev replacements in Cargo.toml, got {n}")
+              raise SystemExit(f"Expected 3 lattice rev/tag replacements in Cargo.toml, got {n}")
           p.write_text(updated)
           '
           cargo update -p lattice-core -p lattice-extract -p lattice-graph
@@ -136,21 +135,20 @@ jobs:
           cargo test --locked --workspace --all-features
           cargo test --locked -p nfrd-core --no-default-features --features ast
 
-      - name: "Open or update bump PR"
+      - name: "Open or update rolling bump PR"
         env:
           WRITE_MODE: ${{ steps.creds.outputs.write_mode }}
           PR_TOKEN: ${{ steps.creds.outputs.write_mode == 'app' && steps.write_app_token.outputs.token || (steps.creds.outputs.write_mode == 'pat' && secrets.MONOREPO_SYNC_TOKEN || secrets.GITHUB_TOKEN) }}
-          TARGET_SHA: ${{ steps.target.outputs.sha }}
-          SHORT_SHA: ${{ steps.target.outputs.short_sha }}
+          TARGET_TAG: ${{ steps.target.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if git diff --quiet Cargo.toml Cargo.lock; then
-            echo "NFRD is already pinned to ${TARGET_SHA}."
+            echo "NFRD is already pinned to ${TARGET_TAG}."
             exit 0
           fi
 
-          BRANCH="ci-bot/chore/bump-lattice-${SHORT_SHA}"
+          BRANCH="ci-bot/chore/bump-lattice"
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
           git config --local "url.https://x-access-token:${PR_TOKEN}@github.com/${REPO}.insteadOf" "https://github.com/${REPO}"
@@ -158,7 +156,7 @@ jobs:
 
           git checkout -B "$BRANCH"
           git add Cargo.toml Cargo.lock
-          git commit -m "chore(deps): bump lattice to ${SHORT_SHA}"
+          git commit -m "chore(deps): bump lattice to ${TARGET_TAG}"
           git push --force-with-lease -u origin "$BRANCH"
 
           export GH_TOKEN="$PR_TOKEN"
@@ -168,8 +166,11 @@ jobs:
               --repo "$REPO" \
               --base integration \
               --head "$BRANCH" \
-              --title "chore(deps): bump lattice to ${SHORT_SHA}" \
-              --body "Automated Lattice dependency bump to \`${TARGET_SHA}\`."
+              --title "chore(deps): bump lattice to ${TARGET_TAG}" \
+              --body "Automated Lattice dependency bump to release tag \`${TARGET_TAG}\`."
           else
+            gh pr edit "$existing" --repo "$REPO" \
+              --title "chore(deps): bump lattice to ${TARGET_TAG}" \
+              --body "Automated Lattice dependency bump to release tag \`${TARGET_TAG}\`."
             echo "Updated existing PR #${existing}."
           fi
