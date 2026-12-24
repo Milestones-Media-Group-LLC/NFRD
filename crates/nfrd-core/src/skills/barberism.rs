@@ -10,6 +10,10 @@ use lattice_extract::ast::{self, AstError, Lang, WalkLimits};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
+/// Upper byte ceiling for line-scanning oversized files into a structured `BRB-000` finding.
+pub const MAX_OVERSIZED_SCAN_BYTES: usize = 2 * 1024 * 1024;
+const MAX_OVERSIZED_SECTIONS: usize = 32;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 enum Severity {
     Review,
@@ -500,18 +504,228 @@ fn finalize_function(
     }
 }
 
+fn classify_top_level_decl(lang: Lang, line: &str) -> Option<&'static str> {
+    let indent = line
+        .bytes()
+        .take_while(|b| *b == b' ' || *b == b'\t')
+        .count();
+    if indent > 2 {
+        return None;
+    }
+    let t = line.trim_start();
+    if t.is_empty() {
+        return None;
+    }
+    if t.starts_with("//") || t.starts_with('#') || t.starts_with("/*") {
+        return has_banner_divider(t).then_some("section");
+    }
+    match lang {
+        Lang::Dart => {
+            if t.starts_with("class ")
+                || t.starts_with("abstract class ")
+                || t.starts_with("final class ")
+                || t.starts_with("sealed class ")
+                || t.starts_with("base class ")
+            {
+                Some("class")
+            } else if t.starts_with("mixin ") {
+                Some("mixin")
+            } else if t.starts_with("extension ") {
+                Some("extension")
+            } else if t.starts_with("enum ") {
+                Some("enum")
+            } else if t.starts_with("typedef ") {
+                Some("typedef")
+            } else {
+                None
+            }
+        }
+        Lang::Rust => {
+            if t.starts_with("fn ")
+                || t.starts_with("pub fn ")
+                || t.starts_with("pub(crate) fn ")
+                || t.starts_with("async fn ")
+                || t.starts_with("pub async fn ")
+            {
+                Some("fn")
+            } else if t.starts_with("struct ") || t.starts_with("pub struct ") {
+                Some("struct")
+            } else if t.starts_with("enum ") || t.starts_with("pub enum ") {
+                Some("enum")
+            } else if t.starts_with("impl ") || t.starts_with("impl<") {
+                Some("impl")
+            } else if t.starts_with("trait ") || t.starts_with("pub trait ") {
+                Some("trait")
+            } else if t.starts_with("mod ") || t.starts_with("pub mod ") {
+                Some("mod")
+            } else {
+                None
+            }
+        }
+        Lang::Go => {
+            if t.starts_with("func ") {
+                Some("func")
+            } else if t.starts_with("type ") {
+                Some("type")
+            } else {
+                None
+            }
+        }
+        Lang::Python => {
+            if t.starts_with("class ") {
+                Some("class")
+            } else if t.starts_with("def ") || t.starts_with("async def ") {
+                Some("def")
+            } else {
+                None
+            }
+        }
+        Lang::JavaScript | Lang::TypeScript | Lang::Tsx => {
+            let s = t.strip_prefix("export ").unwrap_or(t);
+            let s = s.strip_prefix("default ").unwrap_or(s);
+            if s.starts_with("class ") || s.starts_with("abstract class ") {
+                Some("class")
+            } else if s.starts_with("function ") || s.starts_with("async function ") {
+                Some("function")
+            } else if s.starts_with("interface ") {
+                Some("interface")
+            } else if s.starts_with("type ") {
+                Some("type")
+            } else if s.starts_with("enum ") {
+                Some("enum")
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+fn is_comment_line(trimmed: &str) -> bool {
+    trimmed.starts_with("//")
+        || trimmed.starts_with('#')
+        || trimmed.starts_with("/*")
+        || trimmed.starts_with('*')
+        || trimmed.starts_with("*/")
+        || trimmed.starts_with("<!--")
+}
+
+/// Emit a structured `BRB-000` oversized-file report using a bounded O(N) line scan.
+/// Never reflects untrusted identifiers, filenames, or source snippets.
+fn audit_oversized(lang: Lang, bytes_len: usize, src: &str, line_offset: usize) -> String {
+    let mut total_lines = 0usize;
+    let mut blank_lines = 0usize;
+    let mut comment_lines = 0usize;
+    let mut top_level_decls = 0usize;
+    let mut sections: Vec<String> = Vec::new();
+
+    if !src.is_empty() {
+        for (idx, line) in src.split('\n').enumerate() {
+            total_lines += 1;
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                blank_lines += 1;
+                continue;
+            }
+            if is_comment_line(trimmed) {
+                comment_lines += 1;
+            }
+            if let Some(kind) = classify_top_level_decl(lang, line) {
+                top_level_decls += 1;
+                if sections.len() < MAX_OVERSIZED_SECTIONS {
+                    sections.push(format!("{kind}@{}", idx + 1 + line_offset));
+                }
+            }
+        }
+    }
+
+    let code_lines = total_lines.saturating_sub(blank_lines + comment_lines);
+    let mut findings = vec![AuditFinding {
+        rule: "BRB-000",
+        severity: Severity::High,
+        category: "exceeds_input_limit",
+        line: 1 + line_offset,
+        value: bytes_len,
+        threshold: MAX_SCAN_BYTES,
+        action: "File exceeds AST audit byte limit; decompose along top-level declaration boundaries before re-auditing.",
+    }];
+    if code_lines > 400 {
+        findings.push(AuditFinding {
+            rule: "BRB-009",
+            severity: if code_lines > 800 {
+                Severity::High
+            } else {
+                Severity::Review
+            },
+            category: "oversized_file",
+            line: 1 + line_offset,
+            value: code_lines,
+            threshold: 400,
+            action: "Decompose oversized file along cohesive domain boundaries.",
+        });
+    }
+
+    let mut out = String::new();
+    let _ = writeln!(out, "skill: barberism.audit");
+    let _ = writeln!(out, "lang: {}", lang.name());
+    let _ = writeln!(out, "verdict: Bloated");
+    let _ = writeln!(out, "oversized: true");
+    let _ = writeln!(out, "bytes: {bytes_len}");
+    let _ = writeln!(out, "limit: {MAX_SCAN_BYTES}");
+    let _ = writeln!(out, "loc: {total_lines}");
+    let _ = writeln!(out, "total_lines: {total_lines}");
+    let _ = writeln!(out, "code_lines: {code_lines}");
+    let _ = writeln!(out, "blank_lines: {blank_lines}");
+    let _ = writeln!(out, "comment_lines: {comment_lines}");
+    let _ = writeln!(out, "top_level_decls: {top_level_decls}");
+    if !sections.is_empty() {
+        let _ = writeln!(out, "sections: {}", sections.join(","));
+    }
+    let _ = writeln!(out, "findings: {}", findings.len());
+    let _ = writeln!(
+        out,
+        "rule\tseverity\tcategory\tline\tvalue\tthreshold\taction"
+    );
+    for f in findings {
+        let _ = writeln!(
+            out,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            f.rule,
+            f.severity.as_str(),
+            f.category,
+            f.line,
+            f.value,
+            f.threshold,
+            f.action
+        );
+    }
+    out
+}
+
 /// Audit source code complexity and structural bloat using Lattice Tree-sitter ASTs.
 /// Supports optional first-line `lang:<name>` directive and enforces `MAX_SCAN_BYTES` +
-/// `WalkLimits::DEFAULT`. Never reflects untrusted identifiers or snippets.
+/// `WalkLimits::DEFAULT`. Files exceeding `MAX_SCAN_BYTES` (up to `MAX_OVERSIZED_SCAN_BYTES`)
+/// return a structured `BRB-000` (`exceeds_input_limit`) finding instead of aborting.
+/// Never reflects untrusted identifiers or snippets.
 pub fn audit_source(input: &str) -> Result<String, Error> {
-    if input.len() > MAX_SCAN_BYTES {
+    if input.len() > MAX_OVERSIZED_SCAN_BYTES {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
     let (lang, src, line_offset) = parse_lang_header(&normalized)?;
     let bytes = src.as_bytes();
 
-    let tree = ast::parse_with_limit(lang, bytes, MAX_SCAN_BYTES).map_err(|_| Error::InputLimit)?;
+    if input.len() > MAX_SCAN_BYTES || bytes.len() > MAX_SCAN_BYTES {
+        return Ok(audit_oversized(lang, bytes.len(), src, line_offset));
+    }
+
+    let tree = match ast::parse_with_limit(lang, bytes, MAX_SCAN_BYTES) {
+        Ok(t) => t,
+        Err(AstError::InputTooLarge { .. }) => {
+            return Ok(audit_oversized(lang, bytes.len(), src, line_offset));
+        }
+        Err(_) => return Err(Error::InputLimit),
+    };
     let syntax_errors = tree.root_node().has_error();
 
     let src_lines: Vec<&str> = if src.is_empty() {
@@ -647,7 +861,10 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
 
         // Swallowed catch / except clauses
         if lang == Lang::Python && kind == "except_clause" {
-            if let Some(block) = node.children(&mut node.walk()).find(|c| c.kind() == "block") {
+            if let Some(block) = node
+                .children(&mut node.walk())
+                .find(|c| c.kind() == "block")
+            {
                 let mut cursor = block.walk();
                 let stmts: Vec<_> = block
                     .named_children(&mut cursor)
@@ -691,9 +908,7 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
             }
         } else if lang == Lang::Dart
             && kind == "catch_clause"
-            && let Some(block) = node
-                .next_named_sibling()
-                .filter(|s| s.kind() == "block")
+            && let Some(block) = node.next_named_sibling().filter(|s| s.kind() == "block")
         {
             let mut cursor = block.walk();
             let non_comment = block
@@ -714,7 +929,9 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         }
 
         // Rust unwrap / expect outside test scopes
-        if lang == Lang::Rust && kind == "call_expression" && test_scopes.is_empty()
+        if lang == Lang::Rust
+            && kind == "call_expression"
+            && test_scopes.is_empty()
             && let Some(func) = node.child_by_field_name("function")
             && func.kind() == "field_expression"
             && let Some(field) = func.child_by_field_name("field")
@@ -731,7 +948,10 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
             let is_web_nest = (lang == Lang::Html
                 && matches!(kind, "element" | "script_element" | "style_element"))
                 || (lang == Lang::Css
-                    && matches!(kind, "rule_set" | "media_statement" | "supports_statement" | "at_rule"));
+                    && matches!(
+                        kind,
+                        "rule_set" | "media_statement" | "supports_statement" | "at_rule"
+                    ));
             if is_web_nest {
                 web_nesting.push((depth, end_byte));
                 max_control_nesting = max_control_nesting.max(web_nesting.len());
@@ -756,7 +976,11 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
             Lang::JavaScript | Lang::TypeScript | Lang::Tsx => {
                 matches!(kind, "function_declaration" | "method_definition")
                     || (kind == "arrow_function"
-                        && (node.end_position().row.saturating_sub(node.start_position().row) >= 3
+                        && (node
+                            .end_position()
+                            .row
+                            .saturating_sub(node.start_position().row)
+                            >= 3
                             || node
                                 .parent()
                                 .is_some_and(|p| p.kind() == "variable_declarator")))
@@ -773,8 +997,8 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
             } else {
                 None
             };
-            let end_row = dart_body
-                .map_or_else(|| node.end_position().row, |b| b.end_position().row);
+            let end_row =
+                dart_body.map_or_else(|| node.end_position().row, |b| b.end_position().row);
             let fn_end_byte = dart_body.map_or(end_byte, |b| b.end_byte());
             let fn_depth = if dart_body.is_some() {
                 depth.saturating_sub(1)
@@ -805,12 +1029,13 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         }
 
         if let Some(active) = fn_stack.last_mut() {
-            if matches!(kind, "call_expression" | "call" | "macro_invocation" | "argument_part") {
+            if matches!(
+                kind,
+                "call_expression" | "call" | "macro_invocation" | "argument_part"
+            ) {
                 active.call_count += 1;
             }
-            let is_else_if = node
-                .parent()
-                .is_some_and(|p| p.kind() == "else_clause");
+            let is_else_if = node.parent().is_some_and(|p| p.kind() == "else_clause");
             if matches!(
                 kind,
                 "if_expression"
@@ -873,14 +1098,21 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         }
 
         Ok(())
-    })
-    .map_err(|e| match e {
-        AstError::InputTooLarge { .. }
-        | AstError::ParseFailed
-        | AstError::DepthLimit { .. }
-        | AstError::VisitLimit { .. } => Error::InputLimit,
-        AstError::Grammar => Error::InvalidCatalog("grammar initialization failed".into()),
-    })?;
+    });
+    let walk_stats = match walk_stats {
+        Ok(stats) => stats,
+        Err(AstError::InputTooLarge { .. } | AstError::VisitLimit { .. }) => {
+            return Ok(audit_oversized(lang, bytes.len(), src, line_offset));
+        }
+        Err(AstError::ParseFailed | AstError::DepthLimit { .. }) => {
+            return Err(Error::InputLimit);
+        }
+        Err(AstError::Grammar) => {
+            return Err(Error::InvalidCatalog(
+                "grammar initialization failed".into(),
+            ));
+        }
+    };
 
     while let Some(popped) = fn_stack.pop() {
         finalize_function(

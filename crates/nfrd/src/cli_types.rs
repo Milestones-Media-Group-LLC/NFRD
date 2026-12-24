@@ -96,6 +96,13 @@ impl From<ScanKind> for ScanTarget {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+pub(crate) enum RunEncoding {
+    #[default]
+    Text,
+    Json,
+}
+
 #[derive(Clone, Copy, Debug, Default, ValueEnum)]
 #[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
 #[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]

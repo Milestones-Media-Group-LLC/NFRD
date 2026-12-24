@@ -234,6 +234,20 @@ pub(crate) enum WorkspaceCmd {
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
     },
+    /// Ultra-compact single-shot lookup: symbol + direct callers/callees + relevant invariants.
+    Lookup {
+        snapshot: PathBuf,
+        query: String,
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Inspect repository CI/GitOps workflow brick pin health and floating-ref drift.
+    Health {
+        #[arg(default_value = ".")]
+        root: PathBuf,
+    },
     /// Inspect k-hop neighborhood around a symbol or file node in a verified snapshot.
     Neighbors {
         snapshot: PathBuf,

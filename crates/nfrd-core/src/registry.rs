@@ -302,12 +302,70 @@ impl Registry {
         Ok(output)
     }
 
+    /// Return the compiled feature name(s) needed to run `id` (and its mandatory `Requires` deps).
+    /// Returns `None` if `id` does not match any capability in `nodes`.
+    pub fn required_features_for(nodes: &[Capability], id: &str) -> Option<(String, Vec<String>)> {
+        let needle = id.trim();
+        if needle.is_empty() || needle.len() > 1024 {
+            return None;
+        }
+        let target = nodes.iter().find(|n| n.id.as_ref() == needle).or_else(|| {
+            let mut matches = nodes
+                .iter()
+                .filter(|n| n.aliases.iter().any(|a| a.eq_ignore_ascii_case(needle)));
+            let first = matches.next()?;
+            if matches.next().is_some() {
+                None
+            } else {
+                Some(first)
+            }
+        })?;
+        let by_id: BTreeMap<&str, &Capability> = nodes.iter().map(|n| (n.id.as_ref(), n)).collect();
+        let mut features = BTreeSet::new();
+        let mut visited = BTreeSet::new();
+        let mut stack = vec![target.id.as_ref()];
+        while let Some(cur) = stack.pop() {
+            if !visited.insert(cur) {
+                continue;
+            }
+            if let Some(cap) = by_id.get(cur) {
+                if cap.feature != Feature::Core {
+                    features.insert(cap.feature.name().to_string());
+                }
+                for link in cap.links.iter() {
+                    if link.relation == Relation::Requires {
+                        stack.push(link.target.as_ref());
+                    }
+                }
+            }
+        }
+        Some((target.id.to_string(), features.into_iter().collect()))
+    }
+
+    /// Return the owning feature name for a known capability ID or alias, even when disabled.
+    pub fn feature_hint(&self, id: &str) -> Option<&str> {
+        let needle = id.trim();
+        let node = self.nodes.get(needle).or_else(|| {
+            self.nodes
+                .values()
+                .find(|n| n.aliases.iter().any(|a| a.eq_ignore_ascii_case(needle)))
+        })?;
+        Some(node.feature.name())
+    }
+
     /// A deliberately pure, typed example; no shell, network or filesystem.
     pub fn run(&self, id: &str, input: &str) -> Result<String, Error> {
-        if input.len() > crate::security::MAX_SCAN_BYTES {
+        let node = self.get(id)?;
+        let max_bytes = match node.content {
+            #[cfg(feature = "barberism")]
+            Content::Skill(Skill::BarberismAudit) => {
+                crate::skills::barberism::MAX_OVERSIZED_SCAN_BYTES
+            }
+            _ => crate::security::MAX_SCAN_BYTES,
+        };
+        if input.len() > max_bytes {
             return Err(Error::InputLimit);
         }
-        let node = self.get(id)?;
         self.resolve(Request {
             ids: &[node.id.as_ref()],
         })?;
