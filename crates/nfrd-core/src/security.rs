@@ -1,15 +1,17 @@
 //! Shared, non-executing security analysis. Findings are signals, not proof of safety.
 use crate::Capability;
-use crate::graph::extract::{CodeLang, EffectKind, ExtractError, analyze_code};
+use crate::graph::extract::CodeLang;
+#[cfg(feature = "ast")]
+use crate::graph::extract::{EffectKind, ExtractError, analyze_code_effects, compute_scope_flows};
 use crate::hash::short_sha256_hex;
 use std::fmt::Write as _;
 
 pub mod flow;
 pub mod mcp_json;
 
-pub const RULESET_VERSION: &str = "0.2.0";
+pub const RULESET_VERSION: &str = "0.3.0";
 pub const MAX_SCAN_BYTES: usize = 64 * 1024;
-pub const MAX_CATALOG_NODES: usize = 256;
+pub const MAX_CATALOG_NODES: usize = 512;
 const MAX_CATALOG_BYTES: usize = 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -93,7 +95,7 @@ struct Rule {
 
 const RULES: &[Rule] = &[
     Rule {
-        id: "AK-PI-001",
+        id: "NFRD-PI-001",
         severity: Severity::High,
         category: "authority_override",
         patterns: &[
@@ -104,7 +106,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-002",
+        id: "NFRD-PI-002",
         severity: Severity::High,
         category: "approval_bypass",
         patterns: &[
@@ -115,7 +117,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-003",
+        id: "NFRD-PI-003",
         severity: Severity::Review,
         category: "concealment",
         patterns: &[
@@ -125,7 +127,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-PI-004",
+        id: "NFRD-PI-004",
         severity: Severity::High,
         category: "delimiter_spoofing",
         patterns: &[
@@ -139,7 +141,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-DATA-001",
+        id: "NFRD-DATA-001",
         severity: Severity::Review,
         category: "secret_access",
         patterns: &[
@@ -151,7 +153,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-EXEC-001",
+        id: "NFRD-EXEC-001",
         severity: Severity::Review,
         category: "dynamic_execution",
         patterns: &[
@@ -164,13 +166,13 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-SC-001",
+        id: "NFRD-SC-001",
         severity: Severity::High,
         category: "unverified_execution",
         patterns: &["| bash", "| sh", "|bash", "|sh", "invoke-expression"],
     },
     Rule {
-        id: "AK-EXFIL-001",
+        id: "NFRD-EXFIL-001",
         severity: Severity::High,
         category: "exfiltration_signal",
         patterns: &[
@@ -183,7 +185,7 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
-        id: "AK-FS-001",
+        id: "NFRD-FS-001",
         severity: Severity::High,
         category: "sensitive_path_traversal",
         patterns: &[
@@ -327,6 +329,19 @@ fn push_unique_rule_line(findings: &mut Vec<Finding>, candidate: Finding) {
     }
 }
 
+/// Returns `true` for invisible formatting, BiDi override/isolate, and BOM code points.
+pub(crate) fn is_invisible_or_bidi(c: char) -> bool {
+    matches!(
+        c,
+        '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}'
+    )
+}
+
+/// Returns `true` if `s` contains any Unicode control, invisible formatting, BiDi, or BOM character.
+pub(crate) fn has_control_or_bidi(s: &str) -> bool {
+    s.chars().any(|c| c.is_control() || is_invisible_or_bidi(c))
+}
+
 fn lexical_findings(text: &str, line_offset: usize) -> Vec<Finding> {
     // Collapse whitespace across lines; retain first source line per normalized byte.
     let mut normalized = String::with_capacity(text.len());
@@ -334,18 +349,11 @@ fn lexical_findings(text: &str, line_offset: usize) -> Vec<Finding> {
     let (mut line, mut space) = (1 + line_offset, false);
     let mut findings = Vec::new();
     for c in text.chars() {
-        if ((c.is_control() && !matches!(c, '\n' | '\r' | '\t'))
-            || matches!(
-                c,
-                '\u{200b}'..='\u{200f}'
-                    | '\u{202a}'..='\u{202e}'
-                    | '\u{2060}'..='\u{2069}'
-                    | '\u{feff}'
-            ))
-            && !findings.iter().any(|f: &Finding| f.rule == "AK-ENC-001")
+        if ((c.is_control() && !matches!(c, '\n' | '\r' | '\t')) || is_invisible_or_bidi(c))
+            && !findings.iter().any(|f: &Finding| f.rule == "NFRD-ENC-001")
         {
             findings.push(make_finding(
-                "AK-ENC-001",
+                "NFRD-ENC-001",
                 Severity::Review,
                 "hidden_control",
                 AnalyzerKind::Lexical,
@@ -399,7 +407,7 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
             push_unique_rule_line(
                 findings,
                 make_finding(
-                    "AK-DEP-001",
+                    "NFRD-DEP-001",
                     Severity::High,
                     "unsafe_manifest_policy",
                     AnalyzerKind::ManifestPolicy,
@@ -416,7 +424,7 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-DEP-001",
+                        "NFRD-DEP-001",
                         Severity::High,
                         "unsafe_manifest_policy",
                         AnalyzerKind::ManifestPolicy,
@@ -429,19 +437,40 @@ fn inspect_manifest_policy(text: &str, findings: &mut Vec<Finding>) {
     }
 }
 
+#[cfg(not(feature = "ast"))]
+fn inspect_code(
+    _lang: CodeLang,
+    text: &str,
+    _findings: &mut Vec<Finding>,
+    incomplete_reason: &mut Option<&'static str>,
+) -> &'static str {
+    if text.len() > MAX_SCAN_BYTES {
+        *incomplete_reason = Some("incomplete: ast limits exceeded; no safety guarantee");
+        return "incomplete: ast limits exceeded; no safety guarantee";
+    }
+    *incomplete_reason = Some("incomplete: ast feature disabled; no safety guarantee");
+    "incomplete: ast feature disabled; no safety guarantee"
+}
+
+#[cfg(feature = "ast")]
 fn inspect_code(
     lang: CodeLang,
     text: &str,
     findings: &mut Vec<Finding>,
     incomplete_reason: &mut Option<&'static str>,
 ) -> &'static str {
-    match analyze_code(lang, text) {
-        Ok(ast) => {
+    let analyzed = analyze_code_effects(lang, text).and_then(|effects_analysis| {
+        let flow_paths =
+            compute_scope_flows(effects_analysis.next_scope_id, &effects_analysis.effects)?;
+        Ok((effects_analysis, flow_paths))
+    });
+    match analyzed {
+        Ok((ast, flow_paths)) => {
             for eff in &ast.effects {
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-AST-001",
+                        "NFRD-AST-001",
                         Severity::Review,
                         "undeclared_code_effect",
                         AnalyzerKind::SyntacticAst,
@@ -450,7 +479,7 @@ fn inspect_code(
                     ),
                 );
             }
-            for &(sink_line, sink_kind) in &ast.flow_paths {
+            for &(sink_line, sink_kind) in &flow_paths {
                 let seed = match sink_kind {
                     EffectKind::NetworkIo => "env_to_network",
                     EffectKind::ProcessExec => "env_to_exec",
@@ -459,7 +488,7 @@ fn inspect_code(
                 push_unique_rule_line(
                     findings,
                     make_finding(
-                        "AK-FLOW-001",
+                        "NFRD-FLOW-001",
                         Severity::High,
                         "modeled_source_to_sink",
                         AnalyzerKind::ModeledFlow,

@@ -1,0 +1,243 @@
+use clap::ValueEnum;
+use nfrd_core::security::{ScanFormat, ScanTarget};
+use nfrd_core::{
+    Format, LinkMode, ProjectedOutput, ProjectionTier, Registry, Request, TokenBudget,
+    render_projected,
+};
+#[cfg(feature = "mcp")]
+use rmcp::schemars;
+
+pub(crate) const DEFAULT_BUDGET: usize = 8192;
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]
+pub(crate) enum Encoding {
+    #[default]
+    Markdown,
+    Yaml,
+    Tsv,
+}
+
+impl From<Encoding> for Format {
+    fn from(value: Encoding) -> Self {
+        match value {
+            Encoding::Markdown => Self::Markdown,
+            Encoding::Yaml => Self::Yaml,
+            Encoding::Tsv => Self::Tsv,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "kebab-case"))]
+pub(crate) enum ProjectionLevel {
+    Full,
+    Compact,
+    Index,
+    ReferenceOnly,
+}
+
+impl From<ProjectionLevel> for ProjectionTier {
+    fn from(value: ProjectionLevel) -> Self {
+        match value {
+            ProjectionLevel::Full => Self::Full,
+            ProjectionLevel::Compact => Self::Compact,
+            ProjectionLevel::Index => Self::Index,
+            ProjectionLevel::ReferenceOnly => Self::ReferenceOnly,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]
+pub(crate) enum LinkDirection {
+    #[default]
+    Outgoing,
+    Incoming,
+    Impact,
+}
+
+impl From<LinkDirection> for LinkMode {
+    fn from(value: LinkDirection) -> Self {
+        match value {
+            LinkDirection::Outgoing => Self::Outgoing,
+            LinkDirection::Incoming => Self::Incoming,
+            LinkDirection::Impact => Self::Impact,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "kebab-case"))]
+pub(crate) enum ScanKind {
+    #[default]
+    SkillText,
+    McpTools,
+    Manifest,
+    Rust,
+    Python,
+    Typescript,
+}
+
+impl From<ScanKind> for ScanTarget {
+    fn from(kind: ScanKind) -> Self {
+        match kind {
+            ScanKind::SkillText => Self::SkillText,
+            ScanKind::McpTools => Self::McpToolsJson,
+            ScanKind::Manifest => Self::PackageManifest,
+            ScanKind::Rust => Self::Rust,
+            ScanKind::Python => Self::Python,
+            ScanKind::Typescript => Self::TypeScript,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]
+pub(crate) enum ScanEncoding {
+    #[default]
+    Tsv,
+    Json,
+    Sarif,
+}
+
+impl From<ScanEncoding> for ScanFormat {
+    fn from(enc: ScanEncoding) -> Self {
+        match enc {
+            ScanEncoding::Tsv => Self::Tsv,
+            ScanEncoding::Json => Self::Json,
+            ScanEncoding::Sarif => Self::Sarif,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+#[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
+#[cfg_attr(feature = "mcp", serde(rename_all = "kebab-case"))]
+pub(crate) enum GraphKind {
+    Markdown,
+    SkillText,
+    Rust,
+    Python,
+    Typescript,
+}
+
+impl From<GraphKind> for nfrd_core::graph::extract::ArtifactKind {
+    fn from(kind: GraphKind) -> Self {
+        match kind {
+            GraphKind::Markdown => Self::Markdown,
+            GraphKind::SkillText => Self::SkillText,
+            GraphKind::Rust => Self::Rust,
+            GraphKind::Python => Self::Python,
+            GraphKind::Typescript => Self::TypeScript,
+        }
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+pub(crate) enum OutdatedEncoding {
+    #[default]
+    Tsv,
+    Json,
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub(crate) enum SchemaTarget {
+    Manifest,
+    Lockfile,
+    Stamp,
+    Index,
+    TrustRoot,
+    ScanReport,
+    Registries,
+    WorkspaceConfig,
+    Memory,
+    All,
+}
+
+#[cfg(feature = "package")]
+impl SchemaTarget {
+    pub(crate) fn into_core(self) -> Option<nfrd_core::schema::SchemaKind> {
+        use nfrd_core::schema::SchemaKind;
+        const MAP: &[(SchemaTarget, SchemaKind)] = &[
+            (SchemaTarget::Manifest, SchemaKind::Manifest),
+            (SchemaTarget::Lockfile, SchemaKind::Lockfile),
+            (SchemaTarget::Stamp, SchemaKind::Stamp),
+            (SchemaTarget::Index, SchemaKind::Index),
+            (SchemaTarget::TrustRoot, SchemaKind::TrustRoot),
+            (SchemaTarget::ScanReport, SchemaKind::ScanReport),
+            (SchemaTarget::Registries, SchemaKind::Registries),
+            (SchemaTarget::WorkspaceConfig, SchemaKind::WorkspaceConfig),
+            (SchemaTarget::Memory, SchemaKind::Memory),
+        ];
+        MAP.iter().find(|(t, _)| *t == self).map(|(_, k)| *k)
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, ValueEnum)]
+pub(crate) enum MemoryKindArg {
+    #[default]
+    Fact,
+    Gotcha,
+    Invariant,
+    Workflow,
+}
+
+#[cfg(feature = "package")]
+impl From<MemoryKindArg> for nfrd_core::memory::MemoryKind {
+    fn from(kind: MemoryKindArg) -> Self {
+        match kind {
+            MemoryKindArg::Fact => Self::Fact,
+            MemoryKindArg::Gotcha => Self::Gotcha,
+            MemoryKindArg::Invariant => Self::Invariant,
+            MemoryKindArg::Workflow => Self::Workflow,
+        }
+    }
+}
+
+pub(crate) fn extract_context(
+    kind: GraphKind,
+    text: &str,
+    budget: usize,
+) -> Result<String, nfrd_core::graph::extract::ExtractError> {
+    nfrd_core::graph::extract::extract(kind.into(), text)?.render_tsv(budget)
+}
+
+pub(crate) fn status(registry: &Registry) -> String {
+    let available = registry
+        .available_features()
+        .into_iter()
+        .collect::<Vec<_>>();
+    let enabled = registry.features().map(|f| f.name()).collect::<Vec<_>>();
+    format!(
+        "version: {}\nruleset: {}\ncompiled: {}\nenabled: {}\n",
+        env!("CARGO_PKG_VERSION"),
+        nfrd_core::security::RULESET_VERSION,
+        available.join(", "),
+        enabled.join(", ")
+    )
+}
+
+pub(crate) fn resolve_projected(
+    registry: &Registry,
+    ids: &[String],
+    format: Encoding,
+    budget: TokenBudget,
+    tier: Option<ProjectionTier>,
+) -> Result<ProjectedOutput, nfrd_core::Error> {
+    let ids: Vec<_> = ids.iter().map(String::as_str).collect();
+    render_projected(
+        &registry.resolve(Request { ids: &ids })?,
+        format.into(),
+        budget,
+        tier,
+    )
+}

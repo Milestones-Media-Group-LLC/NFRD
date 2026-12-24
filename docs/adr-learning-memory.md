@@ -36,7 +36,7 @@ Because **NFRD owns trust, capability admission plus context delivery while Latt
 - `MAX_IGNORE_BYTES = 32768` (32 KiB), `MAX_IGNORE_RULES = 256` plus `MAX_WILDCARDS_PER_PATTERN = 4` bound parser input and pattern matching complexity (`IgnoreError::InputLimit`, `IgnoreError::TooManyRules`).
 - Leading `!` negation rules fail closed with `IgnoreError::NegationUnsupported`. Rules are strictly additive and cannot un-ignore built-in sensitive filenames or hardcoded directories.
 - `is_sensitive_filename` case-insensitively excludes `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc` plus `.pypirc` in any path segment.
-- `is_hardcoded_ignored_dir` excludes `.git`, `.hg`, `.svn`, `.nfrd`, `.agentkit`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build` plus `.next`.
+- `is_hardcoded_ignored_dir` excludes `.git`, `.hg`, `.svn`, `.nfrd`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build` plus `.next`.
 - `parse_rule_line` and `validate_rule_segments` reject control characters, NUL bytes, Unicode BiDi overrides (`has_control_or_bidi`), `\` backslashes, `..` traversal segments, empty path segments, as well as `**` anywhere outside a leading `**/` prefix (`IgnoreError::InvalidRule`). Trailing `/` marks directory-only rules; leading `/` or multi-segment rules anchor from the repository root.
 - `crates/nfrd/src/workspace_cli.rs::load_ignore_rules` reads `.nfrd.ignore` via `fs::symlink_metadata` without following symlinks and enforces the 32 KiB ceiling. During `nfrd workspace index`, symlinks (`:symlink`), dot-directories, hardcoded ignored directories, sensitive filenames (`:sensitive_excluded`) plus `.nfrd.ignore` matches (`:ignored`) are skipped before file ingestion.
 
@@ -45,7 +45,7 @@ Because **NFRD owns trust, capability admission plus context delivery while Latt
 `crates/nfrd-core/src/memory.rs` defines the pure, non-executing domain model (`MEMORY_VERSION = 1`, `MAX_MEMORY_BYTES = 65536`, `MAX_MEMORY_ENTRIES = 128`, `MAX_SYMBOL_ID_LEN = 256`):
 
 - `MemoryStore { memory_version, entries }` stores `MemoryEntry { id, kind, summary, command_hint, anchor, status, ruleset_version }`. `MemoryKind` covers `fact`, `gotcha`, `invariant` plus `workflow`. `MemoryStatus` covers `proposed`, `verified` plus `stale`. Optional `MemoryAnchor` binds an entry to `source_path`, optional `symbol_id` plus optional `file_sha256`.
-- `validate_entry` converts each entry into a `WorkspaceFact` via `to_workspace_fact` and runs `validate_workspace_fact`, enforcing valid fact IDs, bounded UTF-8 lengths, zero control/BiDi characters, valid local `source_path` syntax plus `nfrd_core::security::scan_text` across individual fields and combined text (failing closed with `MemoryError::SecurityRejected` on any `AK-*` finding).
+- `validate_entry` converts each entry into a `WorkspaceFact` via `to_workspace_fact` and runs `validate_workspace_fact`, enforcing valid fact IDs, bounded UTF-8 lengths, zero control/BiDi characters, valid local `source_path` syntax plus `nfrd_core::security::scan_text` across individual fields and combined text (failing closed with `MemoryError::SecurityRejected` on any `NFRD-*` finding).
 - `validate_entry` also validates `ruleset_version` via `is_valid_ruleset_version` plus `scan_text`. `validate_anchor` checks `anchor.source_path` via `is_valid_local_path_str`, rejects paths matched by `IgnoreRules::is_ignored(&anchor.source_path, false)` with `MemoryError::IgnoredPath`, validates `anchor.symbol_id` (`sym:` or `file:` prefix, printable non-whitespace ASCII up to 256 bytes, passing `scan_text`) plus verifies `anchor.file_sha256` with `hex_decode::<32>`.
 - `nfrd memory propose` validates a `MemoryStatus::Proposed` entry via `MemoryStore::propose` and writes atomically to `.nfrd/proposed.toml` (`store::atomic_write`). `nfrd memory list` prints TSV rows from `memory.toml`, or includes `proposed.toml` with `--proposed` or `--all`.
 - `nfrd memory promote <ID>` re-validates the proposal, sets `status` to `MemoryStatus::Verified`, stamps the active `RULESET_VERSION`, moves it from `proposed.toml` into `memory.toml` via `MemoryStore::promote` plus updates both files atomically. `nfrd memory reject <ID>` deletes an entry from `proposed.toml` via `MemoryStore::reject`.
@@ -54,7 +54,7 @@ Because **NFRD owns trust, capability admission plus context delivery while Latt
 
 ### 4. Closed Schema (`SchemaKind::Memory`) and CLI/MCP Boundaries
 
-`crates/nfrd-core/src/schema.rs` adds `SchemaKind::Memory` (`slug = "memory"`, `$id = "urn:agentkit:schema:v1:memory"`) using Draft 2020-12 with `additionalProperties: false` on root, `MemoryEntry` plus `MemoryAnchor` objects (`nfrd pkg schema memory`, expanding `nfrd pkg schema all` from 8 to 9 formats).
+`crates/nfrd-core/src/schema.rs` adds `SchemaKind::Memory` (`slug = "memory"`, `$id = "urn:nfrd:schema:v1:memory"`) using Draft 2020-12 with `additionalProperties: false` on root, `MemoryEntry` plus `MemoryAnchor` objects (`nfrd pkg schema memory`, expanding `nfrd pkg schema all` from 8 to 9 formats).
 
 Runtime commands (`prime`, `search`, `links`, `get`, `resolve`, `run`, `status`, `doctor`, cellar commands plus `serve --stdio`) never auto-discover `.nfrd/` from the current working directory. Callers must pass `--workspace <DIR>` explicitly. When `--workspace <DIR>` is supplied, `doctor` checks `memory.toml` and outputs `memory_entries_verified: <N>`.
 
@@ -73,7 +73,7 @@ Runtime commands (`prime`, `search`, `links`, `get`, `resolve`, `run`, `status`,
 ## Security & Architecture Invariants
 
 - Domain purity: ignore matching, memory validation, quarantine promotion, staleness evaluation, scope boundary auditing plus schema generation reside in `crates/nfrd-core/src/ignore.rs`, `memory.rs`, `workspace_config.rs` and `schema.rs` (`#![forbid(unsafe_code)]`, zero filesystem IO, clocks or network access).
-- Fail-closed boundaries: symlinks are rejected during directory resolution and bounded file reads; `!` negation in `.nfrd.ignore` fails parsing; `AK-*` scanner findings, ignored anchor paths, oversized stores (`> 64 KiB` or `> 128` entries), `Proposed` entries inside `memory.toml`, plus invalid or self-referential `[[scopes]]` entries fail admission.
+- Fail-closed boundaries: symlinks are rejected during directory resolution and bounded file reads; `!` negation in `.nfrd.ignore` fails parsing; `NFRD-*` scanner findings, ignored anchor paths, oversized stores (`> 64 KiB` or `> 128` entries), `Proposed` entries inside `memory.toml`, plus invalid or self-referential `[[scopes]]` entries fail admission.
 - Trust separation: verified memory entries remain `untrusted_repo_context; non_authoritative` hints in `prime` and never grant permissions or override host/user policy or `AGENTS.md`.
 
 ## Consequences

@@ -1,0 +1,240 @@
+#[cfg(feature = "ast")]
+use crate::cli_subcommands::WorkspaceCmd;
+#[cfg(feature = "package")]
+use crate::cli_subcommands::{MemoryCmd, PkgCmd};
+use crate::cli_types::{
+    DEFAULT_BUDGET, Encoding, GraphKind, LinkDirection, ProjectionLevel, ScanEncoding, ScanKind,
+};
+use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+
+#[derive(Parser)]
+#[command(version, about = "Native agent context, graph and capability runtime")]
+pub(crate) struct Cli {
+    /// Enable a compiled feature or installed cellar package for this session.
+    #[arg(long, global = true)]
+    pub(crate) enable: Vec<String>,
+    /// Optional local cellar store directory containing Nfrd.lock.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    pub(crate) store: Option<PathBuf>,
+    /// Optional workspace session config (`nfrd.toml`); never auto-loaded from CWD.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    pub(crate) config: Option<PathBuf>,
+    /// Optional .nfrd workspace directory (repo root or .nfrd dir); never auto-loaded from CWD.
+    #[cfg(feature = "package")]
+    #[arg(long, global = true)]
+    pub(crate) workspace: Option<PathBuf>,
+    #[command(subcommand)]
+    pub(crate) command: Command,
+}
+
+#[derive(Subcommand)]
+pub(crate) enum Command {
+    /// Bootstrap agent discovery with a compact shortcut index.
+    Prime {
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
+    },
+    /// Find enabled capabilities by ID, keyword, alias, or fuzzy match.
+    Search {
+        query: String,
+        #[arg(long, default_value_t = 10)]
+        limit: usize,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Inspect enabled capability relationships (outgoing, incoming, or impact) as compact TSV.
+    Links {
+        id: String,
+        #[arg(long, value_enum, default_value = "outgoing")]
+        mode: LinkDirection,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Hydrate one node or a named section.
+    Get {
+        id: String,
+        #[arg(long)]
+        section: Option<String>,
+        #[arg(long, value_enum, default_value = "markdown")]
+        format: Encoding,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
+    },
+    /// Compile mandatory context with dependencies deduplicated.
+    Resolve {
+        #[arg(required = true)]
+        ids: Vec<String>,
+        #[arg(long, value_enum, default_value = "markdown")]
+        format: Encoding,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+        #[arg(long)]
+        max_tokens: Option<usize>,
+        #[arg(long, value_enum)]
+        tier: Option<ProjectionLevel>,
+    },
+    /// Execute an enabled native skill; input is literal text, never a command.
+    Run {
+        id: String,
+        #[arg(long, conflicts_with_all = ["stdin", "file"], required_unless_present_any = ["stdin", "file"])]
+        input: Option<String>,
+        /// Read literal UTF-8 skill input from stdin (bounded to 64 KiB).
+        #[arg(long, conflicts_with_all = ["input", "file"], required_unless_present_any = ["input", "file"])]
+        stdin: bool,
+        /// Read literal UTF-8 skill input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long, conflicts_with_all = ["input", "stdin"], required_unless_present_any = ["input", "stdin"])]
+        file: Option<PathBuf>,
+        /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
+        #[arg(long)]
+        lang: Option<String>,
+    },
+    /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
+    Scan {
+        #[arg(long, value_enum, default_value = "skill-text")]
+        target: ScanKind,
+        #[arg(long, value_enum, default_value = "tsv")]
+        format: ScanEncoding,
+        /// Read literal UTF-8 input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
+        #[arg(long)]
+        file: Option<PathBuf>,
+    },
+    /// Extract bounded topology from literal UTF-8 stdin; never execute input.
+    Extract {
+        #[arg(long, value_enum)]
+        kind: GraphKind,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Validate the entire compiled (and optional store) catalog, including disabled features.
+    Audit,
+    /// Report runtime version, scanner ruleset, and available/enabled features.
+    Status,
+    /// Install declarative package(s) from a local path, signed static index, or registered registry (CLI-only).
+    #[cfg(feature = "package")]
+    Install {
+        targets: Vec<String>,
+        /// Optional release stamp (`.stamp.toml`); requires `--trusted-key` and a `.nfrd.tar` target.
+        #[arg(
+            long,
+            requires = "trusted_key",
+            conflicts_with_all = ["from_index", "dist", "trust_root", "registry", "min_seq", "package_trust_root"]
+        )]
+        stamp: Option<PathBuf>,
+        /// Pinned 64-char lowercase hex Ed25519 signer public key; used with `--stamp` or `--from-index`.
+        #[arg(long, conflicts_with_all = ["trust_root", "registry"])]
+        trusted_key: Option<String>,
+        /// Verify and resolve targets against a signed static package index file.
+        #[arg(long, conflicts_with_all = ["stamp", "registry"])]
+        from_index: Option<PathBuf>,
+        /// Distribution directory containing `.nfrd.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        #[arg(long, requires = "from_index", conflicts_with_all = ["stamp", "registry"])]
+        dist: Option<PathBuf>,
+        /// M-of-N trust root TOML file for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["stamp", "trusted_key", "registry"])]
+        trust_root: Option<PathBuf>,
+        /// Named registry configured via `pkg registry add` in the store.
+        #[arg(long, conflicts_with_all = ["stamp", "from_index", "dist", "trust_root", "trusted_key"])]
+        registry: Option<String>,
+        /// Minimum allowed index sequence floor (`>= 1`).
+        #[arg(long, conflicts_with = "stamp")]
+        min_seq: Option<u64>,
+        /// Optional M-of-N package-signer trust root TOML file (for index/registry bundle verification).
+        #[arg(long, conflicts_with = "stamp")]
+        package_trust_root: Option<PathBuf>,
+        /// Resolve and verify the plan without writing to the store.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Upgrade installed cellar packages against a signed static index or registered registry (CLI-only).
+    #[cfg(feature = "package")]
+    Upgrade {
+        targets: Vec<String>,
+        /// Signed static package index file.
+        #[arg(long, conflicts_with = "registry")]
+        from_index: Option<PathBuf>,
+        /// Distribution directory containing `.nfrd.tar` + `.stamp.toml` files (defaults to `--from-index` parent dir).
+        #[arg(long, requires = "from_index", conflicts_with = "registry")]
+        dist: Option<PathBuf>,
+        /// M-of-N trust root TOML file for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["trusted_key", "registry"])]
+        trust_root: Option<PathBuf>,
+        /// Pinned 64-char lowercase hex Ed25519 signer public key for verifying `--from-index`.
+        #[arg(long, requires = "from_index", conflicts_with_all = ["trust_root", "registry"])]
+        trusted_key: Option<String>,
+        /// Named registry configured via `pkg registry add` in the store.
+        #[arg(long, conflicts_with_all = ["from_index", "dist", "trust_root", "trusted_key"])]
+        registry: Option<String>,
+        /// Minimum allowed index sequence floor (`>= 1`).
+        #[arg(long)]
+        min_seq: Option<u64>,
+        /// Optional M-of-N package-signer trust root TOML file.
+        #[arg(long)]
+        package_trust_root: Option<PathBuf>,
+        /// Resolve and verify the upgrade plan without writing to the store.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Uninstall a declarative package from the local cellar if nothing depends on it (CLI-only).
+    #[cfg(feature = "package")]
+    Uninstall { id: String },
+    /// List compiled features and verified local cellar packages (CLI-only).
+    #[cfg(feature = "package")]
+    List,
+    /// Verify builtin catalog, cellar lockfile digests, security ruleset and dependency closure (CLI-only).
+    #[cfg(feature = "package")]
+    Doctor,
+    /// Roll back the local cellar to a previous revision or a package's previous version (CLI-only).
+    #[cfg(feature = "package")]
+    Rollback {
+        #[arg(long, conflicts_with_all = ["package", "list"])]
+        revision: Option<u64>,
+        #[arg(long, conflicts_with_all = ["revision", "list"])]
+        package: Option<String>,
+        #[arg(long, conflicts_with_all = ["revision", "package"])]
+        list: bool,
+    },
+    /// Package author CI/CD tooling: init, check, keygen, stamp, verify, score, index, registry, outdated, schema, workflow (offline, CLI-only).
+    #[cfg(feature = "package")]
+    Pkg {
+        #[command(subcommand)]
+        action: PkgCmd,
+    },
+    /// User-authorized workspace AST snapshot indexing and graph queries (CLI-only).
+    #[cfg(feature = "ast")]
+    Workspace {
+        #[command(subcommand)]
+        action: WorkspaceCmd,
+    },
+    /// Initialize a `.nfrd/` workspace, `.nfrd.ignore`, `config.toml`, and `memory.toml` (CLI-only).
+    #[cfg(feature = "package")]
+    Init {
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+        /// Discover package manifests and populate [[scopes]] in .nfrd/config.toml.
+        #[arg(long)]
+        discover: bool,
+    },
+    /// Manage quarantined proposals and verified persistent learning memory in `.nfrd/` (CLI-only).
+    #[cfg(feature = "package")]
+    Memory {
+        #[command(subcommand)]
+        action: MemoryCmd,
+    },
+    /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
+    #[cfg(feature = "mcp")]
+    Serve {
+        #[arg(long, required = true)]
+        stdio: bool,
+    },
+}

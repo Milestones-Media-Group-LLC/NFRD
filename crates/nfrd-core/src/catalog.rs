@@ -8,9 +8,21 @@ pub enum Feature {
     Barberism,
     Design,
     Package(Cow<'static, str>),
+    Upstream(Cow<'static, str>),
 }
 
 impl Feature {
+    pub fn upstream(id: &str) -> Self {
+        Self::Upstream(Cow::Owned(format!("upstream:{id}")))
+    }
+
+    pub fn upstream_id(&self) -> Option<&str> {
+        match self {
+            Self::Upstream(name) => name.strip_prefix("upstream:"),
+            _ => None,
+        }
+    }
+
     pub fn name(&self) -> &str {
         match self {
             Self::Core => "core",
@@ -18,7 +30,7 @@ impl Feature {
             Self::Writing => "writing",
             Self::Barberism => "barberism",
             Self::Design => "design",
-            Self::Package(name) => name.as_ref(),
+            Self::Package(name) | Self::Upstream(name) => name.as_ref(),
         }
     }
 }
@@ -29,6 +41,10 @@ pub enum Provenance {
     Package {
         id: Cow<'static, str>,
         sha256: Cow<'static, str>,
+    },
+    Upstream {
+        id: Cow<'static, str>,
+        schema_sha256: Cow<'static, str>,
     },
 }
 
@@ -84,6 +100,7 @@ pub enum Content {
     Policy,
     Knowledge,
     Skill(Skill),
+    UpstreamTool,
 }
 
 impl Content {
@@ -93,6 +110,7 @@ impl Content {
             Self::Policy => "policy",
             Self::Knowledge => "knowledge",
             Self::Skill(_) => "skill",
+            Self::UpstreamTool => "upstream-tool",
         }
     }
 }

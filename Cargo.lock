@@ -695,7 +695,7 @@ dependencies = [
 [[package]]
 name = "lattice-core"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=561c58dbbc8cefbda1ed117b495980ad19ba8efe#561c58dbbc8cefbda1ed117b495980ad19ba8efe"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-dev.1#74eaeaa5bd75159de0ef1eaed34e0e319d3b128d"
 dependencies = [
  "anyhow",
  "hex",
@@ -707,7 +707,7 @@ dependencies = [
 [[package]]
 name = "lattice-extract"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=561c58dbbc8cefbda1ed117b495980ad19ba8efe#561c58dbbc8cefbda1ed117b495980ad19ba8efe"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-dev.1#74eaeaa5bd75159de0ef1eaed34e0e319d3b128d"
 dependencies = [
  "anyhow",
  "ignore",
@@ -728,7 +728,7 @@ dependencies = [
 [[package]]
 name = "lattice-graph"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=561c58dbbc8cefbda1ed117b495980ad19ba8efe#561c58dbbc8cefbda1ed117b495980ad19ba8efe"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-dev.1#74eaeaa5bd75159de0ef1eaed34e0e319d3b128d"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -768,7 +768,7 @@ dependencies = [
 
 [[package]]
 name = "nfrd"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "clap",
  "getrandom 0.3.4",
@@ -781,7 +781,7 @@ dependencies = [
 
 [[package]]
 name = "nfrd-core"
-version = "0.1.0"
+version = "0.2.0-dev"
 dependencies = [
  "ed25519-dalek",
  "lattice-core",
@@ -789,7 +789,7 @@ dependencies = [
  "lattice-graph",
  "serde",
  "serde_json",
- "sha2 0.11.3",
+ "sha2 0.10.9",
  "toml",
 ]
 

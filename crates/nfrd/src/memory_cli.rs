@@ -196,7 +196,7 @@ pub fn init_workspace(dir: &Path, discover: bool) -> Result<String, String> {
     Ok(out)
 }
 
-fn load_memory_store_file(
+pub(crate) fn load_memory_store_file(
     path: &Path,
     ignore: &IgnoreRules,
     allowed_statuses: &[MemoryStatus],
@@ -247,7 +247,7 @@ pub fn propose(paths: &WorkspacePaths, entry: MemoryEntry) -> Result<String, Str
     ))
 }
 
-fn escape_tsv(s: &str) -> String {
+pub(crate) fn escape_tsv(s: &str) -> String {
     s.replace('\\', "\\\\")
         .replace('\t', "\\t")
         .replace('\n', "\\n")
