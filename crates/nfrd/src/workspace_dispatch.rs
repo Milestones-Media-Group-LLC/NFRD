@@ -153,6 +153,7 @@ fn run_workspace_audit(
 
 fn run_workspace_query(
     action: &WorkspaceCmd,
+    #[cfg(feature = "package")] session: &SessionContext,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let out = match action {
         WorkspaceCmd::Symbols {
@@ -161,6 +162,19 @@ fn run_workspace_query(
             limit,
             budget,
         } => workspace_cli::load_snapshot(snapshot)?.query_symbols(query, *limit, *budget)?,
+        WorkspaceCmd::Lookup {
+            snapshot,
+            query,
+            limit,
+            budget,
+        } => {
+            #[cfg(feature = "package")]
+            let facts: &[nfrd_core::WorkspaceFact] = &session.facts;
+            #[cfg(not(feature = "package"))]
+            let facts: &[nfrd_core::WorkspaceFact] = &[];
+            workspace_cli::load_snapshot(snapshot)?.query_lookup(query, facts, *limit, *budget)?
+        }
+        WorkspaceCmd::Health { root } => crate::repo_health::check_repo_health(root)?,
         WorkspaceCmd::Neighbors {
             snapshot,
             id,
@@ -192,7 +206,11 @@ pub(crate) fn run_workspace_command(
     #[cfg(feature = "package")] cli: &Cli,
     #[cfg(feature = "package")] session: &SessionContext,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    if let Some(out) = run_workspace_query(action)? {
+    if let Some(out) = run_workspace_query(
+        action,
+        #[cfg(feature = "package")]
+        session,
+    )? {
         return Ok(out);
     }
     let out = match action {

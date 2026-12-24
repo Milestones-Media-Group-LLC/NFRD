@@ -3845,9 +3845,10 @@ summary = "Keep domain logic independent of CLI and MCP transports"
         let tmp = TempDirGuard::new("f32-design");
         let root = tmp.path();
 
-        // Disabled by default:
+        // Disabled by default in catalog discovery (while explicit `run` auto-enables):
+        assert!(!run_cli(root, &["get", "design.ui-ux"]).status.success());
         assert!(
-            !run_cli(
+            run_cli(
                 root,
                 &["run", "design.ui-ux.recommend", "--input", "fintech"]
             )
@@ -5508,6 +5509,247 @@ fn workspace_index_snapshot_symlink_safety() {
         "unexpected stderr: {parent_err}"
     );
     assert!(!real_parent.join("nested").exists());
+
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[cfg(feature = "barberism")]
+#[test]
+fn cli_barberism_oversized_auto_enable_batch_and_changed_since() {
+    use std::fs;
+    let tmp = std::env::temp_dir().join(format!("nfrd-barber-batch-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(tmp.join("src")).unwrap();
+
+    // 1. Default `prime` / `search` still respect disabled `barberism` feature.
+    let prime_out = Command::new(bin()).args(["prime"]).output().unwrap();
+    assert!(prime_out.status.success());
+    let prime_txt = String::from_utf8(prime_out.stdout).unwrap();
+    assert!(
+        prime_txt.contains("Enabled: core\n") || prime_txt.contains("Enabled: core |"),
+        "prime should only enable core:\n{prime_txt}"
+    );
+    assert!(
+        !prime_txt.contains("barberism.audit\t"),
+        "prime table should not list disabled barberism.audit:\n{prime_txt}"
+    );
+
+    // 2. >6,000-LOC synthetic Dart file runs WITHOUT `--enable barberism` and returns BRB-000.
+    let god_file = tmp.join("src/cms_studio_module.dart");
+    let mut big = String::new();
+    for s in 0..12 {
+        big.push_str(&format!("class Section_{s} {{\n"));
+        for l in 0..520 {
+            big.push_str(&format!("  final int v_{s}_{l} = {l};\n"));
+        }
+        big.push_str("}\n");
+    }
+    fs::write(&god_file, &big).unwrap();
+
+    let oversized = Command::new(bin())
+        .args([
+            "run",
+            "barberism.audit",
+            "--file",
+            god_file.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(oversized.status.success(), "{oversized:?}");
+    let over_txt = String::from_utf8(oversized.stdout).unwrap();
+    assert!(over_txt.contains("verdict: Bloated"), "{over_txt}");
+    assert!(over_txt.contains("oversized: true"), "{over_txt}");
+    assert!(
+        over_txt.contains("BRB-000\tHigh\texceeds_input_limit"),
+        "{over_txt}"
+    );
+    assert!(over_txt.contains("top_level_decls: 12"), "{over_txt}");
+    assert!(over_txt.contains("sections: class@"), "{over_txt}");
+
+    // 3. Batch mode with `--dir` and `--format json` aggregates mixed Trim + Bloated results.
+    let clean_file = tmp.join("src/clean.rs");
+    fs::write(&clean_file, "pub fn add(a: i32, b: i32) -> i32 { a + b }\n").unwrap();
+
+    let dir_json = Command::new(bin())
+        .args([
+            "run",
+            "barberism.audit",
+            "--dir",
+            tmp.join("src").to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(dir_json.status.success(), "{dir_json:?}");
+    let json_val: serde_json::Value =
+        serde_json::from_slice(&dir_json.stdout).expect("valid batch json");
+    assert_eq!(json_val["mode"], "batch");
+    assert_eq!(json_val["verdict"], "Bloated");
+    assert_eq!(json_val["files_audited"], 2);
+    assert_eq!(json_val["trim"], 1);
+    assert_eq!(json_val["bloated"], 1);
+
+    // 4. Repeated `--file` flags work without `--enable barberism`.
+    let multi_file = Command::new(bin())
+        .args([
+            "run",
+            "barberism.audit",
+            "--file",
+            clean_file.to_str().unwrap(),
+            "--file",
+            god_file.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(multi_file.status.success(), "{multi_file:?}");
+    let multi_txt = String::from_utf8(multi_file.stdout).unwrap();
+    assert!(multi_txt.contains("mode: batch"), "{multi_txt}");
+    assert!(multi_txt.contains("files_audited: 2"), "{multi_txt}");
+    assert!(multi_txt.contains("trim: 1"), "{multi_txt}");
+    assert!(multi_txt.contains("bloated: 1"), "{multi_txt}");
+
+    // 5. `--changed-since <ref>` filters to only files changed since that ref.
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(&tmp)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "git {args:?} failed: {out:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["config", "user.name", "Test"]);
+    git(&["config", "user.email", "test@example.com"]);
+    git(&["add", "src/cms_studio_module.dart"]);
+    git(&["commit", "-q", "-m", "chore: baseline god file"]);
+    git(&["add", "src/clean.rs"]);
+    git(&["commit", "-q", "-m", "feat: add clean helper"]);
+
+    let changed = Command::new(bin())
+        .current_dir(&tmp)
+        .args([
+            "run",
+            "barberism.audit",
+            "--changed-since",
+            "HEAD~1",
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(changed.status.success(), "{changed:?}");
+    let changed_val: serde_json::Value =
+        serde_json::from_slice(&changed.stdout).expect("valid changed-since json");
+    assert_eq!(changed_val["files_audited"], 1);
+    assert_eq!(changed_val["verdict"], "Trim");
+    assert_eq!(changed_val["trim"], 1);
+
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[cfg(all(feature = "ast", feature = "package"))]
+#[test]
+fn cli_workspace_lookup_and_health_checks() {
+    use std::fs;
+    let tmp = std::env::temp_dir().join(format!("nfrd-lookup-health-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(tmp.join("src")).unwrap();
+    fs::create_dir_all(tmp.join(".github/workflows")).unwrap();
+
+    fs::write(
+        tmp.join("src/lib.rs"),
+        "pub fn compute_total(x: i32) -> i32 { x + 1 }\npub fn entry() -> i32 { compute_total(41) }\n",
+    )
+    .unwrap();
+    fs::write(
+        tmp.join(".github/workflows/pr-policy.yml"),
+        "jobs:\n  p:\n    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-pr-policy.yml@integration\n",
+    )
+    .unwrap();
+    fs::write(
+        tmp.join(".github/workflows/merge-queue.yml"),
+        "jobs:\n  q:\n    uses: Milestones-Media-Group-LLC/gitops/.github/workflows/brick-merge-queue.yml@v0.1.0-rc.12\n",
+    )
+    .unwrap();
+
+    let init = Command::new(bin())
+        .args(["init", tmp.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(init.status.success(), "{init:?}");
+
+    let propose = Command::new(bin())
+        .args([
+            "--workspace",
+            tmp.to_str().unwrap(),
+            "memory",
+            "propose",
+            "--id",
+            "inv-total",
+            "--kind",
+            "invariant",
+            "--summary",
+            "compute_total must stay deterministic",
+            "--source-path",
+            "src/lib.rs",
+        ])
+        .output()
+        .unwrap();
+    assert!(propose.status.success(), "{propose:?}");
+
+    let promote = Command::new(bin())
+        .args([
+            "--workspace",
+            tmp.to_str().unwrap(),
+            "memory",
+            "promote",
+            "inv-total",
+        ])
+        .output()
+        .unwrap();
+    assert!(promote.status.success(), "{promote:?}");
+
+    let snap = tmp.join(".nfrd/snapshot.json");
+    let idx = Command::new(bin())
+        .args([
+            "workspace",
+            "index",
+            tmp.join("src").to_str().unwrap(),
+            "--out",
+            snap.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(idx.status.success(), "{idx:?}");
+
+    let lookup = Command::new(bin())
+        .args([
+            "--workspace",
+            tmp.to_str().unwrap(),
+            "workspace",
+            "lookup",
+            snap.to_str().unwrap(),
+            "compute_total",
+        ])
+        .output()
+        .unwrap();
+    assert!(lookup.status.success(), "{lookup:?}");
+    let lookup_txt = String::from_utf8(lookup.stdout).unwrap();
+    assert!(lookup_txt.contains("# symbols"), "{lookup_txt}");
+    assert!(lookup_txt.contains("compute_total"), "{lookup_txt}");
+    assert!(lookup_txt.contains("# invariants"), "{lookup_txt}");
+    assert!(lookup_txt.contains("inv-total"), "{lookup_txt}");
+
+    let health = Command::new(bin())
+        .args(["workspace", "health", tmp.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(health.status.success(), "{health:?}");
+    let health_txt = String::from_utf8(health.stdout).unwrap();
+    assert!(health_txt.contains("status: drift"), "{health_txt}");
+    assert!(health_txt.contains("floating_gitops_ref"), "{health_txt}");
+    assert!(health_txt.contains("mixed_brick_pins"), "{health_txt}");
 
     let _ = fs::remove_dir_all(&tmp);
 }
