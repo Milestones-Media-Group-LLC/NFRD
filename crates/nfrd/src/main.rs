@@ -2,6 +2,7 @@
 
 #[cfg(any(feature = "package", feature = "ast"))]
 mod atomic_fs;
+mod batch_run;
 mod cli_args;
 mod cli_io;
 #[cfg(any(feature = "package", feature = "ast"))]
@@ -17,6 +18,8 @@ mod pkg_cli;
 mod pkg_dispatch;
 #[cfg(feature = "package")]
 mod pkg_install;
+#[cfg(feature = "ast")]
+mod repo_health;
 #[cfg(feature = "package")]
 mod session;
 #[cfg(feature = "package")]
@@ -119,8 +122,38 @@ fn load_upstream_nodes(
     }
 }
 
+fn maybe_auto_enable_run_target(
+    command: &Command,
+    nodes: &[nfrd_core::Capability],
+    effective_enable: &mut Vec<String>,
+    #[cfg(feature = "package")] loaded_cfg: Option<&LoadedWorkspaceConfig>,
+) {
+    let Command::Run { id, .. } = command else {
+        return;
+    };
+    let Some((resolved_id, needed)) = Registry::required_features_for(nodes, id) else {
+        return;
+    };
+    #[cfg(feature = "package")]
+    if let Some(loaded) = loaded_cfg
+        && let Ok(policy) = loaded.config.pruning_policy()
+        && !policy.is_empty()
+        && !policy.retains(&resolved_id)
+    {
+        return;
+    }
+    #[cfg(not(feature = "package"))]
+    let _ = resolved_id;
+    for feat in needed {
+        if !effective_enable.contains(&feat) {
+            effective_enable.push(feat);
+        }
+    }
+}
+
 #[cfg(feature = "package")]
 fn build_runtime_registry(
+    command: &Command,
     cli_enable: &[String],
     loaded_cfg: Option<&LoadedWorkspaceConfig>,
     resolved_store: Option<&std::path::PathBuf>,
@@ -146,6 +179,7 @@ fn build_runtime_registry(
     } else {
         store::load_catalog_with_store(resolved_store.map(std::path::PathBuf::as_path))?
     };
+    maybe_auto_enable_run_target(command, &nodes, &mut effective_enable, loaded_cfg);
     let registry = Registry::new(nodes, &effective_enable)?;
     let registry = if let Some(loaded) = loaded_cfg {
         let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
@@ -199,17 +233,26 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
             print!("{out}");
             return Ok(());
         }
-        let (registry, upstream_status) =
-            build_runtime_registry(&cli.enable, loaded_cfg.as_ref(), resolved_store.as_ref())?;
+        let (registry, upstream_status) = build_runtime_registry(
+            &cli.command,
+            &cli.enable,
+            loaded_cfg.as_ref(),
+            resolved_store.as_ref(),
+        )?;
         (registry, session_facts, upstream_status)
     };
 
     #[cfg(not(feature = "package"))]
-    let (registry, facts, upstream_status) = (
-        Registry::new(nfrd_core::builtin(), &cli.enable)?,
-        Vec::<WorkspaceFact>::new(),
-        String::new(),
-    );
+    let (registry, facts, upstream_status) = {
+        let nodes = nfrd_core::builtin();
+        let mut effective_enable = cli.enable.clone();
+        maybe_auto_enable_run_target(&cli.command, &nodes, &mut effective_enable);
+        (
+            Registry::new(nodes, &effective_enable)?,
+            Vec::<WorkspaceFact>::new(),
+            String::new(),
+        )
+    };
 
     dispatch_runtime_command(cli.command, registry, facts, upstream_status)
 }
@@ -312,16 +355,22 @@ fn dispatch_runtime_command(
             id,
             input,
             stdin,
-            file,
+            files,
+            dirs,
+            changed_since,
             lang,
+            format,
         } => run_skill_command(
             &registry,
             SkillRunRequest {
                 id: &id,
                 input,
                 stdin,
-                file: file.as_deref(),
+                files: &files,
+                dirs: &dirs,
+                changed_since: changed_since.as_deref(),
                 lang: lang.as_deref(),
+                format,
             },
         )?,
         Command::Scan {

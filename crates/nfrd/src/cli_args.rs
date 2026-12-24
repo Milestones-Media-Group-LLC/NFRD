@@ -3,7 +3,8 @@ use crate::cli_subcommands::WorkspaceCmd;
 #[cfg(feature = "package")]
 use crate::cli_subcommands::{MemoryCmd, PkgCmd};
 use crate::cli_types::{
-    DEFAULT_BUDGET, Encoding, GraphKind, LinkDirection, ProjectionLevel, ScanEncoding, ScanKind,
+    DEFAULT_BUDGET, Encoding, GraphKind, LinkDirection, ProjectionLevel, RunEncoding, ScanEncoding,
+    ScanKind,
 };
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
@@ -84,20 +85,50 @@ pub(crate) enum Command {
         #[arg(long, value_enum)]
         tier: Option<ProjectionLevel>,
     },
-    /// Execute an enabled native skill; input is literal text, never a command.
+    /// Execute a native skill; input is literal text, never a command.
+    /// Explicitly targeted compiled skills auto-enable their feature unless excluded by workspace policy.
     Run {
         id: String,
-        #[arg(long, conflicts_with_all = ["stdin", "file"], required_unless_present_any = ["stdin", "file"])]
+        #[arg(
+            long,
+            conflicts_with_all = ["stdin", "files", "dirs", "changed_since"],
+            required_unless_present_any = ["stdin", "files", "dirs", "changed_since"]
+        )]
         input: Option<String>,
-        /// Read literal UTF-8 skill input from stdin (bounded to 64 KiB).
-        #[arg(long, conflicts_with_all = ["input", "file"], required_unless_present_any = ["input", "file"])]
+        /// Read literal UTF-8 skill input from stdin.
+        #[arg(
+            long,
+            conflicts_with_all = ["input", "files", "dirs", "changed_since"],
+            required_unless_present_any = ["input", "files", "dirs", "changed_since"]
+        )]
         stdin: bool,
-        /// Read literal UTF-8 skill input from a regular non-symlink local file (bounded to 64 KiB; CLI-only).
-        #[arg(long, conflicts_with_all = ["input", "stdin"], required_unless_present_any = ["input", "stdin"])]
-        file: Option<PathBuf>,
+        /// Read literal UTF-8 skill input from one or more regular non-symlink local files (repeatable; CLI-only).
+        #[arg(
+            long = "file",
+            conflicts_with_all = ["input", "stdin"],
+            required_unless_present_any = ["input", "stdin", "dirs", "changed_since"]
+        )]
+        files: Vec<PathBuf>,
+        /// Audit all supported regular non-symlink source files under one or more directories (repeatable; CLI-only).
+        #[arg(
+            long = "dir",
+            conflicts_with_all = ["input", "stdin"],
+            required_unless_present_any = ["input", "stdin", "files", "changed_since"]
+        )]
+        dirs: Vec<PathBuf>,
+        /// Audit supported regular non-symlink files changed since a git ref (e.g. origin/integration; CLI-only).
+        #[arg(
+            long = "changed-since",
+            conflicts_with_all = ["input", "stdin"],
+            required_unless_present_any = ["input", "stdin", "files", "dirs"]
+        )]
+        changed_since: Option<String>,
         /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
         #[arg(long)]
         lang: Option<String>,
+        /// Output format for batch runs (`text` or `json`).
+        #[arg(long, value_enum, default_value = "text")]
+        format: RunEncoding,
     },
     /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
