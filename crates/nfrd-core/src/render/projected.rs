@@ -237,6 +237,37 @@ fn append_compact_facts(
     }
 }
 
+fn render_reference_only_prime(registry: &Registry) -> String {
+    let features = registry
+        .features()
+        .map(|f| f.name())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let enabled_ids = registry
+        .enabled_nodes()
+        .filter(|n| n.feature.upstream_id().is_none())
+        .map(|n| n.id.as_ref())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut upstream_counts: std::collections::BTreeMap<&str, usize> =
+        std::collections::BTreeMap::new();
+    for node in registry.enabled_nodes() {
+        if let Some(id) = node.feature.upstream_id() {
+            *upstream_counts.entry(id).or_insert(0) += 1;
+        }
+    }
+    if upstream_counts.is_empty() {
+        format!("Enabled: {features}\nCapabilities: {enabled_ids}\n")
+    } else {
+        let upstreams = upstream_counts
+            .into_iter()
+            .map(|(id, count)| format!("{id}({count})"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("Enabled: {features}\nCapabilities: {enabled_ids}\nUpstreams: {upstreams}\n")
+    }
+}
+
 fn render_prime_tier(
     registry: &Registry,
     facts: &[WorkspaceFact],
@@ -264,17 +295,7 @@ fn render_prime_tier(
             for fact in facts {
                 omitted_optional.push(format!("fact:{}", fact.id));
             }
-            let features = registry
-                .features()
-                .map(|f| f.name())
-                .collect::<Vec<_>>()
-                .join(", ");
-            let enabled_ids = registry
-                .enabled_nodes()
-                .map(|n| n.id.as_ref())
-                .collect::<Vec<_>>()
-                .join(", ");
-            format!("Enabled: {features}\nCapabilities: {enabled_ids}\n")
+            render_reference_only_prime(registry)
         }
     };
     (body, omitted_optional)

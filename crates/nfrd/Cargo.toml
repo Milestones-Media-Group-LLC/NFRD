@@ -19,6 +19,7 @@ design = ["nfrd-core/design", "ast"]
 ast = ["nfrd-core/ast", "dep:serde", "dep:serde_json"]
 package = ["nfrd-core/package", "dep:serde", "dep:serde_json", "dep:getrandom"]
 mcp = ["dep:rmcp", "dep:tokio", "dep:serde", "dep:serde_json"]
+proxy = ["package"]
 
 [dependencies]
 nfrd-core = { path = "../nfrd-core", default-features = false }

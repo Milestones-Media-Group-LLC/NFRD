@@ -28,6 +28,7 @@ pub const MAX_RPC_FRAME_BYTES: usize = 256 * 1024;
 struct Server {
     registry: Registry,
     facts: Vec<WorkspaceFact>,
+    upstream_status: String,
     ledger: Arc<Mutex<HydrationLedger>>,
 }
 
@@ -147,11 +148,12 @@ impl Server {
             .unwrap_or_else(|p| p.into_inner())
             .stats();
         format!(
-            "{}session_hydrated_entries: {}\nsession_dedup_hits: {}\nsession_saved_tokens: {}\n",
+            "{}session_hydrated_entries: {}\nsession_dedup_hits: {}\nsession_saved_tokens: {}\n{}",
             status(&self.registry),
             stats.hydrated_entries,
             stats.dedup_hits,
             stats.saved_tokens,
+            self.upstream_status,
         )
     }
 }
@@ -159,6 +161,7 @@ impl Server {
 pub async fn serve(
     registry: Registry,
     facts: Vec<WorkspaceFact>,
+    upstream_status: String,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (reader, writer) = stdio_pipes();
     let transport: AsyncRwTransport<RoleServer, _, _> =
@@ -166,6 +169,7 @@ pub async fn serve(
     let service = Server {
         registry,
         facts,
+        upstream_status,
         ledger: Arc::new(Mutex::new(HydrationLedger::default())),
     }
     .serve(transport)
