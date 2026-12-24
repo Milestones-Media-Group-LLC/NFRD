@@ -11,7 +11,7 @@ pub mod mcp_json;
 
 pub const RULESET_VERSION: &str = "0.3.0";
 pub const MAX_SCAN_BYTES: usize = 64 * 1024;
-pub const MAX_CATALOG_NODES: usize = 256;
+pub const MAX_CATALOG_NODES: usize = 512;
 const MAX_CATALOG_BYTES: usize = 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]

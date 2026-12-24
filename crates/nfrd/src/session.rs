@@ -20,7 +20,7 @@ pub(crate) fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, S
 pub(crate) struct LoadedWorkspaceConfig {
     pub(crate) config: WorkspaceConfig,
     pub(crate) resolved_store: Option<PathBuf>,
-    #[cfg(feature = "ast")]
+    #[cfg(any(feature = "ast", feature = "proxy"))]
     pub(crate) repo_root: PathBuf,
 }
 
@@ -83,7 +83,7 @@ pub(crate) fn load_workspace_config(
     let clean_cfg = store::clean_non_empty_path(config_path)?;
     let cfg_base = validate_config_parent(&clean_cfg)?;
 
-    #[cfg(feature = "ast")]
+    #[cfg(any(feature = "ast", feature = "proxy"))]
     let repo_root = if cfg_base.file_name() == Some(std::ffi::OsStr::new(memory_cli::NFRD_DIRNAME))
     {
         cfg_base
@@ -103,7 +103,7 @@ pub(crate) fn load_workspace_config(
     Ok(LoadedWorkspaceConfig {
         config,
         resolved_store,
-        #[cfg(feature = "ast")]
+        #[cfg(any(feature = "ast", feature = "proxy"))]
         repo_root,
     })
 }

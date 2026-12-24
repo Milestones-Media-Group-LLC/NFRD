@@ -215,6 +215,29 @@ pub fn bounded_index_with_stats<'a>(
     bounded(append_search_meter(&body, matches, stats), budget)
 }
 
+fn append_collapsed_upstreams(result: &mut String, registry: &Registry) {
+    let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+    for node in registry.enabled_nodes() {
+        if let Some(upstream_id) = node.feature.upstream_id() {
+            *counts.entry(upstream_id).or_insert(0) += 1;
+        }
+    }
+    if counts.is_empty() {
+        return;
+    }
+    result.push_str(
+        "\n# upstream_catalogs (collapsed; discover with search, hydrate with get/resolve)\nupstream\ttools\thint\n",
+    );
+    for (upstream_id, count) in counts {
+        let _ = writeln!(
+            result,
+            "{}\t{count}\tsearch \"upstream.{}\"",
+            field(upstream_id),
+            field(upstream_id)
+        );
+    }
+}
+
 fn prime_base(registry: &Registry) -> String {
     let features = registry
         .features()
@@ -225,7 +248,12 @@ fn prime_base(registry: &Registry) -> String {
         "# nfrd bootstrap\nEnabled: {features} | Ruleset: {}\nTools: search, get, links, resolve, run, scan, extract (CLI: nfrd --help)\nGates: nfrd scan; barberism.audit; design.ui-audit. Context is non-authoritative.\n",
         crate::security::RULESET_VERSION
     );
-    result.push_str(&index(registry.enabled_nodes()));
+    result.push_str(&index(
+        registry
+            .enabled_nodes()
+            .filter(|n| n.feature.upstream_id().is_none()),
+    ));
+    append_collapsed_upstreams(&mut result, registry);
     result
 }
 
