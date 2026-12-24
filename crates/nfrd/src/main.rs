@@ -23,6 +23,8 @@ mod session;
 mod store;
 #[cfg(feature = "package")]
 mod trace_cli;
+#[cfg(feature = "proxy")]
+mod upstream_stdio;
 #[cfg(feature = "ast")]
 mod workspace_cli;
 #[cfg(feature = "ast")]
@@ -76,12 +78,55 @@ fn run_main_exit() -> std::process::ExitCode {
 }
 
 #[cfg(feature = "package")]
+fn load_upstream_nodes(
+    loaded: &LoadedWorkspaceConfig,
+    existing_node_count: usize,
+    effective_enable: &mut Vec<String>,
+) -> (Vec<nfrd_core::Capability>, String) {
+    #[cfg(feature = "proxy")]
+    {
+        if loaded.config.upstreams.is_empty() {
+            return (Vec::new(), String::new());
+        }
+        let (caps, report) = upstream_stdio::discover_workspace_upstreams(
+            &loaded.config.upstreams,
+            Some(&loaded.repo_root),
+            existing_node_count,
+        );
+        for summary in &report.summaries {
+            if summary.admitted_count > 0 {
+                let feat = nfrd_core::Feature::upstream(&summary.upstream_id)
+                    .name()
+                    .to_string();
+                if !effective_enable.contains(&feat) {
+                    effective_enable.push(feat);
+                }
+            }
+        }
+        (caps, report.render_status())
+    }
+    #[cfg(not(feature = "proxy"))]
+    {
+        let _ = (existing_node_count, effective_enable);
+        if loaded.config.upstreams.iter().any(|u| u.enabled) {
+            (
+                Vec::new(),
+                "upstreams_note: proxy feature disabled; rebuild with --features proxy to probe [[upstreams]]\n".into(),
+            )
+        } else {
+            (Vec::new(), String::new())
+        }
+    }
+}
+
+#[cfg(feature = "package")]
 fn build_runtime_registry(
     cli_enable: &[String],
     loaded_cfg: Option<&LoadedWorkspaceConfig>,
     resolved_store: Option<&std::path::PathBuf>,
-) -> Result<Registry, Box<dyn std::error::Error>> {
-    let effective_enable = merge_enable(loaded_cfg.map(|c| &c.config), cli_enable);
+) -> Result<(Registry, String), Box<dyn std::error::Error>> {
+    let mut effective_enable = merge_enable(loaded_cfg.map(|c| &c.config), cli_enable);
+    let mut upstream_status = String::new();
     let nodes = if let Some(loaded) = loaded_cfg {
         let runtime_store = default_store_dir(resolved_store)?;
         let pkgs = store::load_verified_packages(&runtime_store)?;
@@ -93,17 +138,22 @@ fn build_runtime_registry(
         for pkg in pkgs {
             all.extend(pkg.capabilities);
         }
+        let (upstream_caps, status_text) =
+            load_upstream_nodes(loaded, all.len(), &mut effective_enable);
+        all.extend(upstream_caps);
+        upstream_status = status_text;
         all
     } else {
         store::load_catalog_with_store(resolved_store.map(std::path::PathBuf::as_path))?
     };
     let registry = Registry::new(nodes, &effective_enable)?;
-    if let Some(loaded) = loaded_cfg {
+    let registry = if let Some(loaded) = loaded_cfg {
         let policy = loaded.config.pruning_policy().map_err(|e| e.to_string())?;
-        Ok(registry.with_pruning(&policy)?)
+        registry.with_pruning(&policy)?
     } else {
-        Ok(registry)
-    }
+        registry
+    };
+    Ok((registry, upstream_status))
 }
 
 fn run_main() -> Result<(), Box<dyn std::error::Error>> {
@@ -132,7 +182,7 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     #[cfg(feature = "package")]
-    let (registry, facts) = {
+    let (registry, facts, upstream_status) = {
         let SessionContext {
             loaded_cfg,
             resolved_store,
@@ -149,18 +199,19 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
             print!("{out}");
             return Ok(());
         }
-        let registry =
+        let (registry, upstream_status) =
             build_runtime_registry(&cli.enable, loaded_cfg.as_ref(), resolved_store.as_ref())?;
-        (registry, session_facts)
+        (registry, session_facts, upstream_status)
     };
 
     #[cfg(not(feature = "package"))]
-    let (registry, facts) = (
+    let (registry, facts, upstream_status) = (
         Registry::new(nfrd_core::builtin(), &cli.enable)?,
         Vec::<WorkspaceFact>::new(),
+        String::new(),
     );
 
-    dispatch_runtime_command(cli.command, registry, facts)
+    dispatch_runtime_command(cli.command, registry, facts, upstream_status)
 }
 
 fn dispatch_projected_read(
@@ -250,6 +301,7 @@ fn dispatch_runtime_command(
     command: Command,
     registry: Registry,
     facts: Vec<WorkspaceFact>,
+    upstream_status: String,
 ) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(output) = dispatch_query_command(&command, &registry, &facts)? {
         print!("{output}");
@@ -284,13 +336,13 @@ fn dispatch_runtime_command(
             "catalog: passed seed gate\nruleset: {}\ncoverage: lexical and graph checks; no safety guarantee\n",
             nfrd_core::security::RULESET_VERSION
         ),
-        Command::Status => status(&registry),
+        Command::Status => format!("{}{upstream_status}", status(&registry)),
         #[cfg(feature = "mcp")]
         Command::Serve { stdio: _ } => {
             return tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .build()?
-                .block_on(mcp::serve(registry, facts));
+                .block_on(mcp::serve(registry, facts, upstream_status));
         }
         _ => unreachable!(),
     };

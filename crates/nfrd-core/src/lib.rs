@@ -32,6 +32,8 @@ pub mod solver;
 pub mod stamp;
 #[cfg(feature = "package")]
 pub mod trace;
+#[cfg(feature = "package")]
+pub mod upstream_catalog;
 pub mod upstreams;
 #[cfg(feature = "package")]
 pub mod workspace_config;

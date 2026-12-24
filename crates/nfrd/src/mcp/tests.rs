@@ -15,6 +15,7 @@ fn test_server(features: &[&str], facts: Vec<WorkspaceFact>) -> Server {
     Server {
         registry,
         facts,
+        upstream_status: String::new(),
         ledger: Arc::new(Mutex::new(HydrationLedger::default())),
     }
 }
