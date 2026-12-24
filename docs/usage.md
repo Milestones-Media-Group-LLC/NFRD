@@ -236,7 +236,7 @@ A host may not call `prime` automatically. Keep a short project-specific `AGENTS
 
 ## Security first
 
-See [SECURITY.md](../SECURITY.md) and [security architecture](security-architecture.md). Shared non-executing inspection (`ruleset 0.2.0`) backs the CLI, MCP, startup catalog audit and package cellar admission. Targets include `skill-text`, `mcp-tools` (JSON schema & cross-tool poisoning check with `\uXXXX` unescaping), `manifest`, `rust`, `python` and `typescript`, with `tsv`, `json` and `sarif` report formats and redacted SHA-256 evidence digests:
+See [SECURITY.md](../SECURITY.md) and [security architecture](security-architecture.md). Shared non-executing inspection (`ruleset 0.3.0`) backs the CLI, MCP, startup catalog audit and package cellar admission. Targets include `skill-text`, `mcp-tools` (JSON schema & cross-tool poisoning check with `\uXXXX` unescaping), `manifest`, `rust`, `python` and `typescript`, with `tsv`, `json` and `sarif` report formats and redacted SHA-256 evidence digests:
 
 ```sh
 nfrd scan < SKILL.md
