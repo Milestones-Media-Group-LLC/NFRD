@@ -471,11 +471,10 @@ pub fn parse_ws_relation(s: &str) -> Result<WorkspaceRelation, String> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
     #[test]
     fn atomic_write_snapshot_ignores_precreated_temp_symlinks() {
         let pid = std::process::id();
@@ -506,7 +505,6 @@ mod tests {
         let _ = fs::remove_dir_all(&tmp);
     }
 
-    #[cfg(unix)]
     #[test]
     fn atomic_write_snapshot_rejects_dangling_target_symlink() {
         let pid = std::process::id();
@@ -527,7 +525,6 @@ mod tests {
         let _ = fs::remove_dir_all(&tmp);
     }
 
-    #[cfg(unix)]
     #[test]
     fn atomic_write_snapshot_rejects_symlink_parent_directory() {
         let pid = std::process::id();
