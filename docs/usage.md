@@ -2,11 +2,11 @@
 
 The Homebrew of agent contexts and toolkits. A binary-first, local-first Rust CLI and micro-MCP for self-discovering personas, policies, knowledge and executable skills. Git is for authoring; agents consume compiled or digest-verified capabilities, not copied skill directories.
 
-## Naming and compatibility
+## Naming and formats
 
-NFRD (formerly AgentKit) uses `nfrd` as its canonical executable. Optional shell alias: `alias nf='nfrd'` (PowerShell: `Set-Alias nf nfrd`). Check for an existing `nf` command before adding an alias.
+NFRD uses `nfrd` as its canonical executable. Optional shell alias: `alias nf='nfrd'` (PowerShell: `Set-Alias nf nfrd`). Check for an existing `nf` command before adding an alias.
 
-The v1 on-disk and signed formats intentionally retain their original identifiers: `AgentKit.toml`, `AgentKit.lock`, `.agentkit.tar`, `.agentkit/store`, `urn:agentkit:schema:v1:*`, and the original signature domains. Existing stores and signed artifacts require no destructive rename. The GitHub repository has been renamed to [NFRD](https://github.com/Milestones-Media-Group-LLC/NFRD). Existing clones may update their origin URL accordingly.
+Canonical v1 on-disk and signed format identifiers: `Nfrd.toml`, `Nfrd.lock`, `.nfrd.tar`, `.nfrd/store`, `urn:nfrd:schema:v1:*`, `nfrd-stamp-v1`, and `nfrd-index-v1`.
 
 ## Status
 
@@ -69,18 +69,18 @@ printf 'lang:dart\nclass Greeter { @override String toString() => "hi"; }\n' | .
 
 ## Declarative package cellar, signed static indexes, solver and workspace configs (`F2`/`F2.5`)
 
-Install, upgrade, inspect, verify and roll back zero-privilege declarative packages (`AgentKit.toml`, `.agentkit.tar`, `AgentKit.lock`, `registries.toml`, `history/history.toml`) via CLI-only commands:
+Install, upgrade, inspect, verify and roll back zero-privilege declarative packages (`Nfrd.toml`, `.nfrd.tar`, `Nfrd.lock`, `registries.toml`, `history/history.toml`) via CLI-only commands:
 
 ```sh
-./target/release/nfrd --store .agentkit/store install ./path/to/my-package
-./target/release/nfrd --store .agentkit/store list
-./target/release/nfrd --store .agentkit/store doctor
-./target/release/nfrd --store .agentkit/store --enable engineering --enable my-package resolve my-package.guide
-./target/release/nfrd --store .agentkit/store rollback --list
-./target/release/nfrd --store .agentkit/store rollback --package my-package
-./target/release/nfrd --store .agentkit/store rollback
-./target/release/nfrd --store .agentkit/store rollback --revision 1
-./target/release/nfrd --store .agentkit/store uninstall my-package
+./target/release/nfrd --store .nfrd/store install ./path/to/my-package
+./target/release/nfrd --store .nfrd/store list
+./target/release/nfrd --store .nfrd/store doctor
+./target/release/nfrd --store .nfrd/store --enable engineering --enable my-package resolve my-package.guide
+./target/release/nfrd --store .nfrd/store rollback --list
+./target/release/nfrd --store .nfrd/store rollback --package my-package
+./target/release/nfrd --store .nfrd/store rollback
+./target/release/nfrd --store .nfrd/store rollback --revision 1
+./target/release/nfrd --store .nfrd/store uninstall my-package
 ```
 
 Author, check, score, bundle, sign, index, register and resolve declarative package releases offline (`pub`-inspired):
@@ -91,8 +91,8 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd pkg score ./my-package
 ./target/release/nfrd pkg keygen ./release.key
 ./target/release/nfrd pkg stamp ./my-package --out dist --key-file ./release.key
-./target/release/nfrd pkg verify dist/my-package-0.1.0.agentkit.tar dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
-./target/release/nfrd --store .agentkit/store install dist/my-package-0.1.0.agentkit.tar --stamp dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
+./target/release/nfrd pkg verify dist/my-package-0.1.0.nfrd.tar dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
+./target/release/nfrd --store .nfrd/store install dist/my-package-0.1.0.nfrd.tar --stamp dist/my-package-0.1.0.stamp.toml --trusted-key <PUBLIC_KEY_HEX>
 
 # Offline M-of-N signed static index, local registry pin, solver install/upgrade & outdated check:
 ./target/release/nfrd pkg index init-trust-root trust-root.toml --key alice=<PK_ALICE> --key bob=<PK_BOB> --threshold 2
@@ -100,14 +100,14 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd pkg index cosign index.toml --out index.toml --key-file bob.key
 ./target/release/nfrd pkg index verify index.toml --trust-root trust-root.toml --min-seq 1
 
-./target/release/nfrd --store .agentkit/store install --from-index index.toml --trust-root trust-root.toml --dry-run my-package@^0.1.0
-./target/release/nfrd --store .agentkit/store install --from-index index.toml --trust-root trust-root.toml my-package@^0.1.0
-./target/release/nfrd --store .agentkit/store pkg registry add main --index index.toml --dist dist --trust-root trust-root.toml
-./target/release/nfrd --store .agentkit/store pkg registry list
-./target/release/nfrd --store .agentkit/store pkg outdated --registry main --format tsv
-./target/release/nfrd --store .agentkit/store upgrade --registry main --dry-run
-./target/release/nfrd --store .agentkit/store upgrade --registry main
-./target/release/nfrd --store .agentkit/store pkg registry remove main
+./target/release/nfrd --store .nfrd/store install --from-index index.toml --trust-root trust-root.toml --dry-run my-package@^0.1.0
+./target/release/nfrd --store .nfrd/store install --from-index index.toml --trust-root trust-root.toml my-package@^0.1.0
+./target/release/nfrd --store .nfrd/store pkg registry add main --index index.toml --dist dist --trust-root trust-root.toml
+./target/release/nfrd --store .nfrd/store pkg registry list
+./target/release/nfrd --store .nfrd/store pkg outdated --registry main --format tsv
+./target/release/nfrd --store .nfrd/store upgrade --registry main --dry-run
+./target/release/nfrd --store .nfrd/store upgrade --registry main
+./target/release/nfrd --store .nfrd/store pkg registry remove main
 
 # Explicit opt-in workspace session config (`--config`, never auto-loaded from CWD):
 ./target/release/nfrd --config workspace.toml install
@@ -122,11 +122,11 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd pkg workflow > .github/workflows/release-package.yml
 ```
 
-Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`, and optional `[dependencies]` using strict bounded SemVer constraints (`MAJOR.MINOR.PATCH`, `^`, `~`, `=`, `<`, `<=`, `>`, `>=`, comma-ANDed; no wildcards, `||` unions or pre-release/build tags). A pure bounded backtracking dependency solver (`solve_install` / `solve_upgrade`, capped at 4096 steps / 32 requests / 256 packages) resolves multi-version dependency graphs and applies batch plans transactionally in a single `history/history.toml` revision (`AgentKit.lock` + `history/blobs/<sha256>.toml`), verifying full digest, ruleset, dependency, and optional `--package-trust-root` parity between each index entry and `.agentkit.tar`/`.stamp.toml` bundle before touching disk. `pkg registry` pins local non-symlink index/dist/trust-root paths (`registries.toml`) with SHA-256 `trust_root_sha256` digests and monotonic `last_verified_seq` anti-rollback floors (never reverted by cellar `rollback` and re-verified by `doctor`). `--config <workspace.toml>` explicitly binds `store`, `enable`, `default_registry`, and required `[packages]` SemVer ranges for runtime, `doctor`, and MCP `serve --stdio` sessions without ambient CWD auto-discovery. Any permission request, namespace violation, traversal/symlink entry, SHA-256 mismatch, signature failure or scanner finding fails closed. A valid signature establishes signer attribution only and never certifies safety; `NoFindings` does not certify safety. Administrative, install, upgrade, registry, index and rollback commands are never exposed on MCP.
+Packages in v0 may declare `persona`, `policy` and `knowledge` capabilities only, namespaced under `<package.id>.*`, with `permissions = []`, and optional `[dependencies]` using strict bounded SemVer constraints (`MAJOR.MINOR.PATCH`, `^`, `~`, `=`, `<`, `<=`, `>`, `>=`, comma-ANDed; no wildcards, `||` unions or pre-release/build tags). A pure bounded backtracking dependency solver (`solve_install` / `solve_upgrade`, capped at 4096 steps / 32 requests / 256 packages) resolves multi-version dependency graphs and applies batch plans transactionally in a single `history/history.toml` revision (`Nfrd.lock` + `history/blobs/<sha256>.toml`), verifying full digest, ruleset, dependency, and optional `--package-trust-root` parity between each index entry and `.nfrd.tar`/`.stamp.toml` bundle before touching disk. `pkg registry` pins local non-symlink index/dist/trust-root paths (`registries.toml`) with SHA-256 `trust_root_sha256` digests and monotonic `last_verified_seq` anti-rollback floors (never reverted by cellar `rollback` and re-verified by `doctor`). `--config <workspace.toml>` explicitly binds `store`, `enable`, `default_registry`, and required `[packages]` SemVer ranges for runtime, `doctor`, and MCP `serve --stdio` sessions without ambient CWD auto-discovery. Any permission request, namespace violation, traversal/symlink entry, SHA-256 mismatch, signature failure or scanner finding fails closed. A valid signature establishes signer attribution only and never certifies safety; `NoFindings` does not certify safety. Administrative, install, upgrade, registry, index and rollback commands are never exposed on MCP.
 
 ### Workspace session config (`focus`, `exclude`, `facts`)
 
-`WorkspaceConfig` (`config_version = 1`, schema `urn:agentkit:schema:v1:workspace-config`) supports session-level discovery pruning and scanner-verified repository hints in the file passed to `--config <workspace.toml>`:
+`WorkspaceConfig` (`config_version = 1`, schema `urn:nfrd:schema:v1:workspace-config`) supports session-level discovery pruning and scanner-verified repository hints in the file passed to `--config <workspace.toml>`:
 
 ```toml
 config_version = 1
@@ -141,7 +141,7 @@ command_hint = "cargo test --locked --workspace --all-features"
 source_path = "Cargo.toml"
 ```
 
-- `focus` and `exclude` (up to `64` selectors each, exact IDs or `<prefix>.*`) filter enabled capabilities for `prime` and `search` without mutating `AgentKit.lock` or installed packages. Pruning is fail-closed over mandatory dependency closure: `Registry::with_pruning` computes `DependencyOrder` along `requires` edges for retained nodes and fails with `PruningViolation` if any retained capability requires a pruned dependency.
+- `focus` and `exclude` (up to `64` selectors each, exact IDs or `<prefix>.*`) filter enabled capabilities for `prime` and `search` without mutating `Nfrd.lock` or installed packages. Pruning is fail-closed over mandatory dependency closure: `Registry::with_pruning` computes `DependencyOrder` along `requires` edges for retained nodes and fails with `PruningViolation` if any retained capability requires a pruned dependency.
 - `[[facts]]` (up to `32` entries with `id`, `summary`, optional `command_hint`, optional `source_path`) must pass path/control/BiDi checks and `nfrd-core::security::scan_text` at config load and again in `prime_projected`; any finding fails admission closed (`SecurityRejected`). Verified entries render in `prime` under `# workspace_facts (untrusted_repo_context; non_authoritative)` at `full` and `compact` tiers. They are untrusted non-executing text hints and never override host policy, user authority, or `AGENTS.md`.
 - `[[upstreams]]` (`F4-1`, up to `32` entries with `id`, `transport = "stdio" | "streamable-http"`, bounded `timeout_ms` / `max_response_bytes`, optional `pass_env` allowlist): `stdio` entries declare a clean binary/path `command` and `args`; `streamable-http` entries require `https://` or loopback `http://` URLs with zero embedded userinfo/credentials. Forbidden auth headers (`Authorization`, `Cookie`, `X-Api-Key`, etc.) and secret-like header values (`Bearer `, `ghp_`, etc.) fail closed with `SecurityRejected`.
 
@@ -149,16 +149,16 @@ source_path = "Cargo.toml"
 
 Two zero-privilege (`permissions = []`) reference manifests ship in the repository:
 
-- `packages/ponytail/AgentKit.toml` (`ponytail@0.1.0`): `ponytail.policy` (policy), `ponytail.architect` (persona) plus `ponytail.checklist` (knowledge) for structural minimalism and complexity trimming.
-- `packages/diagram-design/AgentKit.toml` (`diagram-design@0.1.0`): `diagram-design.policy` (policy), `diagram-design.visual-grammar` (persona) plus `diagram-design.svg-checklist` (knowledge) for visual hierarchy, OKLCH contrast and static SVG hygiene.
+- `packages/ponytail/Nfrd.toml` (`ponytail@0.1.0`): `ponytail.policy` (policy), `ponytail.architect` (persona) plus `ponytail.checklist` (knowledge) for structural minimalism and complexity trimming.
+- `packages/diagram-design/Nfrd.toml` (`diagram-design@0.1.0`): `diagram-design.policy` (policy), `diagram-design.visual-grammar` (persona) plus `diagram-design.svg-checklist` (knowledge) for visual hierarchy, OKLCH contrast and static SVG hygiene.
 
 Validate or install either bundle locally via the cellar CLI:
 
 ```sh
 ./target/release/nfrd pkg check ./packages/ponytail
 ./target/release/nfrd pkg check ./packages/diagram-design
-./target/release/nfrd --store .agentkit/store install ./packages/ponytail
-./target/release/nfrd --store .agentkit/store --enable ponytail resolve ponytail.architect
+./target/release/nfrd --store .nfrd/store install ./packages/ponytail
+./target/release/nfrd --store .nfrd/store --enable ponytail resolve ponytail.architect
 ```
 
 ## Workspace initialization, `.nfrd.ignore` and persistent learning memory (`F3-3`)
@@ -212,10 +212,10 @@ Initialize a Git-modeled `.nfrd/` workspace layout, manage additive-only path ex
 - `nfrd init [DIR] [--discover]`: Creates `.nfrd.ignore`, `.nfrd/.gitignore`, `.nfrd/config.toml` (`store = "store"`) plus `.nfrd/memory.toml` (`memory_version = 1`) only if missing, rejecting symlinks on every path segment. `.nfrd/.gitignore` keeps `proposed.toml`, `snapshot.json` and `store/` local and untracked. Pass either `[DIR]` or `--workspace` to `init`, not both. Passing `--discover` scans non-ignored directories (up to depth `6`, `512` manifests) for `Cargo.toml`, `pubspec.yaml`, `go.mod`, `package.json`, and `pyproject.toml`, writing `[[scopes]]` into `.nfrd/config.toml` when `scopes` is empty.
 - `nfrd workspace scopes [DIR] [--write]` and `[[scopes]]`: Prints discovered `[[scopes]]` TOML entries (`id`, relative `root`, `allow_deps`) or, with `--write`, atomically updates `scopes` in `.nfrd/config.toml` (or `--config <PATH>`). Up to `64` scopes may be declared; `allow_deps` whitelists allowed target scope IDs for cross-scope imports.
 - Bounded indexing & boundary enforcement (`--scope <ID>` and `workspace audit`): `nfrd --workspace <DIR> workspace index --scope <ID>` (or `--config <PATH>`) indexes only the non-symlink directory of `<ID>` into `.nfrd/snapshot.json` (or `--out <PATH>`). When an unscoped `workspace index` exceeds `512` files, `4 MiB`, or snapshot graph limits, NFRD suggests discovered `[[scopes]]` blocks with `init --discover` / `workspace scopes --write` commands. When `--workspace` or `--config` supplies `[[scopes]]`, `nfrd --workspace <DIR> workspace audit <SNAPSHOT>` appends `# scope_boundaries` (`scopes_checked`, `boundary_violations`, and TSV `from_scope`, `to_scope`, `from_file`, `to_file` rows for cross-scope `Imports` edges omitted from `allow_deps`).
-- `.nfrd.ignore`: Bounded to `32 KiB` and `256` rules (`4` `*` wildcards per pattern, trailing `/` for directory-only rules, optional leading `**/`). Negation (`!`), backslashes (`\`), `..` traversal plus control/BiDi characters are rejected. Sensitive files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.pypirc`) and hardcoded directories (`.git`, `.hg`, `.svn`, `.nfrd`, `.agentkit`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.next`) are always excluded and cannot be un-ignored. Enforced by both `nfrd workspace index` and `memory` anchor validation.
+- `.nfrd.ignore`: Bounded to `32 KiB` and `256` rules (`4` `*` wildcards per pattern, trailing `/` for directory-only rules, optional leading `**/`). Negation (`!`), backslashes (`\`), `..` traversal plus control/BiDi characters are rejected. Sensitive files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.pypirc`) and hardcoded directories (`.git`, `.hg`, `.svn`, `.nfrd`, `target`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.next`) are always excluded and cannot be un-ignored. Enforced by both `nfrd workspace index` and `memory` anchor validation.
 - `--workspace <DIR>`: Runtime commands (`prime`, `serve --stdio`, `doctor`, cellar commands) never read `.nfrd/` from CWD unless `--workspace <DIR>` (repo root or `.nfrd`) is passed. `--workspace` loads `.nfrd/config.toml` (unless `--config` overrides it), defaults the cellar store to `.nfrd/store/` (unless `--store` or `config.toml` `store` is set) plus injects `verified` entries from `memory.toml` into `prime` under `# workspace_facts (untrusted_repo_context; non_authoritative)`. `proposed.toml` is never loaded by `prime`, `serve --stdio` or `doctor`.
-- `nfrd memory`: CLI-only subcommands (`serve --stdio` preserves the 9 read-only tools). Every entry (`fact`, `gotcha`, `invariant`, `workflow`, up to `128` entries or `64 KiB` per store) must pass `AK-*` lexical scanning (`scan_text`), control/BiDi checks, non-ignored `source_path` validation, `sym:`/`file:` `symbol_id` checks plus optional 64-char hex `file_sha256` validation. `memory check` (requires the `ast` feature) compares anchored entries against a verified `WorkspaceSnapshot`, reporting `missing_file`, `file_changed` or `missing_symbol`; `--write` transitions stale entries to `stale` so `prime` excludes them until pruned with `memory prune`.
-- `nfrd pkg schema memory`: Emits the closed Draft 2020-12 JSON Schema (`urn:agentkit:schema:v1:memory`, `additionalProperties: false`).
+- `nfrd memory`: CLI-only subcommands (`serve --stdio` preserves the 9 read-only tools). Every entry (`fact`, `gotcha`, `invariant`, `workflow`, up to `128` entries or `64 KiB` per store) must pass `NFRD-*` lexical scanning (`scan_text`), control/BiDi checks, non-ignored `source_path` validation, `sym:`/`file:` `symbol_id` checks plus optional 64-char hex `file_sha256` validation. `memory check` (requires the `ast` feature) compares anchored entries against a verified `WorkspaceSnapshot`, reporting `missing_file`, `file_changed` or `missing_symbol`; `--write` transitions stale entries to `stale` so `prime` excludes them until pruned with `memory prune`.
+- `nfrd pkg schema memory`: Emits the closed Draft 2020-12 JSON Schema (`urn:nfrd:schema:v1:memory`, `additionalProperties: false`).
 
 ## MCP discovery server
 
@@ -236,7 +236,7 @@ A host may not call `prime` automatically. Keep a short project-specific `AGENTS
 
 ## Security first
 
-See [SECURITY.md](../SECURITY.md) and [security architecture](security-architecture.md). Shared non-executing inspection (`ruleset 0.2.0`) backs the CLI, MCP, startup catalog audit and package cellar admission. Targets include `skill-text`, `mcp-tools` (JSON schema & cross-tool poisoning check with `\uXXXX` unescaping), `manifest`, `rust`, `python` and `typescript`, with `tsv`, `json` and `sarif` report formats and redacted SHA-256 evidence digests:
+See [SECURITY.md](../SECURITY.md) and [security architecture](security-architecture.md). Shared non-executing inspection (`ruleset 0.3.0`) backs the CLI, MCP, startup catalog audit and package cellar admission. Targets include `skill-text`, `mcp-tools` (JSON schema & cross-tool poisoning check with `\uXXXX` unescaping), `manifest`, `rust`, `python` and `typescript`, with `tsv`, `json` and `sarif` report formats and redacted SHA-256 evidence digests:
 
 ```sh
 nfrd scan < SKILL.md

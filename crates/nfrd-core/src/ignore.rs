@@ -47,7 +47,6 @@ pub fn is_hardcoded_ignored_dir(name: &str) -> bool {
             | ".hg"
             | ".svn"
             | ".nfrd"
-            | ".agentkit"
             | "target"
             | "node_modules"
             | ".venv"

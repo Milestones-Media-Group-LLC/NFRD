@@ -17,7 +17,7 @@ NFRD already satisfies half of this model:
 
 - A constant, bounded stdio MCP surface (`9` read-only tools totaling `3,598` bytes, under the `4,096`-byte ceiling).
 - Graph-driven discovery (`search`, `links`, `resolve`) with `TokenBudget`, `ProjectionTier`, and `HydrationLedger` deduplication.
-- Non-executing `mcp-tools` schema scanning (`AK-*` rules) and verified `.nfrd/` workspace configuration.
+- Non-executing `mcp-tools` schema scanning (`NFRD-*` rules) and verified `.nfrd/` workspace configuration.
 
 What NFRD does not yet provide is aggregation of external upstream MCP servers and isolated local execution of multi-step tool workflows.
 

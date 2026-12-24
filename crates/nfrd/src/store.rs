@@ -1,6 +1,6 @@
 //! User-controlled CLI local package cellar, history, rollback, and lockfile adapter (`F2`).
 //! Never exposed as MCP tools. Rejects symlinks, verifies SHA-256 against
-//! `AgentKit.lock` and `history.toml`, and re-runs security + dependency admission at load time.
+//! `Nfrd.lock` and `history.toml`, and re-runs security + dependency admission at load time.
 use nfrd_core::hash::sha256_hex;
 use nfrd_core::history::{CellarHistory, HistoryAction, MAX_HISTORY_BYTES};
 use nfrd_core::index::{
@@ -30,8 +30,8 @@ pub(crate) use crate::atomic_fs::{
     ensure_non_symlink_dir_creating,
 };
 
-const LOCK_FILENAME: &str = "AgentKit.lock";
-const MANIFEST_FILENAME: &str = "AgentKit.toml";
+const LOCK_FILENAME: &str = "Nfrd.lock";
+const MANIFEST_FILENAME: &str = "Nfrd.toml";
 const HISTORY_DIRNAME: &str = "history";
 const HISTORY_FILENAME: &str = "history.toml";
 const BLOBS_DIRNAME: &str = "blobs";
@@ -320,7 +320,7 @@ fn load_verified_history_if_present(
     let history = CellarHistory::parse(&raw)
         .map_err(|e| format!("cellar history {}: {e}", hist_path.display()))?;
     if history.revisions.is_empty() && !lock.packages.is_empty() {
-        return Err("cellar history has 0 revisions while AgentKit.lock is non-empty".into());
+        return Err("cellar history has 0 revisions while Nfrd.lock is non-empty".into());
     }
     history
         .verify_matches_lockfile(lock)
@@ -423,7 +423,7 @@ pub fn install(
     let (raw, pkg, verified_signer) = match (stamp_path, trusted_key) {
         (Some(sp), Some(key)) => {
             if meta.is_dir() {
-                return Err("signed install requires a .agentkit.tar package archive".into());
+                return Err("signed install requires a .nfrd.tar package archive".into());
             }
             let archive_bytes = read_bounded_bytes(&clean_source, MAX_ARCHIVE_BYTES)?;
             let stamp_raw = read_bounded_regular_file(sp)?;
@@ -1262,7 +1262,7 @@ pub fn apply_resolution_plan(
                     .map_err(|e| format!("invalid package version {}: {e}", entry.version))?;
 
                 let archive_path =
-                    dist_dir.join(format!("{}-{}.agentkit.tar", entry.id, entry.version));
+                    dist_dir.join(format!("{}-{}.nfrd.tar", entry.id, entry.version));
                 let stamp_path =
                     dist_dir.join(format!("{}-{}.stamp.toml", entry.id, entry.version));
                 let archive_bytes = read_bounded_bytes(&archive_path, MAX_ARCHIVE_BYTES)?;
@@ -1521,7 +1521,7 @@ title = "Alpha"
 summary = "Declarative summary for alpha."
 "#;
         let bundle = stamp_package(manifest, &[42u8; 32]).unwrap();
-        fs::write(dist.join("alpha-1.0.0.agentkit.tar"), &bundle.archive).unwrap();
+        fs::write(dist.join("alpha-1.0.0.nfrd.tar"), &bundle.archive).unwrap();
         fs::write(
             dist.join("alpha-1.0.0.stamp.toml"),
             bundle.stamp.to_toml().unwrap(),
@@ -1538,7 +1538,7 @@ summary = "Declarative summary for alpha."
             ruleset_version: bundle.stamp.ruleset_version.clone(),
             capability_count: bundle.stamp.capability_count,
             signer_public_key: bundle.stamp.public_key.clone(),
-            dependencies: BTreeMap::new(), // stripped relative to archive AgentKit.toml
+            dependencies: BTreeMap::new(), // stripped relative to archive Nfrd.toml
         };
         let plan = ResolutionPlan {
             packages: vec![PlannedPackage {
