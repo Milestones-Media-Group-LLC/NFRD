@@ -50,9 +50,16 @@ jobs:
             exit 0
           fi
 
-          BASE_VER="$(python3 -c 'import re, pathlib; m = re.search(r"version\s*=\s*\"(\d+\.\d+\.\d+)\"", pathlib.Path("Cargo.toml").read_text()); print(m.group(1))')"
-          IFS=. read -r MAJ MIN PAT <<< "$BASE_VER"
-          NEXT_VER="${MAJ}.$((MIN + 1)).0"
+          NEXT_VER="$(python3 -c '
+          import pathlib, re, tomllib
+          data = tomllib.loads(pathlib.Path("Cargo.toml").read_text())
+          ver = (data.get("workspace", {}).get("package") or data.get("package") or {}).get("version", "")
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(-.+)?", ver)
+          if not m:
+              raise SystemExit(f"Unsupported Cargo.toml version: {ver!r}")
+          maj, min_, pat, pre = int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)
+          print(f"{maj}.{min_}.{pat}" if pre else f"{maj}.{min_ + 1}.0")
+          ')"
           DATE_STR="$(date -u +%Y%m%d)"
           NIGHTLY_TAG="v${NEXT_VER}-nightly.${DATE_STR}"
 
