@@ -1,7 +1,11 @@
-//! Language directive parsing and extension inference for `barberism.audit`.
+//! Language directive parsing and signal-fusion inference for `barberism.audit`.
+//!
+//! Delegates extensionless language identification directly to `lattice-extract`'s
+//! 6-ridge Dempster-Shafer [`RidgeIdentifier`] so `lattice`, `NFRD`, and downstream
+//! consumers share one calibrated, abstention-safe identifier with zero duplicated tables.
 
 use crate::Error;
-use lattice_extract::{fallback_language_for_ext, fallback_language_for_name};
+use lattice_extract::{RidgeIdentifier, fallback_language_for_ext, fallback_language_for_name};
 
 const AST_SPECS: &[(&str, &str, &str)] = &[
     ("rust", "rust", "snippet.rs"),
@@ -45,45 +49,6 @@ const FALLBACK_SYNTH_PATHS: &[(&str, &str)] = &[
     ("xml", "snippet.xml"),
 ];
 
-const LANG_SIGNALS: &[(&[&str], &str, &str)] = &[
-    (
-        &[
-            "fn ",
-            "pub fn ",
-            "impl ",
-            "trait ",
-            "use std::",
-            "#[cfg(",
-            "#[test]",
-        ],
-        "rust",
-        "snippet.rs",
-    ),
-    (
-        &[
-            "import 'package:",
-            "import \"package:",
-            "extends statelesswidget",
-            "extends statefulwidget",
-            "widget build(",
-        ],
-        "dart",
-        "snippet.dart",
-    ),
-    (&["struct "], "rust", "snippet.rs"),
-    (
-        &["def ", "elif ", "except:", "except "],
-        "python",
-        "snippet.py",
-    ),
-    (
-        &["interface ", "export ", "function ", "const ", "=>"],
-        "typescript",
-        "snippet.ts",
-    ),
-    (&["<!doctype", "<html", "<svg"], "html", "snippet.html"),
-];
-
 /// Map a file extension (without dot) to a Barberism language name, covering both Tier 1 AST
 /// languages and Tier 3 curated polyglot fallback languages.
 pub fn infer_lang_for_ext(ext: &str) -> Option<&'static str> {
@@ -100,22 +65,21 @@ pub fn infer_lang_for_ext(ext: &str) -> Option<&'static str> {
 }
 
 fn infer_language(src: &str) -> (&'static str, &'static str) {
-    let lower = src.to_lowercase();
-    if LANG_SIGNALS[0].0.iter().any(|s| lower.contains(s)) {
-        return ("rust", "snippet.rs");
-    }
-    if lower.contains("package ") && lower.contains("func ") {
-        return ("go", "snippet.go");
-    }
-    for &(needles, lang, path) in &LANG_SIGNALS[1..] {
-        if needles.iter().any(|s| lower.contains(s)) {
-            return (lang, path);
+    let fused = RidgeIdentifier::builtin().identify(None, src);
+    if !fused.abstained {
+        if let Ok(pair) = resolve_lang_spec(&fused.language) {
+            return pair;
         }
     }
-    if lower.contains('{') && lower.contains(':') && lower.contains(';') {
-        return ("css", "snippet.css");
+    // Lightweight guard for ultra-short (<4 line) inline Rust/HTML/CSS unit snippets.
+    let lower = src.to_ascii_lowercase();
+    if lower.contains("fn ") && lower.contains('{') {
+        return ("rust", "snippet.rs");
     }
-    ("rust", "snippet.rs")
+    if lower.contains("<!doctype") || lower.contains("<html") || lower.contains("<svg") {
+        return ("html", "snippet.html");
+    }
+    ("generic", "snippet.generic")
 }
 
 fn resolve_lang_spec(spec: &str) -> Result<(&'static str, &'static str), Error> {
