@@ -444,8 +444,15 @@ fn analyze_effects_with_lattice_lang(
 }
 
 #[cfg(feature = "ast")]
+fn shared_extract_registry() -> &'static lattice_extract::ExtractorRegistry {
+    static REG: std::sync::OnceLock<lattice_extract::ExtractorRegistry> =
+        std::sync::OnceLock::new();
+    REG.get_or_init(lattice_extract::ExtractorRegistry::default_builtin)
+}
+
+#[cfg(feature = "ast")]
 fn build_extraction_with_lattice_lang(
-    ast_lang: Lang,
+    _ast_lang: Lang,
     rel_path: &str,
     bytes: &[u8],
     effects_analysis: &AstEffectsAnalysis,
@@ -457,22 +464,11 @@ fn build_extraction_with_lattice_lang(
     };
     #[cfg(test)]
     test_counters::record_extract_lattice();
-    let parsed = match ast_lang {
-        Lang::Rust => lattice_extract::extractors::rust::RustExtractor.extract(&file_input),
-        Lang::Dart => lattice_extract::extractors::dart::DartExtractor.extract(&file_input),
-        Lang::Go => lattice_extract::extractors::go::GoExtractor.extract(&file_input),
-        Lang::Python => lattice_extract::extractors::python::PythonExtractor.extract(&file_input),
-        Lang::TypeScript => {
-            lattice_extract::extractors::js_ts::TypeScriptExtractor.extract(&file_input)
-        }
-        Lang::Tsx => lattice_extract::extractors::js_ts::TsxExtractor.extract(&file_input),
-        Lang::JavaScript => {
-            lattice_extract::extractors::js_ts::JavaScriptExtractor.extract(&file_input)
-        }
-        #[allow(unreachable_patterns)]
-        _ => return Err(ExtractError::UnsupportedKind("unsupported language")),
-    }
-    .map_err(|_| ExtractError::InputLimit)?;
+    let parsed = shared_extract_registry()
+        .analyze_file(&file_input, &[lattice_core::AdapterCapability::Graph])
+        .map_err(|_| ExtractError::InputLimit)?
+        .ok_or(ExtractError::UnsupportedKind("unsupported language"))?
+        .extraction;
 
     let mut builder = Builder::new();
     let mut id_map: BTreeMap<String, u32> = BTreeMap::new();

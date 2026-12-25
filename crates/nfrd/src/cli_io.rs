@@ -56,6 +56,7 @@ pub(crate) fn read_bounded_cli_bytes(
     Ok(bytes)
 }
 
+#[cfg(not(feature = "barberism"))]
 const BARBERISM_EXTS: &[(&str, &str)] = &[
     ("rs", "rust"),
     ("dart", "dart"),
@@ -81,12 +82,23 @@ const DESIGN_EXTS: &[(&str, &str)] = &[
 
 pub(crate) fn infer_skill_lang(skill_id: &str, path: &Path) -> Option<&'static str> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
-    let table = match skill_id {
-        "barberism.audit" => BARBERISM_EXTS,
-        "design.ui-audit" => DESIGN_EXTS,
-        _ => return None,
-    };
-    table.iter().find(|(e, _)| *e == ext).map(|(_, l)| *l)
+    match skill_id {
+        "barberism.audit" => {
+            #[cfg(feature = "barberism")]
+            {
+                nfrd_core::skills::barberism::infer_lang_for_ext(&ext)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                BARBERISM_EXTS
+                    .iter()
+                    .find(|(e, _)| *e == ext)
+                    .map(|(_, l)| *l)
+            }
+        }
+        "design.ui-audit" => DESIGN_EXTS.iter().find(|(e, _)| *e == ext).map(|(_, l)| *l),
+        _ => None,
+    }
 }
 
 fn resolve_cli_lang(
