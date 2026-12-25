@@ -3,8 +3,9 @@
 use super::{
     DataClass, FallbackMode, LlmRoutesConfig, Locality, LocalityPolicy, ModelTier, ProviderSpec,
     RouteConfigError, RouteRule, TransportKind, HARD_MAX_CALLS_PER_TURN, HARD_MAX_OUTPUT_TOKENS,
-    MAX_FIELD_LEN, MAX_PROVIDERS, MAX_PROVIDER_ARGS, MAX_PROVIDER_ENV_KEYS, MAX_ROUTES,
-    MAX_TIMEOUT_MS, MAX_URL_LEN, MIN_TIMEOUT_MS,
+    MAX_ALLOWED_PROVIDERS, MAX_FIELD_LEN, MAX_FRICTION_THRESHOLD, MAX_MODEL_LEN, MAX_PROVIDERS,
+    MAX_PROVIDER_ARGS, MAX_PROVIDER_ENV_KEYS, MAX_ROUTES, MAX_TIMEOUT_MS, MAX_URL_LEN,
+    MIN_TIMEOUT_MS, MIN_TOKENS_PER_CALL,
 };
 use mmg_public_proto::llm::v1 as proto;
 use mmg_public_proto::LLM_ROUTES_VERSION;
@@ -15,7 +16,8 @@ pub(crate) fn has_control_or_bidi(s: &str) -> bool {
         c.is_control()
             || matches!(
                 c,
-                '\u{200B}'
+                '\u{061C}'
+                    | '\u{200B}'
                     | '\u{200E}'
                     | '\u{200F}'
                     | '\u{202A}'..='\u{202E}'
@@ -126,7 +128,17 @@ fn is_valid_cli_command(cmd: &str) -> bool {
         && !cmd.contains([';', '|', '&', '$', '`', '>', '<'])
 }
 
+fn has_non_empty(opt: &Option<String>) -> bool {
+    opt.as_deref().is_some_and(|s| !s.is_empty())
+}
+
 fn validate_cli_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
+    if has_non_empty(&p.base_url) || has_non_empty(&p.api_key_env) {
+        return Err(RouteConfigError::Malformed(format!(
+            "cli provider {} must not set base_url or api_key_env",
+            p.id
+        )));
+    }
     let cmd = p
         .command
         .as_deref()
@@ -152,6 +164,12 @@ fn validate_cli_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
 }
 
 fn validate_api_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
+    if has_non_empty(&p.command) || !p.args.is_empty() || !p.pass_env.is_empty() {
+        return Err(RouteConfigError::Malformed(format!(
+            "api provider {} must not set command, args, or pass_env",
+            p.id
+        )));
+    }
     let url = p.base_url.as_deref().ok_or_else(|| {
         RouteConfigError::Malformed(format!("api provider {} requires base_url", p.id))
     })?;
@@ -169,6 +187,34 @@ fn validate_api_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
     Ok(())
 }
 
+fn check_provider_secrets(p: &ProviderSpec) -> Result<(), RouteConfigError> {
+    for opt in [&p.base_url, &p.api_key_env, &p.command, &p.model] {
+        if let Some(val) = opt.as_deref() {
+            if looks_like_inline_secret(val) {
+                return Err(RouteConfigError::SecurityRejected(
+                    "inline secret token rejected; use api_key_env or pass_env".into(),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_mcp_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
+    let has_other_fields = has_non_empty(&p.command)
+        || !p.args.is_empty()
+        || !p.pass_env.is_empty()
+        || has_non_empty(&p.base_url)
+        || has_non_empty(&p.api_key_env);
+    if has_other_fields {
+        return Err(RouteConfigError::Malformed(format!(
+            "mcp-sampling provider {} must not set cli or api transport fields",
+            p.id
+        )));
+    }
+    Ok(())
+}
+
 fn validate_provider(
     p: &ProviderSpec,
     seen: &mut BTreeSet<String>,
@@ -182,30 +228,32 @@ fn validate_provider(
             p.id
         )));
     }
+    check_provider_secrets(p)?;
     if p.timeout_ms
         .is_some_and(|t| !(MIN_TIMEOUT_MS..=MAX_TIMEOUT_MS).contains(&t))
-    {
-        return Err(RouteConfigError::InputLimit);
-    }
-    if p.max_output_tokens
-        .is_some_and(|m| !(16..=HARD_MAX_OUTPUT_TOKENS).contains(&m))
+        || p.max_output_tokens
+            .is_some_and(|m| !(MIN_TOKENS_PER_CALL..=HARD_MAX_OUTPUT_TOKENS).contains(&m))
     {
         return Err(RouteConfigError::InputLimit);
     }
     if let Some(model) = &p.model {
         check_clean_text(model)?;
+        if model.len() > MAX_MODEL_LEN {
+            return Err(RouteConfigError::InputLimit);
+        }
     }
     match p.transport {
         TransportKind::Cli => validate_cli_provider(p),
         TransportKind::Api => validate_api_provider(p),
-        TransportKind::McpSampling => Ok(()),
+        TransportKind::McpSampling => validate_mcp_provider(p),
     }
 }
 
 fn is_valid_budget(b: &super::CircuitBreakerPolicy) -> bool {
-    (1..=HARD_MAX_OUTPUT_TOKENS).contains(&b.max_tokens_per_call)
+    (MIN_TOKENS_PER_CALL..=HARD_MAX_OUTPUT_TOKENS).contains(&b.max_tokens_per_call)
         && (1..=HARD_MAX_CALLS_PER_TURN).contains(&b.max_calls_per_turn)
         && b.max_spend_ratio_bps <= 10_000
+        && (1..=MAX_FRICTION_THRESHOLD).contains(&b.friction_session_threshold)
 }
 
 fn validate_route(
@@ -225,7 +273,7 @@ fn validate_route(
             r.service, r.capability
         )));
     }
-    if !is_valid_budget(&r.budget) {
+    if !is_valid_budget(&r.budget) || r.allowed_providers.len() > MAX_ALLOWED_PROVIDERS {
         return Err(RouteConfigError::InputLimit);
     }
     for pid in &r.allowed_providers {

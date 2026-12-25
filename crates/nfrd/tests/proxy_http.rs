@@ -148,6 +148,20 @@ fn spawn_mock_http_mcp(
                 }
                 "tools/list" => {
                     let cursor = msg.pointer("/params/cursor").and_then(Value::as_str);
+                    if path == "/mcp-sse" {
+                        let sse = format!(
+                            "event: message\r\ndata: {{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\",\"params\":{{}}}}\r\n\r\n\
+                             event: message\r\ndata: {{\"jsonrpc\":\"2.0\",\"id\":{},\r\ndata: \"result\":{{\"tools\":[{{\"name\":\"sse_tool\",\"description\":\"Read-only SSE lookup.\"}}]}}}}\r\n\r\n",
+                            id.unwrap_or(json!(0))
+                        );
+                        let resp = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{sse}",
+                            sse.len()
+                        );
+                        let _ = stream.write_all(resp.as_bytes());
+                        let _ = stream.flush();
+                        continue;
+                    }
                     let result = if cursor.is_none() {
                         json!({
                             "tools": [{
@@ -198,6 +212,12 @@ fn http_proxy_paginates_quarantines_blocks_redirects_and_forwards_bearer() {
          auth_token_env = \"NFRD_TEST_HTTP_TOKEN\"\n\
          timeout_ms = 2000\n\n\
          [[upstreams]]\n\
+         id = \"http-sse\"\n\
+         transport = \"streamable-http\"\n\
+         url = \"{base_url}/mcp-sse\"\n\
+         auth_token_env = \"NFRD_TEST_HTTP_TOKEN\"\n\
+         timeout_ms = 2000\n\n\
+         [[upstreams]]\n\
          id = \"http-redir\"\n\
          transport = \"streamable-http\"\n\
          url = \"{base_url}/redirect\"\n\
@@ -220,7 +240,7 @@ fn http_proxy_paginates_quarantines_blocks_redirects_and_forwards_bearer() {
     let stderr = String::from_utf8(out.stderr).unwrap();
     assert!(!stdout.contains(secret), "secret leaked to stdout");
     assert!(!stderr.contains(secret), "secret leaked to stderr");
-    assert!(stdout.contains("upstreams_admitted_tools: 1"), "{stdout}");
+    assert!(stdout.contains("upstreams_admitted_tools: 2"), "{stdout}");
     assert!(stdout.contains("upstreams_failed: 1"), "{stdout}");
     assert!(stdout.contains("http-redir\tprotocol_error\t"), "{stdout}");
 }

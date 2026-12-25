@@ -22,26 +22,57 @@ fn valid_session_id(raw: &str) -> Option<String> {
     .then(|| trimmed.to_string())
 }
 
+fn extract_sse_rpc_message(raw: &str, expected_id: u64) -> Result<Value, TransportError> {
+    let normalized = raw.replace("\r\n", "\n");
+    let mut saw_json = false;
+    for block in normalized.split("\n\n") {
+        let mut data_lines = Vec::new();
+        for line in block.lines() {
+            if let Some(rest) = line.strip_prefix("data:") {
+                data_lines.push(rest.strip_prefix(' ').unwrap_or(rest));
+            }
+        }
+        let payload = data_lines.join("\n");
+        let trimmed = payload.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let Ok(msg) = serde_json::from_str::<Value>(trimmed) else {
+            continue;
+        };
+        saw_json = true;
+        if msg.get("id").and_then(Value::as_u64) == Some(expected_id) {
+            return Ok(msg);
+        }
+    }
+    Err(TransportError::Protocol(
+        if saw_json {
+            "mismatched_rpc_id"
+        } else {
+            "empty_sse_response"
+        }
+        .into(),
+    ))
+}
+
 fn parse_rpc_body(
     raw: &str,
     content_type: &str,
     expected_id: u64,
 ) -> Result<Value, TransportError> {
-    let ct = content_type.to_ascii_lowercase();
-    let json_text = if ct.contains("text/event-stream") {
-        raw.lines()
-            .filter_map(|line| line.strip_prefix("data:"))
-            .map(str::trim)
-            .find(|data| !data.is_empty() && data.starts_with('{'))
-            .ok_or_else(|| TransportError::Protocol("empty_sse_response".into()))?
+    let msg = if content_type
+        .to_ascii_lowercase()
+        .contains("text/event-stream")
+    {
+        extract_sse_rpc_message(raw, expected_id)?
     } else {
-        raw.trim()
+        let parsed: Value = serde_json::from_str(raw.trim())
+            .map_err(|_| TransportError::Protocol("invalid_jsonrpc".into()))?;
+        if parsed.get("id").and_then(Value::as_u64) != Some(expected_id) {
+            return Err(TransportError::Protocol("mismatched_rpc_id".into()));
+        }
+        parsed
     };
-    let msg: Value = serde_json::from_str(json_text)
-        .map_err(|_| TransportError::Protocol("invalid_jsonrpc".into()))?;
-    if msg.get("id").and_then(Value::as_u64) != Some(expected_id) {
-        return Err(TransportError::Protocol("mismatched_rpc_id".into()));
-    }
     if msg.get("error").is_some() {
         return Err(TransportError::Protocol("jsonrpc_error".into()));
     }

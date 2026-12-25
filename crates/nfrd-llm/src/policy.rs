@@ -72,6 +72,12 @@ impl RouteDirectory {
         Ok(Self { providers, routes })
     }
 
+    pub fn route_budget(&self, service: &str, capability: &str) -> Option<CircuitBreakerPolicy> {
+        self.routes
+            .get(&(service.to_string(), capability.to_string()))
+            .map(|r| r.budget)
+    }
+
     pub fn resolve_candidates(
         &self,
         service: &str,
