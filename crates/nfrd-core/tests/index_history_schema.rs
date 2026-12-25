@@ -972,7 +972,7 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
 fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     let all: Value = serde_json::from_str(&all_schemas_json().unwrap()).unwrap();
     let all_obj = all.as_object().unwrap();
-    assert_eq!(SchemaKind::all().len(), 9);
+    assert_eq!(SchemaKind::all().len(), 10);
     assert_eq!(all_obj.len(), SchemaKind::all().len());
 
     for &kind in SchemaKind::all() {
@@ -1178,6 +1178,7 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
                 command: Some("gh-mcp".into()),
                 args: vec!["stdio".into()],
                 url: None,
+                auth_token_env: None,
                 pass_env: vec!["GITHUB_TOKEN".into()],
                 headers: BTreeMap::new(),
                 max_bytes: Some(262_144),
@@ -1190,12 +1191,14 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
                 command: None,
                 args: Vec::new(),
                 url: Some("https://mcp.example.com/v1".into()),
+                auth_token_env: None,
                 pass_env: Vec::new(),
                 headers: BTreeMap::from([("Accept".into(), "application/json".into())]),
                 max_bytes: None,
                 timeout_ms: None,
             },
         ],
+        llm_routes: None,
     };
     assert_all_objects_closed(&ws_schema, "workspace-config");
     assert_eq!(

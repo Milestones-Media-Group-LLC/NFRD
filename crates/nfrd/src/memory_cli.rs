@@ -156,7 +156,12 @@ pub fn init_workspace(dir: &Path, discover: bool) -> Result<String, String> {
     store::ensure_non_symlink_dir_creating(&paths.nfrd_dir)?;
 
     let ignore_path = paths.repo_root.join(NFRD_IGNORE_FILENAME);
-    let ignore_created = ensure_file_if_missing(&ignore_path, DEFAULT_NFRD_IGNORE)?;
+    let ignore_body = if discover {
+        crate::assist_cli::build_discovered_ignore(&paths.repo_root)
+    } else {
+        DEFAULT_NFRD_IGNORE.to_string()
+    };
+    let ignore_created = ensure_file_if_missing(&ignore_path, &ignore_body)?;
     let ignore = load_ignore_rules(&paths.repo_root)?;
 
     let gitignore_path = paths.nfrd_dir.join(".gitignore");

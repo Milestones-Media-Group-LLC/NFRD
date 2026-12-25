@@ -355,6 +355,9 @@ for raw in sys.stdin:
     assert!(txt.contains("cycle-srv\tpagination_error\t"), "{txt}");
     assert!(txt.contains("oversize-srv\tframe_limit\t"), "{txt}");
     assert!(txt.contains("hang-srv\ttimeout\t"), "{txt}");
+    #[cfg(feature = "proxy-http")]
+    assert!(txt.contains("http-srv\tprotocol_error\t"), "{txt}");
+    #[cfg(not(feature = "proxy-http"))]
     assert!(txt.contains("http-srv\tunsupported_transport\t"), "{txt}");
     assert!(!txt.contains("disabled-srv"), "{txt}");
 }

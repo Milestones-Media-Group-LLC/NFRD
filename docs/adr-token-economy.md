@@ -1,6 +1,6 @@
 # ADR: Port TokenEconomizer Mechanisms into NFRD
 
-Status: **Accepted & Implemented (2026-12-13)**.
+Status: **Accepted & Implemented (2026-12-13)**. Extended by [`adr-agent-enhanced-harness.md`](adr-agent-enhanced-harness.md) (2026-12-25: `FailureLoopTracker`, unified `nfrd-llm` routing directory, and F4 Streamable HTTP).
 
 ## Context
 

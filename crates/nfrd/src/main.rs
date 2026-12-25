@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "package")]
+mod assist_cli;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod atomic_fs;
 mod batch_run;
@@ -26,6 +28,8 @@ mod session;
 mod store;
 #[cfg(feature = "package")]
 mod trace_cli;
+#[cfg(feature = "proxy-http")]
+mod upstream_http;
 #[cfg(feature = "proxy")]
 mod upstream_stdio;
 #[cfg(feature = "ast")]
