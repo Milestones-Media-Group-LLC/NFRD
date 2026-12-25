@@ -66,10 +66,10 @@ pub fn infer_lang_for_ext(ext: &str) -> Option<&'static str> {
 
 fn infer_language(src: &str) -> (&'static str, &'static str) {
     let fused = RidgeIdentifier::builtin().identify(None, src);
-    if !fused.abstained {
-        if let Ok(pair) = resolve_lang_spec(&fused.language) {
-            return pair;
-        }
+    if !fused.abstained
+        && let Ok(pair) = resolve_lang_spec(&fused.language)
+    {
+        return pair;
     }
     // Lightweight guard for ultra-short (<4 line) inline Rust/HTML/CSS unit snippets.
     let lower = src.to_ascii_lowercase();
