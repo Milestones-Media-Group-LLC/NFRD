@@ -102,6 +102,24 @@ fn spawn_scrubbed_cli(provider: &ProviderSpec) -> Result<ChildGuard, RouterError
         .map_err(|e| RouterError::DriverFailed(format!("spawn_{:?}", e.kind())))
 }
 
+fn wait_until_deadline(
+    child: &mut Child,
+    deadline: Instant,
+) -> Result<std::process::ExitStatus, RouterError> {
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    return Err(RouterError::Timeout);
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => return Err(RouterError::DriverFailed(e.kind().to_string())),
+        }
+    }
+}
+
 pub fn invoke_cli(
     provider: &ProviderSpec,
     req: &AssistRequest<'_>,
@@ -115,13 +133,15 @@ pub fn invoke_cli(
     };
     let packet = build_prompt_packet(req);
     let in_est = packet.len().div_ceil(4) as u64;
-    let _ = stdin.write_all(packet.as_bytes());
-    drop(stdin);
 
     let (tx, rx) = mpsc::sync_channel(1);
     thread::spawn(move || {
         let _ = tx.send(read_bounded_stdout(stdout));
     });
+    thread::spawn(move || {
+        let _ = stdin.write_all(packet.as_bytes());
+    });
+
     let timeout =
         Duration::from_millis(u64::from(provider.timeout_ms.unwrap_or(DEFAULT_TIMEOUT_MS)));
     let deadline = Instant::now() + timeout;
@@ -131,10 +151,7 @@ pub fn invoke_cli(
     let raw_json = rx
         .recv_timeout(remaining)
         .map_err(|_| RouterError::Timeout)??;
-    let status = guard
-        .0
-        .wait()
-        .map_err(|e| RouterError::DriverFailed(e.kind().to_string()))?;
+    let status = wait_until_deadline(&mut guard.0, deadline)?;
     if !status.success() {
         return Err(RouterError::DriverFailed("cli_nonzero_exit".into()));
     }

@@ -12,11 +12,15 @@ pub const MAX_ROUTES: usize = 64;
 pub const MAX_PROVIDER_ARGS: usize = 32;
 pub const MAX_PROVIDER_ENV_KEYS: usize = 32;
 pub const MAX_FIELD_LEN: usize = 256;
+pub const MAX_MODEL_LEN: usize = 128;
+pub const MAX_ALLOWED_PROVIDERS: usize = 16;
 pub const MAX_URL_LEN: usize = 1024;
 pub const MIN_TIMEOUT_MS: u32 = 100;
 pub const MAX_TIMEOUT_MS: u32 = 120_000;
+pub const MIN_TOKENS_PER_CALL: u32 = 16;
 pub const HARD_MAX_OUTPUT_TOKENS: u32 = 4096;
 pub const HARD_MAX_CALLS_PER_TURN: u32 = 8;
+pub const MAX_FRICTION_THRESHOLD: u32 = 100;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RouteConfigError {
@@ -51,7 +55,7 @@ pub enum VendorKind {
     #[default]
     Antigravity,
     Grok,
-    #[serde(alias = "openai")]
+    #[serde(rename = "openai", alias = "open-ai")]
     OpenAi,
     Junie,
     LocalOpenaiCompat,

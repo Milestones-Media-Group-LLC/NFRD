@@ -209,6 +209,12 @@ impl TraceAggregator {
         }
     }
 
+    pub fn total_tokens_observed(&self) -> u64 {
+        self.stats
+            .total_input_tokens
+            .saturating_add(self.stats.total_output_tokens)
+    }
+
     pub fn record_usage(&mut self, input_tokens: u64, output_tokens: u64, cost_usd: f64) {
         self.stats.total_input_tokens = self.stats.total_input_tokens.saturating_add(input_tokens);
         self.stats.total_output_tokens =

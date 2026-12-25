@@ -229,3 +229,53 @@ fn router_enforces_roi_circuit_breaker_and_dossier_fallback() {
         ))
     );
 }
+
+#[test]
+fn validation_rejects_cross_transport_fields_and_serializes_openai_vendor() {
+    assert_eq!(
+        serde_json::to_string(&VendorKind::OpenAi).unwrap(),
+        "\"openai\""
+    );
+    let cli_with_url = r#"
+routes_version = 1
+[[providers]]
+id = "bad-cli"
+vendor = "antigravity"
+locality = "cloud"
+transport = "cli"
+base_url = "https://example.com"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(cli_with_url),
+        Err(RouteConfigError::Malformed(_))
+    ));
+
+    let api_with_cmd = r#"
+routes_version = 1
+[[providers]]
+id = "bad-api"
+vendor = "openai"
+locality = "cloud"
+transport = "api"
+base_url = "https://api.openai.com/v1"
+command = "codex"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(api_with_cmd),
+        Err(RouteConfigError::Malformed(_))
+    ));
+
+    let mcp_with_secret = r#"
+routes_version = 1
+[[providers]]
+id = "bad-mcp"
+vendor = "mcp-host"
+locality = "local"
+transport = "mcp-sampling"
+api_key_env = "sk-live-secret-12345"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(mcp_with_secret),
+        Err(RouteConfigError::SecurityRejected(_))
+    ));
+}

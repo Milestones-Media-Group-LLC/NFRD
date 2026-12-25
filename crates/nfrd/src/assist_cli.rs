@@ -163,17 +163,32 @@ pub fn assist_dossier(
 }
 
 #[cfg(feature = "assist")]
-fn load_routes_directory(
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DistillResponse {
+    entries: Vec<MemoryEntry>,
+}
+
+#[cfg(feature = "assist")]
+fn resolve_routes_file(
     paths: &WorkspacePaths,
     routes_path: Option<&std::path::Path>,
-) -> Result<nfrd_llm::RouteDirectory, String> {
-    let routes_file = routes_path
-        .map(std::path::Path::to_path_buf)
-        .unwrap_or_else(|| paths.nfrd_dir.join("llm-routes.toml"));
-    let routes_raw = store::read_bounded_utf8(&routes_file, nfrd_llm::MAX_ROUTE_CONFIG_BYTES)?;
-    let routes_cfg =
-        nfrd_llm::LlmRoutesConfig::parse_toml(&routes_raw).map_err(|e| e.to_string())?;
-    nfrd_llm::RouteDirectory::from_config(&routes_cfg).map_err(|e| e.to_string())
+) -> Result<std::path::PathBuf, String> {
+    if let Some(explicit) = routes_path {
+        return Ok(explicit.to_path_buf());
+    }
+    if store::path_exists_no_symlink(&paths.config_path)? {
+        let raw = store::read_bounded_utf8(
+            &paths.config_path,
+            nfrd_core::workspace_config::MAX_WORKSPACE_CONFIG_BYTES,
+        )?;
+        let cfg = nfrd_core::workspace_config::WorkspaceConfig::parse(&raw)
+            .map_err(|e| format!("{}: {e}", paths.config_path.display()))?;
+        if let Some(rel) = cfg.llm_routes {
+            return Ok(paths.repo_root.join(rel));
+        }
+    }
+    Ok(paths.nfrd_dir.join("llm-routes.toml"))
 }
 
 #[cfg(feature = "assist")]
@@ -183,11 +198,11 @@ fn validate_and_commit_proposals(
     raw_json: &str,
     dry_run: bool,
 ) -> Result<(usize, usize), String> {
-    let parsed: Vec<MemoryEntry> = serde_json::from_str(raw_json)
+    let parsed: DistillResponse = serde_json::from_str(raw_json)
         .map_err(|e| format!("assist returned invalid proposal JSON: {e}"))?;
     let mut valid = Vec::new();
     let mut rejected = 0usize;
-    for mut entry in parsed {
+    for mut entry in parsed.entries {
         entry.status = MemoryStatus::Proposed;
         if validate_entry(&entry, ignore, &[MemoryStatus::Proposed]).is_ok() {
             valid.push(entry);
@@ -211,10 +226,20 @@ pub fn distill_proposals(
     store::ensure_non_symlink_dir(&paths.repo_root)?;
     store::ensure_non_symlink_dir(&paths.nfrd_dir)?;
     let ignore = load_ignore_rules(&paths.repo_root)?;
-    let directory = load_routes_directory(paths, routes_path)?;
+    let routes_file = resolve_routes_file(paths, routes_path)?;
+    let routes_raw = store::read_bounded_utf8(&routes_file, nfrd_llm::MAX_ROUTE_CONFIG_BYTES)?;
+    let routes_cfg =
+        nfrd_llm::LlmRoutesConfig::parse_toml(&routes_raw).map_err(|e| e.to_string())?;
+    let directory =
+        nfrd_llm::RouteDirectory::from_config(&routes_cfg).map_err(|e| e.to_string())?;
+    let budget = directory
+        .route_budget("nfrd", "nfrd.fact_distill")
+        .unwrap_or_default();
     let mut agg = TraceAggregator::new("distill", format.slug());
     ingest_formatted_jsonl(&mut agg, format, raw);
-    let Some(dossier) = build_friction_dossier(&agg, &ignore, 1, MAX_DOSSIER_BYTES) else {
+    let min_sessions = budget.friction_session_threshold.max(1) as usize;
+    let Some(dossier) = build_friction_dossier(&agg, &ignore, min_sessions, MAX_DOSSIER_BYTES)
+    else {
         return Ok("status: below_friction_threshold\n".to_string());
     };
     let req = AssistRequest {
@@ -223,9 +248,10 @@ pub fn distill_proposals(
         classification: DataClass::Internal,
         dossier_json: &dossier,
         output_schema_id: "urn:nfrd:schema:v1:memory",
-        max_output_tokens: 1024,
+        max_output_tokens: (budget.max_tokens_per_call as usize).min(1024),
     };
     let router = LlmRouter::new(directory, DriverBackend::Live);
+    router.set_session_tokens(agg.total_tokens_observed());
     match router.invoke(&req).map_err(|e| e.to_string())? {
         AssistOutcome::Disabled => Ok("status: assist_disabled\n".to_string()),
         AssistOutcome::Denied(reason) => Ok(format!("status: assist_denied ({reason:?})\n")),

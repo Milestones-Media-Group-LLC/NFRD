@@ -110,12 +110,56 @@ fn record_harness_command(val: &Value, step_id: Option<String>, scratch: &mut Se
     );
 }
 
+fn ingest_junie_line(val: &Value, scratch: &mut SessionScratch) {
+    if val.get("kind").and_then(Value::as_str) != Some("SessionA2uxEvent") {
+        return;
+    }
+    let Some(ae) = val.pointer("/event/agentEvent") else {
+        return;
+    };
+    let step_id = ae.get("stepId").and_then(Value::as_str).map(str::to_string);
+    match ae.get("kind").and_then(Value::as_str).unwrap_or("") {
+        "TerminalBlockUpdatedEvent" => {
+            if let Some(cmd) = ae
+                .get("command")
+                .and_then(Value::as_str)
+                .and_then(normalize_command)
+            {
+                let outcome = ae
+                    .get("status")
+                    .and_then(Value::as_str)
+                    .map_or(TerminalOutcome::InProgress, TerminalOutcome::from_wire);
+                insert_terminal_step(&mut scratch.terminal_by_step, step_id, cmd, outcome);
+            }
+        }
+        "ToolBlockUpdatedEvent"
+            if ae.get("status").and_then(Value::as_str) == Some("COMPLETED") =>
+        {
+            let tool = ae
+                .get("toolType")
+                .and_then(Value::as_str)
+                .unwrap_or("unknown");
+            record_completed_tool(
+                &mut scratch.tool_seen,
+                &mut scratch.tool_counts,
+                step_id,
+                tool.to_string(),
+            );
+        }
+        _ => {}
+    }
+}
+
 fn ingest_generic_harness_line(
     val: &Value,
     format: TraceFormat,
     scratch: &mut SessionScratch,
     agg: &mut TraceAggregator,
 ) {
+    if matches!(format, TraceFormat::Junie) {
+        ingest_junie_line(val, scratch);
+        return;
+    }
     ingest_usage_obj(agg, val);
     let step_id = val
         .get("step_id")
@@ -134,7 +178,7 @@ fn ingest_generic_harness_line(
     record_harness_command(val, step_id, scratch);
 }
 
-/// Ingest Antigravity, Grok, or OpenAI (Codex) JSONL session traces while stripping prompt prose.
+/// Ingest Antigravity, Grok, OpenAI (Codex), or Junie JSONL session traces while stripping prompt prose.
 pub fn ingest_formatted_jsonl(agg: &mut TraceAggregator, format: TraceFormat, raw: &str) {
     if matches!(format, TraceFormat::Ndjson) {
         agg.ingest_ndjson(raw);
@@ -171,14 +215,25 @@ pub fn ingest_formatted_jsonl(agg: &mut TraceAggregator, format: TraceFormat, ra
     }
 }
 
+fn token_hits_ignored(candidate: &str, ignore: &IgnoreRules) -> bool {
+    let mut path = candidate.trim_matches(|c| matches!(c, '"' | '\'' | ',' | ';'));
+    while let Some(rest) = path.strip_prefix("../").or_else(|| path.strip_prefix("./")) {
+        path = rest;
+    }
+    path = path.trim_start_matches('/');
+    !path.is_empty()
+        && !path.starts_with('-')
+        && !path.contains("..")
+        && !path.contains(':')
+        && ignore.is_ignored(path, false)
+}
+
 fn command_mentions_ignored_path(cmd: &str, ignore: &IgnoreRules) -> bool {
     cmd.split_whitespace().any(|tok| {
-        let cleaned = tok.trim_matches(|c| matches!(c, '"' | '\'' | ',' | ';'));
-        !cleaned.is_empty()
-            && !cleaned.starts_with('-')
-            && !cleaned.contains("..")
-            && !cleaned.contains(':')
-            && ignore.is_ignored(cleaned, false)
+        token_hits_ignored(tok, ignore)
+            || tok
+                .split_once('=')
+                .is_some_and(|(_, rhs)| token_hits_ignored(rhs, ignore))
     })
 }
 
@@ -216,8 +271,15 @@ pub fn build_friction_dossier(
     let mut commands: Vec<(&String, &CommandCounter)> = agg
         .commands
         .iter()
-        .filter(|(cmd, counts)| counts.failed > 0 && !command_mentions_ignored_path(cmd, ignore))
+        .filter(|(cmd, counts)| {
+            counts.failed > 0
+                && !command_mentions_ignored_path(cmd, ignore)
+                && crate::security::scan_text(cmd).findings.is_empty()
+        })
         .collect();
+    if commands.is_empty() {
+        return None;
+    }
     commands.sort_by(|a, b| b.1.failed.cmp(&a.1.failed).then_with(|| a.0.cmp(b.0)));
 
     let mut failed_items = Vec::new();
