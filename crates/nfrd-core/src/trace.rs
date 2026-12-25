@@ -6,6 +6,11 @@
 //! screened through [`crate::memory::validate_entry`] before emission.
 #![forbid(unsafe_code)]
 
+mod formats;
+pub use formats::{
+    TraceFormat, build_friction_dossier, ingest_formatted_jsonl, unused_tool_suggestions,
+};
+
 use crate::economy::{MAX_FACT_CMD_LEN, MAX_FACT_ID_LEN};
 use crate::hash::sha256_hex;
 use crate::ignore::IgnoreRules;

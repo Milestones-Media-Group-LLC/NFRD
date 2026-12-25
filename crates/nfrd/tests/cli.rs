@@ -1902,7 +1902,7 @@ mod f2_registry_ux_tests {
         assert!(all.status.success());
         let all_json: serde_json::Value = serde_json::from_slice(&all.stdout).unwrap();
         let obj = all_json.as_object().unwrap();
-        assert_eq!(obj.len(), 9);
+        assert_eq!(obj.len(), 10);
         for key in [
             "manifest",
             "lockfile",

@@ -42,9 +42,9 @@ pub use catalog::{
     Capability, Content, Feature, Link, Provenance, Relation, Section, Skill, builtin,
 };
 pub use economy::{
-    HydrationHit, HydrationLedger, LedgerStats, ProjectedOutput, ProjectionReport, ProjectionTier,
-    PruningPolicy, TokenBudget, WorkspaceFact, append_projection_meter, append_search_meter,
-    estimate_tokens,
+    FailureLoopTracker, HydrationHit, HydrationLedger, LedgerStats, LoopWarning,
+    MAX_FAILURE_BUCKETS, ProjectedOutput, ProjectionReport, ProjectionTier, PruningPolicy,
+    TokenBudget, WorkspaceFact, append_projection_meter, append_search_meter, estimate_tokens,
 };
 pub use ignore::{IgnoreError, IgnoreRules};
 pub use registry::{Error, LinkMode, Query, Registry, Request, Resolved};
