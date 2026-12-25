@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/nfrd-core", "crates/nfrd"]
+members = ["crates/nfrd-core", "crates/nfrd-llm", "crates/nfrd"]
 resolver = "2"
 
 [workspace.package]
@@ -13,9 +13,10 @@ categories = ["command-line-utilities", "development-tools"]
 publish = false
 
 [workspace.dependencies]
-lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", tag = "v0.2.0-dev.1" }
-lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", tag = "v0.2.0-dev.1", default-features = false, features = ["docs-md"] }
-lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", tag = "v0.2.0-dev.1" }
+lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "3324bc7a67e905a51a4f5b6b5facde54a48ca070" }
+lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "3324bc7a67e905a51a4f5b6b5facde54a48ca070", default-features = false, features = ["docs-md"] }
+lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "3324bc7a67e905a51a4f5b6b5facde54a48ca070" }
+mmg-public-proto = { git = "https://github.com/Milestones-Media-Group-LLC/protos-public.git", rev = "7f471cceec2d05785f0a6528cd93c68ebf2aea2a" }
 
 [profile.release]
 lto = "thin"

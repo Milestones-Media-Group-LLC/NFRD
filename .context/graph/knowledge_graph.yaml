@@ -23,3 +23,13 @@ nodes:
     related: []
     tests: []
     contracts: []
+  - id: crates_nfrd_llm
+    path: crates/nfrd-llm
+    files:
+      - crates/nfrd-llm/Cargo.toml
+      - crates/nfrd-llm/src/lib.rs
+    related: []
+    tests:
+      - crates/nfrd-llm/tests/routing.rs
+      - crates/nfrd-llm/tests/drivers.rs
+    contracts: []
