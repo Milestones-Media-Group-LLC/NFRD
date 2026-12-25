@@ -434,6 +434,8 @@ fn prime_projected_formats_facts_steps_down_and_rejects_poison() {
         dedup_hits: 2,
         saved_tokens: 84,
         saved_bytes: 320,
+        loop_warnings: 0,
+        assist_tokens_spent: 0,
     };
     let search_with_stats =
         bounded_index_with_stats(hits.iter().copied(), 8192, Some(&stats)).unwrap();
@@ -719,6 +721,8 @@ fn hydration_ledger_deduplicates_tracks_variants_and_evicts_fifo_at_512() {
             dedup_hits: 0,
             saved_tokens: 0,
             saved_bytes: 0,
+            loop_warnings: 0,
+            assist_tokens_spent: 0,
         }
     );
 

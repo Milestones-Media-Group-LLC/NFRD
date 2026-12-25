@@ -15,10 +15,10 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-struct ProposalWriteSummary {
-    dry_run: bool,
-    added: usize,
-    duplicates: usize,
+pub(crate) struct ProposalWriteSummary {
+    pub(crate) dry_run: bool,
+    pub(crate) added: usize,
+    pub(crate) duplicates: usize,
 }
 
 fn default_junie_sessions_dir() -> Result<PathBuf, String> {
@@ -35,7 +35,7 @@ fn normalize_dir_for_match(path: &Path) -> String {
     raw.trim_end_matches(['/', '\\']).to_string()
 }
 
-fn commit_trace_proposals(
+pub(crate) fn commit_trace_proposals(
     paths: &WorkspacePaths,
     ignore: &IgnoreRules,
     entries: &[MemoryEntry],
