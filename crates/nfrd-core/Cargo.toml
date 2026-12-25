@@ -23,6 +23,7 @@ ast = [
     "lattice-extract/lang-js-ts",
     "lattice-extract/lang-html",
     "lattice-extract/lang-css",
+    "lattice-extract/fallback-generic",
     "dep:serde",
     "dep:serde_json",
 ]

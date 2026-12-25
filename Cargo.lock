@@ -834,7 +834,7 @@ dependencies = [
 [[package]]
 name = "lattice-core"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=70658cbe186beca9e87fb02d29e3d2ff39064b02#70658cbe186beca9e87fb02d29e3d2ff39064b02"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=3324bc7a67e905a51a4f5b6b5facde54a48ca070#3324bc7a67e905a51a4f5b6b5facde54a48ca070"
 dependencies = [
  "anyhow",
  "hex",
@@ -847,7 +847,7 @@ dependencies = [
 [[package]]
 name = "lattice-extract"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=70658cbe186beca9e87fb02d29e3d2ff39064b02#70658cbe186beca9e87fb02d29e3d2ff39064b02"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=3324bc7a67e905a51a4f5b6b5facde54a48ca070#3324bc7a67e905a51a4f5b6b5facde54a48ca070"
 dependencies = [
  "anyhow",
  "ignore",
@@ -868,7 +868,7 @@ dependencies = [
 [[package]]
 name = "lattice-graph"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=70658cbe186beca9e87fb02d29e3d2ff39064b02#70658cbe186beca9e87fb02d29e3d2ff39064b02"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=3324bc7a67e905a51a4f5b6b5facde54a48ca070#3324bc7a67e905a51a4f5b6b5facde54a48ca070"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -915,7 +915,7 @@ dependencies = [
 [[package]]
 name = "mmg-public-proto"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=eea6eacd658f20f8637a32457ae51476849fe9f7#eea6eacd658f20f8637a32457ae51476849fe9f7"
+source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=7f471cceec2d05785f0a6528cd93c68ebf2aea2a#7f471cceec2d05785f0a6528cd93c68ebf2aea2a"
 dependencies = [
  "prost",
  "serde",
@@ -1942,7 +1942,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
