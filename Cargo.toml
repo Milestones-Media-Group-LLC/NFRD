@@ -13,10 +13,10 @@ categories = ["command-line-utilities", "development-tools"]
 publish = false
 
 [workspace.dependencies]
-lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "a82b38a3c372286c1af693184e4384ea832efaf9" }
-lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "a82b38a3c372286c1af693184e4384ea832efaf9", default-features = false, features = ["docs-md"] }
-lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "a82b38a3c372286c1af693184e4384ea832efaf9" }
-mmg-public-proto = { git = "https://github.com/Milestones-Media-Group-LLC/protos-public.git", rev = "9c875b4dbdd741a2ca32d93c5756a94849b6e748" }
+lattice-core = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "7ce3391955d36c18ec746ba16ca910fd871af22e" }
+lattice-extract = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "7ce3391955d36c18ec746ba16ca910fd871af22e", default-features = false, features = ["docs-md"] }
+lattice-graph = { git = "https://github.com/Milestones-Media-Group-LLC/lattice.git", rev = "7ce3391955d36c18ec746ba16ca910fd871af22e" }
+mmg-public-proto = { git = "https://github.com/Milestones-Media-Group-LLC/protos-public.git", rev = "fab96345cdfcc2572509bf41569420328378cf05" }
 
 [profile.release]
 lto = "thin"

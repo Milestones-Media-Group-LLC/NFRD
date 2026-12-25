@@ -834,7 +834,7 @@ dependencies = [
 [[package]]
 name = "lattice-core"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=a82b38a3c372286c1af693184e4384ea832efaf9#a82b38a3c372286c1af693184e4384ea832efaf9"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
 dependencies = [
  "anyhow",
  "hex",
@@ -847,35 +847,123 @@ dependencies = [
 [[package]]
 name = "lattice-extract"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=a82b38a3c372286c1af693184e4384ea832efaf9#a82b38a3c372286c1af693184e4384ea832efaf9"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
 dependencies = [
  "anyhow",
  "ignore",
  "lattice-core",
+ "lattice-lang-css",
+ "lattice-lang-dart",
+ "lattice-lang-go",
+ "lattice-lang-html",
+ "lattice-lang-js-ts",
+ "lattice-lang-python",
+ "lattice-lang-rust",
+ "lattice-ts-spine",
  "prost",
  "rayon",
  "serde_json",
  "tree-sitter",
- "tree-sitter-css",
- "tree-sitter-dart",
- "tree-sitter-go",
- "tree-sitter-html",
- "tree-sitter-javascript",
- "tree-sitter-python",
- "tree-sitter-rust",
- "tree-sitter-typescript",
 ]
 
 [[package]]
 name = "lattice-graph"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=a82b38a3c372286c1af693184e4384ea832efaf9#a82b38a3c372286c1af693184e4384ea832efaf9"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
 dependencies = [
  "anyhow",
  "lattice-core",
  "petgraph",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "lattice-lang-css"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-css",
+]
+
+[[package]]
+name = "lattice-lang-dart"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-dart",
+]
+
+[[package]]
+name = "lattice-lang-go"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-go",
+]
+
+[[package]]
+name = "lattice-lang-html"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-html",
+]
+
+[[package]]
+name = "lattice-lang-js-ts"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-javascript",
+ "tree-sitter-typescript",
+]
+
+[[package]]
+name = "lattice-lang-python"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-python",
+]
+
+[[package]]
+name = "lattice-lang-rust"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "lattice-ts-spine",
+ "tree-sitter-rust",
+]
+
+[[package]]
+name = "lattice-ts-spine"
+version = "0.2.0-dev"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+dependencies = [
+ "anyhow",
+ "lattice-core",
+ "tree-sitter",
 ]
 
 [[package]]
@@ -916,7 +1004,7 @@ dependencies = [
 [[package]]
 name = "mmg-public-proto"
 version = "0.1.0"
-source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=9c875b4dbdd741a2ca32d93c5756a94849b6e748#9c875b4dbdd741a2ca32d93c5756a94849b6e748"
+source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=fab96345cdfcc2572509bf41569420328378cf05#fab96345cdfcc2572509bf41569420328378cf05"
 dependencies = [
  "prost",
  "serde",
