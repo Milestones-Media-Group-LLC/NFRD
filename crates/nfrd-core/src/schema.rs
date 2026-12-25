@@ -3,6 +3,8 @@
 //! (except dependency maps, which constrain keys and value strings explicitly).
 #![forbid(unsafe_code)]
 
+mod llm_routes;
+
 use crate::economy::{
     MAX_FACT_CMD_LEN, MAX_FACT_ID_LEN, MAX_FACT_PATH_LEN, MAX_FACT_SUMMARY_LEN,
     MAX_PRUNE_SELECTORS, MAX_WORKSPACE_FACTS,
@@ -41,6 +43,7 @@ pub enum SchemaKind {
     Registries,
     WorkspaceConfig,
     Memory,
+    LlmRoutes,
 }
 
 impl SchemaKind {
@@ -55,6 +58,7 @@ impl SchemaKind {
             Self::Registries => "registries",
             Self::WorkspaceConfig => "workspace-config",
             Self::Memory => "memory",
+            Self::LlmRoutes => "llm-routes",
         }
     }
 
@@ -69,6 +73,7 @@ impl SchemaKind {
             Self::Registries,
             Self::WorkspaceConfig,
             Self::Memory,
+            Self::LlmRoutes,
         ]
     }
 }
@@ -657,78 +662,92 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                 "upstreams": {
                     "type": "array",
                     "maxItems": MAX_WORKSPACE_UPSTREAMS,
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": ["id", "transport"],
-                        "properties": {
-                            "id": {
-                                "type": "string",
-                                "pattern": PACKAGE_ID_PATTERN
-                            },
-                            "transport": {
-                                "type": "string",
-                                "enum": ["stdio", "streamable-http"]
-                            },
-                            "enabled": { "type": "boolean" },
-                            "command": {
-                                "type": ["string", "null"],
-                                "minLength": 1,
-                                "maxLength": MAX_UPSTREAM_ARG_LEN
-                            },
-                            "args": {
-                                "type": "array",
-                                "maxItems": MAX_UPSTREAM_ARGS,
-                                "items": {
-                                    "type": "string",
-                                    "maxLength": MAX_UPSTREAM_ARG_LEN
-                                }
-                            },
-                            "url": {
-                                "type": ["string", "null"],
-                                "minLength": 1,
-                                "maxLength": MAX_UPSTREAM_URL_LEN
-                            },
-                            "pass_env": {
-                                "type": "array",
-                                "maxItems": MAX_UPSTREAM_ENV_KEYS,
-                                "uniqueItems": true,
-                                "items": {
-                                    "type": "string",
-                                    "pattern": ENV_NAME_PATTERN
-                                }
-                            },
-                            "headers": {
-                                "type": "object",
-                                "maxProperties": MAX_UPSTREAM_ENV_KEYS,
-                                "propertyNames": {
-                                    "type": "string",
-                                    "maxLength": MAX_UPSTREAM_HEADER_NAME_LEN,
-                                    "pattern": HEADER_NAME_PATTERN
-                                },
-                                "additionalProperties": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": MAX_UPSTREAM_HEADER_VAL_LEN
-                                }
-                            },
-                            "max_bytes": {
-                                "type": ["integer", "null"],
-                                "minimum": MIN_UPSTREAM_BYTES,
-                                "maximum": MAX_UPSTREAM_RESPONSE_BYTES
-                            },
-                            "timeout_ms": {
-                                "type": ["integer", "null"],
-                                "minimum": MIN_UPSTREAM_TIMEOUT_MS,
-                                "maximum": MAX_UPSTREAM_TIMEOUT_MS
-                            }
-                        }
-                    }
+                    "items": upstream_item_schema()
+                },
+                "llm_routes": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": MAX_PATH_STR_LEN
                 }
             }
         }),
         SchemaKind::Memory => memory_schema(schema_id),
+        SchemaKind::LlmRoutes => llm_routes::llm_routes_schema(schema_id),
     }
+}
+
+fn upstream_item_schema() -> Value {
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "transport"],
+        "properties": {
+            "id": {
+                "type": "string",
+                "pattern": PACKAGE_ID_PATTERN
+            },
+            "transport": {
+                "type": "string",
+                "enum": ["stdio", "streamable-http"]
+            },
+            "enabled": { "type": "boolean" },
+            "command": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "maxLength": MAX_UPSTREAM_ARG_LEN
+            },
+            "args": {
+                "type": "array",
+                "maxItems": MAX_UPSTREAM_ARGS,
+                "items": {
+                    "type": "string",
+                    "maxLength": MAX_UPSTREAM_ARG_LEN
+                }
+            },
+            "url": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "maxLength": MAX_UPSTREAM_URL_LEN
+            },
+            "auth_token_env": {
+                "type": ["string", "null"],
+                "pattern": ENV_NAME_PATTERN
+            },
+            "pass_env": {
+                "type": "array",
+                "maxItems": MAX_UPSTREAM_ENV_KEYS,
+                "uniqueItems": true,
+                "items": {
+                    "type": "string",
+                    "pattern": ENV_NAME_PATTERN
+                }
+            },
+            "headers": {
+                "type": "object",
+                "maxProperties": MAX_UPSTREAM_ENV_KEYS,
+                "propertyNames": {
+                    "type": "string",
+                    "maxLength": MAX_UPSTREAM_HEADER_NAME_LEN,
+                    "pattern": HEADER_NAME_PATTERN
+                },
+                "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": MAX_UPSTREAM_HEADER_VAL_LEN
+                }
+            },
+            "max_bytes": {
+                "type": ["integer", "null"],
+                "minimum": MIN_UPSTREAM_BYTES,
+                "maximum": MAX_UPSTREAM_RESPONSE_BYTES
+            },
+            "timeout_ms": {
+                "type": ["integer", "null"],
+                "minimum": MIN_UPSTREAM_TIMEOUT_MS,
+                "maximum": MAX_UPSTREAM_TIMEOUT_MS
+            }
+        }
+    })
 }
 
 pub fn schema_json(kind: SchemaKind) -> Result<String, PackageError> {

@@ -120,6 +120,8 @@ pub struct LedgerStats {
     pub dedup_hits: usize,
     pub saved_tokens: usize,
     pub saved_bytes: usize,
+    pub loop_warnings: usize,
+    pub assist_tokens_spent: usize,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -129,9 +131,18 @@ pub struct HydrationLedger {
     dedup_hits: usize,
     saved_tokens: usize,
     saved_bytes: usize,
+    loop_warnings: usize,
+    assist_tokens_spent: usize,
 }
 
 impl HydrationLedger {
+    pub fn record_assist_event(&mut self, loop_warning: bool, assist_tokens: usize) {
+        if loop_warning {
+            self.loop_warnings = self.loop_warnings.saturating_add(1);
+        }
+        self.assist_tokens_spent = self.assist_tokens_spent.saturating_add(assist_tokens);
+    }
+
     pub fn record_or_dedup(
         &mut self,
         capability_id: &str,
@@ -198,6 +209,81 @@ impl HydrationLedger {
             dedup_hits: self.dedup_hits,
             saved_tokens: self.saved_tokens,
             saved_bytes: self.saved_bytes,
+            loop_warnings: self.loop_warnings,
+            assist_tokens_spent: self.assist_tokens_spent,
         }
+    }
+}
+
+pub const MAX_FAILURE_BUCKETS: usize = 128;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LoopWarning {
+    pub tool_id: String,
+    pub repeats: usize,
+    pub turn_failures: usize,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FailureLoopTracker {
+    buckets: std::collections::BTreeMap<(String, String, String), usize>,
+    order: VecDeque<(String, String, String)>,
+    turn_failures: usize,
+    repeat_threshold: usize,
+}
+
+impl FailureLoopTracker {
+    pub fn new(repeat_threshold: usize) -> Self {
+        Self {
+            buckets: std::collections::BTreeMap::new(),
+            order: VecDeque::new(),
+            turn_failures: 0,
+            repeat_threshold: repeat_threshold.max(2),
+        }
+    }
+
+    pub fn record_success(&mut self) {
+        self.turn_failures = 0;
+    }
+
+    pub fn record_failure(
+        &mut self,
+        tool_id: &str,
+        args_sha256: &str,
+        error_sha256: &str,
+    ) -> Option<LoopWarning> {
+        self.turn_failures = self.turn_failures.saturating_add(1);
+        let key = (
+            tool_id.to_string(),
+            args_sha256.to_string(),
+            error_sha256.to_string(),
+        );
+        if !self.buckets.contains_key(&key) {
+            while self.buckets.len() >= MAX_FAILURE_BUCKETS {
+                let Some(evicted) = self.order.pop_front() else {
+                    break;
+                };
+                self.buckets.remove(&evicted);
+            }
+            self.order.push_back(key.clone());
+        }
+        let count = self.buckets.entry(key).or_insert(0);
+        *count = count.saturating_add(1);
+        if *count >= self.repeat_threshold {
+            Some(LoopWarning {
+                tool_id: tool_id.to_string(),
+                repeats: *count,
+                turn_failures: self.turn_failures,
+            })
+        } else {
+            None
+        }
+    }
+
+    pub fn format_loop_warning(warning: &LoopWarning) -> String {
+        format!(
+            "[loop_warning] tool={} repeats={} turn_failures={} hint=avoid repeating identical failing call; inspect schema or change approach",
+            warning.tool_id, warning.repeats, warning.turn_failures
+        )
     }
 }

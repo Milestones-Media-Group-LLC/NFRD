@@ -5,7 +5,8 @@
 
 mod session;
 pub use session::{
-    HydrationHit, HydrationKey, HydrationLedger, LedgerStats, PruningPolicy, SelectorKind,
+    FailureLoopTracker, HydrationHit, HydrationKey, HydrationLedger, LedgerStats, LoopWarning,
+    MAX_FAILURE_BUCKETS, PruningPolicy, SelectorKind,
 };
 
 use crate::security::{MAX_SCAN_BYTES, scan_text};
