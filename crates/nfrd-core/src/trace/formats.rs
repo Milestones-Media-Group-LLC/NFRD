@@ -234,18 +234,25 @@ pub fn unused_tool_suggestions(
 }
 
 fn collect_recovery_items(agg: &TraceAggregator, ignore: &IgnoreRules) -> Vec<Value> {
-    let mut pairs: Vec<(&(String, String), &RecoveryCounter)> = agg
-        .recovery_pairs
-        .iter()
-        .filter(|((failed, recovered), _)| {
-            command_is_safe(failed, ignore) && command_is_safe(recovered, ignore)
-        })
-        .collect();
+    let mut resolved: BTreeMap<(String, String), RecoveryCounter> = BTreeMap::new();
+    for ((failed, candidates), counter) in &agg.recovery_windows {
+        if !command_is_safe(failed, ignore) {
+            continue;
+        }
+        let Some(recovered) = candidates.iter().find(|cmd| command_is_safe(cmd, ignore)) else {
+            continue;
+        };
+        resolved
+            .entry((failed.clone(), recovered.clone()))
+            .or_default()
+            .merge(counter);
+    }
+    let mut pairs: Vec<((String, String), RecoveryCounter)> = resolved.into_iter().collect();
     pairs.sort_by(|a, b| {
         b.1.count
             .cmp(&a.1.count)
             .then_with(|| b.1.sessions.len().cmp(&a.1.sessions.len()))
-            .then_with(|| a.0.cmp(b.0))
+            .then_with(|| a.0.cmp(&b.0))
     });
     pairs
         .into_iter()

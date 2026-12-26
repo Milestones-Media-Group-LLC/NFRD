@@ -6,7 +6,7 @@ use nfrd_core::ignore::IgnoreRules;
 #[cfg(feature = "package")]
 use nfrd_core::trace::{
     RECOVERY_WINDOW_STEPS, TerminalOutcome, TraceAggregator, TraceFormat, build_friction_dossier,
-    extract_session_recoveries, ingest_formatted_jsonl,
+    extract_session_recoveries, extract_session_recoveries_safe, ingest_formatted_jsonl,
 };
 
 #[cfg(feature = "package")]
@@ -36,8 +36,16 @@ fn theorem_2_egress_redaction_strips_prompts_ignored_and_injections() {
             "leaked {forbidden}: {dossier}"
         );
     }
-    assert!(dossier.contains("\"recovery_pairs\""), "{dossier}");
-    assert!(dossier.contains("cargo test --workspace"), "{dossier}");
+    let parsed: serde_json::Value = serde_json::from_str(&dossier).expect("valid dossier json");
+    let pairs = parsed["recovery_pairs"]
+        .as_array()
+        .expect("expected recovery_pairs");
+    assert_eq!(pairs.len(), 1, "{dossier}");
+    assert_eq!(pairs[0]["failed_command"], "cargo test --locked");
+    assert_eq!(pairs[0]["recovered_command"], "cargo test --workspace");
+    // Both s1 (despite intervening `cat .env` and prompt injection) and s2 match.
+    assert_eq!(pairs[0]["count"], 2, "{dossier}");
+    assert_eq!(pairs[0]["sessions"], 2, "{dossier}");
 }
 
 #[test]
@@ -113,11 +121,49 @@ fn theorem_4_ordered_recovery_pairs_and_safe_command_grounding() {
     assert!(!safe.contains("cat .env"));
     assert!(!safe.contains("cargo generate-lockfile"));
 
-    // Because `cat .env` was the first completed step after failure, the recovery pair
-    // `(cargo test --locked -> cat .env)` is stripped from the dossier by `command_is_safe`.
+    // Intervening ignored `cat .env` is skipped instead of dropping the valid recovery pair.
     let dossier = build_friction_dossier(&agg, &ignore, 1, 8192).expect("expected dossier");
     assert!(!dossier.contains(".env"), "{dossier}");
-    assert!(!dossier.contains("\"recovery_pairs\""), "{dossier}");
+    assert!(dossier.contains("\"recovery_pairs\""), "{dossier}");
+    assert!(dossier.contains("cargo test --workspace"), "{dossier}");
+
+    // Adversarial: when only an ignored command follows failure, zero recovery pairs leak.
+    let mut only_unsafe = TraceAggregator::new("agy", TraceFormat::Antigravity.slug());
+    only_unsafe.record_session_events(
+        "s1",
+        vec![
+            ("cargo test --locked".into(), TerminalOutcome::Failed),
+            ("cat .env".into(), TerminalOutcome::Completed),
+        ],
+        [],
+        0,
+    );
+    let unsafe_dossier =
+        build_friction_dossier(&only_unsafe, &ignore, 1, 8192).expect("expected dossier");
+    assert!(!unsafe_dossier.contains(".env"), "{unsafe_dossier}");
+    assert!(
+        !unsafe_dossier.contains("\"recovery_pairs\""),
+        "{unsafe_dossier}"
+    );
+
+    // Custom `.nfrd.ignore` rules are respected and retry of the failed command halts lookahead.
+    let custom_ignore = IgnoreRules::parse("secrets.yaml\n").expect("parse ignore");
+    let custom_steps = vec![
+        ("cargo test --locked".into(), TerminalOutcome::Failed),
+        ("cat secrets.yaml".into(), TerminalOutcome::Completed),
+        ("cargo test --workspace".into(), TerminalOutcome::Completed),
+        ("cargo build".into(), TerminalOutcome::Failed),
+        ("cat .env".into(), TerminalOutcome::Completed),
+        ("cargo build".into(), TerminalOutcome::Completed),
+        ("cargo clippy".into(), TerminalOutcome::Completed),
+    ];
+    assert_eq!(
+        extract_session_recoveries_safe(&custom_steps, &custom_ignore),
+        vec![(
+            "cargo test --locked".to_string(),
+            "cargo test --workspace".to_string()
+        )]
+    );
 }
 
 #[cfg(feature = "barberism")]
@@ -128,6 +174,8 @@ fn theorem_5_barberism_self_audit_on_trace_modules() {
         "src/trace.rs",
         "src/trace/recovery.rs",
         "src/trace/formats.rs",
+        "src/skills/barberism.rs",
+        "src/skills/barberism_lang.rs",
     ] {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
         let src = std::fs::read_to_string(&path).expect("read source file");

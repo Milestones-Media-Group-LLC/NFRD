@@ -24,6 +24,13 @@ impl RecoveryCounter {
         self.count = self.count.saturating_add(1);
         self.sessions.insert(session_id.to_string());
     }
+
+    pub(crate) fn merge(&mut self, other: &Self) {
+        self.count = self.count.saturating_add(other.count);
+        for sid in &other.sessions {
+            self.sessions.insert(sid.clone());
+        }
+    }
 }
 
 /// Ordered per-session scratch buffer preserving chronological step order across deduplication.
@@ -68,6 +75,40 @@ impl SessionScratch {
     }
 }
 
+/// Collect ordered candidate `Completed` recovery commands within [`RECOVERY_WINDOW_STEPS`]
+/// after each `Failed` step, stopping if the failed command itself succeeds on retry and
+/// omitting commands that fail workspace-independent `NFRD-*` lexical scanning.
+pub(crate) fn extract_recovery_windows(
+    ordered_steps: &[(String, TerminalOutcome)],
+) -> Vec<(String, Vec<String>)> {
+    let mut windows = Vec::new();
+    for (idx, (failed_cmd, outcome)) in ordered_steps.iter().enumerate() {
+        if *outcome != TerminalOutcome::Failed {
+            continue;
+        }
+        let end = (idx + 1 + RECOVERY_WINDOW_STEPS).min(ordered_steps.len());
+        let mut candidates = Vec::new();
+        for (next_cmd, next_outcome) in &ordered_steps[idx + 1..end] {
+            if *next_outcome != TerminalOutcome::Completed {
+                continue;
+            }
+            if next_cmd == failed_cmd {
+                break;
+            }
+            if !crate::security::scan_text(next_cmd).findings.is_empty() {
+                continue;
+            }
+            if !candidates.contains(next_cmd) {
+                candidates.push(next_cmd.clone());
+            }
+        }
+        if !candidates.is_empty() {
+            windows.push((failed_cmd.clone(), candidates));
+        }
+    }
+    windows
+}
+
 /// Extract ordered same-session `(failed_cmd, recovered_cmd)` transitions within
 /// [`RECOVERY_WINDOW_STEPS`] terminal steps.
 pub fn extract_session_recoveries(
@@ -91,6 +132,25 @@ pub fn extract_session_recoveries(
         }
     }
     pairs
+}
+
+/// Extract ordered same-session `(failed_cmd, recovered_cmd)` transitions within
+/// [`RECOVERY_WINDOW_STEPS`] terminal steps, skipping intervening `Completed` commands
+/// rejected by `ignore` or `NFRD-*` scanning instead of dropping the recovery match.
+pub fn extract_session_recoveries_safe(
+    ordered_steps: &[(String, TerminalOutcome)],
+    ignore: &IgnoreRules,
+) -> Vec<(String, String)> {
+    extract_recovery_windows(ordered_steps)
+        .into_iter()
+        .filter(|(failed, _)| command_is_safe(failed, ignore))
+        .filter_map(|(failed, candidates)| {
+            candidates
+                .into_iter()
+                .find(|cmd| command_is_safe(cmd, ignore))
+                .map(|recovered| (failed, recovered))
+        })
+        .collect()
 }
 
 fn token_hits_ignored(candidate: &str, ignore: &IgnoreRules) -> bool {
