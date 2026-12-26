@@ -15,6 +15,8 @@ Use the configured NFRD MCP `prime` when available, then search/resolve relevant
 - Do not silently truncate required context or activate unapproved features.
 - Test exact revision and report unverified behavior. Do not claim parity or compilation without evidence.
 - Keep CLI entry stacks clean without `.cargo/config.toml` global linker flags (use `#[cfg(target_os = "windows")]` 8 MiB `std::thread::Builder` plus boxed CLI state), and never let `tree`-gate caching skip the 3-OS `test` matrix on `main` promotions.
+- Loopback HTTP test servers must drain the full `Content-Length` body, call `shutdown(Shutdown::Write)`, and read/drain to EOF before dropping the `TcpStream` (never single-`read()` helpers) to avoid macOS/Windows `ECONNRESET`/`WSAECONNRESET` flakes.
+- Keep edited Rust modules `verdict: Trim` (`0` Barberism findings) by preferring `match` + slice `position`/`windows` scans over multi-branch `while` loops, and distinguish combined MCP `inputSchema` size (`< 4 KiB`) from the full compact `tools/list` wire payload (~`5.5 KiB` with descriptions) in docs.
 
 ## Security invariants
 
