@@ -18,7 +18,7 @@ mmg-public-proto.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", optional = true }
 toml = "1.2"
-ureq = { version = "2.12", default-features = false, features = ["tls", "json"], optional = true }
+ureq = { version = "2.12", default-features = false, features = ["tls", "native-certs", "json"], optional = true }
 
 [dev-dependencies]
 serde_json = "1"
