@@ -137,6 +137,8 @@ pub struct WorkspaceConfig {
     pub scopes: Vec<WorkspaceScope>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub upstreams: Vec<WorkspaceUpstream>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_routes: Option<String>,
 }
 
 impl Default for WorkspaceConfig {
@@ -152,6 +154,7 @@ impl Default for WorkspaceConfig {
             facts: Vec::new(),
             scopes: Vec::new(),
             upstreams: Vec::new(),
+            llm_routes: None,
         }
     }
 }
@@ -316,6 +319,11 @@ impl WorkspaceConfig {
             .map_err(WorkspaceConfigError::InvalidSelector)?;
         validate_facts(&self.facts)?;
         validate_scopes(&self.scopes)?;
+        if let Some(routes) = &self.llm_routes
+            && !is_valid_local_path_str(routes)
+        {
+            return Err(WorkspaceConfigError::InvalidPath(routes.clone()));
+        }
         validate_upstreams(&self.upstreams)
     }
 

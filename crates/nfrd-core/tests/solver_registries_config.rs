@@ -797,6 +797,7 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         facts: Vec::new(),
         scopes: Vec::new(),
         upstreams: Vec::new(),
+        llm_routes: None,
     };
     let toml = cfg.to_toml().unwrap();
     let parsed = WorkspaceConfig::parse(&toml).unwrap();
@@ -1485,6 +1486,7 @@ command = "cmd-b"
             command: Some("mcp-bin".into()),
             args: Vec::new(),
             url: None,
+            auth_token_env: None,
             pass_env: Vec::new(),
             headers: BTreeMap::new(),
             max_bytes: None,
@@ -1507,6 +1509,7 @@ fn workspace_config_upstreams_reject_zero_width_word_joiner_and_bom() {
             command: Some("mcp-bin".into()),
             args: vec!["--flag".into()],
             url: None,
+            auth_token_env: None,
             pass_env: Vec::new(),
             headers: BTreeMap::new(),
             max_bytes: None,
@@ -1524,6 +1527,7 @@ fn workspace_config_upstreams_reject_zero_width_word_joiner_and_bom() {
             command: None,
             args: Vec::new(),
             url: Some("https://mcp.example.com/v1".into()),
+            auth_token_env: None,
             pass_env: Vec::new(),
             headers: BTreeMap::from([("Accept".into(), "application/json".into())]),
             max_bytes: None,

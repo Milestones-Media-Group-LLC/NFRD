@@ -52,11 +52,11 @@
 - Added Dart/Flutter (`lang-dart`) and Go (`lang-go`) Tree-sitter AST support under `ast` (`crates/nfrd-core/Cargo.toml`) in both `barberism.audit` (`lang:dart`/`flutter`, `lang:go`/`golang`, Dart `@override` annotation and `=>` expression-body `BRB-006` calibration, Dart empty `catch` `BRB-010`) and `nfrd workspace index` (`.dart` and `.go` ingestion).
 - Added declarative monorepo `[[scopes]]` boundaries (`WorkspaceScope { id, root, allow_deps }` in `crates/nfrd-core/src/workspace_config.rs` and `SchemaKind::WorkspaceConfig`), manifest-driven `nfrd init --discover` and `nfrd workspace scopes [DIR] [--write]`, oversized-graph `suggested [[scopes]]` auto-suggestions on `workspace index` limits (`format_limit_with_scope_hint`), `--scope <ID>` bounded indexing, and `audit_scope_boundaries` enforcement in `nfrd workspace audit`.
 
-## F4 — Transparent MCP Aggregator & schema collapsing (planned)
-- Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
-- Opt-in local MCP aggregation configured explicitly in `.nfrd/config.toml` (zero ambient CWD discovery), indexing upstream stdio and Streamable HTTP MCP servers behind NFRD's constant-size meta-tool surface (`< 4 KiB` combined schema).
-- Zero-touch authentication transparency: NFRD never terminates OAuth, inspects tokens, stores credentials, or logs auth headers; credentials pass end-to-end to upstream servers.
-- Mandatory `mcp-tools` scanner admission (`NFRD-*` rules) on every upstream tool schema before indexing, paired with `TokenBudget`, `ProjectionTier`, and `HydrationLedger` deduplication.
+## F4 — Transparent MCP Aggregator, Unified LLM Routing & Disciplined Harness
+- Design specs: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md), [`adr-agent-enhanced-harness.md`](adr-agent-enhanced-harness.md).
+- `F4-stdio` implemented (`df5db4b`): opt-in `[[upstreams]]` stdio MCP aggregation, `NFRD-*` tool-schema quarantine, and constant `< 4 KiB` 9-tool surface.
+- `F4-http` (`proxy-http` feature): opt-in zero-redirect (`UPSTREAM_HTTP_FOLLOW_REDIRECTS = false`) Streamable HTTP upstream probing with `auth_token_env` bearer forwarding without logging.
+- `nfrd-llm` crate: reusable secret-free unified LLM routing directory (`mmg.llm.v1` from `protos-public`), ROI `AssistCircuitBreaker`, opt-in `driver-cli` (Antigravity, Junie, Grok, OpenAI) and `driver-api` (`ureq` + `rustls`, `redirects(0)`), plus deterministic `FailureLoopTracker` and Antigravity/Grok/OpenAI/Junie trace adapters.
 
 ## F5 — Sandboxed programmatic execution ("Code Mode") (planned)
 - Design spec: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md).
