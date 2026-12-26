@@ -1,15 +1,28 @@
-use crate::cli_types::{GraphKind, ScanEncoding, ScanKind, extract_context};
+use crate::batch_run::run_batch_skill;
+use crate::cli_types::{GraphKind, RunEncoding, ScanEncoding, ScanKind, extract_context};
 use nfrd_core::Registry;
 use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(crate) struct SkillRunRequest<'a> {
     pub(crate) id: &'a str,
     pub(crate) input: Option<String>,
     pub(crate) stdin: bool,
-    pub(crate) file: Option<&'a Path>,
+    pub(crate) files: &'a [PathBuf],
+    pub(crate) dirs: &'a [PathBuf],
+    pub(crate) changed_since: Option<&'a str>,
     pub(crate) lang: Option<&'a str>,
+    pub(crate) format: RunEncoding,
+}
+
+pub(crate) fn skill_max_input_bytes(skill_id: &str) -> usize {
+    #[cfg(feature = "barberism")]
+    if skill_id == "barberism.audit" {
+        return nfrd_core::skills::barberism::MAX_OVERSIZED_SCAN_BYTES;
+    }
+    let _ = skill_id;
+    MAX_SCAN_BYTES
 }
 
 pub(crate) fn read_bounded_cli_bytes(
@@ -43,6 +56,7 @@ pub(crate) fn read_bounded_cli_bytes(
     Ok(bytes)
 }
 
+#[cfg(not(feature = "barberism"))]
 const BARBERISM_EXTS: &[(&str, &str)] = &[
     ("rs", "rust"),
     ("dart", "dart"),
@@ -66,14 +80,25 @@ const DESIGN_EXTS: &[(&str, &str)] = &[
     ("json", "dtcg"),
 ];
 
-fn infer_skill_lang(skill_id: &str, path: &Path) -> Option<&'static str> {
+pub(crate) fn infer_skill_lang(skill_id: &str, path: &Path) -> Option<&'static str> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
-    let table = match skill_id {
-        "barberism.audit" => BARBERISM_EXTS,
-        "design.ui-audit" => DESIGN_EXTS,
-        _ => return None,
-    };
-    table.iter().find(|(e, _)| *e == ext).map(|(_, l)| *l)
+    match skill_id {
+        "barberism.audit" => {
+            #[cfg(feature = "barberism")]
+            {
+                nfrd_core::skills::barberism::infer_lang_for_ext(&ext)
+            }
+            #[cfg(not(feature = "barberism"))]
+            {
+                BARBERISM_EXTS
+                    .iter()
+                    .find(|(e, _)| *e == ext)
+                    .map(|(_, l)| *l)
+            }
+        }
+        "design.ui-audit" => DESIGN_EXTS.iter().find(|(e, _)| *e == ext).map(|(_, l)| *l),
+        _ => None,
+    }
 }
 
 fn resolve_cli_lang(
@@ -98,7 +123,7 @@ fn resolve_cli_lang(
         .map(|s| (s.to_string(), false)))
 }
 
-fn apply_cli_lang(
+pub(crate) fn apply_cli_lang(
     skill_id: &str,
     text: String,
     explicit_lang: Option<&str>,
@@ -129,17 +154,42 @@ pub(crate) fn run_skill_command(
     registry: &Registry,
     req: SkillRunRequest<'_>,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let raw = if req.stdin || req.file.is_some() {
-        let bytes = read_bounded_cli_bytes(req.file, MAX_SCAN_BYTES)?;
-        if bytes.len() > MAX_SCAN_BYTES {
+    let is_batch = req.files.len() > 1
+        || !req.dirs.is_empty()
+        || req.changed_since.is_some()
+        || req.format == RunEncoding::Json;
+    if is_batch {
+        if req.files.is_empty() && req.dirs.is_empty() && req.changed_since.is_none() {
+            return Err("--format json requires --file, --dir, or --changed-since".into());
+        }
+        return run_batch_skill(registry, &req);
+    }
+
+    let file = req.files.first().map(PathBuf::as_path);
+    let max_bytes = skill_max_input_bytes(req.id);
+    let raw = if req.stdin || file.is_some() {
+        let bytes = read_bounded_cli_bytes(file, max_bytes)?;
+        if bytes.len() > max_bytes {
             return Err(nfrd_core::Error::InputLimit.into());
         }
         String::from_utf8(bytes)?
     } else {
         req.input.unwrap_or_default()
     };
-    let prepared = apply_cli_lang(req.id, raw, req.lang, req.file, MAX_SCAN_BYTES)?;
-    Ok(registry.run(req.id, &prepared)?)
+    let prepared = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
+    registry.run(req.id, &prepared).map_err(|err| match err {
+        nfrd_core::Error::Disabled(ref id) => {
+            if let Some(feat) = registry.feature_hint(id) {
+                format!(
+                    "Disabled(\"{id}\") — hint: pass --enable {feat} or allow '{id}' in workspace policy"
+                )
+                .into()
+            } else {
+                err.into()
+            }
+        }
+        other => other.into(),
+    })
 }
 
 pub(crate) fn run_scan_command(

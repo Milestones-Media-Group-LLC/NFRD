@@ -527,6 +527,131 @@ impl WorkspaceSnapshot {
         bounded_ws(out, budget)
     }
 
+    /// Single-shot compact symbol lookup returning matching symbols, direct callers/callees,
+    /// and relevant verified workspace invariants within a single byte budget.
+    pub fn query_lookup(
+        &self,
+        needle: &str,
+        facts: &[crate::WorkspaceFact],
+        limit: usize,
+        budget: usize,
+    ) -> Result<String, WorkspaceError> {
+        let _ = self.verify_integrity()?;
+        let q = needle.trim().to_lowercase();
+        if q.is_empty() {
+            return Err(WorkspaceError::InvalidInput(
+                "lookup query must not be empty".into(),
+            ));
+        }
+
+        let cap = limit.clamp(1, 20);
+        let mut exact = Vec::new();
+        let mut partial = Vec::new();
+        for n in &self.nodes {
+            if n.kind == "file" {
+                continue;
+            }
+            let lower = n.id.to_lowercase();
+            let tail = lower.rsplit([':', '.', '/']).next().unwrap_or(&lower);
+            if tail == q || lower == q {
+                exact.push(n);
+            } else if lower.contains(&q) {
+                partial.push(n);
+            }
+        }
+        let mut matches: Vec<&WorkspaceNode> = exact.into_iter().chain(partial).take(cap).collect();
+        if matches.is_empty() {
+            matches = self
+                .nodes
+                .iter()
+                .filter(|n| n.id.to_lowercase().contains(&q) || n.file.to_lowercase().contains(&q))
+                .take(cap)
+                .collect();
+        }
+
+        let match_ids: BTreeSet<&str> = matches.iter().map(|n| n.id.as_str()).collect();
+        let match_files: BTreeSet<&str> = matches.iter().map(|n| n.file.as_str()).collect();
+
+        let mut out = format!(
+            "snapshot: {}\ntrust: untrusted; inferred/ambiguous edges are non-authoritative\nmatches: {}\n",
+            &self.snapshot_sha256[..16],
+            matches.len()
+        );
+        out.push_str("# symbols\nid\tkind\tfile\tline\n");
+        for n in &matches {
+            let _ = writeln!(
+                out,
+                "{}\t{}\t{}\t{}",
+                sanitize_tsv(&n.id),
+                sanitize_tsv(&n.kind),
+                sanitize_tsv(&n.file),
+                n.line
+            );
+        }
+
+        let mut callers = Vec::new();
+        let mut callees = Vec::new();
+        for e in &self.edges {
+            if e.relation != WorkspaceRelation::Calls {
+                continue;
+            }
+            if match_ids.contains(e.to.as_str()) {
+                callers.push((e.from.as_str(), e.to.as_str(), e.confidence.as_str()));
+            }
+            if match_ids.contains(e.from.as_str()) {
+                callees.push((e.from.as_str(), e.to.as_str(), e.confidence.as_str()));
+            }
+        }
+        if !callers.is_empty() || !callees.is_empty() {
+            out.push_str("# calls\ndir\tsymbol\tpeer\tconfidence\n");
+            for (from, to, conf) in callers.into_iter().take(40) {
+                let _ = writeln!(
+                    out,
+                    "caller\t{}\t{}\t{}",
+                    sanitize_tsv(to),
+                    sanitize_tsv(from),
+                    conf
+                );
+            }
+            for (from, to, conf) in callees.into_iter().take(40) {
+                let _ = writeln!(
+                    out,
+                    "callee\t{}\t{}\t{}",
+                    sanitize_tsv(from),
+                    sanitize_tsv(to),
+                    conf
+                );
+            }
+        }
+
+        let relevant_facts: Vec<&crate::WorkspaceFact> = facts
+            .iter()
+            .filter(|f| {
+                f.source_path.as_deref().is_some_and(|sp| {
+                    match_files
+                        .iter()
+                        .any(|mf| mf == &sp || mf.ends_with(sp) || sp.ends_with(mf))
+                }) || f.id.to_lowercase().contains(&q)
+                    || f.summary.to_lowercase().contains(&q)
+            })
+            .take(10)
+            .collect();
+        if !relevant_facts.is_empty() {
+            out.push_str("# invariants\nid\tsummary\tsource\n");
+            for f in relevant_facts {
+                let _ = writeln!(
+                    out,
+                    "{}\t{}\t{}",
+                    sanitize_tsv(&f.id),
+                    sanitize_tsv(&f.summary),
+                    sanitize_tsv(f.source_path.as_deref().unwrap_or("-"))
+                );
+            }
+        }
+
+        bounded_ws(out, budget)
+    }
+
     pub fn query_neighbors(
         &self,
         root: &str,

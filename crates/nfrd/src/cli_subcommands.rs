@@ -1,7 +1,7 @@
 #[cfg(feature = "ast")]
 use crate::cli_types::DEFAULT_BUDGET;
 #[cfg(feature = "package")]
-use crate::cli_types::{MemoryKindArg, OutdatedEncoding, SchemaTarget};
+use crate::cli_types::{MemoryKindArg, OutdatedEncoding, SchemaTarget, TraceFormatArg};
 use clap::Subcommand;
 use std::path::PathBuf;
 
@@ -59,14 +59,46 @@ pub(crate) enum MemoryCmd {
         #[arg(long)]
         dry_run: bool,
     },
-    /// Import canonical TraceEvent NDJSON from `--file` or stdin into quarantined `.nfrd/proposed.toml` (CLI-only).
+    /// Import trace events from `--file` or stdin into quarantined `.nfrd/proposed.toml` (CLI-only).
     ImportTrace {
-        /// Optional regular non-symlink NDJSON file (defaults to stdin, bounded to 64 MiB).
+        /// Optional regular non-symlink trace file (defaults to stdin, bounded to 64 MiB).
         #[arg(long)]
         file: Option<PathBuf>,
         /// Source slug used in proposed entry IDs (2..=24 lowercase ASCII/digit/`-` chars).
         #[arg(long, default_value = "trace")]
         source: String,
+        #[arg(long, value_enum, default_value = "ndjson")]
+        format: TraceFormatArg,
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Report cache-aware token/cost metrics and unused-tool exclude hints from a trace (CLI-only).
+    TraceReport {
+        #[arg(long)]
+        file: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "ndjson")]
+        format: TraceFormatArg,
+        #[arg(long, default_value_t = 2)]
+        min_sessions: usize,
+    },
+    /// Export a redacted friction dossier JSON from a trace for optional assistance (CLI-only).
+    AssistDossier {
+        #[arg(long)]
+        file: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "ndjson")]
+        format: TraceFormatArg,
+        #[arg(long, default_value_t = 2)]
+        min_sessions: usize,
+    },
+    /// Distill recurring trace friction into quarantined `.nfrd/proposed.toml` via unified `llm-routes.toml` (opt-in, CLI-only).
+    #[cfg(feature = "assist")]
+    Distill {
+        #[arg(long)]
+        file: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "ndjson")]
+        format: TraceFormatArg,
+        #[arg(long)]
+        routes: Option<PathBuf>,
         #[arg(long)]
         dry_run: bool,
     },
@@ -233,6 +265,20 @@ pub(crate) enum WorkspaceCmd {
         limit: usize,
         #[arg(long, default_value_t = DEFAULT_BUDGET)]
         budget: usize,
+    },
+    /// Ultra-compact single-shot lookup: symbol + direct callers/callees + relevant invariants.
+    Lookup {
+        snapshot: PathBuf,
+        query: String,
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        #[arg(long, default_value_t = DEFAULT_BUDGET)]
+        budget: usize,
+    },
+    /// Inspect repository CI/GitOps workflow brick pin health and floating-ref drift.
+    Health {
+        #[arg(default_value = ".")]
+        root: PathBuf,
     },
     /// Inspect k-hop neighborhood around a symbol or file node in a verified snapshot.
     Neighbors {

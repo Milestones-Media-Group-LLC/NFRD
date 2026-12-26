@@ -3,6 +3,10 @@
 
 #[cfg(feature = "barberism")]
 pub mod barberism;
+#[cfg(feature = "barberism")]
+mod barberism_diff;
+#[cfg(feature = "barberism")]
+mod barberism_lang;
 #[cfg(feature = "design")]
 pub mod design;
 #[cfg(feature = "writing")]

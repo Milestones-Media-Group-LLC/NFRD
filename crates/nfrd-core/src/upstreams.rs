@@ -190,6 +190,8 @@ pub struct WorkspaceUpstream {
     pub args: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth_token_env: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pass_env: Vec<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -355,9 +357,9 @@ fn validate_stdio_upstream(u: &WorkspaceUpstream) -> Result<(), WorkspaceConfigE
     if !is_valid_stdio_command(cmd) {
         return Err(WorkspaceConfigError::InvalidPath(cmd.to_string()));
     }
-    if u.url.is_some() || !u.headers.is_empty() {
+    if u.url.is_some() || u.auth_token_env.is_some() || !u.headers.is_empty() {
         return Err(WorkspaceConfigError::Malformed(format!(
-            "stdio upstream {} must not set url or headers",
+            "stdio upstream {} must not set url, auth_token_env, or headers",
             u.id
         )));
     }
@@ -391,6 +393,11 @@ fn validate_http_upstream(u: &WorkspaceUpstream) -> Result<(), WorkspaceConfigEr
             "streamable-http upstream {} must not set command, args, or pass_env",
             u.id
         )));
+    }
+    if let Some(env_var) = u.auth_token_env.as_deref()
+        && !is_valid_env_name(env_var)
+    {
+        return Err(WorkspaceConfigError::InvalidIdentifier(env_var.to_string()));
     }
     validate_upstream_headers(&u.id, &u.headers)
 }

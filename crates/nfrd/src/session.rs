@@ -210,6 +210,7 @@ fn run_import_trace(
     paths: &memory_cli::WorkspacePaths,
     file: Option<&Path>,
     source: &str,
+    format: nfrd_core::trace::TraceFormat,
     dry_run: bool,
 ) -> Result<String, Box<dyn std::error::Error>> {
     let bytes = read_bounded_cli_bytes(file, MAX_TRACE_EVENTS_BYTES)?;
@@ -217,9 +218,17 @@ fn run_import_trace(
         return Err(format!("trace input exceeds {MAX_TRACE_EVENTS_BYTES} byte limit").into());
     }
     let text = String::from_utf8(bytes)?;
-    Ok(crate::trace_cli::import_trace(
-        paths, source, &text, dry_run,
+    Ok(crate::assist_cli::import_trace_formatted(
+        paths, source, format, &text, dry_run,
     )?)
+}
+
+fn read_trace_text(file: Option<&Path>) -> Result<String, Box<dyn std::error::Error>> {
+    let bytes = read_bounded_cli_bytes(file, MAX_TRACE_EVENTS_BYTES)?;
+    if bytes.len() > MAX_TRACE_EVENTS_BYTES {
+        return Err(format!("trace input exceeds {MAX_TRACE_EVENTS_BYTES} byte limit").into());
+    }
+    Ok(String::from_utf8(bytes)?)
 }
 
 fn run_memory_action(
@@ -274,8 +283,41 @@ fn run_memory_action(
         MemoryCmd::ImportTrace {
             file,
             source,
+            format,
             dry_run,
-        } => run_import_trace(paths, file.as_deref(), source, *dry_run)?,
+        } => run_import_trace(paths, file.as_deref(), source, (*format).into(), *dry_run)?,
+        MemoryCmd::TraceReport {
+            file,
+            format,
+            min_sessions,
+        } => {
+            let text = read_trace_text(file.as_deref())?;
+            crate::assist_cli::trace_report(paths, (*format).into(), &text, *min_sessions)?
+        }
+        MemoryCmd::AssistDossier {
+            file,
+            format,
+            min_sessions,
+        } => {
+            let text = read_trace_text(file.as_deref())?;
+            crate::assist_cli::assist_dossier(paths, (*format).into(), &text, *min_sessions)?
+        }
+        #[cfg(feature = "assist")]
+        MemoryCmd::Distill {
+            file,
+            format,
+            routes,
+            dry_run,
+        } => {
+            let text = read_trace_text(file.as_deref())?;
+            crate::assist_cli::distill_proposals(
+                paths,
+                (*format).into(),
+                &text,
+                routes.as_deref(),
+                *dry_run,
+            )?
+        }
     };
     Ok(out)
 }

@@ -112,6 +112,18 @@ Packages are zero-privilege declarative personas, policies, and knowledge (`perm
 
 For full CLI commands, package authoring, signed indexes, JSON schemas, and MCP contracts, see the [complete technical usage guide](docs/usage.md).
 
+## Verified Language-Identification & AST Benchmarks
+
+Measured on `--release` (`ec89cd7`) using the 15-language Rosetta L1–L3 corpus:
+
+| Check | Result | Latency |
+| --- | --- | --- |
+| **Named files (`barberism.audit --file`)** | **15/15** (`builtin_ast` + `generic_fallback`) | **3.0 ms** p50 (`7.3 ms` p95) |
+| **Extensionless stdin (`barberism.audit --stdin`)** | **15/15** via layered `.textproto` signal fusion | **3.2 ms** p50 (`7.3 ms` p95) |
+| **L3 `java_ternary_noext` tie-breaker** | **PASS** | included in 92.0 ms suite total |
+
+All per-language `.textproto` fingerprints are embedded even when building with zero `tree-sitter` grammars (`default-features = false, features = ["docs-md"]`).
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for clean-room attributions and grammar crate notices.

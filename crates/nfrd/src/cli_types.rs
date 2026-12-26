@@ -96,6 +96,13 @@ impl From<ScanKind> for ScanTarget {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+pub(crate) enum RunEncoding {
+    #[default]
+    Text,
+    Json,
+}
+
 #[derive(Clone, Copy, Debug, Default, ValueEnum)]
 #[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
 #[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]
@@ -159,6 +166,7 @@ pub(crate) enum SchemaTarget {
     Registries,
     WorkspaceConfig,
     Memory,
+    LlmRoutes,
     All,
 }
 
@@ -176,8 +184,33 @@ impl SchemaTarget {
             (SchemaTarget::Registries, SchemaKind::Registries),
             (SchemaTarget::WorkspaceConfig, SchemaKind::WorkspaceConfig),
             (SchemaTarget::Memory, SchemaKind::Memory),
+            (SchemaTarget::LlmRoutes, SchemaKind::LlmRoutes),
         ];
         MAP.iter().find(|(t, _)| *t == self).map(|(_, k)| *k)
+    }
+}
+
+#[cfg(feature = "package")]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+pub(crate) enum TraceFormatArg {
+    #[default]
+    Ndjson,
+    Antigravity,
+    Grok,
+    Openai,
+    Junie,
+}
+
+#[cfg(feature = "package")]
+impl From<TraceFormatArg> for nfrd_core::trace::TraceFormat {
+    fn from(fmt: TraceFormatArg) -> Self {
+        match fmt {
+            TraceFormatArg::Ndjson => Self::Ndjson,
+            TraceFormatArg::Antigravity => Self::Antigravity,
+            TraceFormatArg::Grok => Self::Grok,
+            TraceFormatArg::Openai => Self::OpenAi,
+            TraceFormatArg::Junie => Self::Junie,
+        }
     }
 }
 

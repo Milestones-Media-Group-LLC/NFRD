@@ -22,12 +22,13 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-const DEFAULT_UPSTREAM_BYTES: usize = 256 * 1024;
-const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 5_000;
+pub(crate) const DEFAULT_UPSTREAM_BYTES: usize = 256 * 1024;
+pub(crate) const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 5_000;
 const MAX_SKIPPED_FRAMES: usize = 64;
 
 #[derive(Debug)]
-enum TransportError {
+pub(crate) enum TransportError {
+    #[cfg(not(feature = "proxy-http"))]
     UnsupportedTransport(&'static str),
     SpawnFailed(String),
     Timeout,
@@ -40,6 +41,7 @@ enum TransportError {
 impl TransportError {
     fn into_failure(self, upstream_id: &str) -> UpstreamFailure {
         let (category, seed) = match self {
+            #[cfg(not(feature = "proxy-http"))]
             Self::UnsupportedTransport(msg) => ("unsupported_transport", msg.to_string()),
             Self::SpawnFailed(msg) => ("spawn_failed", msg),
             Self::Timeout => ("timeout", "upstream_timeout".into()),
@@ -271,9 +273,7 @@ fn probe_stdio_upstream(
     max_tools: usize,
 ) -> Result<(Vec<Capability>, UpstreamAdmissionSummary), TransportError> {
     if upstream.transport != UpstreamTransport::Stdio {
-        return Err(TransportError::UnsupportedTransport(
-            "streamable_http_deferred",
-        ));
+        return Err(TransportError::Protocol("expected_stdio_transport".into()));
     }
     let max_bytes = upstream
         .max_bytes
@@ -337,7 +337,18 @@ pub(crate) fn discover_workspace_upstreams(
             continue;
         }
         let budget = remaining_slots.min(MAX_UPSTREAM_TOOLS_PER_SERVER);
-        match probe_stdio_upstream(upstream, repo_root, budget) {
+        let outcome = match upstream.transport {
+            UpstreamTransport::Stdio => probe_stdio_upstream(upstream, repo_root, budget),
+            #[cfg(feature = "proxy-http")]
+            UpstreamTransport::StreamableHttp => {
+                crate::upstream_http::probe_http_upstream(upstream, budget)
+            }
+            #[cfg(not(feature = "proxy-http"))]
+            UpstreamTransport::StreamableHttp => Err(TransportError::UnsupportedTransport(
+                "streamable_http_feature_disabled",
+            )),
+        };
+        match outcome {
             Ok((caps, summary)) => {
                 remaining_slots = remaining_slots.saturating_sub(caps.len());
                 capabilities.extend(caps);

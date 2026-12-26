@@ -245,15 +245,56 @@ mod barberism_tests {
         assert_eq!(reg.run("barberism.audit", &deep), Err(Error::InputLimit));
 
         let huge = "x".repeat(MAX_SCAN_BYTES + 1);
-        assert_eq!(reg.run("barberism.audit", &huge), Err(Error::InputLimit));
+        let oversized_out = reg.run("barberism.audit", &huge).unwrap();
+        assert!(
+            oversized_out.contains("verdict: Bloated"),
+            "{oversized_out}"
+        );
+        assert!(
+            oversized_out.contains("BRB-000\tHigh\texceeds_input_limit"),
+            "{oversized_out}"
+        );
         assert_eq!(
             reg.run("barberism.diff-audit", &huge),
+            Err(Error::InputLimit)
+        );
+        let way_too_huge = "x".repeat(nfrd_core::skills::barberism::MAX_OVERSIZED_SCAN_BYTES + 1);
+        assert_eq!(
+            reg.run("barberism.audit", &way_too_huge),
             Err(Error::InputLimit)
         );
         assert!(matches!(
             reg.run("barberism.audit", "lang:brainfuck\n+"),
             Err(Error::NotFound(_))
         ));
+    }
+
+    #[test]
+    fn oversized_6000_loc_file_returns_structured_brb000_finding_without_leaking_canaries() {
+        let reg = barber_registry();
+        let canary = "SECRET_GOD_CLASS_CANARY_9001";
+        let mut src = String::from("lang:dart\n");
+        for section in 0..12 {
+            src.push_str(&format!("class {canary}_{section} {{\n"));
+            for line in 0..520 {
+                src.push_str(&format!("  final int field_{section}_{line} = {line};\n"));
+            }
+            src.push_str("}\n");
+        }
+        assert!(src.len() > MAX_SCAN_BYTES);
+        assert!(src.lines().count() > 6000);
+
+        let out = reg.run("barberism.audit", &src).unwrap();
+        assert!(out.contains("lang: dart"), "{out}");
+        assert!(out.contains("verdict: Bloated"), "{out}");
+        assert!(out.contains("oversized: true"), "{out}");
+        assert!(out.contains("limit: 65536"), "{out}");
+        assert!(out.contains("loc: 626"), "{out}");
+        assert!(out.contains("top_level_decls: 12"), "{out}");
+        assert!(out.contains("sections: class@"), "{out}");
+        assert!(out.contains("BRB-000\tHigh\texceeds_input_limit"), "{out}");
+        assert!(out.contains("BRB-009\tHigh\toversized_file"), "{out}");
+        assert!(!out.contains(canary), "canary leaked:\n{out}");
     }
 
     #[test]
@@ -453,6 +494,41 @@ func readAll(r Reader) int {
         assert!(
             !bloated_out.contains(canary),
             "canary leaked:\n{bloated_out}"
+        );
+    }
+
+    #[test]
+    fn barberism_audits_polyglot_generic_fallback_languages_without_leaking_canaries() {
+        let reg = barber_registry();
+        let clean_kt = "lang:kotlin\nclass OrderService {\n    fun total(a: Int, b: Int): Int {\n        return a + b\n    }\n}\n";
+        let kt_out = reg.run("barberism.audit", clean_kt).unwrap();
+        assert!(kt_out.contains("lang: kotlin"), "{kt_out}");
+        assert!(kt_out.contains("mode: generic_fallback"), "{kt_out}");
+        assert!(kt_out.contains("verdict: Trim"), "{kt_out}");
+        assert!(kt_out.contains("findings: 0"), "{kt_out}");
+
+        let canary = "SECRET_CPP_CANARY_42";
+        let bloated_cpp = format!(
+            "lang:cpp\n// ========================================\nint {canary}(int a, int b, int c, int d, int e, int f) {{\n    try {{ work(); }} catch (...) {{}}\n    return a + b + c + d + e + f;\n}}\n"
+        );
+        let cpp_out = reg.run("barberism.audit", &bloated_cpp).unwrap();
+        assert!(cpp_out.contains("lang: cpp"), "{cpp_out}");
+        assert!(cpp_out.contains("mode: generic_fallback"), "{cpp_out}");
+        assert!(cpp_out.contains("BRB-004"), "{cpp_out}");
+        assert!(cpp_out.contains("BRB-007"), "{cpp_out}");
+        assert!(cpp_out.contains("BRB-010"), "{cpp_out}");
+        assert!(!cpp_out.contains(canary), "canary leaked:\n{cpp_out}");
+
+        let generic_out = reg
+            .run(
+                "barberism.audit",
+                "lang:generic\nfunc ping(x) {\n  return x\n}\n",
+            )
+            .unwrap();
+        assert!(generic_out.contains("lang: generic"), "{generic_out}");
+        assert!(
+            generic_out.contains("mode: generic_fallback"),
+            "{generic_out}"
         );
     }
 }
