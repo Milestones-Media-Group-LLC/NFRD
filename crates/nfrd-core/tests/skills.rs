@@ -223,6 +223,43 @@ mod barberism_tests {
     }
 
     #[test]
+    fn brb_006_skips_one_line_computations_but_flags_passthrough_wrappers() {
+        let reg = barber_registry();
+        for computation in [
+            "lang:rust\npub fn fee_cents(amount: u64) -> u64 { amount.saturating_mul(25) / 1000 }\n",
+            "lang:rust\npub fn has_items(v: &[u8]) -> bool { v.len() > 0 }\n",
+            "lang:rust\npub fn shifted(v: u32) -> u32 { v.count_ones() << 1 }\n",
+            "lang:python\ndef fee_cents(amount):\n    return round(amount) / 1000\n",
+            "lang:typescript\nexport function fee(x: number): number { return Math.floor(x) / 1000; }\n",
+        ] {
+            let out = reg.run("barberism.audit", computation).unwrap();
+            assert!(
+                !out.contains("BRB-006"),
+                "false positive BRB-006 on computation:\n{computation}\n{out}"
+            );
+            assert!(out.contains("verdict: Trim"), "{computation}\n{out}");
+        }
+
+        for wrapper in [
+            "lang:rust\npub fn thin_wrap(v: i32) -> i32 { helper(v) }\n",
+            "lang:rust\npub fn ref_wrap(v: &str) -> usize { helper(&v) }\n",
+            "lang:rust\npub fn dbl_ref_wrap(v: &&str) -> usize { helper(&&v) }\n",
+            "lang:rust\npub fn deref_wrap(v: &i32) -> i32 { return *helper(v); }\n",
+            "lang:rust\npub fn neg_wrap() -> i32 { helper(-1) }\n",
+            "lang:rust\npub fn turbo_wrap<T>(v: T) -> usize { helper::<T>(v) }\n",
+            "lang:rust\npub fn str_op_wrap() { log(\"a + b / c\") }\n",
+            "lang:rust\npub fn comment_op_wrap(v: i32) -> i32 { helper(/* a + b */ v) }\n",
+            "lang:python\ndef py_wrap(v):\n    return helper(v) # a + b\n",
+        ] {
+            let out = reg.run("barberism.audit", wrapper).unwrap();
+            assert!(
+                out.contains("BRB-006"),
+                "missed BRB-006 on passthrough wrapper:\n{wrapper}\n{out}"
+            );
+        }
+    }
+
+    #[test]
     fn python_and_ts_swallowed_errors_and_line_offsets() {
         let reg = barber_registry();
         let py = "lang:python\ndef f():\n    try:\n        return 1\n    except Exception:\n        pass\n";

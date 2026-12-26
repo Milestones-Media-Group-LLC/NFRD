@@ -20,7 +20,7 @@ Instead of copying skill directories or stuffing every rule into prose prompts, 
 | **Resolve** | Hydrate required context in deterministic dependency order with explicit byte budgets and session deduplication. |
 | **Verify** | Run compiled Tree-sitter AST audits (`barberism.audit` for Rust, Dart/Flutter, Go, Python, and TypeScript/JS), prose audits (`writing.humanizer.analyze`), and non-executing security scans (`nfrd scan`). |
 | **Learn** | Maintain split-trust workspace memory (`.nfrd/proposed.toml` to `.nfrd/memory.toml`) gated by scanner admission and Lattice AST staleness pruning. |
-| **Equip** | Expose capabilities through a local CLI or a 9-tool read-only stdio MCP server (`< 4 KiB` combined tool schema), independent of any LLM vendor. |
+| **Equip** | Expose capabilities through a local CLI or a 9-tool read-only stdio MCP server (`< 4 KiB` combined input schemas; ~`5.5 KiB` full `tools/list` wire payload with descriptions), independent of any LLM vendor. |
 
 ## Architecture
 

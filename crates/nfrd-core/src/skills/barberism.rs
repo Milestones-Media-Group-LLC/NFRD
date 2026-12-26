@@ -160,13 +160,26 @@ fn is_trivial_wrapper(c: &CallableMetrics) -> bool {
     c.is_concrete && !c.in_trait_or_interface && !c.in_test && body_small && linear_single_call
 }
 
-fn evaluate_callable(c: &CallableMetrics, line_offset: usize, findings: &mut Vec<AuditFinding>) {
-    let line = c.line as usize + line_offset;
+struct EvalCtx<'a> {
+    lang: &'a str,
+    lines: &'a [&'a str],
+    line_offset: usize,
+}
+
+fn evaluate_callable(c: &CallableMetrics, ctx: &EvalCtx<'_>, findings: &mut Vec<AuditFinding>) {
+    let line = c.line as usize + ctx.line_offset;
     push_if_exceeds(findings, RULE_FN_LEN, line, c.span_lines as usize);
     push_if_exceeds(findings, RULE_NESTING, line, c.max_control_nesting as usize);
     push_if_exceeds(findings, RULE_BRANCHES, line, c.branch_complexity as usize);
     push_if_exceeds(findings, RULE_PARAMS, line, c.params as usize);
-    if is_trivial_wrapper(c) {
+    if is_trivial_wrapper(c)
+        && !super::barberism_lang::callable_body_has_computation(
+            ctx.lang,
+            ctx.lines,
+            c.line,
+            c.span_lines,
+        )
+    {
         findings.push(AuditFinding {
             rule: "BRB-006",
             severity: Severity::Review,
@@ -210,11 +223,12 @@ fn push_line_findings(
 
 fn evaluate_file_metrics(
     m: &FileComplexityMetrics,
-    line_offset: usize,
+    ctx: &EvalCtx<'_>,
 ) -> (Vec<AuditFinding>, usize) {
+    let line_offset = ctx.line_offset;
     let mut findings = Vec::new();
     for c in &m.callables {
-        evaluate_callable(c, line_offset, &mut findings);
+        evaluate_callable(c, ctx, &mut findings);
     }
     push_line_findings(m, line_offset, &mut findings);
     let code_lines = m.code_lines as usize;
@@ -378,7 +392,13 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
     let Some(metrics) = analysis.complexity else {
         return Err(Error::InvalidCatalog("adapter omitted complexity".into()));
     };
-    let (findings, comment_ratio_pct) = evaluate_file_metrics(&metrics, line_offset);
+    let src_lines: Vec<&str> = src.lines().collect();
+    let ctx = EvalCtx {
+        lang,
+        lines: &src_lines,
+        line_offset,
+    };
+    let (findings, comment_ratio_pct) = evaluate_file_metrics(&metrics, &ctx);
     Ok(format_audit_report(
         lang,
         analysis.mode,
