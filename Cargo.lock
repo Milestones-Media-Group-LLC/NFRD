@@ -834,11 +834,11 @@ dependencies = [
 [[package]]
 name = "lattice-core"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "hex",
- "mmg-public-proto",
+ "mmg-public-proto 0.1.0 (git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=fab96345cdfcc2572509bf41569420328378cf05)",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -847,7 +847,7 @@ dependencies = [
 [[package]]
 name = "lattice-extract"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "ignore",
@@ -869,7 +869,7 @@ dependencies = [
 [[package]]
 name = "lattice-graph"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -881,7 +881,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-css"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -892,7 +892,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-dart"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -903,7 +903,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-go"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -914,7 +914,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-html"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -925,7 +925,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-js-ts"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -937,7 +937,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-python"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -948,7 +948,7 @@ dependencies = [
 [[package]]
 name = "lattice-lang-rust"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -959,7 +959,7 @@ dependencies = [
 [[package]]
 name = "lattice-ts-spine"
 version = "0.2.0-dev"
-source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?rev=7ce3391955d36c18ec746ba16ca910fd871af22e#7ce3391955d36c18ec746ba16ca910fd871af22e"
+source = "git+https://github.com/Milestones-Media-Group-LLC/lattice.git?tag=v0.2.0-rc.1#10b71c3616c3733a10c2e5afc132ce4cb3caf63e"
 dependencies = [
  "anyhow",
  "lattice-core",
@@ -1004,6 +1004,15 @@ dependencies = [
 [[package]]
 name = "mmg-public-proto"
 version = "0.1.0"
+source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?tag=v0.1.0#2be92a197e8eadfadc80f498b2274430231fd844"
+dependencies = [
+ "prost",
+ "serde",
+]
+
+[[package]]
+name = "mmg-public-proto"
+version = "0.1.0"
 source = "git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?rev=fab96345cdfcc2572509bf41569420328378cf05#fab96345cdfcc2572509bf41569420328378cf05"
 dependencies = [
  "prost",
@@ -1043,7 +1052,7 @@ dependencies = [
 name = "nfrd-llm"
 version = "0.2.0-dev"
 dependencies = [
- "mmg-public-proto",
+ "mmg-public-proto 0.1.0 (git+https://github.com/Milestones-Media-Group-LLC/protos-public.git?tag=v0.1.0)",
  "serde",
  "serde_json",
  "toml",
