@@ -86,7 +86,7 @@ pub fn invoke_api(
     let max_tokens = req
         .max_output_tokens
         .min(provider.max_output_tokens.unwrap_or(1024) as usize);
-    let body = json!({
+    let mut body = json!({
         "model": provider.model.as_deref().unwrap_or("default"),
         "temperature": 0.0,
         "max_tokens": max_tokens,
@@ -94,14 +94,19 @@ pub fn invoke_api(
         "messages": [
             {
                 "role": "system",
-                "content": format!("Respond strictly with JSON matching schema {}.", req.output_schema_id)
+                "content": crate::policy::system_prompt_for_schema(req.output_schema_id)
             },
             { "role": "user", "content": req.dossier_json }
         ]
     });
+    if let Some(effort) = provider.reasoning_effort.as_deref() {
+        body["reasoning_effort"] = json!(effort);
+    }
     let response = request.send_json(body).map_err(|e| match e {
         ureq::Error::Status(code, _) => RouterError::DriverFailed(format!("http_status_{code}")),
-        ureq::Error::Transport(_) => RouterError::DriverFailed("http_transport_error".into()),
+        ureq::Error::Transport(t) => {
+            RouterError::DriverFailed(format!("http_transport_{:?}", t.kind()).to_ascii_lowercase())
+        }
     })?;
     parse_api_response(response)
 }

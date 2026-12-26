@@ -78,6 +78,12 @@ impl RouteDirectory {
             .map(|r| r.budget)
     }
 
+    pub fn route_fallback_mode(&self, service: &str, capability: &str) -> Option<FallbackMode> {
+        self.routes
+            .get(&(service.to_string(), capability.to_string()))
+            .map(|r| r.fallback_mode)
+    }
+
     pub fn resolve_candidates(
         &self,
         service: &str,
@@ -164,4 +170,13 @@ impl AssistCircuitBreaker {
             .saturating_add(input_tokens)
             .saturating_add(output_tokens);
     }
+}
+
+/// Compact, schema-aware system instruction shared by API and CLI drivers.
+#[cfg(any(feature = "driver-api", feature = "driver-cli"))]
+pub(crate) fn system_prompt_for_schema(schema_id: &str) -> String {
+    if schema_id == "urn:nfrd:schema:v1:memory" {
+        return "Distill recurring failed commands or workflow friction from the user JSON into concise durable workspace memory proposals. Respond strictly with a single JSON object matching {\"entries\":[{\"id\":\"lowercase-slug\",\"kind\":\"fact|gotcha|invariant|workflow\",\"summary\":\"short factual note\",\"command_hint\":\"optional command\"}]}. Do not include any other top-level keys. Do not echo the input dossier. Return {\"entries\":[]} only if there are no recurring failures or insights.".to_string();
+    }
+    format!("Respond strictly with JSON matching schema {schema_id}.")
 }

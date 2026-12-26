@@ -6,7 +6,7 @@ use crate::memory_cli::{WorkspacePaths, load_ignore_rules};
 use crate::store;
 use crate::trace_cli::commit_trace_proposals;
 #[cfg(feature = "assist")]
-use nfrd_core::memory::{MemoryEntry, MemoryStatus, validate_entry};
+use nfrd_core::memory::{MemoryAnchor, MemoryEntry, MemoryKind, MemoryStatus, validate_entry};
 use nfrd_core::trace::{
     TraceAggregator, TraceFormat, build_friction_dossier, ingest_formatted_jsonl,
     sanitize_source_slug, unused_tool_suggestions,
@@ -165,8 +165,27 @@ pub fn assist_dossier(
 #[cfg(feature = "assist")]
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
+struct DistillEntry {
+    id: String,
+    kind: MemoryKind,
+    summary: String,
+    #[serde(default)]
+    command_hint: Option<String>,
+    #[serde(default)]
+    anchor: Option<MemoryAnchor>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    status: Option<MemoryStatus>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    ruleset_version: Option<String>,
+}
+
+#[cfg(feature = "assist")]
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 struct DistillResponse {
-    entries: Vec<MemoryEntry>,
+    entries: Vec<DistillEntry>,
 }
 
 #[cfg(feature = "assist")]
@@ -202,8 +221,16 @@ fn validate_and_commit_proposals(
         .map_err(|e| format!("assist returned invalid proposal JSON: {e}"))?;
     let mut valid = Vec::new();
     let mut rejected = 0usize;
-    for mut entry in parsed.entries {
-        entry.status = MemoryStatus::Proposed;
+    for item in parsed.entries {
+        let entry = MemoryEntry {
+            id: item.id,
+            kind: item.kind,
+            summary: item.summary,
+            command_hint: item.command_hint,
+            anchor: item.anchor,
+            status: MemoryStatus::Proposed,
+            ruleset_version: nfrd_core::security::RULESET_VERSION.to_string(),
+        };
         if validate_entry(&entry, ignore, &[MemoryStatus::Proposed]).is_ok() {
             valid.push(entry);
         } else {
@@ -222,7 +249,9 @@ pub fn distill_proposals(
     routes_path: Option<&std::path::Path>,
     dry_run: bool,
 ) -> Result<String, String> {
-    use nfrd_llm::{AssistOutcome, AssistRequest, DataClass, DriverBackend, LlmRouter};
+    use nfrd_llm::{
+        AssistOutcome, AssistRequest, DataClass, DriverBackend, FallbackMode, LlmRouter,
+    };
     store::ensure_non_symlink_dir(&paths.repo_root)?;
     store::ensure_non_symlink_dir(&paths.nfrd_dir)?;
     let ignore = load_ignore_rules(&paths.repo_root)?;
@@ -235,6 +264,9 @@ pub fn distill_proposals(
     let budget = directory
         .route_budget("nfrd", "nfrd.fact_distill")
         .unwrap_or_default();
+    let fallback_mode = directory
+        .route_fallback_mode("nfrd", "nfrd.fact_distill")
+        .unwrap_or(FallbackMode::Off);
     let mut agg = TraceAggregator::new("distill", format.slug());
     ingest_formatted_jsonl(&mut agg, format, raw);
     let min_sessions = budget.friction_session_threshold.max(1) as usize;
@@ -261,13 +293,15 @@ pub fn distill_proposals(
             raw_json,
             input_tokens,
             output_tokens,
-        } => {
-            let (added, rejected) =
-                validate_and_commit_proposals(paths, &ignore, &raw_json, dry_run)?;
-            Ok(format!(
+        } => match validate_and_commit_proposals(paths, &ignore, &raw_json, dry_run) {
+            Ok((added, rejected)) => Ok(format!(
                 "status: assisted\nprovider: {provider_id}\nassist_tokens: {}\nproposed_added: {added}\nrejected_security: {rejected}\n",
                 input_tokens.saturating_add(output_tokens)
-            ))
-        }
+            )),
+            Err(err) if fallback_mode == FallbackMode::DossierOnly => Ok(format!(
+                "status: dossier_only\nprovider: {provider_id}\nfallback_reason: {err}\n{dossier}\n"
+            )),
+            Err(err) => Err(err),
+        },
     }
 }

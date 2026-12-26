@@ -165,6 +165,7 @@ fn router_enforces_roi_circuit_breaker_and_dossier_fallback() {
             base_url: Some("http://127.0.0.1:11434/v1".into()),
             api_key_env: None,
             model: Some("test".into()),
+            reasoning_effort: None,
             timeout_ms: Some(1000),
             max_output_tokens: Some(512),
         }],
@@ -277,5 +278,34 @@ api_key_env = "sk-live-secret-12345"
     assert!(matches!(
         LlmRoutesConfig::parse_toml(mcp_with_secret),
         Err(RouteConfigError::SecurityRejected(_))
+    ));
+
+    let bad_effort = r#"
+routes_version = 1
+[[providers]]
+id = "bad-effort"
+vendor = "openai"
+locality = "cloud"
+transport = "api"
+base_url = "https://api.openai.com/v1"
+reasoning_effort = "turbo"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(bad_effort),
+        Err(RouteConfigError::InvalidIdentifier(_))
+    ));
+
+    let cli_with_effort = r#"
+routes_version = 1
+[[providers]]
+id = "cli-effort"
+vendor = "antigravity"
+locality = "cloud"
+transport = "cli"
+reasoning_effort = "low"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(cli_with_effort),
+        Err(RouteConfigError::Malformed(_))
     ));
 }
