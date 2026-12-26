@@ -18,6 +18,7 @@ fn provider_schema() -> Value {
             "base_url": { "type": "string", "maxLength": 1024 },
             "api_key_env": { "type": "string", "pattern": "^$|^[A-Z_][A-Z0-9_]{0,63}$" },
             "model": { "type": "string", "maxLength": 128 },
+            "reasoning_effort": { "enum": ["none", "minimal", "low", "medium", "high", "xhigh"] },
             "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 120000 },
             "max_output_tokens": { "type": "integer", "minimum": 16, "maximum": 4096 }
         }

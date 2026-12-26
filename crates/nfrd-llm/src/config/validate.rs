@@ -133,9 +133,12 @@ fn has_non_empty(opt: &Option<String>) -> bool {
 }
 
 fn validate_cli_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
-    if has_non_empty(&p.base_url) || has_non_empty(&p.api_key_env) {
+    if has_non_empty(&p.base_url)
+        || has_non_empty(&p.api_key_env)
+        || has_non_empty(&p.reasoning_effort)
+    {
         return Err(RouteConfigError::Malformed(format!(
-            "cli provider {} must not set base_url or api_key_env",
+            "cli provider {} must not set base_url, api_key_env, or reasoning_effort",
             p.id
         )));
     }
@@ -163,6 +166,13 @@ fn validate_cli_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
     Ok(())
 }
 
+fn is_valid_reasoning_effort(effort: &str) -> bool {
+    matches!(
+        effort,
+        "none" | "minimal" | "low" | "medium" | "high" | "xhigh"
+    )
+}
+
 fn validate_api_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
     if has_non_empty(&p.command) || !p.args.is_empty() || !p.pass_env.is_empty() {
         return Err(RouteConfigError::Malformed(format!(
@@ -182,6 +192,11 @@ fn validate_api_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
         }
         if !key_env.is_empty() && !is_valid_env_name(key_env) {
             return Err(RouteConfigError::InvalidIdentifier(key_env.clone()));
+        }
+    }
+    if let Some(effort) = p.reasoning_effort.as_deref() {
+        if !is_valid_reasoning_effort(effort) {
+            return Err(RouteConfigError::InvalidIdentifier(effort.to_string()));
         }
     }
     Ok(())
@@ -205,7 +220,8 @@ fn validate_mcp_provider(p: &ProviderSpec) -> Result<(), RouteConfigError> {
         || !p.args.is_empty()
         || !p.pass_env.is_empty()
         || has_non_empty(&p.base_url)
-        || has_non_empty(&p.api_key_env);
+        || has_non_empty(&p.api_key_env)
+        || has_non_empty(&p.reasoning_effort);
     if has_other_fields {
         return Err(RouteConfigError::Malformed(format!(
             "mcp-sampling provider {} must not set cli or api transport fields",
