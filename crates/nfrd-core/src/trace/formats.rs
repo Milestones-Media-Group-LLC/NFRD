@@ -1,9 +1,9 @@
 //! Vendor-neutral trace format parsers for Antigravity, Grok, and OpenAI (Codex)
 //! plus unused-tool pruning suggestions and redacted friction dossier export.
 
+use super::recovery::{RecoveryCounter, SessionScratch, command_is_safe};
 use super::{
-    CommandCounter, SessionScratch, TerminalOutcome, TraceAggregator, insert_terminal_step,
-    normalize_command, record_completed_tool,
+    CommandCounter, TerminalOutcome, TraceAggregator, normalize_command, record_completed_tool,
 };
 use crate::ignore::IgnoreRules;
 use serde_json::{Value, json};
@@ -102,12 +102,7 @@ fn record_harness_command(val: &Value, step_id: Option<String>, scratch: &mut Se
         .get("outcome")
         .or_else(|| val.get("status"))
         .and_then(Value::as_str);
-    insert_terminal_step(
-        &mut scratch.terminal_by_step,
-        step_id,
-        cmd_str,
-        outcome_from_exit(exit, ok, status),
-    );
+    scratch.record_terminal(step_id, cmd_str, outcome_from_exit(exit, ok, status));
 }
 
 fn ingest_junie_line(val: &Value, scratch: &mut SessionScratch) {
@@ -129,7 +124,7 @@ fn ingest_junie_line(val: &Value, scratch: &mut SessionScratch) {
                     .get("status")
                     .and_then(Value::as_str)
                     .map_or(TerminalOutcome::InProgress, TerminalOutcome::from_wire);
-                insert_terminal_step(&mut scratch.terminal_by_step, step_id, cmd, outcome);
+                scratch.record_terminal(step_id, cmd, outcome);
             }
         }
         "ToolBlockUpdatedEvent"
@@ -210,31 +205,10 @@ pub fn ingest_formatted_jsonl(agg: &mut TraceAggregator, format: TraceFormat, ra
     }
     for (idx, (sid, scratch)) in sessions.into_iter().enumerate() {
         let bad = if idx == 0 { malformed } else { 0 };
-        let steps = scratch.terminal_by_step.into_values();
-        agg.record_session_events(&sid, steps, scratch.tool_counts, bad);
+        let tool_counts = scratch.tool_counts.clone();
+        let steps = scratch.into_ordered_steps();
+        agg.record_session_events(&sid, steps, tool_counts, bad);
     }
-}
-
-fn token_hits_ignored(candidate: &str, ignore: &IgnoreRules) -> bool {
-    let mut path = candidate.trim_matches(|c| matches!(c, '"' | '\'' | ',' | ';'));
-    while let Some(rest) = path.strip_prefix("../").or_else(|| path.strip_prefix("./")) {
-        path = rest;
-    }
-    path = path.trim_start_matches('/');
-    !path.is_empty()
-        && !path.starts_with('-')
-        && !path.contains("..")
-        && !path.contains(':')
-        && ignore.is_ignored(path, false)
-}
-
-fn command_mentions_ignored_path(cmd: &str, ignore: &IgnoreRules) -> bool {
-    cmd.split_whitespace().any(|tok| {
-        token_hits_ignored(tok, ignore)
-            || tok
-                .split_once('=')
-                .is_some_and(|(_, rhs)| token_hits_ignored(rhs, ignore))
-    })
 }
 
 pub fn unused_tool_suggestions(
@@ -259,6 +233,34 @@ pub fn unused_tool_suggestions(
         .collect()
 }
 
+fn collect_recovery_items(agg: &TraceAggregator, ignore: &IgnoreRules) -> Vec<Value> {
+    let mut pairs: Vec<(&(String, String), &RecoveryCounter)> = agg
+        .recovery_pairs
+        .iter()
+        .filter(|((failed, recovered), _)| {
+            command_is_safe(failed, ignore) && command_is_safe(recovered, ignore)
+        })
+        .collect();
+    pairs.sort_by(|a, b| {
+        b.1.count
+            .cmp(&a.1.count)
+            .then_with(|| b.1.sessions.len().cmp(&a.1.sessions.len()))
+            .then_with(|| a.0.cmp(b.0))
+    });
+    pairs
+        .into_iter()
+        .take(8)
+        .map(|((failed, recovered), counter)| {
+            json!({
+                "failed_command": failed,
+                "recovered_command": recovered,
+                "count": counter.count,
+                "sessions": counter.sessions.len(),
+            })
+        })
+        .collect()
+}
+
 pub fn build_friction_dossier(
     agg: &TraceAggregator,
     ignore: &IgnoreRules,
@@ -271,33 +273,36 @@ pub fn build_friction_dossier(
     let mut commands: Vec<(&String, &CommandCounter)> = agg
         .commands
         .iter()
-        .filter(|(cmd, counts)| {
-            counts.failed > 0
-                && !command_mentions_ignored_path(cmd, ignore)
-                && crate::security::scan_text(cmd).findings.is_empty()
-        })
+        .filter(|(cmd, counts)| counts.failed > 0 && command_is_safe(cmd, ignore))
         .collect();
     if commands.is_empty() {
         return None;
     }
     commands.sort_by(|a, b| b.1.failed.cmp(&a.1.failed).then_with(|| a.0.cmp(b.0)));
 
-    let mut failed_items = Vec::new();
-    for (cmd, counts) in commands.into_iter().take(16) {
-        failed_items.push(json!({
-            "command": cmd,
-            "failed": counts.failed,
-            "completed": counts.completed,
-            "sessions": counts.sessions.len(),
-        }));
-    }
-    let doc = json!({
+    let failed_items: Vec<Value> = commands
+        .into_iter()
+        .take(16)
+        .map(|(cmd, counts)| {
+            json!({
+                "command": cmd,
+                "failed": counts.failed,
+                "completed": counts.completed,
+                "sessions": counts.sessions.len(),
+            })
+        })
+        .collect();
+    let recovery_items = collect_recovery_items(agg, ignore);
+    let mut doc = json!({
         "schema_version": 1,
         "sessions": agg.stats.sessions_ingested,
         "terminal_failed": agg.stats.terminal_failed,
         "failed_commands": failed_items,
         "tool_counts": agg.stats.tool_counts,
     });
+    if !recovery_items.is_empty() {
+        doc["recovery_pairs"] = Value::Array(recovery_items);
+    }
     let mut rendered = serde_json::to_string_pretty(&doc).ok()?;
     if rendered.len() > max_bytes {
         let compact = json!({

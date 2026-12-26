@@ -211,22 +211,46 @@ fn resolve_routes_file(
 }
 
 #[cfg(feature = "assist")]
+struct DistillCommitSummary {
+    candidates_valid: usize,
+    added: usize,
+    rejected: usize,
+    ungrounded_hints_stripped: usize,
+    preview_entries: Vec<MemoryEntry>,
+}
+
+#[cfg(feature = "assist")]
 fn validate_and_commit_proposals(
     paths: &WorkspacePaths,
     ignore: &nfrd_core::ignore::IgnoreRules,
+    observed_safe_cmds: &std::collections::BTreeSet<String>,
     raw_json: &str,
     dry_run: bool,
-) -> Result<(usize, usize), String> {
+) -> Result<DistillCommitSummary, String> {
     let parsed: DistillResponse = serde_json::from_str(raw_json)
         .map_err(|e| format!("assist returned invalid proposal JSON: {e}"))?;
     let mut valid = Vec::new();
     let mut rejected = 0usize;
+    let mut ungrounded_hints_stripped = 0usize;
     for item in parsed.entries {
+        let grounded_hint = match item.command_hint {
+            Some(cmd) => {
+                let norm = nfrd_core::trace::normalize_command(&cmd);
+                match norm {
+                    Some(c) if observed_safe_cmds.contains(&c) => Some(c),
+                    _ => {
+                        ungrounded_hints_stripped += 1;
+                        None
+                    }
+                }
+            }
+            None => None,
+        };
         let entry = MemoryEntry {
             id: item.id,
             kind: item.kind,
             summary: item.summary,
-            command_hint: item.command_hint,
+            command_hint: grounded_hint,
             anchor: item.anchor,
             status: MemoryStatus::Proposed,
             ruleset_version: nfrd_core::security::RULESET_VERSION.to_string(),
@@ -238,7 +262,100 @@ fn validate_and_commit_proposals(
         }
     }
     let added = commit_trace_proposals(paths, ignore, &valid, dry_run)?.added;
-    Ok((added, rejected))
+    Ok(DistillCommitSummary {
+        candidates_valid: valid.len(),
+        added,
+        rejected,
+        ungrounded_hints_stripped,
+        preview_entries: if dry_run { valid } else { Vec::new() },
+    })
+}
+
+#[cfg(feature = "assist")]
+fn render_distill_summary(
+    provider_id: &str,
+    assist_tokens: u64,
+    summary: &DistillCommitSummary,
+) -> String {
+    let mut out = format!(
+        "status: assisted\nprovider: {provider_id}\nassist_tokens: {assist_tokens}\ncandidates_valid: {}\nproposed_added: {}\nrejected_security: {}\nungrounded_hints_stripped: {}\n",
+        summary.candidates_valid,
+        summary.added,
+        summary.rejected,
+        summary.ungrounded_hints_stripped
+    );
+    if !summary.preview_entries.is_empty() {
+        out.push_str("id\tkind\tsummary\tcommand_hint\n");
+        for entry in &summary.preview_entries {
+            let _ = writeln!(
+                out,
+                "{}\t{}\t{}\t{}",
+                crate::memory_cli::escape_tsv(&entry.id),
+                entry.kind.as_str(),
+                crate::memory_cli::escape_tsv(&entry.summary),
+                crate::memory_cli::escape_tsv(entry.command_hint.as_deref().unwrap_or("-")),
+            );
+        }
+    }
+    out
+}
+
+#[cfg(feature = "assist")]
+fn load_route_directory(
+    paths: &WorkspacePaths,
+    routes_path: Option<&std::path::Path>,
+) -> Result<nfrd_llm::RouteDirectory, String> {
+    let routes_file = resolve_routes_file(paths, routes_path)?;
+    let routes_raw = store::read_bounded_utf8(&routes_file, nfrd_llm::MAX_ROUTE_CONFIG_BYTES)?;
+    let routes_cfg =
+        nfrd_llm::LlmRoutesConfig::parse_toml(&routes_raw).map_err(|e| e.to_string())?;
+    nfrd_llm::RouteDirectory::from_config(&routes_cfg).map_err(|e| e.to_string())
+}
+
+#[cfg(feature = "assist")]
+struct DistillCommitCtx<'a> {
+    paths: &'a WorkspacePaths,
+    ignore: &'a nfrd_core::ignore::IgnoreRules,
+    observed_safe_cmds: &'a std::collections::BTreeSet<String>,
+    dossier: &'a str,
+    fallback_mode: nfrd_llm::FallbackMode,
+    dry_run: bool,
+}
+
+#[cfg(feature = "assist")]
+fn finish_distill_outcome(
+    outcome: nfrd_llm::AssistOutcome,
+    ctx: &DistillCommitCtx<'_>,
+) -> Result<String, String> {
+    use nfrd_llm::{AssistOutcome, FallbackMode};
+    match outcome {
+        AssistOutcome::Disabled => Ok("status: assist_disabled\n".to_string()),
+        AssistOutcome::Denied(reason) => Ok(format!("status: assist_denied ({reason:?})\n")),
+        AssistOutcome::DossierOnly(text) => Ok(format!("status: dossier_only\n{text}\n")),
+        AssistOutcome::Assisted {
+            provider_id,
+            raw_json,
+            input_tokens,
+            output_tokens,
+        } => match validate_and_commit_proposals(
+            ctx.paths,
+            ctx.ignore,
+            ctx.observed_safe_cmds,
+            &raw_json,
+            ctx.dry_run,
+        ) {
+            Ok(summary) => Ok(render_distill_summary(
+                &provider_id,
+                input_tokens.saturating_add(output_tokens),
+                &summary,
+            )),
+            Err(err) if ctx.fallback_mode == FallbackMode::DossierOnly => Ok(format!(
+                "status: dossier_only\nprovider: {provider_id}\nfallback_reason: {err}\n{}\n",
+                ctx.dossier
+            )),
+            Err(err) => Err(err),
+        },
+    }
 }
 
 #[cfg(feature = "assist")]
@@ -249,18 +366,11 @@ pub fn distill_proposals(
     routes_path: Option<&std::path::Path>,
     dry_run: bool,
 ) -> Result<String, String> {
-    use nfrd_llm::{
-        AssistOutcome, AssistRequest, DataClass, DriverBackend, FallbackMode, LlmRouter,
-    };
+    use nfrd_llm::{AssistRequest, DataClass, DriverBackend, FallbackMode, LlmRouter};
     store::ensure_non_symlink_dir(&paths.repo_root)?;
     store::ensure_non_symlink_dir(&paths.nfrd_dir)?;
     let ignore = load_ignore_rules(&paths.repo_root)?;
-    let routes_file = resolve_routes_file(paths, routes_path)?;
-    let routes_raw = store::read_bounded_utf8(&routes_file, nfrd_llm::MAX_ROUTE_CONFIG_BYTES)?;
-    let routes_cfg =
-        nfrd_llm::LlmRoutesConfig::parse_toml(&routes_raw).map_err(|e| e.to_string())?;
-    let directory =
-        nfrd_llm::RouteDirectory::from_config(&routes_cfg).map_err(|e| e.to_string())?;
+    let directory = load_route_directory(paths, routes_path)?;
     let budget = directory
         .route_budget("nfrd", "nfrd.fact_distill")
         .unwrap_or_default();
@@ -274,6 +384,14 @@ pub fn distill_proposals(
     else {
         return Ok("status: below_friction_threshold\n".to_string());
     };
+    let observed_safe_cmds = agg.observed_safe_commands(&ignore);
+    let stats = agg.stats();
+    let router = LlmRouter::new(directory, DriverBackend::Live);
+    router.set_session_tokens(
+        stats
+            .total_input_tokens
+            .saturating_add(stats.total_output_tokens),
+    );
     let req = AssistRequest {
         service: "nfrd",
         capability: "nfrd.fact_distill",
@@ -282,26 +400,14 @@ pub fn distill_proposals(
         output_schema_id: "urn:nfrd:schema:v1:memory",
         max_output_tokens: (budget.max_tokens_per_call as usize).min(1024),
     };
-    let router = LlmRouter::new(directory, DriverBackend::Live);
-    router.set_session_tokens(agg.total_tokens_observed());
-    match router.invoke(&req).map_err(|e| e.to_string())? {
-        AssistOutcome::Disabled => Ok("status: assist_disabled\n".to_string()),
-        AssistOutcome::Denied(reason) => Ok(format!("status: assist_denied ({reason:?})\n")),
-        AssistOutcome::DossierOnly(text) => Ok(format!("status: dossier_only\n{text}\n")),
-        AssistOutcome::Assisted {
-            provider_id,
-            raw_json,
-            input_tokens,
-            output_tokens,
-        } => match validate_and_commit_proposals(paths, &ignore, &raw_json, dry_run) {
-            Ok((added, rejected)) => Ok(format!(
-                "status: assisted\nprovider: {provider_id}\nassist_tokens: {}\nproposed_added: {added}\nrejected_security: {rejected}\n",
-                input_tokens.saturating_add(output_tokens)
-            )),
-            Err(err) if fallback_mode == FallbackMode::DossierOnly => Ok(format!(
-                "status: dossier_only\nprovider: {provider_id}\nfallback_reason: {err}\n{dossier}\n"
-            )),
-            Err(err) => Err(err),
-        },
-    }
+    let outcome = router.invoke(&req).map_err(|e| e.to_string())?;
+    let ctx = DistillCommitCtx {
+        paths,
+        ignore: &ignore,
+        observed_safe_cmds: &observed_safe_cmds,
+        dossier: &dossier,
+        fallback_mode,
+        dry_run,
+    };
+    finish_distill_outcome(outcome, &ctx)
 }
