@@ -6,22 +6,9 @@ mod api_tests {
     };
     use nfrd_llm::policy::AssistRequest;
     use std::io::{Read, Write};
-    use std::net::TcpListener;
+    use std::net::{Shutdown, TcpListener};
     use std::thread;
-
-    fn serve_once(response: &'static str) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let addr = listener.local_addr().unwrap();
-        thread::spawn(move || {
-            if let Ok((mut stream, _)) = listener.accept() {
-                let mut buf = [0u8; 4096];
-                let _ = stream.read(&mut buf);
-                let _ = stream.write_all(response.as_bytes());
-                let _ = stream.flush();
-            }
-        });
-        format!("http://{addr}/v1")
-    }
+    use std::time::Duration;
 
     fn serve_once_capture(response: &'static str) -> (String, thread::JoinHandle<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -55,6 +42,9 @@ mod api_tests {
                 }
                 let _ = stream.write_all(response.as_bytes());
                 let _ = stream.flush();
+                let _ = stream.shutdown(Shutdown::Write);
+                let _ = stream.set_read_timeout(Some(Duration::from_millis(250)));
+                let _ = stream.read(&mut buf);
             }
             String::from_utf8_lossy(&captured).into_owned()
         });
@@ -116,8 +106,10 @@ mod api_tests {
 
         let redirect_resp =
             "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/evil\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-        let err = invoke_api(&base_provider(serve_once(redirect_resp)), &req).unwrap_err();
+        let (redir_url, redir_handle) = serve_once_capture(redirect_resp);
+        let err = invoke_api(&base_provider(redir_url), &req).unwrap_err();
         assert!(err.to_string().contains("http_status_302"), "{err}");
+        let _ = redir_handle.join().unwrap();
     }
 
     #[test]
