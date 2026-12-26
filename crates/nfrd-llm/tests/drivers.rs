@@ -23,6 +23,44 @@ mod api_tests {
         format!("http://{addr}/v1")
     }
 
+    fn serve_once_capture(response: &'static str) -> (String, thread::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let handle = thread::spawn(move || {
+            let mut captured = Vec::new();
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut buf = [0u8; 4096];
+                loop {
+                    match stream.read(&mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => {
+                            captured.extend_from_slice(&buf[..n]);
+                            let text = String::from_utf8_lossy(&captured);
+                            if let Some((head, body)) = text.split_once("\r\n\r\n") {
+                                let cl = head
+                                    .lines()
+                                    .find_map(|l| {
+                                        let (k, v) = l.split_once(':')?;
+                                        k.eq_ignore_ascii_case("content-length")
+                                            .then(|| v.trim().parse::<usize>().ok())
+                                            .flatten()
+                                    })
+                                    .unwrap_or(0);
+                                if body.len() >= cl {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                let _ = stream.write_all(response.as_bytes());
+                let _ = stream.flush();
+            }
+            String::from_utf8_lossy(&captured).into_owned()
+        });
+        (format!("http://{addr}/v1"), handle)
+    }
+
     fn base_provider(base_url: String) -> ProviderSpec {
         ProviderSpec {
             id: "local-api".into(),
@@ -37,6 +75,7 @@ mod api_tests {
             base_url: Some(base_url),
             api_key_env: None,
             model: Some("test-model".into()),
+            reasoning_effort: None,
             timeout_ms: Some(3000),
             max_output_tokens: Some(256),
         }
@@ -61,15 +100,40 @@ mod api_tests {
             output_schema_id: "urn:nfrd:schema:v1:memory",
             max_output_tokens: 128,
         };
-        let res = invoke_api(&base_provider(serve_once(ok_resp)), &req).unwrap();
+        let (url, handle) = serve_once_capture(ok_resp);
+        let mut p = base_provider(url);
+        p.reasoning_effort = Some("low".into());
+        let res = invoke_api(&p, &req).unwrap();
         assert_eq!(res.raw_json, "{\"entries\":[]}");
         assert_eq!(res.input_tokens, 12);
         assert_eq!(res.output_tokens, 8);
+        let captured = handle.join().unwrap();
+        assert!(
+            captured.contains("\"reasoning_effort\":\"low\""),
+            "{captured}"
+        );
+        assert!(captured.contains("\\\"entries\\\""), "{captured}");
 
         let redirect_resp =
             "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/evil\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
         let err = invoke_api(&base_provider(serve_once(redirect_resp)), &req).unwrap_err();
         assert!(err.to_string().contains("http_status_302"), "{err}");
+    }
+
+    #[test]
+    fn api_driver_reports_typed_transport_error_kind() {
+        let req = AssistRequest {
+            service: "nfrd",
+            capability: "nfrd.fact_distill",
+            classification: DataClass::Public,
+            dossier_json: "{}",
+            output_schema_id: "urn:nfrd:schema:v1:memory",
+            max_output_tokens: 64,
+        };
+        let err = invoke_api(&base_provider("http://127.0.0.1:1/v1".into()), &req).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("http_transport_"), "{msg}");
+        assert!(!msg.contains("http_transport_error"), "{msg}");
     }
 
     #[test]
@@ -115,6 +179,7 @@ mod cli_tests {
             base_url: None,
             api_key_env: None,
             model: None,
+            reasoning_effort: None,
             timeout_ms: Some(3000),
             max_output_tokens: Some(128),
         }

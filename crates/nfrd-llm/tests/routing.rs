@@ -165,6 +165,7 @@ fn router_enforces_roi_circuit_breaker_and_dossier_fallback() {
             base_url: Some("http://127.0.0.1:11434/v1".into()),
             api_key_env: None,
             model: Some("test".into()),
+            reasoning_effort: None,
             timeout_ms: Some(1000),
             max_output_tokens: Some(512),
         }],
@@ -231,6 +232,51 @@ fn router_enforces_roi_circuit_breaker_and_dossier_fallback() {
 }
 
 #[test]
+fn circuit_breaker_bounds_total_tokens_and_zero_bps_fails_closed() {
+    use nfrd_llm::policy::AssistCircuitBreaker;
+
+    let mut breaker = AssistCircuitBreaker::default();
+    let zero_bps = CircuitBreakerPolicy {
+        max_tokens_per_call: 512,
+        max_calls_per_turn: 1,
+        max_spend_ratio_bps: 0,
+        friction_session_threshold: 1,
+    };
+    // Theorem 1c: max_spend_ratio_bps == 0 must fail closed even when session_tokens_observed == 0.
+    assert_eq!(
+        breaker.check(&zero_bps, 50, 64),
+        Err(CircuitDenyReason::SpendRatioExceeded)
+    );
+
+    // Theorem 1b: input + output estimate is bounded by floor(bps / 10_000 * session_tokens).
+    // With T = 10_000 and bps = 500 (5%), budget ceiling is 500 total tokens.
+    let policy = CircuitBreakerPolicy {
+        max_tokens_per_call: 512,
+        max_calls_per_turn: 2,
+        max_spend_ratio_bps: 500,
+        friction_session_threshold: 1,
+    };
+    breaker.session_tokens_observed = 10_000;
+    // Output 256 alone would pass (256 <= 500), but input 300 + output 256 = 556 > 500 -> Denied.
+    assert_eq!(
+        breaker.check(&policy, 300, 256),
+        Err(CircuitDenyReason::SpendRatioExceeded)
+    );
+    // Input 200 + output 256 = 456 <= 500 -> Admitted.
+    assert_eq!(breaker.check(&policy, 200, 256), Ok(()));
+    breaker.record(190, 210);
+    // Remaining budget is 500 - 400 = 100: next call (80 + 64 = 144) exceeds ratio.
+    assert_eq!(
+        breaker.check(&policy, 80, 64),
+        Err(CircuitDenyReason::SpendRatioExceeded)
+    );
+
+    // Overflow safety with huge u64 session tokens.
+    breaker.session_tokens_observed = u64::MAX;
+    assert_eq!(breaker.check(&policy, 200, 256), Ok(()));
+}
+
+#[test]
 fn validation_rejects_cross_transport_fields_and_serializes_openai_vendor() {
     assert_eq!(
         serde_json::to_string(&VendorKind::OpenAi).unwrap(),
@@ -277,5 +323,34 @@ api_key_env = "sk-live-secret-12345"
     assert!(matches!(
         LlmRoutesConfig::parse_toml(mcp_with_secret),
         Err(RouteConfigError::SecurityRejected(_))
+    ));
+
+    let bad_effort = r#"
+routes_version = 1
+[[providers]]
+id = "bad-effort"
+vendor = "openai"
+locality = "cloud"
+transport = "api"
+base_url = "https://api.openai.com/v1"
+reasoning_effort = "turbo"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(bad_effort),
+        Err(RouteConfigError::InvalidIdentifier(_))
+    ));
+
+    let cli_with_effort = r#"
+routes_version = 1
+[[providers]]
+id = "cli-effort"
+vendor = "antigravity"
+locality = "cloud"
+transport = "cli"
+reasoning_effort = "low"
+"#;
+    assert!(matches!(
+        LlmRoutesConfig::parse_toml(cli_with_effort),
+        Err(RouteConfigError::Malformed(_))
     ));
 }

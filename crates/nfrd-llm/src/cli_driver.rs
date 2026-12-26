@@ -61,8 +61,9 @@ pub fn vendor_cli_args(provider: &ProviderSpec) -> Vec<String> {
 
 fn build_prompt_packet(req: &AssistRequest<'_>) -> String {
     format!(
-        "Return strict JSON matching schema {} only. Do not execute tools.\n{}\n",
-        req.output_schema_id, req.dossier_json
+        "{} Do not execute tools.\n{}\n",
+        crate::policy::system_prompt_for_schema(req.output_schema_id),
+        req.dossier_json
     )
 }
 

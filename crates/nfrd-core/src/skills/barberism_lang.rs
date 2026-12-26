@@ -108,3 +108,187 @@ pub(crate) fn parse_lang_header(
     let (lang, path) = infer_language(normalized);
     Ok((lang, path, normalized, 0))
 }
+
+fn extract_callable_body(lang: &str, lines: &[&str], line: u32, span_lines: u32) -> String {
+    let start = line.saturating_sub(1) as usize;
+    let end = start
+        .saturating_add(span_lines.max(1) as usize)
+        .min(lines.len());
+    if start >= end {
+        return String::new();
+    }
+    let joined = lines[start..end].join("\n");
+    if lang == "python" {
+        return joined
+            .find(')')
+            .and_then(|rp| joined[rp..].find(':').map(|c| &joined[rp + c + 1..]))
+            .unwrap_or("")
+            .to_string();
+    }
+    if let Some(open) = joined.find('{') {
+        let rest = &joined[open + 1..];
+        let body = rest.rfind('}').map_or(rest, |close| &rest[..close]);
+        return body.to_string();
+    }
+    joined
+        .find("=>")
+        .map_or_else(String::new, |arrow| joined[arrow + 2..].to_string())
+}
+
+fn skip_quoted(b: &[u8], start: usize, quote: u8, stop_at_newline: bool) -> Option<usize> {
+    let mut i = start + 1;
+    while i < b.len() {
+        if stop_at_newline && b[i] == b'\n' {
+            return None;
+        }
+        if b[i] == b'\\' {
+            i = (i + 2).min(b.len());
+            continue;
+        }
+        if b[i] == quote {
+            return Some(i + 1);
+        }
+        i += 1;
+    }
+    (!stop_at_newline).then_some(b.len())
+}
+
+fn skip_comment(b: &[u8], i: usize, hash_comments: bool) -> Option<usize> {
+    match (b[i], b.get(i + 1).copied()) {
+        (b'/', Some(b'/')) => Some(
+            b[i + 2..]
+                .iter()
+                .position(|&c| c == b'\n')
+                .map_or(b.len(), |off| i + 2 + off),
+        ),
+        (b'/', Some(b'*')) => Some(
+            b[i + 2..]
+                .windows(2)
+                .position(|w| w == b"*/")
+                .map_or(b.len(), |off| i + 4 + off),
+        ),
+        (b'#', _) if hash_comments => Some(
+            b[i + 1..]
+                .iter()
+                .position(|&c| c == b'\n')
+                .map_or(b.len(), |off| i + 1 + off),
+        ),
+        _ => None,
+    }
+}
+
+fn strip_comments_and_strings(body: &str, hash_comments: bool) -> String {
+    let b = body.as_bytes();
+    let mut out = String::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if let Some(next) = skip_comment(b, i, hash_comments) {
+            out.push(' ');
+            i = next;
+            continue;
+        }
+        if matches!(b[i], b'"' | b'`')
+            && let Some(next) = skip_quoted(b, i, b[i], false)
+        {
+            out.push('0');
+            i = next;
+            continue;
+        }
+        if b[i] == b'\''
+            && let Some(next) = skip_quoted(b, i, b'\'', true)
+        {
+            out.push('0');
+            i = next;
+            continue;
+        }
+        out.push(b[i] as char);
+        i += 1;
+    }
+    out
+}
+
+fn is_expr_prefix_keyword(word: &str) -> bool {
+    matches!(
+        word,
+        "return"
+            | "yield"
+            | "await"
+            | "in"
+            | "not"
+            | "and"
+            | "or"
+            | "let"
+            | "var"
+            | "const"
+            | "mut"
+            | "ref"
+            | "move"
+            | "pub"
+            | "as"
+    )
+}
+
+fn binary_op_at(b: &[u8], i: usize) -> bool {
+    let next = b.get(i + 1).copied();
+    let pair = (b[i], next);
+    if matches!(
+        pair,
+        (b'=', Some(b'='))
+            | (b'!', Some(b'='))
+            | (b'<', Some(b'='))
+            | (b'>', Some(b'='))
+            | (b'<', Some(b'<'))
+            | (b'>', Some(b'>'))
+            | (b'&', Some(b'&'))
+            | (b'|', Some(b'|'))
+    ) {
+        return true;
+    }
+    match b[i] {
+        b'+' | b'*' | b'/' | b'%' | b'^' | b'&' | b'|' => true,
+        b'-' => next != Some(b'>'),
+        b'<' | b'>' => next.is_some_and(|c| c.is_ascii_whitespace()),
+        _ => false,
+    }
+}
+
+fn has_binary_computation_op(code: &str) -> bool {
+    let b = code.as_bytes();
+    let mut prev_ends_expr = false;
+    let mut i = 0;
+    while i < b.len() {
+        if b[i].is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        if b[i].is_ascii_alphanumeric() || b[i] == b'_' {
+            let start = i;
+            while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                i += 1;
+            }
+            let word = &code[start..i];
+            prev_ends_expr = !is_expr_prefix_keyword(word);
+            continue;
+        }
+        if prev_ends_expr && binary_op_at(b, i) {
+            return true;
+        }
+        prev_ends_expr = matches!(b[i], b')' | b']' | b'?');
+        i += 1;
+    }
+    false
+}
+
+/// Returns `true` when a callable's body contains a binary arithmetic, bitwise, logical, or
+/// comparison operator outside strings and comments, distinguishing one-line computations from
+/// pure pass-through wrappers (`BRB-006`).
+pub(crate) fn callable_body_has_computation(
+    lang: &str,
+    lines: &[&str],
+    line: u32,
+    span_lines: u32,
+) -> bool {
+    let body = extract_callable_body(lang, lines, line, span_lines);
+    let stripped = strip_comments_and_strings(&body, lang == "python");
+    has_binary_computation_op(&stripped)
+}

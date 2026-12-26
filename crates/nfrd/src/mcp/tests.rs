@@ -2,7 +2,7 @@ use super::Server;
 use super::args::{
     ExtractArgs, GetArgs, LinksArgs, PrimeArgs, ResolveArgs, RunArgs, ScanArgs, SearchArgs,
 };
-use nfrd_core::{HydrationLedger, Registry, WorkspaceFact, builtin};
+use nfrd_core::{FailureLoopTracker, HydrationLedger, Registry, WorkspaceFact, builtin};
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::CallToolResult;
 use rmcp::schemars;
@@ -17,6 +17,7 @@ fn test_server(features: &[&str], facts: Vec<WorkspaceFact>) -> Server {
         facts,
         upstream_status: String::new(),
         ledger: Arc::new(Mutex::new(HydrationLedger::default())),
+        loop_tracker: Arc::new(Mutex::new(FailureLoopTracker::new(3))),
     }
 }
 
@@ -247,4 +248,28 @@ fn session_resolve_dedup_and_budget_safety() {
         !final_status.contains("session_saved_tokens: 0\n"),
         "{final_status}"
     );
+}
+
+#[test]
+fn session_failure_loop_tracker_warns_and_resets() {
+    let srv = test_server(&["engineering"], Vec::new());
+
+    let e1 = get_call(&srv, "nonexistent.cap", None, None).unwrap_err();
+    assert!(!e1.contains("[loop_warning]"), "{e1}");
+    let e2 = get_call(&srv, "nonexistent.cap", None, None).unwrap_err();
+    assert!(!e2.contains("[loop_warning]"), "{e2}");
+    let e3 = get_call(&srv, "nonexistent.cap", None, None).unwrap_err();
+    assert!(
+        e3.contains("[loop_warning] tool=get repeats=3 turn_failures=3"),
+        "{e3}"
+    );
+    assert!(srv.status().contains("session_loop_warnings: 1\n"));
+
+    assert!(get_call(&srv, "engineering.simplicity", None, None).is_ok());
+    let e4 = get_call(&srv, "nonexistent.cap", None, None).unwrap_err();
+    assert!(
+        e4.contains("[loop_warning] tool=get repeats=4 turn_failures=1"),
+        "{e4}"
+    );
+    assert!(srv.status().contains("session_loop_warnings: 2\n"));
 }
