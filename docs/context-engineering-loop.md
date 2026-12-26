@@ -101,7 +101,7 @@ For $T = 0, \rho > 0$, each call has bounded input $\hat{I}_j \le \hat{I}_{\max}
 **Statement.** For an MCP session running `FailureLoopTracker::new(θ)` ($\theta \ge 2$, $F_{\max} = 128$) over failing tool signatures $\sigma = (\text{tool\_id}, H(\text{args}), H(\text{err}))$:
 - **(3a)** $|F_t| \le 128$ for all $t \ge 0$,
 - **(3b)** Any failing signature $\sigma$ recurring $\theta$ times within a window containing at most $127$ newer distinct failing signatures triggers `[loop_warning]` on step $\theta$ and every subsequent repeat $r \ge \theta$, incrementing `LedgerStats.loop_warnings`,
-- **(3c)** Detection consumes $0$ LLM tokens and preserves the exact 9-tool read-only MCP schema (`< 4 KiB`).
+- **(3c)** Detection consumes $0$ LLM tokens and preserves the exact 9-tool read-only MCP surface (`< 4 KiB` combined input schemas; ~`5.5 KiB` full `tools/list` response with descriptions).
 
 **Proof.** FIFO eviction before insertion keeps $|\text{buckets}| = |\text{order}| \le 128$ by induction. Since $\sigma$ is only evicted after $128$ newer distinct keys arrive, fewer than $128$ distinct intervening signatures guarantee $\sigma$ stays resident until its counter hits $\theta$, emitting `LoopWarning` and recording `ledger.record_assist_event(true, 0)`. $\blacksquare$
 

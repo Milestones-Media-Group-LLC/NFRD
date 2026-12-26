@@ -13,9 +13,10 @@ pub use formats::{
 };
 pub use recovery::{
     MAX_RECOVERY_PAIRS, RECOVERY_WINDOW_STEPS, command_is_safe, extract_session_recoveries,
-    insert_terminal_step, normalize_command, record_completed_tool, sanitize_source_slug,
+    extract_session_recoveries_safe, insert_terminal_step, normalize_command,
+    record_completed_tool, sanitize_source_slug,
 };
-use recovery::{RecoveryCounter, SessionScratch};
+use recovery::{RecoveryCounter, SessionScratch, extract_recovery_windows};
 
 use crate::economy::MAX_FACT_ID_LEN;
 use crate::hash::sha256_hex;
@@ -160,7 +161,7 @@ pub struct TraceAggregator {
     source_label: String,
     stats: TraceStats,
     commands: BTreeMap<String, CommandCounter>,
-    recovery_pairs: BTreeMap<(String, String), RecoveryCounter>,
+    recovery_windows: BTreeMap<(String, Vec<String>), RecoveryCounter>,
 }
 
 impl Default for TraceAggregator {
@@ -176,7 +177,7 @@ impl TraceAggregator {
             source_label: source_label.into(),
             stats: TraceStats::default(),
             commands: BTreeMap::new(),
-            recovery_pairs: BTreeMap::new(),
+            recovery_windows: BTreeMap::new(),
         }
     }
 
@@ -224,13 +225,12 @@ impl TraceAggregator {
             *self.stats.tool_counts.entry(tool).or_insert(0) += count;
         }
         let ordered: Vec<(String, TerminalOutcome)> = terminal_steps.into_iter().collect();
-        for (failed, recovered) in extract_session_recoveries(&ordered) {
-            let pair = (failed, recovered);
-            if self.recovery_pairs.contains_key(&pair)
-                || self.recovery_pairs.len() < MAX_RECOVERY_PAIRS
+        for window in extract_recovery_windows(&ordered) {
+            if self.recovery_windows.contains_key(&window)
+                || self.recovery_windows.len() < MAX_RECOVERY_PAIRS
             {
-                self.recovery_pairs
-                    .entry(pair)
+                self.recovery_windows
+                    .entry(window)
                     .or_default()
                     .bump(session_id);
             }
