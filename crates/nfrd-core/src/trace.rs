@@ -7,11 +7,17 @@
 #![forbid(unsafe_code)]
 
 mod formats;
+mod recovery;
 pub use formats::{
     TraceFormat, build_friction_dossier, ingest_formatted_jsonl, unused_tool_suggestions,
 };
+pub use recovery::{
+    MAX_RECOVERY_PAIRS, RECOVERY_WINDOW_STEPS, command_is_safe, extract_session_recoveries,
+    insert_terminal_step, normalize_command, record_completed_tool, sanitize_source_slug,
+};
+use recovery::{RecoveryCounter, SessionScratch};
 
-use crate::economy::{MAX_FACT_CMD_LEN, MAX_FACT_ID_LEN};
+use crate::economy::MAX_FACT_ID_LEN;
 use crate::hash::sha256_hex;
 use crate::ignore::IgnoreRules;
 use crate::memory::{MemoryEntry, MemoryKind, MemoryStatus, validate_entry};
@@ -137,43 +143,6 @@ pub struct TraceImportReport {
     pub proposed_entries: Vec<MemoryEntry>,
 }
 
-/// Validate a trace source slug (`2..=24` ASCII lowercase, digits, or `-`) used in fact IDs.
-pub fn sanitize_source_slug(raw: &str) -> Result<String, String> {
-    let trimmed = raw.trim().to_ascii_lowercase();
-    let valid = (2..=24).contains(&trimmed.len())
-        && trimmed
-            .bytes()
-            .next()
-            .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
-        && trimmed
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
-    if !valid {
-        return Err(format!(
-            "invalid trace source '{raw}': expected 2..=24 ASCII lowercase, digit, or '-' characters"
-        ));
-    }
-    Ok(trimmed)
-}
-
-/// Collapse whitespace and bound a raw terminal command string to `MAX_FACT_CMD_LEN`.
-pub fn normalize_command(raw: &str) -> Option<String> {
-    let collapsed = raw.split_whitespace().collect::<Vec<_>>().join(" ");
-    let trimmed = collapsed.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    if trimmed.len() <= MAX_FACT_CMD_LEN {
-        return Some(trimmed.to_string());
-    }
-    let mut end = MAX_FACT_CMD_LEN;
-    while end > 0 && !trimmed.is_char_boundary(end) {
-        end -= 1;
-    }
-    let cut = trimmed[..end].trim_end();
-    (!cut.is_empty()).then(|| cut.to_string())
-}
-
 fn make_fact_id(source_slug: &str, prefix: &str, command: &str) -> String {
     let digest = sha256_hex(command.as_bytes());
     let short = &digest[..10];
@@ -191,6 +160,7 @@ pub struct TraceAggregator {
     source_label: String,
     stats: TraceStats,
     commands: BTreeMap<String, CommandCounter>,
+    recovery_pairs: BTreeMap<(String, String), RecoveryCounter>,
 }
 
 impl Default for TraceAggregator {
@@ -206,13 +176,21 @@ impl TraceAggregator {
             source_label: source_label.into(),
             stats: TraceStats::default(),
             commands: BTreeMap::new(),
+            recovery_pairs: BTreeMap::new(),
         }
     }
 
-    pub fn total_tokens_observed(&self) -> u64 {
-        self.stats
-            .total_input_tokens
-            .saturating_add(self.stats.total_output_tokens)
+    pub const fn stats(&self) -> &TraceStats {
+        &self.stats
+    }
+
+    /// Return all normalized commands observed in this trace that pass `IgnoreRules` and `scan_text`.
+    pub fn observed_safe_commands(&self, ignore: &IgnoreRules) -> BTreeSet<String> {
+        self.commands
+            .keys()
+            .filter(|cmd| command_is_safe(cmd, ignore))
+            .cloned()
+            .collect()
     }
 
     pub fn record_usage(&mut self, input_tokens: u64, output_tokens: u64, cost_usd: f64) {
@@ -245,7 +223,19 @@ impl TraceAggregator {
         for (tool, count) in tool_counts {
             *self.stats.tool_counts.entry(tool).or_insert(0) += count;
         }
-        for (cmd, outcome) in terminal_steps {
+        let ordered: Vec<(String, TerminalOutcome)> = terminal_steps.into_iter().collect();
+        for (failed, recovered) in extract_session_recoveries(&ordered) {
+            let pair = (failed, recovered);
+            if self.recovery_pairs.contains_key(&pair)
+                || self.recovery_pairs.len() < MAX_RECOVERY_PAIRS
+            {
+                self.recovery_pairs
+                    .entry(pair)
+                    .or_default()
+                    .bump(session_id);
+            }
+        }
+        for (cmd, outcome) in ordered {
             self.record_terminal_outcome(session_id, cmd, outcome);
         }
     }
@@ -287,20 +277,11 @@ impl TraceAggregator {
             self.stats.malformed_lines += malformed;
             return;
         }
-        let mut first = true;
-        for (session_id, scratch) in sessions {
-            let err_lines = if first {
-                first = false;
-                malformed
-            } else {
-                0
-            };
-            self.record_session_events(
-                &session_id,
-                scratch.terminal_by_step.into_values(),
-                scratch.tool_counts,
-                err_lines,
-            );
+        for (idx, (session_id, scratch)) in sessions.into_iter().enumerate() {
+            let err_lines = if idx == 0 { malformed } else { 0 };
+            let tool_counts = scratch.tool_counts.clone();
+            let ordered = scratch.into_ordered_steps();
+            self.record_session_events(&session_id, ordered, tool_counts, err_lines);
         }
     }
 
@@ -321,7 +302,7 @@ impl TraceAggregator {
                 };
                 let sid = session_id.unwrap_or_else(|| "default".to_string());
                 let scratch = sessions.entry(sid).or_default();
-                insert_terminal_step(&mut scratch.terminal_by_step, step_id, cmd, outcome);
+                scratch.record_terminal(step_id, cmd, outcome);
             }
             TraceEvent::Tool {
                 session_id,
@@ -426,46 +407,5 @@ impl TraceAggregator {
             status: MemoryStatus::Proposed,
             ruleset_version: RULESET_VERSION.to_string(),
         }
-    }
-}
-
-#[derive(Default)]
-struct SessionScratch {
-    terminal_by_step: BTreeMap<String, (String, TerminalOutcome)>,
-    tool_seen: BTreeSet<String>,
-    tool_counts: BTreeMap<String, usize>,
-}
-
-/// Deduplicate a terminal step update so `in_progress -> completed|failed|canceled` counts once.
-pub fn insert_terminal_step(
-    by_step: &mut BTreeMap<String, (String, TerminalOutcome)>,
-    step_id: Option<String>,
-    cmd: String,
-    outcome: TerminalOutcome,
-) {
-    let key = step_id
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| format!("anon:{}:{}", by_step.len(), cmd));
-    let replace = by_step.get(&key).is_none_or(|(_, prev)| {
-        matches!(prev, TerminalOutcome::InProgress)
-            || !matches!(outcome, TerminalOutcome::InProgress)
-    });
-    if replace {
-        by_step.insert(key, (cmd, outcome));
-    }
-}
-
-/// Deduplicate a completed tool invocation by `step_id` within a single session.
-pub fn record_completed_tool(
-    tool_seen: &mut BTreeSet<String>,
-    tool_counts: &mut BTreeMap<String, usize>,
-    step_id: Option<String>,
-    tool_name: String,
-) {
-    let key = step_id
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| format!("tool:{}:{}", tool_seen.len(), tool_name));
-    if tool_seen.insert(key) {
-        *tool_counts.entry(tool_name).or_insert(0) += 1;
     }
 }

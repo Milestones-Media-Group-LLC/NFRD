@@ -140,22 +140,27 @@ impl AssistCircuitBreaker {
     pub fn check(
         &self,
         policy: &CircuitBreakerPolicy,
-        requested_tokens: usize,
+        estimated_input_tokens: usize,
+        requested_output_tokens: usize,
     ) -> Result<(), CircuitDenyReason> {
-        if requested_tokens == 0 || requested_tokens > policy.max_tokens_per_call as usize {
+        if requested_output_tokens == 0
+            || requested_output_tokens > policy.max_tokens_per_call as usize
+        {
             return Err(CircuitDenyReason::TokenCapExceeded);
         }
         if self.calls_this_turn >= policy.max_calls_per_turn {
             return Err(CircuitDenyReason::TurnCallCapExceeded);
         }
+        if policy.max_spend_ratio_bps == 0 {
+            return Err(CircuitDenyReason::SpendRatioExceeded);
+        }
         if self.session_tokens_observed > 0 {
-            let projected = self
-                .assist_tokens_spent
-                .saturating_add(requested_tokens as u64);
-            let lhs = projected.saturating_mul(10_000);
-            let rhs = self
-                .session_tokens_observed
-                .saturating_mul(u64::from(policy.max_spend_ratio_bps));
+            let call_est =
+                (estimated_input_tokens as u64).saturating_add(requested_output_tokens as u64);
+            let projected = self.assist_tokens_spent.saturating_add(call_est);
+            let lhs = u128::from(projected) * 10_000;
+            let rhs =
+                u128::from(self.session_tokens_observed) * u128::from(policy.max_spend_ratio_bps);
             if lhs > rhs {
                 return Err(CircuitDenyReason::SpendRatioExceeded);
             }
@@ -172,11 +177,33 @@ impl AssistCircuitBreaker {
     }
 }
 
-/// Compact, schema-aware system instruction shared by API and CLI drivers.
-#[cfg(any(feature = "driver-api", feature = "driver-cli"))]
+/// Conservative offline token upper bound (`>= ceil(bytes / 4)`) matching `nfrd-core::estimate_tokens`.
+pub(crate) fn estimate_tokens_upper(text: &str) -> usize {
+    if text.is_empty() {
+        return 0;
+    }
+    let mut tokens = 0usize;
+    let mut in_word = false;
+    for c in text.chars() {
+        if c.is_alphanumeric() || c == '_' {
+            if !in_word {
+                tokens += 1;
+                in_word = true;
+            }
+        } else {
+            in_word = false;
+            if !c.is_whitespace() {
+                tokens += 1;
+            }
+        }
+    }
+    tokens.max(text.len().div_ceil(4))
+}
+
+/// Compact, schema-aware system instruction shared by API/CLI drivers and router spend accounting.
 pub(crate) fn system_prompt_for_schema(schema_id: &str) -> String {
     if schema_id == "urn:nfrd:schema:v1:memory" {
-        return "Distill recurring failed commands or workflow friction from the user JSON into concise durable workspace memory proposals. Respond strictly with a single JSON object matching {\"entries\":[{\"id\":\"lowercase-slug\",\"kind\":\"fact|gotcha|invariant|workflow\",\"summary\":\"short factual note\",\"command_hint\":\"optional command\"}]}. Do not include any other top-level keys. Do not echo the input dossier. Return {\"entries\":[]} only if there are no recurring failures or insights.".to_string();
+        return "Distill recurring failed commands and observed recovery_pairs from the user JSON into concise durable workspace memory proposals. Respond strictly with a single JSON object matching {\"entries\":[{\"id\":\"lowercase-slug\",\"kind\":\"fact|gotcha|invariant|workflow\",\"summary\":\"short factual note\",\"command_hint\":\"optional exact command from dossier\"}]}. Prefer observed recovered_command values for command_hint; never invent commands absent from the dossier (omit command_hint if no recovery command was observed). Do not include other top-level keys or echo the dossier. Return {\"entries\":[]} only if there are no recurring failures.".to_string();
     }
     format!("Respond strictly with JSON matching schema {schema_id}.")
 }
