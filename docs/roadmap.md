@@ -54,7 +54,7 @@
 
 ## F4 — Transparent MCP Aggregator, Unified LLM Routing & Disciplined Harness
 - Design specs: [`adr-code-mode-proxy.md`](adr-code-mode-proxy.md), [`adr-agent-enhanced-harness.md`](adr-agent-enhanced-harness.md).
-- `F4-stdio` implemented (`df5db4b`): opt-in `[[upstreams]]` stdio MCP aggregation, `NFRD-*` tool-schema quarantine, and constant `< 4 KiB` 9-tool surface.
+- `F4-stdio` implemented (`df5db4b`): opt-in `[[upstreams]]` stdio MCP aggregation, `NFRD-*` tool-schema quarantine, and constant 9-tool surface (`< 4 KiB` combined input schemas; ~`5.5 KiB` full `tools/list` response with descriptions).
 - `F4-http` (`proxy-http` feature): opt-in zero-redirect (`UPSTREAM_HTTP_FOLLOW_REDIRECTS = false`) Streamable HTTP upstream probing with `auth_token_env` bearer forwarding without logging.
 - `nfrd-llm` crate: reusable secret-free unified LLM routing directory (`mmg.llm.v1` from `protos-public`), ROI `AssistCircuitBreaker`, opt-in `driver-cli` (Antigravity, Junie, Grok, OpenAI) and `driver-api` (`ureq` + `rustls`, `redirects(0)`), plus deterministic `FailureLoopTracker` and Antigravity/Grok/OpenAI/Junie trace adapters.
 

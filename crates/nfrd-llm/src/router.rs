@@ -84,11 +84,14 @@ impl LlmRouter {
                 Err(reason) => return Ok(AssistOutcome::Denied(reason)),
             };
 
+        let prompt = crate::policy::system_prompt_for_schema(req.output_schema_id);
+        let est_input = crate::policy::estimate_tokens_upper(&prompt)
+            .saturating_add(crate::policy::estimate_tokens_upper(req.dossier_json));
         let check = self
             .breaker
             .lock()
             .unwrap_or_else(|p| p.into_inner())
-            .check(&resolved.budget, req.max_output_tokens);
+            .check(&resolved.budget, est_input, req.max_output_tokens);
         if let Err(budget_reason) = check {
             return Ok(fallback_outcome(
                 resolved.fallback_mode,

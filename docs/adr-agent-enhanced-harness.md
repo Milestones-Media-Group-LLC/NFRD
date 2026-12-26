@@ -6,7 +6,7 @@ Related: [`adr-token-economy.md`](adr-token-economy.md), [`adr-learning-memory.m
 
 ## Context
 
-`NFRD` enforces hard byte/token ceilings (`TokenBudget`, `ProjectionTier`), session hydration deduplication (`HydrationLedger`), quarantine-gated learning memory (`.nfrd/proposed.toml` to `.nfrd/memory.toml`), compiled AST/prose/design audits, and F4 stdio MCP schema collapsing (`< 4 KiB` 9-tool read-only surface).
+`NFRD` enforces hard byte/token ceilings (`TokenBudget`, `ProjectionTier`), session hydration deduplication (`HydrationLedger`), quarantine-gated learning memory (`.nfrd/proposed.toml` to `.nfrd/memory.toml`), compiled AST/prose/design audits, and F4 stdio MCP schema collapsing (9-tool read-only surface: `< 4 KiB` combined input schemas, ~`5.5 KiB` full `tools/list` response with descriptions).
 
 Two gaps remained for disciplined multi-session token investment:
 
@@ -51,4 +51,4 @@ Adopt the **"Agent-Enhanced / Assisted, Not Driven"** doctrine and **Disciplined
 
 - `--no-default-features` remains pure `std` in `nfrd-core`, `nfrd`, and `nfrd-llm` with zero network or subprocess code compiled.
 - Zero ambient CWD loading: `--workspace <DIR>` or `--config <PATH>` remains mandatory.
-- Exact 9-tool read-only stdio MCP schema (`< 4 KiB`) is preserved; `distill`, `trace-report`, and `assist-dossier` stay strictly CLI-only.
+- Exact 9-tool read-only stdio MCP surface (`< 4 KiB` combined input schemas; ~`5.5 KiB` full `tools/list` response with descriptions) is preserved; `distill`, `trace-report`, and `assist-dossier` stay strictly CLI-only.
