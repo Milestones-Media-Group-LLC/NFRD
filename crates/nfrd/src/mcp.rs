@@ -9,8 +9,8 @@ use args::{
 };
 use hydration::{get_with_ledger, resolve_with_ledger};
 use nfrd_core::{
-    Error, HydrationLedger, Query, Registry, TokenBudget, WorkspaceFact, bounded_index_with_stats,
-    prime_projected_with_stats,
+    FailureLoopTracker, HydrationLedger, Query, Registry, TokenBudget, WorkspaceFact,
+    bounded_index_with_stats, prime_projected_with_stats,
 };
 use rmcp::{
     RoleServer, ServiceExt,
@@ -23,6 +23,7 @@ use std::sync::{Arc, Mutex};
 
 /// Hard frame ceiling (256 KiB) enforced on stdio JSON-RPC before buffering/parsing.
 pub const MAX_RPC_FRAME_BYTES: usize = 256 * 1024;
+const DEFAULT_LOOP_REPEAT_THRESHOLD: usize = 3;
 
 #[derive(Clone)]
 struct Server {
@@ -30,12 +31,44 @@ struct Server {
     facts: Vec<WorkspaceFact>,
     upstream_status: String,
     ledger: Arc<Mutex<HydrationLedger>>,
+    loop_tracker: Arc<Mutex<FailureLoopTracker>>,
 }
 
-fn result(output: Result<String, Error>) -> CallToolResult {
-    match output {
-        Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
-        Err(error) => CallToolResult::error(vec![ContentBlock::text(error.to_string())]),
+impl Server {
+    fn finish_tool<E: std::fmt::Display>(
+        &self,
+        tool_id: &str,
+        args_sig: &str,
+        output: Result<String, E>,
+    ) -> CallToolResult {
+        match output {
+            Ok(text) => {
+                self.loop_tracker
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .record_success();
+                CallToolResult::success(vec![ContentBlock::text(text)])
+            }
+            Err(error) => {
+                let mut msg = error.to_string();
+                let args_sha = nfrd_core::hash::sha256_hex(args_sig.as_bytes());
+                let err_sha = nfrd_core::hash::sha256_hex(msg.as_bytes());
+                let warning = self
+                    .loop_tracker
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .record_failure(tool_id, &args_sha, &err_sha);
+                if let Some(warn) = warning {
+                    self.ledger
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .record_assist_event(true, 0);
+                    msg.push('\n');
+                    msg.push_str(&FailureLoopTracker::format_loop_warning(&warn));
+                }
+                CallToolResult::error(vec![ContentBlock::text(msg)])
+            }
+        }
     }
 }
 
@@ -45,12 +78,15 @@ impl Server {
         description = "Start here before substantial work: discover enabled personas, policies, packages and native skills, their shortcut IDs, and how to hydrate context. Budget is UTF-8 bytes, not tokens."
     )]
     fn prime(&self, Parameters(args): Parameters<PrimeArgs>) -> CallToolResult {
+        let sig = format!("{:?}:{:?}:{:?}", args.budget, args.max_tokens, args.tier);
         let stats = self
             .ledger
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .stats();
-        result(
+        self.finish_tool(
+            "prime",
+            &sig,
             prime_projected_with_stats(
                 &self.registry,
                 &self.facts,
@@ -66,12 +102,15 @@ impl Server {
         description = "Search enabled agent context and skills by ID, alias, intent keywords or fuzzy terms. Returns a byte-budgeted compact TSV index."
     )]
     fn search(&self, Parameters(args): Parameters<SearchArgs>) -> CallToolResult {
+        let sig = format!("{}:{:?}:{:?}", args.query, args.limit, args.budget);
         let stats = self
             .ledger
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .stats();
-        result(
+        self.finish_tool(
+            "search",
+            &sig,
             self.registry
                 .search(Query {
                     text: &args.query,
@@ -91,32 +130,51 @@ impl Server {
         description = "Inspect enabled capability graph relationships by ID or alias. Mode: outgoing (default), incoming, or impact (transitive reverse dependents). Compact TSV; budget is UTF-8 bytes. No workspace or filesystem access."
     )]
     fn links(&self, Parameters(args): Parameters<LinksArgs>) -> CallToolResult {
-        result(self.registry.links_mode(
-            &args.id,
-            args.mode.unwrap_or_default().into(),
-            args.budget.unwrap_or(DEFAULT_BUDGET),
-        ))
+        let sig = format!("{}:{:?}:{:?}", args.id, args.mode, args.budget);
+        self.finish_tool(
+            "links",
+            &sig,
+            self.registry.links_mode(
+                &args.id,
+                args.mode.unwrap_or_default().into(),
+                args.budget.unwrap_or(DEFAULT_BUDGET),
+            ),
+        )
     }
 
     #[tool(
         description = "Hydrate a capability by ID or alias, optionally only a named section. For mandatory dependencies use resolve. Format: markdown, yaml, tsv. Budget is UTF-8 bytes."
     )]
     fn get(&self, Parameters(args): Parameters<GetArgs>) -> CallToolResult {
-        result(get_with_ledger(&self.registry, &self.ledger, args))
+        let sig = format!(
+            "{}:{:?}:{:?}:{:?}",
+            args.id, args.section, args.budget, args.tier
+        );
+        self.finish_tool(
+            "get",
+            &sig,
+            get_with_ledger(&self.registry, &self.ledger, args),
+        )
     }
 
     #[tool(
         description = "Compile selected personas, policies and knowledge with mandatory dependencies, once each, in dependency order. Optional recommendations are not hydrated. Budget is UTF-8 bytes."
     )]
     fn resolve(&self, Parameters(args): Parameters<ResolveArgs>) -> CallToolResult {
-        result(resolve_with_ledger(&self.registry, &self.ledger, args))
+        let sig = format!("{:?}:{:?}:{:?}", args.ids, args.budget, args.tier);
+        self.finish_tool(
+            "resolve",
+            &sig,
+            resolve_with_ledger(&self.registry, &self.ledger, args),
+        )
     }
 
     #[tool(
         description = "Run an enabled native skill by exact ID or alias. Input is literal text, not an arbitrary shell command. Discover supported skills with prime/search."
     )]
     fn run(&self, Parameters(args): Parameters<RunArgs>) -> CallToolResult {
-        result(self.registry.run(&args.id, &args.input))
+        let sig = format!("{}:{}", args.id, args.input.len());
+        self.finish_tool("run", &sig, self.registry.run(&args.id, &args.input))
     }
 
     #[tool(
@@ -132,10 +190,12 @@ impl Server {
         description = "Extract a bounded untrusted evidence graph from literal text. Kinds: markdown, skill-text, rust, python, typescript. Emits redacted topology and line evidence only; no source snippets, paths, code execution or network. Not a safety verdict."
     )]
     fn extract(&self, Parameters(args): Parameters<ExtractArgs>) -> CallToolResult {
-        match extract_context(args.kind, &args.text, args.budget.unwrap_or(DEFAULT_BUDGET)) {
-            Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
-            Err(error) => CallToolResult::error(vec![ContentBlock::text(error.to_string())]),
-        }
+        let sig = format!("{:?}:{}:{:?}", args.kind, args.text.len(), args.budget);
+        self.finish_tool(
+            "extract",
+            &sig,
+            extract_context(args.kind, &args.text, args.budget.unwrap_or(DEFAULT_BUDGET)),
+        )
     }
 
     #[tool(
@@ -148,11 +208,12 @@ impl Server {
             .unwrap_or_else(|p| p.into_inner())
             .stats();
         format!(
-            "{}session_hydrated_entries: {}\nsession_dedup_hits: {}\nsession_saved_tokens: {}\n{}",
+            "{}session_hydrated_entries: {}\nsession_dedup_hits: {}\nsession_saved_tokens: {}\nsession_loop_warnings: {}\n{}",
             status(&self.registry),
             stats.hydrated_entries,
             stats.dedup_hits,
             stats.saved_tokens,
+            stats.loop_warnings,
             self.upstream_status,
         )
     }
@@ -171,6 +232,9 @@ pub async fn serve(
         facts,
         upstream_status,
         ledger: Arc::new(Mutex::new(HydrationLedger::default())),
+        loop_tracker: Arc::new(Mutex::new(FailureLoopTracker::new(
+            DEFAULT_LOOP_REPEAT_THRESHOLD,
+        ))),
     }
     .serve(transport)
     .await?;
