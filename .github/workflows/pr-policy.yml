@@ -20,9 +20,9 @@ permissions:
 
 jobs:
   enforce-branch-policy:
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-pr-policy.yml@v0.2.0
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-pr-policy.yml@75919cc93f72035ef11105954e4858b819a26758 # v0.2.0
     with:
       allow_fork_branches: true
       require_maintainer_review: true
-      exempt_authors: "jlambright,mmg-monorepo-manager[bot]"
+      exempt_authors: "jlambright"
     secrets: inherit

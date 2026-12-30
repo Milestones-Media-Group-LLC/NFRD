@@ -6,6 +6,7 @@
 
 use super::barberism_diff::audit_oversized;
 use super::barberism_lang::parse_lang_header;
+use super::barberism_tone::{render_findings_table, strip_tone_header, write_tone_header};
 use super::normalize_newlines;
 use crate::Error;
 use crate::security::MAX_SCAN_BYTES;
@@ -20,6 +21,7 @@ use std::sync::OnceLock;
 
 pub use super::barberism_diff::audit_diff;
 pub use super::barberism_lang::infer_lang_for_ext;
+pub use super::barberism_tone::BarberismTone;
 
 /// Upper byte ceiling for line-scanning oversized files into a structured `BRB-000` finding.
 pub const MAX_OVERSIZED_SCAN_BYTES: usize = 2 * 1024 * 1024;
@@ -82,27 +84,6 @@ pub(crate) fn push_if_exceeds(
         threshold: spec.review,
         action: spec.action,
     });
-}
-
-pub(crate) fn render_findings_table(out: &mut String, findings: &[AuditFinding]) {
-    let _ = writeln!(out, "findings: {}", findings.len());
-    let _ = writeln!(
-        out,
-        "rule\tseverity\tcategory\tline\tvalue\tthreshold\taction"
-    );
-    for f in findings {
-        let _ = writeln!(
-            out,
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
-            f.rule,
-            f.severity.as_str(),
-            f.category,
-            f.line,
-            f.value,
-            f.threshold,
-            f.action
-        );
-    }
 }
 
 const RULE_FN_LEN: ThresholdRule = ThresholdRule {
@@ -279,12 +260,17 @@ fn evaluate_file_metrics(
     (findings, comment_ratio_pct)
 }
 
-fn format_audit_report(
-    lang: &str,
+struct ReportCtx<'a> {
+    lang: &'a str,
     mode: AdapterRuntime,
+    tone: BarberismTone,
+    comment_ratio_pct: usize,
+}
+
+fn format_audit_report(
+    ctx: &ReportCtx<'_>,
     m: &FileComplexityMetrics,
     findings: &[AuditFinding],
-    comment_ratio_pct: usize,
 ) -> String {
     let verdict = if findings.is_empty() {
         "Trim"
@@ -293,7 +279,7 @@ fn format_audit_report(
     } else {
         "Review"
     };
-    let mode_label = match mode {
+    let mode_label = match ctx.mode {
         AdapterRuntime::BuiltinAst => "builtin_ast",
         AdapterRuntime::GenericFallback => "generic_fallback",
         AdapterRuntime::Subprocess => "subprocess",
@@ -315,15 +301,16 @@ fn format_audit_report(
     let max_params = m.callables.iter().map(|c| c.params).max().unwrap_or(0);
     let mut out = String::new();
     let _ = writeln!(out, "skill: barberism.audit");
-    let _ = writeln!(out, "lang: {lang}");
+    let _ = writeln!(out, "lang: {}", ctx.lang);
     let _ = writeln!(out, "mode: {mode_label}");
     let _ = writeln!(out, "verdict: {verdict}");
+    write_tone_header(&mut out, ctx.tone, verdict);
     let _ = writeln!(out, "syntax_errors: {}", m.has_syntax_errors);
     let _ = writeln!(out, "total_lines: {}", m.total_lines);
     let _ = writeln!(out, "code_lines: {}", m.code_lines);
     let _ = writeln!(out, "blank_lines: {}", m.blank_lines);
     let _ = writeln!(out, "comment_lines: {}", m.comment_lines);
-    let _ = writeln!(out, "comment_ratio_pct: {comment_ratio_pct}");
+    let _ = writeln!(out, "comment_ratio_pct: {}", ctx.comment_ratio_pct);
     let _ = writeln!(out, "ast_nodes: {}", m.ast_nodes);
     let _ = writeln!(out, "max_ast_depth: {}", m.max_ast_depth);
     let _ = writeln!(out, "functions: {}", m.callables.len());
@@ -332,7 +319,7 @@ fn format_audit_report(
     let _ = writeln!(out, "max_control_nesting: {max_nest}");
     let _ = writeln!(out, "max_params: {max_params}");
     let _ = writeln!(out, "imports: {}", m.imports_count);
-    render_findings_table(&mut out, findings);
+    render_findings_table(&mut out, findings, ctx.tone);
     out
 }
 
@@ -341,13 +328,14 @@ fn handle_analysis_error(
     lang: &str,
     src: &str,
     line_offset: usize,
+    tone: BarberismTone,
 ) -> Result<String, Error> {
     let Some(ast_err) = ast_err else {
         return Err(Error::InputLimit);
     };
     match ast_err {
         AstError::InputTooLarge { .. } | AstError::VisitLimit { .. } => {
-            Ok(audit_oversized(lang, src.len(), src, line_offset))
+            Ok(audit_oversized(lang, src.len(), src, line_offset, tone))
         }
         AstError::Grammar => Err(Error::InvalidCatalog(
             "grammar initialization failed".into(),
@@ -356,18 +344,32 @@ fn handle_analysis_error(
     }
 }
 
+fn parse_audit_headers(
+    normalized: &str,
+) -> Result<(BarberismTone, &'static str, &'static str, &str, usize), Error> {
+    let (tone_first, after_t1, off1) = strip_tone_header(normalized)?;
+    let (lang, synth_path, after_lang, off_lang) = parse_lang_header(after_t1)?;
+    let (tone_second, src, off2) = if tone_first.is_none() && off_lang > 0 {
+        strip_tone_header(after_lang)?
+    } else {
+        (None, after_lang, 0)
+    };
+    let tone = tone_first.or(tone_second).unwrap_or_default();
+    Ok((tone, lang, synth_path, src, off1 + off_lang + off2))
+}
+
 /// Audit source code complexity and structural bloat via the unified `lattice-extract` spine.
-/// Supports optional first-line `lang:<name>` directive (Tier 1 AST + Tier 3 fallback),
+/// Supports optional leading `lang:<name>` and `tone:<standard|barbaric>` directives (either order),
 /// enforces `MAX_SCAN_BYTES` + `WalkLimits::DEFAULT`, and never reflects raw identifiers.
 pub fn audit_source(input: &str) -> Result<String, Error> {
     if input.len() > MAX_OVERSIZED_SCAN_BYTES {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
-    let (lang, synth_path, src, line_offset) = parse_lang_header(&normalized)?;
+    let (tone, lang, synth_path, src, line_offset) = parse_audit_headers(&normalized)?;
     let bytes = src.as_bytes();
     if input.len() > MAX_SCAN_BYTES || bytes.len() > MAX_SCAN_BYTES {
-        return Ok(audit_oversized(lang, bytes.len(), src, line_offset));
+        return Ok(audit_oversized(lang, bytes.len(), src, line_offset, tone));
     }
     let file_input = FileInput {
         rel_path: synth_path,
@@ -386,7 +388,13 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         Ok(Some(a)) => a,
         Ok(None) => return Err(Error::NotFound("no matching adapter".into())),
         Err(err) => {
-            return handle_analysis_error(err.downcast_ref::<AstError>(), lang, src, line_offset);
+            return handle_analysis_error(
+                err.downcast_ref::<AstError>(),
+                lang,
+                src,
+                line_offset,
+                tone,
+            );
         }
     };
     let Some(metrics) = analysis.complexity else {
@@ -399,11 +407,11 @@ pub fn audit_source(input: &str) -> Result<String, Error> {
         line_offset,
     };
     let (findings, comment_ratio_pct) = evaluate_file_metrics(&metrics, &ctx);
-    Ok(format_audit_report(
+    let report = ReportCtx {
         lang,
-        analysis.mode,
-        &metrics,
-        &findings,
+        mode: analysis.mode,
+        tone,
         comment_ratio_pct,
-    ))
+    };
+    Ok(format_audit_report(&report, &metrics, &findings))
 }
