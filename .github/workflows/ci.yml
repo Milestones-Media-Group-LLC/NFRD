@@ -17,7 +17,7 @@ env:
   CARGO_NET_GIT_FETCH_WITH_CLI: "true"
 jobs:
   tree:
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate.yml@main
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate.yml@a78097aff858bc4d077c6f91598c6580a1198997 # v0.3.0
     with:
       name: nfrd-ci-heavy
       prefix: refs/mmg/gate
@@ -68,7 +68,7 @@ jobs:
        (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     permissions:
       contents: write
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate-record.yml@main
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-tree-gate-record.yml@a78097aff858bc4d077c6f91598c6580a1198997 # v0.3.0
     with:
       name: nfrd-ci-heavy
       prefix: refs/mmg/gate

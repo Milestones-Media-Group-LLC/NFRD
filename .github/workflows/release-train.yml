@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   train:
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-release-train.yml@main
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-release-train.yml@a78097aff858bc4d077c6f91598c6580a1198997 # v0.3.0
     with:
       enabled: ${{ vars.RC_TRAIN_ENABLED == 'true' }}
       size: ${{ fromJSON(inputs.size || vars.RC_TRAIN_SIZE || '5') }}

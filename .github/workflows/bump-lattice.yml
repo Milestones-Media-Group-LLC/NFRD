@@ -50,7 +50,7 @@ jobs:
       - name: "Mint PR GitHub App token for NFRD"
         id: write_app_token
         if: steps.creds.outputs.write_mode == 'app'
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
           app-id: ${{ secrets.MONOREPO_SYNC_APP_ID }}
           private-key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
