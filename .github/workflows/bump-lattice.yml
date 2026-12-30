@@ -35,21 +35,10 @@ jobs:
       - name: "Detect credentials"
         id: creds
         env:
-          HAS_READ_APP_ID: ${{ secrets.MMG_CI_READ_APP_ID != '' }}
-          HAS_READ_APP_KEY: ${{ secrets.MMG_CI_READ_APP_PRIVATE_KEY != '' }}
-          HAS_READ_PAT: ${{ secrets.LATTICE_READ_TOKEN != '' }}
           HAS_SYNC_APP_ID: ${{ secrets.MONOREPO_SYNC_APP_ID != '' }}
           HAS_SYNC_APP_KEY: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY != '' }}
           HAS_SYNC_PAT: ${{ secrets.MONOREPO_SYNC_TOKEN != '' }}
         run: |
-          if [ "$HAS_READ_APP_ID" = "true" ] && [ "$HAS_READ_APP_KEY" = "true" ]; then
-            echo "read_mode=app" >> "$GITHUB_OUTPUT"
-          elif [ "$HAS_READ_PAT" = "true" ]; then
-            echo "read_mode=pat" >> "$GITHUB_OUTPUT"
-          else
-            echo "read_mode=none" >> "$GITHUB_OUTPUT"
-          fi
-
           if [ "$HAS_SYNC_APP_ID" = "true" ] && [ "$HAS_SYNC_APP_KEY" = "true" ]; then
             echo "write_mode=app" >> "$GITHUB_OUTPUT"
           elif [ "$HAS_SYNC_PAT" = "true" ]; then
@@ -57,17 +46,6 @@ jobs:
           else
             echo "write_mode=default" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: "Mint read-only GitHub App token for Lattice"
-        id: read_app_token
-        if: steps.creds.outputs.read_mode == 'app'
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.MMG_CI_READ_APP_ID }}
-          private-key: ${{ secrets.MMG_CI_READ_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: lattice
-          permission-contents: read
 
       - name: "Mint PR GitHub App token for NFRD"
         id: write_app_token
@@ -78,18 +56,6 @@ jobs:
           private-key: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-
-      - name: "Configure git read access to Lattice"
-        env:
-          READ_MODE: ${{ steps.creds.outputs.read_mode }}
-          READ_TOKEN: ${{ steps.creds.outputs.read_mode == 'app' && steps.read_app_token.outputs.token || secrets.LATTICE_READ_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [[ "$READ_MODE" == "none" || -z "${READ_TOKEN}" ]]; then
-            echo "::error::Missing Lattice read credentials (MMG_CI_READ_APP_ID/KEY or LATTICE_READ_TOKEN)." >&2
-            exit 1
-          fi
-          git config --global "url.https://x-access-token:${READ_TOKEN}@github.com/Milestones-Media-Group-LLC/lattice.git.insteadOf" "https://github.com/Milestones-Media-Group-LLC/lattice.git"
 
       - name: "Resolve target Lattice release tag"
         id: target
