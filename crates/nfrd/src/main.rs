@@ -363,6 +363,7 @@ fn dispatch_runtime_command(
             dirs,
             changed_since,
             lang,
+            tone,
             format,
         } => run_skill_command(
             &registry,
@@ -374,6 +375,7 @@ fn dispatch_runtime_command(
                 dirs: &dirs,
                 changed_since: changed_since.as_deref(),
                 lang: lang.as_deref(),
+                tone,
                 format,
             },
         )?,

@@ -227,7 +227,7 @@ const BARBERISM_ARCHITECT_SECTIONS: &[Section] = &[
     ),
     Section::borrowed(
         "workflow",
-        "Read relevant modules completely, then run barberism.audit on source files and barberism.diff-audit on diffs. For repository graphs run the workspace audit and workspace diff CLI commands.",
+        "Read relevant modules completely, then run barberism.audit on source files and barberism.diff-audit on diffs. Prepend tone:barbaric (or CLI --tone barbaric) for blunt, zero-fluff, non-vulgar directives. For repository graphs run the workspace audit and workspace diff CLI commands.",
     ),
     Section::borrowed(
         "cut_list",

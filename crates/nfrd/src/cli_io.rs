@@ -1,5 +1,5 @@
 use crate::batch_run::run_batch_skill;
-use crate::cli_types::{GraphKind, RunEncoding, ScanEncoding, ScanKind, extract_context};
+use crate::cli_types::{GraphKind, RunEncoding, ScanEncoding, ScanKind, ToneArg, extract_context};
 use nfrd_core::Registry;
 use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
 use std::io::Read;
@@ -13,6 +13,7 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) dirs: &'a [PathBuf],
     pub(crate) changed_since: Option<&'a str>,
     pub(crate) lang: Option<&'a str>,
+    pub(crate) tone: Option<ToneArg>,
     pub(crate) format: RunEncoding,
 }
 
@@ -150,6 +151,29 @@ pub(crate) fn apply_cli_lang(
     Ok(out)
 }
 
+pub(crate) fn apply_cli_tone(
+    text: String,
+    tone: Option<ToneArg>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let Some(tone) = tone else {
+        return Ok(text);
+    };
+    let has_tone_header = text
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .take(2)
+        .any(|line| line.trim_start().to_ascii_lowercase().starts_with("tone:"));
+    if has_tone_header {
+        return Err("input already starts with a `tone:` header; omit --tone".into());
+    }
+    let out = format!("tone:{}\n{text}", tone.as_str());
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
+}
+
 pub(crate) fn run_skill_command(
     registry: &Registry,
     req: SkillRunRequest<'_>,
@@ -176,7 +200,8 @@ pub(crate) fn run_skill_command(
     } else {
         req.input.unwrap_or_default()
     };
-    let prepared = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
+    let with_lang = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
+    let prepared = apply_cli_tone(with_lang, req.tone, max_bytes)?;
     registry.run(req.id, &prepared).map_err(|err| match err {
         nfrd_core::Error::Disabled(ref id) => {
             if let Some(feat) = registry.feature_hint(id) {

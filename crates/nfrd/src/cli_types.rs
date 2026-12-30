@@ -103,6 +103,21 @@ pub(crate) enum RunEncoding {
     Json,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub(crate) enum ToneArg {
+    Standard,
+    Barbaric,
+}
+
+impl ToneArg {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::Standard => "standard",
+            Self::Barbaric => "barbaric",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, ValueEnum)]
 #[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
 #[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]

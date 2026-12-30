@@ -1,5 +1,5 @@
 use crate::cli_io::{
-    SkillRunRequest, apply_cli_lang, infer_skill_lang, read_bounded_cli_bytes,
+    SkillRunRequest, apply_cli_lang, apply_cli_tone, infer_skill_lang, read_bounded_cli_bytes,
     skill_max_input_bytes,
 };
 use crate::cli_types::RunEncoding;
@@ -330,7 +330,8 @@ pub(crate) fn run_batch_skill(
             return Err(nfrd_core::Error::InputLimit.into());
         }
         let raw = String::from_utf8(bytes)?;
-        let prepared = apply_cli_lang(req.id, raw, req.lang, Some(path), max_bytes)?;
+        let with_lang = apply_cli_lang(req.id, raw, req.lang, Some(path), max_bytes)?;
+        let prepared = apply_cli_tone(with_lang, req.tone, max_bytes)?;
         let output = registry.run(req.id, &prepared)?;
         results.push(parse_skill_output_summary(path, &output));
     }
