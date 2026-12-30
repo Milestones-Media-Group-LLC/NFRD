@@ -3134,6 +3134,42 @@ fn cli_runs_barberism_audit_and_diff_audit_with_stdin() {
     assert!(diff_out.status.success(), "{diff_out:?}");
     let diff_txt = String::from_utf8(diff_out.stdout).unwrap();
     assert!(diff_txt.contains("BRD-006"), "{diff_txt}");
+
+    let barb_out = run_stdin(
+        &[
+            "--enable",
+            "barberism",
+            "run",
+            "barberism.audit",
+            "--tone",
+            "barbaric",
+            "--lang",
+            "rust",
+            "--stdin",
+        ],
+        b"pub trait Single { fn one(&self); }\npub fn ok() {}\n",
+    );
+    assert!(barb_out.status.success(), "{barb_out:?}");
+    let barb_txt = String::from_utf8(barb_out.stdout).unwrap();
+    assert!(barb_txt.contains("tone: barbaric"), "{barb_txt}");
+    assert!(
+        barb_txt.contains("Useless single-method abstraction."),
+        "{barb_txt}"
+    );
+
+    let conflict_out = run_stdin(
+        &[
+            "--enable",
+            "barberism",
+            "run",
+            "barberism.audit",
+            "--tone",
+            "barbaric",
+            "--stdin",
+        ],
+        b"tone:standard\nlang:rust\npub fn ok() {}\n",
+    );
+    assert!(!conflict_out.status.success(), "{conflict_out:?}");
 }
 
 #[cfg(feature = "ast")]

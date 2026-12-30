@@ -61,7 +61,50 @@ Enabling `barberism` exposes four built-in capabilities backed by `crates/nfrd-c
 ./target/release/nfrd --enable barberism run barberism.audit --file crates/nfrd-core/src/upstreams.rs
 printf 'lang:dart\nclass Greeter { @override String toString() => "hi"; }\n' | ./target/release/nfrd --enable barberism run barberism.audit --stdin
 ./target/release/nfrd --enable barberism run barberism.audit --lang go --stdin < main.go
+./target/release/nfrd --enable barberism run barberism.audit --tone barbaric --lang rust --stdin < main.rs
 ```
+
+#### Barbaric Mode (`--tone barbaric` / `tone:barbaric`)
+
+Barbaric Mode switches Barberism from standard remediation text to blunt, zero-fluff, non-vulgar directives (`verb + constraint + fix`). It keeps the exact same rule IDs, severities, line numbers, thresholds, and non-reflecting guarantees while removing polite filler tokens so humans and agents lock straight onto what needs to be cut.
+
+- **Users (CLI):** Pass `--tone barbaric` (or `--tone standard`) to `barberism.audit` or `barberism.diff-audit` across `--stdin`, `--input`, `--file`, `--dir`, and `--changed-since`:
+  ```sh
+  nfrd --enable barberism run barberism.audit --tone barbaric --file crates/nfrd/src/cli_io.rs
+  nfrd --enable barberism run barberism.audit --tone barbaric --dir crates/
+  git diff origin/integration | nfrd --enable barberism run barberism.diff-audit --tone barbaric --stdin
+  ```
+- **Agents (MCP `run` / library calls):** Prepend `tone:barbaric` as a leading directive line in the `input` payload — no extra MCP `inputSchema` fields required. For `barberism.audit`, `tone:` and `lang:` work in either order:
+  ```text
+  tone:barbaric
+  lang:rust
+  pub fn ok() {}
+  ```
+- **Default & fail-closed behavior:**
+  - Omitting `--tone` / `tone:` uses `standard` and emits neither `tone:` nor `verdict_note:`.
+  - Unknown or empty `tone:` directives (e.g. `tone:invalid` or `tone:`) fail closed with `NotFound("unsupported tone directive")`.
+  - Passing `--tone` when the input already starts with a `tone:` header is rejected by the CLI.
+
+Real output on `NFRD` (`barberism.audit --tone barbaric --file crates/nfrd/src/cli_io.rs`):
+
+```text
+skill: barberism.audit
+lang: rust
+mode: builtin_ast
+verdict: Review
+tone: barbaric
+verdict_note: Sloppy. Fix every finding below before you call this done. Cut fluff. No excuses.
+syntax_errors: false
+findings: 1
+rule	severity	category	line	value	threshold	action
+BRB-003	Review	high_branch_complexity	179	14	10	Branch soup. Replace this tangled mess with a lookup table, enum match, or focused helpers.
+```
+
+`verdict_note` by verdict:
+- `Trim`: `Zero bloat found. Keep it this way. Do not touch what is already clean.`
+- `Review`: `Sloppy. Fix every finding below before you call this done. Cut fluff. No excuses.`
+- `Bloated`: `Disaster. Stop writing spaghetti and clean this up now. Every line below is your mess.`
+
 
 `nfrd-core` consumes pinned `lattice-core`, `lattice-graph`, and `lattice-extract` (`docs-md` only under `--no-default-features`, zero Tree-sitter C grammars and zero process-spawning modules). Minimal CLI builds without MCP, AST grammars or package support compile via `cargo build --locked -p nfrd --no-default-features`. Feature and package enablement is explicit per invocation/server session.
 

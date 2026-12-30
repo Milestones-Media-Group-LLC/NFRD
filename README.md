@@ -68,6 +68,9 @@ nfrd --workspace . workspace audit
 # Deterministic AST simplicity audit (Rust, Dart/Flutter, Go, Python, TypeScript/JS)
 nfrd --enable barberism run barberism.audit --stdin < src/lib.rs
 
+# Barbaric Mode: blunt, zero-fluff, non-vulgar directives (or prepend `tone:barbaric` over MCP)
+nfrd --enable barberism run barberism.audit --tone barbaric --lang rust --stdin < src/lib.rs
+
 # Deterministic prose audit
 nfrd --enable writing run writing.humanizer.analyze --stdin < docs/adr.md
 
