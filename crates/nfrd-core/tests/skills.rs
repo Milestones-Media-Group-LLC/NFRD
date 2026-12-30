@@ -384,6 +384,81 @@ mod barberism_tests {
     }
 
     #[test]
+    fn barbaric_tone_mode_changes_voice_without_affecting_standard_or_leaking_canaries() {
+        let reg = barber_registry();
+        let canary = "SECRET_TONE_CANARY_42";
+        let clean = "pub fn add(a: i32, b: i32) -> i32 { a + b }\n";
+
+        let std_clean = reg
+            .run("barberism.audit", &format!("lang:rust\n{clean}"))
+            .unwrap();
+        assert!(!std_clean.contains("tone:"), "{std_clean}");
+        assert!(!std_clean.contains("verdict_note:"), "{std_clean}");
+
+        let barb_clean = reg
+            .run(
+                "barberism.audit",
+                &format!("tone:barbaric\nlang:rust\n{clean}"),
+            )
+            .unwrap();
+        assert!(barb_clean.contains("tone: barbaric"), "{barb_clean}");
+        assert!(
+            barb_clean.contains("verdict_note: Zero bloat found."),
+            "{barb_clean}"
+        );
+
+        let sloppy = format!("pub trait {canary} {{ fn run(&self); }}\npub fn ok() {{}}\n");
+        let order_a = reg
+            .run(
+                "barberism.audit",
+                &format!("tone:barbaric\nlang:rust\n{sloppy}"),
+            )
+            .unwrap();
+        let order_b = reg
+            .run(
+                "barberism.audit",
+                &format!("lang:rust\ntone:barbaric\n{sloppy}"),
+            )
+            .unwrap();
+        assert_eq!(order_a, order_b);
+        assert!(order_a.contains("tone: barbaric"), "{order_a}");
+        assert!(order_a.contains("verdict_note: Sloppy."), "{order_a}");
+        assert!(
+            order_a.contains("Useless single-method abstraction."),
+            "{order_a}"
+        );
+        assert!(!order_a.contains(canary), "{order_a}");
+
+        let diff_out = reg
+            .run(
+                "barberism.diff-audit",
+                "tone:barbaric\n--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,1 +1,2 @@\n+dbg!(x);\n",
+            )
+            .unwrap();
+        assert!(diff_out.contains("tone: barbaric"), "{diff_out}");
+        assert!(
+            diff_out.contains("Leftover debug junk and TODOs."),
+            "{diff_out}"
+        );
+        assert!(
+            diff_out.contains("BRD-006\tReview\tdebug_or_todo_residue\t5\t"),
+            "{diff_out}"
+        );
+
+        assert!(matches!(
+            reg.run(
+                "barberism.audit",
+                "tone:sarcastic\nlang:rust\npub fn ok() {}"
+            ),
+            Err(Error::NotFound(_))
+        ));
+        assert!(matches!(
+            reg.run("barberism.diff-audit", "tone:\n+dbg!(x);\n"),
+            Err(Error::NotFound(_))
+        ));
+    }
+
+    #[test]
     fn barberism_audits_dart_flutter_without_false_positive_arrow_or_override_wrappers() {
         let reg = barber_registry();
         let clean = "\

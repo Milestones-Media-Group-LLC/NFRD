@@ -126,6 +126,9 @@ pub(crate) enum Command {
         /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
         #[arg(long)]
         lang: Option<String>,
+        /// Optional Barberism output tone (`standard` or `barbaric`); prepended as `tone:<TONE>` if absent.
+        #[arg(long, value_enum)]
+        tone: Option<crate::cli_types::ToneArg>,
         /// Output format for batch runs (`text` or `json`).
         #[arg(long, value_enum, default_value = "text")]
         format: RunEncoding,
