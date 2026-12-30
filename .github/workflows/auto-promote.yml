@@ -14,9 +14,15 @@ permissions:
 
 jobs:
   auto-promote:
-    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-auto-promote.yml@main
+    uses: Milestones-Media-Group-LLC/gitops-public/.github/workflows/brick-auto-promote.yml@a78097aff858bc4d077c6f91598c6580a1198997 # v0.3.0
     with:
       target_sha: ""
       merge_method: "MERGE"
       auto_merge: true
-    secrets: inherit
+    secrets:
+      MONOREPO_SYNC_APP_ID: ${{ secrets.MONOREPO_SYNC_APP_ID }}
+      MONOREPO_SYNC_APP_PRIVATE_KEY: ${{ secrets.MONOREPO_SYNC_APP_PRIVATE_KEY }}
+      MERGE_QUEUE_APP_ID: ${{ secrets.MERGE_QUEUE_APP_ID }}
+      MERGE_QUEUE_APP_PRIVATE_KEY: ${{ secrets.MERGE_QUEUE_APP_PRIVATE_KEY }}
+      MONOREPO_SYNC_TOKEN: ${{ secrets.MONOREPO_SYNC_TOKEN }}
+      MERGE_QUEUE_TOKEN: ${{ secrets.MERGE_QUEUE_TOKEN }}
