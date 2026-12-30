@@ -1,7 +1,8 @@
 //! Oversized-file (`BRB-000`) line-scanner and unified-diff (`barberism.diff-audit`) evaluator.
 
-use super::barberism::{
-    AuditFinding, Severity, ThresholdRule, push_if_exceeds, render_findings_table,
+use super::barberism::{AuditFinding, Severity, ThresholdRule, push_if_exceeds};
+use super::barberism_tone::{
+    BarberismTone, render_findings_table, strip_tone_header, write_tone_header,
 };
 use super::normalize_newlines;
 use crate::Error;
@@ -188,6 +189,7 @@ pub(crate) fn audit_oversized(
     bytes_len: usize,
     src: &str,
     line_offset: usize,
+    tone: BarberismTone,
 ) -> String {
     let s = scan_oversized_lines(lang, src, line_offset);
     let code_lines = s
@@ -218,6 +220,7 @@ pub(crate) fn audit_oversized(
     let _ = writeln!(out, "skill: barberism.audit");
     let _ = writeln!(out, "lang: {lang}");
     let _ = writeln!(out, "verdict: Bloated");
+    write_tone_header(&mut out, tone, "Bloated");
     let _ = writeln!(out, "oversized: true");
     let _ = writeln!(out, "bytes: {bytes_len}");
     let _ = writeln!(out, "limit: {MAX_SCAN_BYTES}");
@@ -230,7 +233,7 @@ pub(crate) fn audit_oversized(
     if !s.sections.is_empty() {
         let _ = writeln!(out, "sections: {}", s.sections.join(","));
     }
-    render_findings_table(&mut out, &findings);
+    render_findings_table(&mut out, &findings, tone);
     out
 }
 
@@ -373,12 +376,15 @@ fn collect_diff_findings(s: &DiffStats, test_files: usize) -> Vec<AuditFinding> 
 }
 
 /// Audit a unified diff for scope sprawl, unbalanced growth, and debug residue.
-/// Enforces `MAX_SCAN_BYTES` and never reflects filenames or diff snippets.
+/// Supports optional leading `tone:<standard|barbaric>` directive, enforces `MAX_SCAN_BYTES`,
+/// and never reflects filenames or diff snippets.
 pub fn audit_diff(input: &str) -> Result<String, Error> {
     if input.len() > MAX_SCAN_BYTES {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
+    let (tone_opt, body, line_offset) = strip_tone_header(&normalized)?;
+    let tone = tone_opt.unwrap_or_default();
     let mut stats = DiffStats {
         files: BTreeSet::new(),
         roots: BTreeSet::new(),
@@ -389,8 +395,8 @@ pub fn audit_diff(input: &str) -> Result<String, Error> {
         residue_count: 0,
         first_residue_line: None,
     };
-    for (idx, line) in normalized.split('\n').enumerate() {
-        scan_diff_line(&mut stats, line, idx + 1);
+    for (idx, line) in body.split('\n').enumerate() {
+        scan_diff_line(&mut stats, line, idx + 1 + line_offset);
     }
     let files_changed = stats.files.len();
     let test_files = stats.files.iter().filter(|p| is_test_path(p)).count();
@@ -408,6 +414,7 @@ pub fn audit_diff(input: &str) -> Result<String, Error> {
     let mut out = String::new();
     let _ = writeln!(out, "skill: barberism.diff-audit");
     let _ = writeln!(out, "verdict: {verdict}");
+    write_tone_header(&mut out, tone, verdict);
     let _ = writeln!(out, "files_changed: {files_changed}");
     let _ = writeln!(out, "hunks: {}", stats.hunks);
     let _ = writeln!(out, "added: {}", stats.added);
@@ -416,6 +423,6 @@ pub fn audit_diff(input: &str) -> Result<String, Error> {
     let _ = writeln!(out, "test_files: {test_files}");
     let _ = writeln!(out, "non_test_files: {non_test_files}");
     let _ = writeln!(out, "top_level_roots: {roots_count}");
-    render_findings_table(&mut out, &findings);
+    render_findings_table(&mut out, &findings, tone);
     Ok(out)
 }

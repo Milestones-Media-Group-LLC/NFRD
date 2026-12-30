@@ -7,6 +7,8 @@ pub mod barberism;
 mod barberism_diff;
 #[cfg(feature = "barberism")]
 mod barberism_lang;
+#[cfg(feature = "barberism")]
+mod barberism_tone;
 #[cfg(feature = "design")]
 pub mod design;
 #[cfg(feature = "writing")]
