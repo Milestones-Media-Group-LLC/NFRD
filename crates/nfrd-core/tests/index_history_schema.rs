@@ -972,7 +972,7 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
 fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     let all: Value = serde_json::from_str(&all_schemas_json().unwrap()).unwrap();
     let all_obj = all.as_object().unwrap();
-    assert_eq!(SchemaKind::all().len(), 10);
+    assert_eq!(SchemaKind::all().len(), 11);
     assert_eq!(all_obj.len(), SchemaKind::all().len());
 
     for &kind in SchemaKind::all() {
@@ -1712,5 +1712,46 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
             "bad_mem_ver"
         )
         .is_err()
+    );
+
+    // 11. UxScene schema closure and key constraints:
+    let ux_scene = schema_value(SchemaKind::UxScene);
+    assert_eq!(
+        ux_scene["$id"],
+        Value::String("urn:nfrd:schema:v1:ux-scene".into())
+    );
+    assert_eq!(ux_scene["additionalProperties"], Value::Bool(false));
+    assert_eq!(
+        ux_scene["properties"]["scene_version"]["const"],
+        serde_json::json!(1)
+    );
+    let viewports = &ux_scene["properties"]["viewports"];
+    assert_eq!(viewports["minItems"], serde_json::json!(1));
+    assert_eq!(viewports["maxItems"], serde_json::json!(4));
+    let vp_item = &viewports["items"];
+    assert_eq!(vp_item["additionalProperties"], Value::Bool(false));
+    assert_eq!(
+        vp_item["properties"]["nodes"]["maxItems"],
+        serde_json::json!(256)
+    );
+    assert_eq!(
+        vp_item["properties"]["nodes"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        vp_item["properties"]["nodes"]["items"]["properties"]["rect"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        vp_item["properties"]["flows"]["maxItems"],
+        serde_json::json!(128)
+    );
+    assert_eq!(
+        vp_item["properties"]["flows"]["items"]["additionalProperties"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        vp_item["properties"]["pixel_stats"]["additionalProperties"],
+        Value::Bool(false)
     );
 }

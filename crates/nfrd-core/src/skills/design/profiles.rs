@@ -285,6 +285,10 @@ fn find_profile(id: &str) -> Option<&'static DesignProfile> {
     DESIGN_PROFILES.iter().find(|p| p.id == id)
 }
 
+pub(super) fn all_profile_ids() -> Vec<&'static str> {
+    DESIGN_PROFILES.iter().map(|p| p.id).collect()
+}
+
 fn write_profile_entry(out: &mut String, rank: usize, p: &DesignProfile) {
     let pal = &p.oklch_tokens;
     let _ = writeln!(out, "---");
