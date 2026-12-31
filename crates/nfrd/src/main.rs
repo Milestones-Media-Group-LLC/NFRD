@@ -32,6 +32,8 @@ mod trace_cli;
 mod upstream_http;
 #[cfg(feature = "proxy")]
 mod upstream_stdio;
+#[cfg(feature = "design-vision")]
+mod vision_cli;
 #[cfg(feature = "ast")]
 mod workspace_cli;
 #[cfg(feature = "ast")]
@@ -215,6 +217,12 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
             #[cfg(feature = "package")]
             &session,
         )?;
+        print!("{out}");
+        return Ok(());
+    }
+
+    #[cfg(feature = "design-vision")]
+    if let Some(out) = vision_cli::dispatch_ux_visual(&cli.command)? {
         print!("{out}");
         return Ok(());
     }

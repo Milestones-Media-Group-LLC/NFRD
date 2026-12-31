@@ -542,7 +542,8 @@ try:
     )
     assert "result" in init_dsn, init_dsn
     design_client.send("notifications/initialized", notify=True)
-    dsn_tools = {x["name"] for x in design_client.send("tools/list", {})["result"]["tools"]}
+    dsn_listed = design_client.send("tools/list", {})["result"]["tools"]
+    dsn_tools = {x["name"] for x in dsn_listed}
     assert dsn_tools == {
         "prime",
         "search",
@@ -554,6 +555,11 @@ try:
         "links",
         "extract",
     }, dsn_tools
+    dsn_schema_bytes = sum(
+        len(json.dumps(t["inputSchema"], separators=(",", ":")).encode("utf-8"))
+        for t in dsn_listed
+    )
+    assert dsn_schema_bytes < 4096, dsn_schema_bytes
 
     dsn_resolved = text(design_client.call("resolve", {"ids": ["design"]}))
     assert "design.policy" in dsn_resolved and "design.architect" in dsn_resolved
@@ -639,6 +645,51 @@ try:
         for rule in expected_rules:
             assert rule in mcp_out, (rule, mcp_out)
         assert "CANARY_DESIGN_MCP" not in mcp_out, mcp_out
+
+    ux_clean = (
+        '{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":['
+        '{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":48,"w":520,"h":240}},'
+        '{"id":"c1","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":48,"w":520,"h":240}},'
+        '{"id":"c2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":328,"w":520,"h":240}},'
+        '{"id":"c3","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":328,"w":520,"h":240}},'
+        '{"id":"c4","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":608,"w":520,"h":240}},'
+        '{"id":"c5","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":608,"w":520,"h":240}}'
+        '],"flows":[{"from":"h","to":"c1","kind":"primary"}]}]}'
+    )
+    ux_adv = (
+        '{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":['
+        '{"id":"CANARY_UX_MCP_1","parent_id":"CANARY_UX_MCP_P","role":"heading","level":1,"font_size_px":32,"rendered_contrast":2.1,"rect":{"x":200,"y":100,"w":800,"h":120}},'
+        '{"id":"CANARY_UX_MCP_2","parent_id":"CANARY_UX_MCP_P","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":200,"y":150,"w":800,"h":120}}'
+        ']}]}'
+    )
+    for payload, expected_tokens, extra_cli_args in [
+        (ux_clean, ["skill: design.ux-matrix", "verdict: Clean", "findings: 0"], []),
+        (ux_adv, ["verdict: High", "DSN-015", "DSN-024"], []),
+        (
+            "tone:barbaric\n" + ux_adv,
+            ["verdict: High", "tone: barbaric", "verdict_note:", "DSN-015", "DSN-024"],
+            [],
+        ),
+        (
+            "tone:barbaric\nformat:json\n" + ux_adv,
+            ['"skill": "design.ux-matrix"', '"verdict": "High"', '"tone": "barbaric"', '"verdict_note":'],
+            [],
+        ),
+    ]:
+        ux_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": payload}))
+        ux_cli = subprocess.run(
+            [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"] + extra_cli_args,
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=15,
+        )
+        assert ux_cli.returncode == 0, ux_cli
+        assert ux_cli.stdout.strip() == ux_mcp.strip(), (ux_cli.stdout, ux_mcp)
+        for token in expected_tokens:
+            assert token in ux_mcp, (token, ux_mcp)
+        assert "CANARY_UX_MCP" not in ux_mcp, ux_mcp
 finally:
     design_client.close()
 

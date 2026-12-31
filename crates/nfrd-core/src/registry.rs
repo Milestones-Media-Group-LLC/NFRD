@@ -434,6 +434,16 @@ fn execute_skill(_id: &str, skill: Skill, input: &str) -> Result<String, Error> 
                 Err(Error::Disabled(_id.to_string()))
             }
         }
+        Skill::DesignUxMatrix => {
+            #[cfg(feature = "design")]
+            {
+                crate::skills::design::audit_ux_matrix(input)
+            }
+            #[cfg(not(feature = "design"))]
+            {
+                Err(Error::Disabled(_id.to_string()))
+            }
+        }
     }
 }
 
