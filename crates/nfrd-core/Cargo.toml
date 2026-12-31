@@ -15,6 +15,7 @@ engineering = []
 writing = []
 barberism = ["ast"]
 design = ["ast"]
+design-vision = ["design"]
 ast = [
     "lattice-extract/lang-rust",
     "lattice-extract/lang-dart",

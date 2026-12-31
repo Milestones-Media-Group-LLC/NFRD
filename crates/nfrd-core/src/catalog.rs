@@ -92,6 +92,7 @@ pub enum Skill {
     BarberismDiffAudit,
     UiUxRecommend,
     DesignUiAudit,
+    DesignUxMatrix,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -290,6 +291,7 @@ const DESIGN_ARCHITECT_LINKS: &[Link] = &[
     Link::borrowed("design.policy", Relation::Requires),
     Link::borrowed("design.ui-ux.recommend", Relation::Recommends),
     Link::borrowed("design.ui-audit", Relation::Recommends),
+    Link::borrowed("design.ux-matrix", Relation::Recommends),
 ];
 
 const UI_UX_RECOMMEND_ALIASES: &[Cow<'static, str>] = &[
@@ -306,6 +308,13 @@ const DESIGN_UI_AUDIT_ALIASES: &[Cow<'static, str>] = &[
     Cow::Borrowed("diagram-audit"),
 ];
 const DESIGN_UI_AUDIT_LINKS: &[Link] = &[Link::borrowed("design.policy", Relation::Requires)];
+
+const DESIGN_UX_MATRIX_ALIASES: &[Cow<'static, str>] = &[
+    Cow::Borrowed("ux-matrix"),
+    Cow::Borrowed("layout-audit"),
+    Cow::Borrowed("ux-fit"),
+];
+const DESIGN_UX_MATRIX_LINKS: &[Link] = &[Link::borrowed("design.policy", Relation::Requires)];
 
 /// Built-in core, engineering, writing (Humanizer), Barberism, and Design capabilities.
 /// Zero heap string allocations via static `Cow::Borrowed` slices.
@@ -518,6 +527,20 @@ pub fn builtin() -> Vec<Capability> {
                 sections: Cow::Borrowed(&[]),
                 links: Cow::Borrowed(DESIGN_UI_AUDIT_LINKS),
                 content: Content::Skill(Skill::DesignUiAudit),
+                provenance: Provenance::Builtin,
+            },
+            Capability {
+                id: Cow::Borrowed("design.ux-matrix"),
+                feature: Feature::Design,
+                version: Cow::Borrowed("0.1.0"),
+                title: Cow::Borrowed("Multi-viewport UX fit matrix auditor"),
+                aliases: Cow::Borrowed(DESIGN_UX_MATRIX_ALIASES),
+                summary: Cow::Borrowed(
+                    "Score layout collision, ergonomics, flow, gestalt, grid, whitespace, contrast, and continuity across viewports.",
+                ),
+                sections: Cow::Borrowed(&[]),
+                links: Cow::Borrowed(DESIGN_UX_MATRIX_LINKS),
+                content: Content::Skill(Skill::DesignUxMatrix),
                 provenance: Provenance::Builtin,
             },
         ]);

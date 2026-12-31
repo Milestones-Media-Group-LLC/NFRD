@@ -1,0 +1,196 @@
+# ADR: Signed UX Fit Matrix (`design.ux-matrix`) and `UxSceneBundle` v1
+
+Status: **Accepted & Implemented — Slice 1 (`design.ux-matrix`) and Slice 2 (`design-vision`) (2026-12-31)**.
+
+## Context
+
+`NFRD` (`F3-2`) introduced `design.ui-ux.recommend` (13 domain profiles backed by `Bm25Index`) and `design.ui-audit` (`DSN-001`..`DSN-014` static Tree-sitter HTML/CSS/SVG and W3C DTCG JSON auditing). Static AST rules catch token, syntax, and semantic hygiene defects:
+
+- `DSN-001`: hardcoded color literals
+- `DSN-002`: typography cliches / missing fallback family
+- `DSN-003`: specificity overrides (`!important`)
+- `DSN-004`: inline `style=` attributes
+- `DSN-005`: static CSS/DTCG WCAG contrast pairs
+- `DSN-006`: AI-slop indigo/violet palette and harsh `#000000`/`#ffffff` pairs
+- `DSN-007`: outline suppression and reduced-motion hygiene
+- `DSN-008`: semantic HTML accessibility (`alt`, clickable `<div>`/`<span>`, unlabeled `<button>`)
+- `DSN-009` / `DSN-010` / `DSN-012`: SVG `viewBox`, accessibility labels, and active scripting (`<script>`, `on*`, `javascript:` URIs)
+- `DSN-011`: diagram micro-type
+- `DSN-013` / `DSN-014`: DTCG token structure and perceptual color hygiene
+
+Static source inspection cannot observe rendered box geometry, sibling overlaps, horizontal overflow, text clipping, physical touch-target sizing, thumb-zone distance, Fitts flow difficulty, Gestalt spacing ratios, 4px grid rhythm, above-the-fold whitespace balance, composited contrast over background noise, or cross-viewport reflow continuity.
+
+Because `nfrd-core` enforces `#![forbid(unsafe_code)]`, minimal dependencies, and **zero browser automation, shell execution, network calls, or LLM APIs**, rendered auditing must separate capture from evaluation. External collectors (Playwright/CDP, Flutter widget tests, or opt-in `design-vision` pixel extraction) emit a bounded, closed `UxSceneBundle` v1 JSON payload; `design.ux-matrix` evaluates it deterministically in pure Rust with zero new Cargo dependencies (`design` already enables `ast` -> `serde` + `serde_json`) and zero raw input reflection.
+
+## Decision
+
+`NFRD` adds `design.ux-matrix` (aliases: `ux-matrix`, `layout-audit`, `ux-fit`) under `crates/nfrd-core/src/skills/design/ux_matrix.rs` and submodules (`scene.rs`, `fit.rs`, `geometry.rs`, `ergonomics.rs`, `render.rs`), recommended by `design.architect`, alongside the closed Draft 2020-12 schema `SchemaKind::UxScene` (`crates/nfrd-core/src/schema/ux_scene.rs`, `nfrd pkg schema ux-scene`). `ux_matrix.rs` exposes `evaluate_ux_bundle` and `parse_scene_bundle` so the opt-in Slice 2 `design-vision` analyzer reuses the identical validation, scoring, and TSV/JSON rendering pipeline.
+
+### 1. Signed Vector Axis `[-1.00, +1.00] ∪ {null}`
+
+Every matrix cell stores `Option<i16>` in basis points (`-1000..=1000`):
+
+- **Fixed-point formatting:** rendered strictly via integer math with an explicit sign (`bps >= 0` -> `+{}.{:02}` via `(bps + 5) / 10`; `bps < 0` -> `-{}.{:02}` rounded away from zero so any negative `bps < 0` prints at most `-0.01`, never `0.00`).
+- **Pass/fail boundary (`0.00`):** `Some(s)` with `s >= 0` passes on that column. `Some(s)` with `s < 0` represents a measured UX defect and emits a finding row.
+- **Defects vs. parser errors:** malformed JSON, unknown fields (`#[serde(deny_unknown_fields)]`), `scene_version != 1`, empty or oversized arrays, duplicate tiers or node IDs, unknown profiles, invalid `level` (`1..=6`), non-finite floats, negative rect dimensions, or out-of-range `pixel_stats` never masquerade as negative UX scores. They return `verdict: Incomplete` with a static `incomplete_reason: <code>`, all matrix cells `null`, `min_hard: null`, `min_soft: null`, `min_cell: null`, `bell_state: incomplete`, and `findings: 0`. Input exceeding `MAX_SCAN_BYTES` (`64 KiB`) fails closed with `Err(Error::InputLimit)`; unknown or duplicate `tone:` / `format:` directives fail closed with `Err(Error::NotFound(...))`.
+- **Honest `null`:** `None` encodes unmeasured or inapplicable cells (for example `DSN-017` on `desktop`/`ultrawide`, `DSN-026` with fewer than two viewports, or missing contrast/flow inputs). `null` renders as literal `null` in TSV and JSON, is never coerced to `0.00` or `+1.00`, and is excluded from minima.
+- **No composite mean:** weighted averages let high whitespace or alignment scores mask an overlapping CTA or unreadable text. Verdict gating uses worst-case minima only:
+  - `min_hard`: minimum non-null cell across hard rules (`DSN-015`, `DSN-024`).
+  - `min_soft`: minimum non-null cell across soft rules (`DSN-017`, `DSN-018`, `DSN-020`, `DSN-021`, `DSN-023`, `DSN-026`).
+  - `min_cell`: minimum across all non-null cells.
+  - `verdict`: `Incomplete` (validation error or `min_cell` is `None`), `High` (`min_hard < Some(0)` or `min_cell <= Some(-500)`), `Review` (`min_cell < Some(0)`), else `Clean`.
+
+### 2. Scoring Curves, Two-Tailed Flat-Top Bell, and `bell_state`
+
+`fit.rs` provides four pure scoring primitives returning basis points in `-1000..=1000`:
+
+- `score_binary(violations)`: `0 => +1000`, `_ => -1000` (hard layout invariants).
+- `score_ramp_up(x, fail_full, pass_zero, ideal_full)`: piecewise linear ascending curve (`-1000` at/below `fail_full`, `0` at `pass_zero`, `+1000` at/above `ideal_full`).
+- `score_ramp_down(x, ideal_full, pass_zero, fail_full)`: mirror piecewise linear descending curve (`+1000` at/below `ideal_full`, `0` at `pass_zero`, `-1000` at/above `fail_full`).
+- `score_trapezoid(x, band)`: two-tailed flat-top bell parameterized by `TrapezoidBand { fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi }`: `+1000` across `[sweet_lo, sweet_hi]`, linearly falling to `0` at `pass_lo`/`pass_hi`, and linearly falling to `-1000` at `fail_lo`/`fail_hi`.
+
+Because real interfaces balance competing tensions (information density vs. breathing room, hit-target reach vs. screen share, grouping tightness vs. clutter), crafted screens naturally form a positive bell with moderate headroom variation rather than pinning every soft metric at `+1.00`. `bell_state` summarizes that distribution:
+
+| `bell_state` | Condition | Interpretation |
+| --- | --- | --- |
+| `incomplete` | `verdict == Incomplete` | Scene failed validation or contained zero measurable cells. |
+| `skew_negative` | `min_cell < Some(0)` | At least one rule recorded a UX defect below `0.00`. |
+| `saturated_high` | `>= 4` non-null soft cells and all `>= 980` (`+0.98`) | Every soft dimension hit the ceiling; check for synthetic fixtures, stripped screens, or uncalibrated inputs. |
+| `healthy_bell` | Otherwise | All measured cells pass without collapsing into uniform saturation. |
+
+### 3. Anti-Gaming Guardrails (Goodhart's Law)
+
+Every heuristic threshold invites reward hacking if optimized blindly:
+
+- **Sterile Swiss-grid bias:** single universal whitespace and alignment cutoffs penalize dense trading terminals and expressive editorial layouts. `ProfileBands` parameterizes whitespace, alignment, horizontal balance, contrast floor, and touch floor across all 13 `DESIGN_PROFILES` IDs (see table below).
+- **Giant-CTA Fitts hack:** inflating a button across the screen shrinks Fitts index of difficulty toward zero. `DSN-017` caps button area ratio with `score_ramp_down((w * h) / (W * H), 0.06, 0.20, 0.40)`.
+- **Pure `#000000/#ffffff` contrast hack:** maximizing WCAG ratio (`21:1`) with raw black on pure white causes harsh halation. `DSN-024` caps pure `#000000/#ffffff` pairs (or `pixel_stats.harsh_bw_ratio > 0.35`) at `-250` (`-0.25`, `Review`).
+- **`clickable_div` `null`-evasion:** omitting `interactive: true` on clickable `<div>`/`<span>` wrappers to skip `DSN-017`. Setting `clickable_div: true` immediately forces `DSN-017` to `-1000` (`-1.00`).
+- **Empty-screen whitespace hack:** removing content to push whitespace ratio toward `1.0`. The right tail of `score_trapezoid` in `DSN-023` drops back through `0` at `pass_hi` to `-1000` at `fail_hi`.
+- **Button soup:** marking every action `primary_cta` to guarantee reach or parity. `DSN-018` checks Hick-Hyman competition entropy when `>= 3` above-the-fold `primary_cta` nodes appear (`score_ramp_down(h_norm, 0.70, 0.92, 0.99)`).
+- **Intentional overlap:** layering art, badges, or background surfaces is annotated via `decorative_overlap: true` (and `Container`/`Surface` role exclusions) rather than loosening `DSN-015` intersection checks.
+- **Scope honesty:** `design.ux-matrix` measures **visual and ergonomic hygiene, not complete product UX**. It does not evaluate copy clarity, brand voice, workflow correctness, emotional trust, assistive-tech semantics beyond supplied flags, or end-to-end task completion.
+
+### 4. Profile Bands (All 13 `DESIGN_PROFILES` IDs)
+
+When `profile` is omitted or `null`, `UxSceneBundle` defaults to `universal-accessible`. Unknown profile IDs return `verdict: Incomplete`.
+
+| Profile Group | Profile IDs | Whitespace `(fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi)` | `align_pass` / `align_fail` | `balance_pass` | `contrast_floor` | `touch_floor` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dense | `fintech-terminal`, `enterprise-console` | `(0.06, 0.12, 0.16, 0.34, 0.52, 0.72)` | `0.65 / 0.90` | `0.18` | `4.5` | `44.0` |
+| Generous | `editorial-longform` | `(0.16, 0.28, 0.35, 0.62, 0.76, 0.88)` | `0.78 / 0.96` | `0.18` | `4.5` | `44.0` |
+| Generous | `creative-showcase` | `(0.16, 0.28, 0.35, 0.62, 0.76, 0.88)` | `0.78 / 0.96` | `0.26` | `4.5` | `44.0` |
+| Generous | `product-launch-landing` | `(0.16, 0.28, 0.35, 0.62, 0.76, 0.88)` | `0.65 / 0.90` | `0.18` | `4.5` | `44.0` |
+| Standard | `saas-dashboard`, `developer-docs-cli`, `ecommerce-storefront`, `agentic-workbench`, `diagram-architecture-explorer` | `(0.10, 0.20, 0.26, 0.52, 0.68, 0.84)` | `0.65 / 0.90` | `0.18` | `4.5` | `44.0` |
+| Standard (AAA) | `clinical-health`, `universal-accessible` | `(0.10, 0.20, 0.26, 0.52, 0.68, 0.84)` | `0.65 / 0.90` | `0.18` | `7.0` | `44.0` |
+| Standard (Touch) | `mobile-first-utility` | `(0.10, 0.20, 0.26, 0.52, 0.68, 0.84)` | `0.65 / 0.90` | `0.18` | `4.5` | `48.0` |
+
+### 5. Exact 8-Rule Matrix (`DSN-015`..`DSN-026`)
+
+Rule IDs retain explicit sparse numbering within `DSN-015`..`DSN-026`. A finding row is emitted iff the cell score is `Some(s)` with `s < 0`.
+
+| Rule | Category | Tier | Columns | Evaluation & Sub-Scores (worst-case min when multiple apply) | `null` Condition |
+| --- | --- | --- | --- | --- | --- |
+| `DSN-015` | `layout_collision` | Hard | per-vp | `score_binary(defects)`. Defects: sibling overlap (same `parent_id`, same `z_index`, neither `decorative_overlap`, neither `Container\|Surface`, intersection area `> 1.0` px²); horizontal overflow (visible `w > 0 && h > 0`, not inside `scrollable_x` parent, `x < -1.0` or `x + w > vp.width + 1.0`); clipping (`overflow_x && !scrollable_x` or `overflow_y && !scrollable_y` on `Text\|Heading\|Label\|Button`); above-the-fold starvation (`Heading` with `level == Some(1)` or `primary_cta` at `y >= vp.height`). | `nodes.is_empty()` |
+| `DSN-017` | `touch_ergonomics` | Soft | `phone`, `tablet` | Any `clickable_div` -> `-1000`. On interactive nodes (`interactive \|\| Button\|Link\|Input`): hit target `score_trapezoid(w.min(h), 24.0, bands.touch_floor, 48.0, 72.0, 120.0, 220.0)`; giant-CTA cap `score_ramp_down((w*h)/(W*H), 0.06, 0.20, 0.40)`; sibling gap `score_ramp_up(min_gap, 0.0, 8.0, 16.0)` (same `parent_id` and `z_index`, edge gap `dx.max(dy)`, `0` if overlapping); `phone`-only `primary_cta` thumb energy `e = hypot(cx - 0.5*W, cy - 0.82*H) / hypot(W, H)`, `score_ramp_down(e, 0.35, 0.58, 0.78)`. | `desktop`, `ultrawide`, or no interactive nodes (and no `clickable_div`) |
+| `DSN-018` | `fitts_flow` | Soft | per-vp | Flows = `vp.flows`, or if empty and `source != screenshot`, inferred `primary` edge from last `Input` to first `primary_cta`. Non-destructive `ID = log2(d / w_eff + 1.0)` with `w_eff = to.w.min(to.h).max(1.0)`; mobile trapezoid `(0.0, 0.4, 1.2, 3.2, 4.2, 6.2)`, desktop `(0.0, 0.4, 1.2, 3.8, 5.0, 7.0)`. Destructive-CTA adjacency (`primary_cta` + `destructive`, same `z_index`): `score_ramp_up(gap, 0.0, 12.0, 24.0)`. Hick-Hyman competition (`>= 3` above-the-fold `primary_cta`, normalized entropy `h_norm`): `score_ramp_down(h_norm, 0.70, 0.92, 0.99)`. | No flows, no destructive pair, and `< 3` primary CTAs |
+| `DSN-020` | `gestalt_proximity` | Soft | per-vp | Pairs `(anchor, target)` via `anchor.label_for == Some(target.id)` or `Heading\|Label` with nearest non-anchor sibling sharing `parent_id` and `cy_target >= cy_anchor - 2.0`. Against external visible non-container `ext` (`ext.id != anchor.id && ext.id != target.id && ext.parent_id != Some(target.id)`), `rho = d_inter / d_intra.max(1.0)` scored with `score_trapezoid(rho, 1.0, 1.45, 1.618, 4.5, 8.0, 14.0)` (golden ratio `1.618` at `sweet_lo`). Typography scale (`>= 2` text/heading font sizes, clustered within `0.5` px): inverted H1 (`level == Some(1)` and `font_size_px <= body_median`) -> `-1000`; size soup (`>= 9` clusters) -> `score_ramp_down(clusters, 5.0, 7.0, 10.0)`. | Neither proximity pairs nor typography scale applies |
+| `DSN-021` | `grid_alignment` | Soft | per-vp | On visible non-container leaf nodes (`w > 0 && h > 0`, not `Container\|Surface`): cluster `{x, x+w}` within `2.0` px (`nx`) and `{y, y+h}` within `2.0` px (`ny`); `c_align = (nx + ny) / (4 * n)`, `score_ramp_down(c_align, 0.45, bands.align_pass, bands.align_fail)`. 4px rhythm quantization over positive same-parent sibling gaps in `[1.0, 96.0]`: `mean_res = mean(\|gap - round(gap / 4) * 4\|)`, `score_ramp_down(mean_res, 0.4, 1.2, 2.0)`. | `< 3` visible non-container leaves |
+| `DSN-023` | `whitespace_balance` | Soft | per-vp | Visible non-container leaves clipped to `[0, W] x [0, H]`. Above-the-fold whitespace via exact X sweep-line rectangle union area: `ws = 1 - union / (W * H)`, `score_trapezoid(ws, bands.whitespace)`. Optical horizontal balance using `pixel_stats.centroid_x` or area-weighted `centroid_x / W`: drift `\|cx - 0.5\|`, `score_ramp_down(drift, 0.08, bands.balance_pass, 0.35)`. Pixel clutter (`pixel_stats.clutter_tile_ratio`): `score_ramp_down(r, 0.45, 0.65, 0.85)`. | No leaves and `pixel_stats` is `None` |
+| `DSN-024` | `rendered_contrast` | Hard | per-vp | Uses `rendered_contrast` or parsed `(fg, bg)` via `color::{parse_color_expr, wcag_contrast_ratio, is_pure_black, is_pure_white}`. Floor = `3.0` if `font_size_px >= 24.0` (`4.5` if `bands.contrast_floor >= 7.0`), else `bands.contrast_floor`. `score_ramp_up(ratio, 1.5, floor, (floor + 2.5).max(7.0))`. Anti-gaming pure `#000000/#ffffff` pair or `pixel_stats.harsh_bw_ratio > 0.35` caps score at `-250`. Text-over-noise halo variance (`halo_luma_sigma` or `pixel_stats.halo_luma_sigma_max`): `score_ramp_down(sigma, 0.08, 0.18, 0.35)`. | No contrast or halo inputs |
+| `DSN-026` | `viewport_continuity` | Soft | `cross` | Viewports sorted canonically (`phone < tablet < desktop < ultrawide`). Sub-scores: Kendall's tau on matched `Heading\|Button\|Nav\|Input\|Text` IDs (`>= 3`) between adjacent viewports ordered by `(y / 8.0).round()` then `x`, `score_ramp_up(tau, 0.40, 0.75, 0.95)`; media aspect stability across matched `Media` (`\|ln((wb/hb) / (wa/ha))\|` and vs `natural_aspect`), `score_ramp_down(max_drift, 0.02, 0.06, 0.25)`; primary-CTA parity (widest has `>= 1` `primary_cta` and `phone` has `0` `primary_cta` and `0` `Nav` -> `-1000`); tablet reflow cliff (`ws_desktop - ws_tablet > 0.18 && ws_tablet < bands.whitespace.pass_lo` -> `score_ramp_down(diff, 0.10, 0.18, 0.35)`). | `< 2` viewports or no sub-score applies |
+
+### 6. `UxSceneBundle` v1 Schema and Directive Headers
+
+`nfrd pkg schema ux-scene` emits the closed Draft 2020-12 JSON Schema (`$id = "urn:nfrd:schema:v1:ux-scene"`). `crates/nfrd-core/src/schema/ux_scene.rs` compiles under `package` without requiring `design`, enforcing `additionalProperties: false` on every object (`UxSceneBundle`, `ViewportSnapshot`, `SceneNode`, `Rect`, `FlowEdge`, `PixelStats`).
+
+Bounded limits:
+
+- `scene_version`: required integer constant `1`.
+- `MAX_SCAN_BYTES`: `64 KiB` (`65536` bytes) total input ceiling.
+- `viewports`: `1..=4` unique tiers (`phone`, `tablet`, `desktop`, `ultrawide`); `width` and `height` in `(0, 16384.0]`.
+- `nodes`: up to `256` per viewport; unique `id` within each viewport; `level` in `1..=6` when present; `rect.w >= 0.0`, `rect.h >= 0.0`.
+- `flows`: up to `128` per viewport; `from` and `to` must exist in the viewport's `nodes`.
+- String identifiers (`id`, `parent_id`, `label_for`, `from`, `to`, `profile`, `fg`, `bg`): `<= 64` bytes (`minLength: 1` for IDs/references).
+- `pixel_stats`: optional nullable object whose five fields (`clutter_tile_ratio`, `centroid_x`, `centroid_y`, `halo_luma_sigma_max`, `harsh_bw_ratio`) are finite numbers in `[0.0, 1.0]`.
+- `MAX_FINDINGS`: `128`.
+
+Optional leading directive headers (up to 2 lines, either order, case-insensitive prefix):
+
+- `tone:standard|barbaric` (default `standard`; emits `tone: barbaric` and a blunt, non-vulgar `verdict_note:` only when `barbaric` is requested).
+- `format:tsv|json` (default `tsv`; distinct from the CLI `--format json` flag, which formats batch-run summaries).
+
+TSV output header sequence: `skill: design.ux-matrix`, `profile: <id>`, `verdict: <Clean|Review|High|Incomplete>`, optional `tone:`/`verdict_note:`, optional `incomplete_reason:`, `min_hard:`, `min_soft:`, `min_cell:`, `bell_state:`, the matrix header `rule\tcategory\tphone\ttablet\tdesktop\tultrawide\tcross` plus 8 rows, `findings: <N>`, and `rule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\taction` plus deterministically sorted negative rows. JSON output emits the matching structured object (`matrix` entries with `cells: {phone, tablet, desktop, ultrawide, cross}` and `findings` containing negative cells only).
+
+### 7. Thin External Collector Recipes
+
+These conceptual external snippets keep browser and UI runtimes outside `nfrd-core` and pipe `UxSceneBundle` JSON directly into `nfrd --enable design run design.ux-matrix --stdin`.
+
+**Playwright / CDP (`source: "dom"`):**
+
+```js
+// Conceptual collector executed outside NFRD.
+const nodes = await page.evaluate(() => {
+  const els = [...document.querySelectorAll('h1,h2,p,label,button,a,input,nav,img')].slice(0, 256);
+  return els.map((el, i) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return {
+      id: el.id || `n${i}`,
+      role: el.tagName === 'BUTTON' ? 'button' : el.tagName === 'A' ? 'link'
+        : el.tagName === 'INPUT' ? 'input' : el.tagName === 'IMG' ? 'media'
+        : el.tagName === 'H1' ? 'heading' : el.tagName === 'LABEL' ? 'label'
+        : el.tagName === 'NAV' ? 'nav' : 'text',
+      rect: { x: r.x, y: r.y, w: r.width, h: r.height },
+      level: el.tagName === 'H1' ? 1 : null,
+      font_size_px: parseFloat(cs.fontSize) || null,
+      fg: cs.color,
+      bg: cs.backgroundColor,
+    };
+  });
+});
+const bundle = { scene_version: 1, profile: 'saas-dashboard', viewports: [
+  { tier: 'desktop', source: 'dom', width: 1280, height: 800, nodes },
+]};
+```
+
+**Flutter widget test (`source: "flutter"`):**
+
+```dart
+// Conceptual collector executed inside `flutter test`, outside NFRD.
+Map<String, Object?> captureBox(String id, String role, GlobalKey key) {
+  final box = key.currentContext!.findRenderObject()! as RenderBox;
+  final origin = box.localToGlobal(Offset.zero);
+  return {
+    'id': id,
+    'role': role,
+    'rect': {'x': origin.dx, 'y': origin.dy, 'w': box.size.width, 'h': box.size.height},
+  };
+}
+```
+
+## Slice 2: Opt-In Pure-Rust Pixel Analyzer (`design-vision`)
+
+Slice 2 is implemented behind the opt-in Cargo feature `design-vision` (`design-vision = ["design"]` in `nfrd-core`, `design-vision = ["nfrd-core/design-vision", "design"]` in `nfrd`; excluded from default and minimal builds, zero new external crates, `#![forbid(unsafe_code)]`, zero I/O in `nfrd-core`).
+
+Submodules under `crates/nfrd-core/src/skills/design/vision/`:
+
+- **`inflate.rs`:** pure-Rust bounded RFC 1950/1951 zlib + DEFLATE decompressor (`inflate_zlib`) supporting CMF/FLG validation (rejects `FDICT`), stored blocks (`BTYPE=0`), fixed Huffman (`BTYPE=1`), dynamic Huffman (`BTYPE=2` with repeat codes `16`/`17`/`18`), overlap-safe LZ77 copies, trailing big-endian Adler-32 verification, and a hard `max_out` check before every write to defeat zip bombs (`VisionError::InflateLimit`).
+- **`png.rs`:** pure-Rust bounded PNG codec (`decode_png`, `encode_png_rgba`, `RgbaImage`, static non-reflecting `VisionError`). Enforces `MAX_PNG_BYTES = 16 MiB`, `MAX_IMAGE_DIM = 4096`, `MAX_IMAGE_PIXELS = 4,194,304`, PNG signature, IEEE CRC-32 (`0xEDB8_8320`) on every chunk, `IHDR` first, 8-bit non-interlaced color types `0` (Gray), `2` (RGB), `3` (Indexed), `4` (GrayAlpha), and `6` (RGBA), `PLTE`/`tRNS`, and all five PNG filters (`0..=4`).
+- **`pixel.rs`:** perceptual OKLab field (`srgb_u8_to_oklab`, `srgb_u8_luminance`), deterministic downsampling stride `(max(w, h) / 480).max(1)`, border-estimated background color, `16x16` Sobel edge-density clutter tiles (`clutter_tile_ratio`, mean `|∇L| > 0.08`), saliency-weighted optical centroid (`centroid_x`, `centroid_y`), `harsh_bw_ratio` (near-pure black `<= 2` and white `>= 253` both `>= 2%`), and hybrid box pixel sampling (`sample_box_contrast_and_halo`: 10th/90th percentile WCAG luminance contrast `rendered_contrast` plus 4px outer-ring OKLab `L` std-dev `halo_luma_sigma`; `enrich_nodes_from_pixels` updates `halo_luma_sigma_max`).
+- **`xycut.rs`:** recursive XY-Cut whitespace-valley segmentation (`depth <= 6`, `<= 256` leaves, dropping specks `< 6x6` px, valley density `< 0.02` over `>= 3` grid cells) emitting `SceneNode`s (`seg_0`, `seg_1`, ...) classified as `Button`, `Heading`, `Text`, or `Media` with `source: "screenshot"` and per-leaf contrast/halo metrics.
+- **`vision.rs`:** `VisualAuditOptions` and `audit_ux_visual`, feeding directly into `ux_matrix`'s `[-1.00, +1.00] ∪ {null}` pipeline for both screenshot-only mode (`source: "screenshot"`, empty `flows`) and hybrid mode (`--scene <scene.json>` `<= 64 KiB` + PNGs, `source: "hybrid"`, rejecting missing matching viewports).
+
+Thin CLI-only projection (`crates/nfrd/src/vision_cli.rs`):
+
+```text
+nfrd ux-visual --viewport <tier>=<path.png> [--scene <scene.json>] [--profile <id>] [--tone standard|barbaric] [--format tsv|json]
+```
+
+`--viewport` repeats up to `4` times (`phone`, `tablet`, `desktop`, `ultrawide`), reading regular non-symlink PNGs (`<= 16 MiB`) and optional `--scene` JSON (`<= 64 KiB`) via `read_bounded_cli_bytes`. `--format` accepts `tsv` or `json` only (rejecting `sarif`).
+
+## Security & Architecture Invariants
+
+- **Domain purity:** `nfrd-core` contains only deterministic geometry, curve math, schema validation, and pure-Rust pixel decoding/analysis (`#![forbid(unsafe_code)]`, zero filesystem I/O, browser processes, shell calls, network calls, or LLM calls).
+- **Zero reflection & fail-closed admission:** arbitrary strings (`id`, `profile`, `fg`, `bg`) are never echoed; invalid bundles yield `verdict: Incomplete` with static codes, `VisionError` emits static messages only, and oversized/malformed PNGs or zip bombs fail closed before unbounded allocation.
+- **Feature isolation & constant MCP surface:** `SchemaKind::UxScene` compiles under `package` without `design`; `design-vision` is opt-in and excluded from default builds; `ux-visual` is strictly CLI-only; `design.ux-matrix` runs through the existing `run` tool on the constant 9-tool read-only MCP server (`< 4 KiB` combined input schemas).
