@@ -12,13 +12,10 @@ from typing import Any
 from playwright.sync_api import Browser, sync_playwright
 
 SCENE_VERSION, MAX_VIEWPORTS, MAX_NODES_PER_VIEWPORT, MAX_ID_LEN, MAX_BUNDLE_BYTES = 1, 4, 256, 64, 64_000
-VIEWPORT_SPECS: dict[str, tuple[int, int]] = {
-    "phone": (390, 844), "tablet": (768, 1024), "desktop": (1440, 900), "ultrawide": (1920, 1080),
-}
+VIEWPORT_SPECS = {"phone": (390, 844), "tablet": (768, 1024), "desktop": (1440, 900), "ultrawide": (1920, 1080)}
 
-CAPTURE_DOM_JS = r"""() => {
-  const vw = window.innerWidth, vh = window.innerHeight, vpArea = Math.max(1, vw * vh);
-  const docNoHScroll = document.documentElement.scrollWidth <= vw + 1;
+CAPTURE_DOM_JS = r"""(viewportOnly) => {
+  const vw = window.innerWidth, vh = window.innerHeight, vpArea = Math.max(1, vw * vh), docNoHScroll = document.documentElement.scrollWidth <= vw + 1;
   const IGNORE = new Set(['html','head','meta','link','script','style','noscript','template','title','base','br','hr','wbr','source','track','colgroup','col','defs','clippath','mask','pattern','symbol','lineargradient','radialgradient','stop','path','circle','rect','line','polyline','polygon','g','use','text','tspan']);
   const PRES = new Set(['span','strong','em','b','i','small','code','abbr','mark','sub','sup','u','s','time','svg']);
   const TEXT_ROLES = new Set(['heading','text','label','button','link','input','badge']);
@@ -31,13 +28,14 @@ CAPTURE_DOM_JS = r"""() => {
   };
   const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   const fmtCol = (c) => (!c || c.a <= 0.01) ? null : (c.a >= 0.99 ? toHex(c.r, c.g, c.b) : `rgba(${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)},${+c.a.toFixed(2)})`);
+  const ovArea = (a, b) => Math.max(0, Math.min(a.right, b.x + b.w) - Math.max(a.left, b.x)) * Math.max(0, Math.min(a.bottom, b.y + b.h) - Math.max(a.top, b.y));
+  const boxOv = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const isSrOnly = (el, r, cs) => {
     const cls = typeof el.className === 'string' ? el.className : '';
     const clip0 = cs.clip && cs.clip.replace(/\s+/g, '') === 'rect(0px,0px,0px,0px)';
     const inset = cs.clipPath && (cs.clipPath.includes('inset(50%') || cs.clipPath.includes('inset(100%'));
     const off = (cs.position === 'absolute' || cs.position === 'fixed') && (r.right <= 0 || r.bottom <= 0 || r.left <= -999 || r.top <= -999);
-    const srCls = /\b(sr-only|visually-hidden|screen-reader-text)\b/i.test(cls) && (r.width <= 2 || r.height <= 2 || r.right <= 0);
-    return Boolean((r.width <= 1.5 && r.height <= 1.5) || clip0 || inset || off || srCls);
+    return Boolean((r.width <= 1.5 && r.height <= 1.5) || clip0 || inset || off || (/\b(sr-only|visually-hidden|screen-reader-text)\b/i.test(cls) && (r.width <= 2 || r.height <= 2 || r.right <= 0)));
   };
   const getVisText = (root) => {
     const parts = [];
@@ -46,7 +44,7 @@ CAPTURE_DOM_JS = r"""() => {
       if (n.nodeType === 3) { const t = n.nodeValue.trim(); if (t) parts.push(t); return; }
       if (n.nodeType !== 1) return;
       const nt = n.tagName.toLowerCase();
-      if (IGNORE.has(nt) || ['svg','input','select','textarea'].includes(nt)) return;
+      if (IGNORE.has(nt) || ['svg','input','select','textarea'].includes(nt) || n.getAttribute('aria-hidden') === 'true' || n.hasAttribute('inert')) return;
       const cs = getComputedStyle(n);
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0 || isSrOnly(n, n.getBoundingClientRect(), cs)) return;
       for (const ch of n.childNodes) walk(ch);
@@ -54,7 +52,6 @@ CAPTURE_DOM_JS = r"""() => {
     for (const ch of root.childNodes) walk(ch);
     return parts.join(' ').replace(/\s+/g, ' ').trim();
   };
-  const ovArea = (a, b) => Math.max(0, Math.min(a.right, b.x + b.w) - Math.max(a.left, b.x)) * Math.max(0, Math.min(a.bottom, b.y + b.h) - Math.max(a.top, b.y));
   const cardLinks = new Set();
   for (const a of document.querySelectorAll('a,[role="link"]')) {
     const r = a.getBoundingClientRect(), cs = getComputedStyle(a), bg = parseRgba(cs.backgroundColor);
@@ -150,7 +147,7 @@ CAPTURE_DOM_JS = r"""() => {
   const cands = [], els = document.querySelectorAll('*');
   for (let idx = 0; idx < els.length; idx++) {
     const el = els[idx], tag = el.tagName.toLowerCase();
-    if (IGNORE.has(tag)) continue;
+    if (IGNORE.has(tag) || el.closest('[aria-hidden="true"],[inert]')) continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || parseFloat(cs.opacity) === 0) continue;
     let raw = el.getBoundingClientRect();
@@ -158,13 +155,15 @@ CAPTURE_DOM_JS = r"""() => {
     const info = classify(el, tag, raw);
     if (!info) continue;
     if (info.role === 'label') raw = labelRect(el, raw);
-    const visText = getVisText(el);
-    if (['text','heading','label','badge'].includes(info.role) && !visText) continue;
+    const visText = getVisText(el), noPtr = cs.pointerEvents === 'none';
+    if ((['text','heading','label','badge'].includes(info.role) && !visText) || (noPtr && ['button','link'].includes(info.role) && !visText)) continue;
     const box = clipBox(el, raw, cs);
-    if (!box) continue;
+    if (!box || (viewportOnly && (box.y >= vh || box.y + box.h <= 0))) continue;
     const ownSx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
     const ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
-    cands.push({ idx, el, tag, cs, box, visText, ownSx, ownSy, ...info });
+    const inlineFlow = cs.display === 'inline';
+    const lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
+    cands.push({ idx, el, tag, cs, box, visText, noPtr, ownSx, ownSy, inlineFlow, lineRects, ...info });
   }
   const candMap = new Map(cands.map((c) => [c.el, c])), branches = new Map(), keepSet = new Set();
   for (let i = cands.length - 1; i >= 0; i--) {
@@ -182,6 +181,7 @@ CAPTURE_DOM_JS = r"""() => {
     }
   }
   let kept = cands.filter((c) => keepSet.has(c.el));
+  const eligibleNodes = kept.length;
   if (kept.length > 256) {
     const prio = (c) => (c.ownSx || c.ownSy ? 0 : (c.box.y < vh ? (c.role === 'container' ? 2 : 1) : (c.role === 'container' ? 4 : 3)));
     kept = [...kept].sort((a, b) => prio(a) - prio(b) || a.idx - b.idx).slice(0, 256).sort((a, b) => a.idx - b.idx);
@@ -202,21 +202,26 @@ CAPTURE_DOM_JS = r"""() => {
     elToId.set(c.el, c.nodeId);
     if (c.el.id && !domToId.has(c.el.id)) domToId.set(c.el.id, c.nodeId);
   }
-  const isDestr = (c) => ['button','link'].includes(c.role) && (/\b(btn-danger|btn-destructive|destructive|danger)\b/i.test(typeof c.el.className === 'string' ? c.el.className : '')
+  for (const c of kept) { c.pid = null; for (let p = c.el.parentElement; p; p = p.parentElement) { if (elToId.has(p)) { c.pid = elToId.get(p); break; } } }
+  const decoSet = new Set();
+  for (let i = 0; i < kept.length; i++) {
+    const a = kept[i];
+    if (cardLinks.has(a.el)) decoSet.add(a);
+    if (a.inlineFlow && kept.slice(i + 1).some((b) => b.inlineFlow && a.pid === b.pid && boxOv(a.box, b.box) > 1 && !a.lineRects.some((ra) => b.lineRects.some((rb) => boxOv(ra, rb) > 2)))) decoSet.add(a);
+    if (a.role === 'media' && kept.some((o) => o !== a && ((o.role === 'media' && o.pid === a.pid && boxOv(a.box, o.box) > 1) || (TEXT_ROLES.has(o.role) && o.box.w * o.box.h > 0 && a.box.w * a.box.h >= 3 * o.box.w * o.box.h && boxOv(a.box, o.box) >= 0.8 * o.box.w * o.box.h)))) decoSet.add(a);
+  }
+  const isDestr = (c) => !c.noPtr && ['button','link'].includes(c.role) && (/\b(btn-danger|btn-destructive|destructive|danger)\b/i.test(typeof c.el.className === 'string' ? c.el.className : '')
     || /^(delete|remove|destroy|revoke|terminate|erase|purge|cancel subscription|close account)\b/i.test(`${c.visText} ${c.el.getAttribute('aria-label') || ''}`.trim()));
   const isCta = (c) => {
-    if (!['button','link'].includes(c.role) || cardLinks.has(c.el) || !c.visText || isDestr(c)) return false;
+    if (c.noPtr || !['button','link'].includes(c.role) || cardLinks.has(c.el) || !c.visText || isDestr(c)) return false;
     const cls = typeof c.el.className === 'string' ? c.el.className : '', tp = (c.el.getAttribute('type') || '').toLowerCase();
     if (tp === 'submit' || /\b(btn-primary|cta-primary|primary-cta|button-primary)\b/i.test(cls) || c.el.hasAttribute('data-primary-cta')) return true;
     if (c.el.closest('nav,footer')) return false;
     const bg = parseRgba(c.cs.backgroundColor);
     return Boolean(bg && bg.a >= 0.85 && c.box.h >= 34 && c.box.w >= 72 && ((Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b)) >= 40 || (bg.r + bg.g + bg.b) / 3 <= 45));
   };
-  const ctas = kept.filter(isCta), foldCtas = ctas.filter((c) => c.box.y < vh);
-  const ctaSet = new Set(foldCtas.length > 0 ? foldCtas : ctas.slice(0, 1));
-  return kept.map((c) => {
-    let pid = null;
-    for (let p = c.el.parentElement; p; p = p.parentElement) { if (elToId.has(p)) { pid = elToId.get(p); break; } }
+  const ctas = kept.filter(isCta), foldCtas = ctas.filter((c) => c.box.y < vh), ctaSet = new Set(foldCtas.length > 0 ? foldCtas : ctas.slice(0, 1));
+  const nodes = kept.map((c) => {
     const wrapped = c.role === 'label' ? c.el.querySelector('input,select,textarea') : null;
     const labelFor = c.role === 'label' ? ((c.el.htmlFor && domToId.get(c.el.htmlFor)) || (wrapped && elToId.get(wrapped)) || null) : null;
     const overlay = cardLinks.has(c.el), nonText = overlay || (['button','link'].includes(c.role) && !c.visText);
@@ -227,8 +232,7 @@ CAPTURE_DOM_JS = r"""() => {
         if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
           const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
           if (svg) {
-            const scs = getComputedStyle(svg);
-            const sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null;
+            const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null;
             bg = resolveBg(svg, c.box); fg = bg ? fmtCol(sc) : null;
           } else { bg = resolveBg(c.el, c.box); }
         }
@@ -237,27 +241,27 @@ CAPTURE_DOM_JS = r"""() => {
         if (!wtf || wtf.a > 0.01) { fg = fmtCol(wtf || parseRgba(c.cs.color)); bg = resolveBg(c.el, c.box); }
       }
     }
-    const fsz = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.fontSize) || 0) : 0;
-    const lhv = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.lineHeight) || 0) : 0;
+    const fsz = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.fontSize) || 0) : 0, lhv = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.lineHeight) || 0) : 0;
     const zi = c.cs.zIndex !== 'auto' ? Math.max(-100000, Math.min(100000, parseInt(c.cs.zIndex, 10) || 0)) : 0;
     const nat = (c.tag === 'img' && c.cs.objectFit === 'fill' && c.el.naturalWidth > 0 && c.el.naturalHeight > 0) ? +(c.el.naturalWidth / c.el.naturalHeight).toFixed(4) : 0;
     return {
-      id: c.nodeId, role: c.role, level: c.level || null, z_index: zi, parent_id: pid, label_for: labelFor,
+      id: c.nodeId, role: c.role, level: c.level || null, z_index: zi, parent_id: c.pid, label_for: labelFor, fg, bg,
       rect: { x: +c.box.x.toFixed(1), y: +c.box.y.toFixed(1), w: +Math.max(0, c.box.w).toFixed(1), h: +Math.max(0, c.box.h).toFixed(1) },
-      fg, bg, font_size_px: fsz > 0 ? +fsz.toFixed(1) : null, line_height_px: lhv > 0 ? +lhv.toFixed(1) : null, natural_aspect: nat > 0 ? nat : null,
-      interactive: ['button','link','input'].includes(c.role) || Boolean(c.clickable_div),
-      primary_cta: ctaSet.has(c), destructive: isDestr(c), decorative_overlap: overlay, non_text: nonText,
+      font_size_px: fsz > 0 ? +fsz.toFixed(1) : null, line_height_px: lhv > 0 ? +lhv.toFixed(1) : null, natural_aspect: nat > 0 ? nat : null,
+      interactive: !c.noPtr && (['button','link','input'].includes(c.role) || Boolean(c.clickable_div)),
+      primary_cta: ctaSet.has(c), destructive: isDestr(c), decorative_overlap: decoSet.has(c), non_text: nonText,
+      responsive_crop: c.role === 'media' && (c.cs.objectFit === 'cover' || c.cs.objectFit === 'contain'),
       clipped_by_ancestor: Boolean(c.box.clipped), scrollable_x: Boolean(c.ownSx || c.box.sx), scrollable_y: Boolean(c.ownSy || c.box.sy),
       overflow_x: (c.cs.overflowX === 'hidden' || c.cs.overflowX === 'clip') && c.el.clientWidth > 0 && c.el.scrollWidth > c.el.clientWidth + 2,
       overflow_y: (c.cs.overflowY === 'hidden' || c.cs.overflowY === 'clip') && c.el.clientHeight > 0 && c.el.scrollHeight > c.el.clientHeight + 2,
       clickable_div: Boolean(c.clickable_div)
     };
   });
+  return { eligible_nodes: eligibleNodes, nodes };
 }"""
 
-STR_KEYS = ("parent_id", "label_for", "fg", "bg")
-NUM_KEYS = ("font_size_px", "line_height_px", "natural_aspect")
-BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", "scrollable_x", "scrollable_y", "overflow_x", "overflow_y", "clickable_div", "sr_only", "clipped_by_ancestor", "non_text")
+STR_KEYS, NUM_KEYS = ("parent_id", "label_for", "fg", "bg"), ("font_size_px", "line_height_px", "natural_aspect")
+BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", "scrollable_x", "scrollable_y", "overflow_x", "overflow_y", "clickable_div", "sr_only", "clipped_by_ancestor", "non_text", "responsive_crop")
 
 
 @dataclass(frozen=True)
@@ -267,7 +271,16 @@ class CollectorConfig:
     screenshot_dir: Path | None
     prefix: str
     profile: str
+    scope: str
+    ignore_https_errors: bool
     viewports: list[tuple[str, int, int]]
+
+
+def parse_scope(raw_scope: str) -> str:
+    norm = raw_scope.strip().lower().replace("-", "_")
+    if norm not in ("full_document", "viewport"):
+        raise ValueError(f"unsupported --scope '{raw_scope}' (valid: full-document, viewport)")
+    return norm
 
 
 def parse_viewports(raw_csv: str) -> list[tuple[str, int, int]]:
@@ -317,9 +330,8 @@ def compact_node(raw: dict[str, Any]) -> dict[str, Any]:
     node: dict[str, Any] = {"id": str(raw["id"])[:MAX_ID_LEN], "role": str(raw["role"]), "rect": rect}
     if raw.get("level") is not None:
         node["level"] = int(raw["level"])
-    zi = int(raw.get("z_index") or 0)
-    if zi != 0:
-        node["z_index"] = zi
+    if int(raw.get("z_index") or 0) != 0:
+        node["z_index"] = int(raw["z_index"])
     compact_optional_fields(raw, node)
     return node
 
@@ -329,6 +341,7 @@ def trim_widest_viewport(viewports: list[dict[str, Any]]) -> None:
     if len(widest["nodes"]) <= 1:
         raise ValueError("unable to fit UxSceneBundle within 64000 UTF-8 bytes")
     widest["nodes"] = widest["nodes"][:-1]
+    widest["coverage"].update(collected_nodes=len(widest["nodes"]), truncated=True)
     valid_ids = {n["id"] for n in widest["nodes"]}
     for node in widest["nodes"]:
         if node.get("parent_id") not in valid_ids:
@@ -348,21 +361,23 @@ def serialize_within_budget(bundle: dict[str, Any], max_bytes: int) -> bytes:
     return compact
 
 
-def capture_viewport(browser: Browser, target_url: str, spec: tuple[str, int, int], shot_path: Path | None) -> dict[str, Any]:
+def capture_viewport(browser: Browser, cfg: CollectorConfig, spec: tuple[str, int, int], shot_path: Path | None) -> dict[str, Any]:
     tier, width, height = spec
-    context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1)
+    ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1, ignore_https_errors=cfg.ignore_https_errors)
     try:
-        page = context.new_page()
-        page.goto(target_url, wait_until="load", timeout=45_000)
+        page = ctx.new_page()
+        page.goto(cfg.url, wait_until="load", timeout=45_000)
         page.wait_for_timeout(150)
-        raw_nodes: list[dict[str, Any]] = page.evaluate(CAPTURE_DOM_JS)
+        res: dict[str, Any] = page.evaluate(CAPTURE_DOM_JS, cfg.scope == "viewport")
         if shot_path is not None:
             shot_path.parent.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(shot_path), full_page=False, type="png")
     finally:
-        context.close()
-    nodes = [compact_node(item) for item in raw_nodes[:MAX_NODES_PER_VIEWPORT]]
-    return {"tier": tier, "source": "dom", "width": float(width), "height": float(height), "nodes": nodes}
+        ctx.close()
+    nodes = [compact_node(item) for item in res["nodes"][:MAX_NODES_PER_VIEWPORT]]
+    collected, eligible = len(nodes), min(65_535, max(len(nodes), int(res["eligible_nodes"])))
+    coverage = {"eligible_nodes": eligible, "collected_nodes": collected, "truncated": collected < eligible}
+    return {"tier": tier, "source": "dom", "width": float(width), "height": float(height), "nodes": nodes, "coverage": coverage}
 
 
 def collect_bundle(cfg: CollectorConfig) -> bytes:
@@ -372,10 +387,10 @@ def collect_bundle(cfg: CollectorConfig) -> bytes:
         try:
             for spec in cfg.viewports:
                 shot = cfg.screenshot_dir / f"{cfg.prefix}_{spec[0]}.png" if cfg.screenshot_dir else None
-                viewports.append(capture_viewport(browser, cfg.url, spec, shot))
+                viewports.append(capture_viewport(browser, cfg, spec, shot))
         finally:
             browser.close()
-    return serialize_within_budget({"scene_version": SCENE_VERSION, "profile": cfg.profile, "viewports": viewports}, MAX_BUNDLE_BYTES)
+    return serialize_within_budget({"scene_version": SCENE_VERSION, "profile": cfg.profile, "scope": cfg.scope, "viewports": viewports}, MAX_BUNDLE_BYTES)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -385,6 +400,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--screenshot-dir", default=None, help="Optional directory for <prefix>_<tier>.png screenshots.")
     parser.add_argument("--prefix", default="capture", help="Screenshot filename prefix (default: capture).")
     parser.add_argument("--profile", default="universal-accessible", help="NFRD design profile ID.")
+    parser.add_argument("--scope", default="full-document", choices=("full-document", "full_document", "viewport"), help="Analysis scope.")
+    parser.add_argument("--ignore-https-errors", action="store_true", help="Ignore HTTPS certificate errors.")
     parser.add_argument("--viewports", default="phone,tablet,desktop,ultrawide", help="Comma-separated viewport tiers.")
     return parser
 
@@ -396,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
         if not profile or len(profile.encode("utf-8")) > MAX_ID_LEN:
             raise ValueError("--profile must be 1..=64 UTF-8 bytes")
         shot_dir = Path(args.screenshot_dir) if args.screenshot_dir else None
-        cfg = CollectorConfig(resolve_target_url(args.url), Path(args.out_scene), shot_dir, args.prefix.strip() or "capture", profile, parse_viewports(args.viewports))
+        cfg = CollectorConfig(resolve_target_url(args.url), Path(args.out_scene), shot_dir, args.prefix.strip() or "capture", profile, parse_scope(args.scope), bool(args.ignore_https_errors), parse_viewports(args.viewports))
         payload = collect_bundle(cfg)
         cfg.out_scene.parent.mkdir(parents=True, exist_ok=True)
         cfg.out_scene.write_bytes(payload)

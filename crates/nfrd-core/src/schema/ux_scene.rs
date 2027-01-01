@@ -90,7 +90,21 @@ fn scene_node_schema() -> Value {
             "clickable_div": { "type": "boolean" },
             "sr_only": { "type": "boolean" },
             "clipped_by_ancestor": { "type": "boolean" },
-            "non_text": { "type": "boolean" }
+            "non_text": { "type": "boolean" },
+            "responsive_crop": { "type": "boolean" }
+        }
+    })
+}
+
+fn coverage_schema() -> Value {
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eligible_nodes", "collected_nodes", "truncated"],
+        "properties": {
+            "eligible_nodes": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "collected_nodes": { "type": "integer", "minimum": 0, "maximum": MAX_NODES_PER_VIEWPORT },
+            "truncated": { "type": "boolean" }
         }
     })
 }
@@ -128,7 +142,8 @@ fn viewport_schema() -> Value {
                 "maxItems": MAX_FLOWS_PER_VIEWPORT,
                 "items": flow_edge_schema()
             },
-            "pixel_stats": pixel_stats_schema()
+            "pixel_stats": pixel_stats_schema(),
+            "coverage": coverage_schema()
         }
     })
 }
@@ -144,6 +159,7 @@ pub(super) fn ux_scene_schema(schema_id: String) -> Value {
         "properties": {
             "scene_version": { "type": "integer", "const": SCENE_VERSION },
             "profile": { "type": ["string", "null"], "maxLength": MAX_ID_LEN },
+            "scope": { "type": "string", "enum": ["full_document", "viewport"] },
             "viewports": {
                 "type": "array",
                 "minItems": 1,

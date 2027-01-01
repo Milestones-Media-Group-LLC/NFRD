@@ -184,14 +184,19 @@ fn map_rect_to_px(rect: &Rect, img: &RgbaImage, vp_w: f64, vp_h: f64) -> Option<
         return None;
     }
     let (sx, sy) = (f64::from(img.width) / vp_w, f64::from(img.height) / vp_h);
-    let x0 = (rect.x * sx).floor().clamp(0.0, f64::from(img.width)) as u32;
-    let y0 = (rect.y * sy).floor().clamp(0.0, f64::from(img.height)) as u32;
-    let x1 = ((rect.x + rect.w) * sx)
-        .ceil()
-        .clamp(0.0, f64::from(img.width)) as u32;
-    let y1 = ((rect.y + rect.h) * sy)
-        .ceil()
-        .clamp(0.0, f64::from(img.height)) as u32;
+    if (sx - sy).abs() / sx.max(sy) > 0.05 {
+        return None;
+    }
+    let (fw, fh) = (f64::from(img.width), f64::from(img.height));
+    let (fx0, fy0) = (rect.x * sx, rect.y * sy);
+    let (fx1, fy1) = ((rect.x + rect.w) * sx, (rect.y + rect.h) * sy);
+    if fx0 < -1.5 || fy0 < -1.5 || fx1 > fw + 1.5 || fy1 > fh + 1.5 {
+        return None;
+    }
+    let x0 = fx0.floor().clamp(0.0, fw) as u32;
+    let y0 = fy0.floor().clamp(0.0, fh) as u32;
+    let x1 = fx1.ceil().clamp(0.0, fw) as u32;
+    let y1 = fy1.ceil().clamp(0.0, fh) as u32;
     (x1.saturating_sub(x0) >= 2 && y1.saturating_sub(y0) >= 2).then_some([x0, y0, x1, y1])
 }
 
@@ -227,6 +232,25 @@ fn sample_box_contrast(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
     Some((bright + 0.05) / (dark + 0.05))
 }
 
+fn strip_sigma(img: &RgbaImage, xr: (u32, u32), yr: (u32, u32)) -> Option<f64> {
+    if xr.1 <= xr.0 || yr.1 <= yr.0 {
+        return None;
+    }
+    let stride = ((xr.1 - xr.0).max(yr.1 - yr.0) / 128).max(1) as usize;
+    let mut ls = Vec::new();
+    for y in (yr.0..yr.1).step_by(stride) {
+        for x in (xr.0..xr.1).step_by(stride) {
+            ls.push(srgb_u8_to_oklab(img.pixel(x, y)).0);
+        }
+    }
+    if ls.len() < 2 {
+        return None;
+    }
+    let mean = ls.iter().sum::<f64>() / ls.len() as f64;
+    let var = ls.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / ls.len() as f64;
+    Some(var.sqrt().clamp(0.0, 1.0))
+}
+
 fn sample_box_halo(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
     let (ox0, oy0) = (
         b[0].saturating_sub(HALO_RADIUS_PX),
@@ -234,21 +258,17 @@ fn sample_box_halo(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
     );
     let ox1 = b[2].saturating_add(HALO_RADIUS_PX).min(img.width);
     let oy1 = b[3].saturating_add(HALO_RADIUS_PX).min(img.height);
-    let stride = ((ox1 - ox0).max(oy1 - oy0) / 128).max(1) as usize;
-    let mut ls = Vec::new();
-    for y in (oy0..oy1).step_by(stride) {
-        for x in (ox0..ox1).step_by(stride) {
-            if x < b[0] || x >= b[2] || y < b[1] || y >= b[3] {
-                ls.push(srgb_u8_to_oklab(img.pixel(x, y)).0);
-            }
-        }
-    }
-    if ls.is_empty() {
+    let strips = [
+        strip_sigma(img, (ox0, ox1), (oy0, b[1])),
+        strip_sigma(img, (ox0, ox1), (b[3], oy1)),
+        strip_sigma(img, (ox0, b[0]), (b[1], b[3])),
+        strip_sigma(img, (b[2], ox1), (b[1], b[3])),
+    ];
+    let mut sigmas: Vec<f64> = strips.into_iter().flatten().collect();
+    if sigmas.is_empty() {
         return None;
     }
-    let mean = ls.iter().sum::<f64>() / ls.len() as f64;
-    let var = ls.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / ls.len() as f64;
-    Some(var.sqrt().clamp(0.0, 1.0))
+    Some(median(&mut sigmas).clamp(0.0, 1.0))
 }
 
 pub(super) fn sample_box_contrast_and_halo(
@@ -281,7 +301,7 @@ pub(super) fn enrich_nodes_from_pixels(
     let mut max_halo: Option<f64> = None;
     for node in nodes.iter_mut().filter(|n| is_enrichable(n)) {
         let (contrast, halo) = sample_box_contrast_and_halo(img, &node.rect, vp_w, vp_h);
-        let needs_px = node.fg.is_none() || node.bg.is_none() || halo.is_some_and(|h| h > 0.12);
+        let needs_px = node.fg.is_none() || node.bg.is_none() || halo.is_some_and(|h| h > 0.18);
         if contrast.is_some() && node.rendered_contrast.is_none() && needs_px {
             node.rendered_contrast = contrast;
         }

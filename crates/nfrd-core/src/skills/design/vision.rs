@@ -8,7 +8,9 @@ mod pixel;
 mod png;
 mod xycut;
 
-use super::ux_matrix::scene::{SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier};
+use super::ux_matrix::scene::{
+    AnalysisScope, SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier,
+};
 use super::ux_matrix::{evaluate_ux_bundle, parse_matrix_spec, parse_scene_bundle};
 use crate::security::MAX_SCAN_BYTES;
 use std::collections::BTreeSet;
@@ -26,6 +28,7 @@ pub struct VisualAuditOptions<'a> {
     pub profile: Option<&'a str>,
     pub hybrid_scene_json: Option<&'a str>,
     pub matrix_spec_json: Option<&'a str>,
+    pub scope: Option<&'a str>,
     pub barbaric: bool,
     pub json_output: bool,
 }
@@ -79,11 +82,13 @@ fn build_screenshot_bundle(
             nodes,
             flows: Vec::new(),
             pixel_stats: Some(stats),
+            coverage: None,
         });
     }
     Ok(UxSceneBundle {
         scene_version: 1,
         profile: profile.map(str::to_string),
+        scope: None,
         viewports,
     })
 }
@@ -127,10 +132,17 @@ pub fn audit_ux_visual(
         .matrix_spec_json
         .map(|raw| parse_matrix_spec(raw).map_err(|_| VisionError::ProfileInvalid))
         .transpose()?;
-    let bundle = match opts.hybrid_scene_json {
+    let scope_override = opts
+        .scope
+        .map(|raw| AnalysisScope::parse(raw).ok_or(VisionError::ProfileInvalid))
+        .transpose()?;
+    let mut bundle = match opts.hybrid_scene_json {
         Some(scene_json) => build_hybrid_bundle(&shots, scene_json, opts.profile)?,
         None => build_screenshot_bundle(&shots, opts.profile)?,
     };
+    if let Some(sc) = scope_override {
+        bundle.scope = Some(sc);
+    }
     evaluate_ux_bundle(bundle, custom_spec, opts.barbaric, opts.json_output)
         .map_err(|_| VisionError::SerializeFailed)
 }

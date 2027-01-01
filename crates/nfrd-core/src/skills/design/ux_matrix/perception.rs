@@ -1,12 +1,13 @@
-//! Perception and contrast rules: DSN-020 (gestalt proximity and typography scale)
-//! and DSN-024 (rendered contrast, anti-halation aesthetic override, and halo noise).
+//! Perception and contrast rules: DSN-020 (one-sided gestalt proximity, detached-anchor
+//! guard, and role-aware typography scale) and DSN-024 (rendered contrast, anti-halation
+//! aesthetic override, and halo noise).
 
 #![forbid(unsafe_code)]
 
 use super::super::color::{is_pure_black, is_pure_white, parse_color_expr, wcag_contrast_ratio};
 use super::fit::{
-    CellOutcome, ProfileBands, band, cell, center_distance, cluster_count, edge_gap, median_sorted,
-    min_outcome, node_ref, score_ramp_down, score_ramp_up, score_trapezoid,
+    CellOutcome, ProfileBands, cell, center_distance, edge_gap, median_sorted, min_outcome,
+    node_ref, score_ramp_down, score_ramp_up,
 };
 use super::geometry::is_overlay_link;
 use super::scene::{NodeRole, SceneNode, ViewportSnapshot};
@@ -50,43 +51,79 @@ fn find_anchor_target<'a>(
         })
 }
 
-fn collect_type_sizes(nodes: &[SceneNode]) -> (Vec<f64>, Vec<f64>, Option<(f64, String)>) {
-    let (mut all_sizes, mut body_sizes) = (Vec::new(), Vec::new());
-    let mut h1_min: Option<(f64, String)> = None;
-    for (idx, n) in nodes
-        .iter()
-        .enumerate()
-        .filter(|(_, n)| !n.is_sr_only() && matches!(n.role, NodeRole::Text | NodeRole::Heading))
-    {
+fn cluster_reps(entries: &mut [(f64, String)], tol: f64) -> (usize, Vec<String>) {
+    if entries.is_empty() {
+        return (0, Vec::new());
+    }
+    entries.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut count = 1usize;
+    let mut anchor = entries[0].0;
+    let mut reps = vec![entries[0].1.clone()];
+    for (sz, nref) in &entries[1..] {
+        if *sz - anchor > tol {
+            count += 1;
+            anchor = *sz;
+            if reps.len() < 4 {
+                reps.push(nref.clone());
+            }
+        }
+    }
+    (count, reps)
+}
+
+#[derive(Default)]
+struct TypeBuckets {
+    headings: Vec<(f64, String)>,
+    body_text: Vec<(f64, String)>,
+    body_only: Vec<f64>,
+    h1_min: Option<(f64, String)>,
+    sized_ht: usize,
+}
+
+fn collect_type_buckets(nodes: &[SceneNode]) -> TypeBuckets {
+    let mut b = TypeBuckets::default();
+    for (idx, n) in nodes.iter().enumerate().filter(|(_, n)| !n.is_sr_only()) {
         let Some(sz) = n.font_size_px.filter(|s| *s > 0.0) else {
             continue;
         };
-        all_sizes.push(sz);
-        if n.role == NodeRole::Text {
-            body_sizes.push(sz);
-        }
-        if n.role == NodeRole::Heading
-            && n.level == Some(1)
-            && h1_min.as_ref().is_none_or(|(cur, _)| sz < *cur)
-        {
-            h1_min = Some((sz, node_ref(idx, &n.id)));
+        let nref = node_ref(idx, &n.id);
+        match n.role {
+            NodeRole::Heading => {
+                b.sized_ht += 1;
+                if n.level == Some(1) && b.h1_min.as_ref().is_none_or(|(c, _)| sz < *c) {
+                    b.h1_min = Some((sz, nref.clone()));
+                }
+                b.headings.push((sz, nref));
+            }
+            NodeRole::Text => {
+                b.sized_ht += 1;
+                b.body_only.push(sz);
+                b.body_text.push((sz, nref));
+            }
+            NodeRole::Label => b.body_text.push((sz, nref)),
+            _ => {}
         }
     }
-    (all_sizes, body_sizes, h1_min)
+    b
 }
 
 fn typography_scale_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
-    let (mut all_sizes, mut body_sizes, h1_min) = collect_type_sizes(nodes);
-    if all_sizes.len() < 2 {
+    let mut b = collect_type_buckets(nodes);
+    if b.sized_ht < 2 {
         return None;
     }
-    let clusters = cluster_count(&mut all_sizes, 0.5);
-    let body_median = if body_sizes.is_empty() {
-        median_sorted(&mut all_sizes)
+    let body_median = if b.body_only.is_empty() {
+        let mut all: Vec<f64> = b
+            .headings
+            .iter()
+            .chain(&b.body_text)
+            .map(|(sz, _)| *sz)
+            .collect();
+        median_sorted(&mut all)
     } else {
-        median_sorted(&mut body_sizes)
+        median_sorted(&mut b.body_only)
     };
-    if let Some((h1, href)) = h1_min
+    if let Some((h1, href)) = b.h1_min
         && h1 <= body_median
     {
         return Some(
@@ -100,14 +137,25 @@ fn typography_scale_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
             .with_refs(vec![href]),
         );
     }
-    let raw = score_ramp_down(clusters as f64, 5.0, 7.0, 10.0);
-    Some(cell(
-        if clusters >= 9 { raw } else { raw.max(0) },
-        clusters as f64,
-        8.0,
-        "type_scale",
-        "Consolidate typography sizes onto a restrained type scale with fewer than 9 steps.",
-    ))
+    let (h_cnt, h_refs) = cluster_reps(&mut b.headings, 1.0);
+    let (t_cnt, t_refs) = cluster_reps(&mut b.body_text, 1.0);
+    let (worst_clusters, worst_refs) = if h_cnt > t_cnt {
+        (h_cnt, h_refs)
+    } else {
+        (t_cnt, t_refs)
+    };
+    let raw = score_ramp_down(worst_clusters as f64, 4.0, 6.0, 9.0);
+    Some(
+        cell(
+            if worst_clusters >= 7 { raw } else { raw.max(0) },
+            worst_clusters as f64,
+            6.0,
+            "type_scale",
+            "Consolidate typography sizes within each role onto a restrained type scale.",
+        )
+        .with_refs(worst_refs)
+        .mark_soft(),
+    )
 }
 
 fn nearest_external(
@@ -126,6 +174,7 @@ fn nearest_external(
                 && ext.parent_id.as_deref() != Some(target.id.as_str())
                 && ext.rect.is_visible()
                 && !ext.role.is_container()
+                && (ext.rect.cy() - anchor.rect.cy()).abs() <= vp.height
         })
         .map(|(i, ext)| (i, node_ref(i, &ext.id), edge_gap(anchor.rect, ext.rect)))
         .min_by(|a, b| a.2.total_cmp(&b.2))
@@ -138,36 +187,41 @@ pub(super) fn eval_dsn020(vp: &ViewportSnapshot) -> Option<CellOutcome> {
         .enumerate()
         .map(|(i, n)| (n.id.as_str(), (i, n)))
         .collect();
-    let rho_band = band([1.0, 1.45, 1.618, 4.5, 8.0, 14.0]);
     let mut acc = typography_scale_outcome(&vp.nodes);
     for (a_idx, anchor) in vp.nodes.iter().enumerate().filter(|(_, n)| !n.is_sr_only()) {
         let Some((t_idx, target)) = find_anchor_target(anchor, vp, &by_id) else {
             continue;
         };
+        let (a_ref, t_ref) = (node_ref(a_idx, &anchor.id), node_ref(t_idx, &target.id));
         let d_intra = edge_gap(anchor.rect, target.rect);
-        if let Some((_, ext_ref, di)) = nearest_external(anchor, target, vp) {
-            let rho = di / d_intra.max(1.0);
-            let thr = if rho < rho_band.pass_lo {
-                rho_band.pass_lo
-            } else {
-                rho_band.pass_hi
-            };
-            let refs = vec![
-                node_ref(a_idx, &anchor.id),
-                node_ref(t_idx, &target.id),
-                ext_ref,
-            ];
+        if d_intra > 56.0 {
             acc = min_outcome(
                 acc,
                 Some(
                     cell(
-                        score_trapezoid(rho, rho_band),
+                        score_ramp_down(d_intra, 32.0, 56.0, 96.0),
+                        d_intra,
+                        56.0,
+                        "anchor_detached",
+                        "Move detached label or heading closer to its target element.",
+                    )
+                    .with_refs(vec![a_ref.clone(), t_ref.clone()]),
+                ),
+            );
+        }
+        if let Some((_, ext_ref, di)) = nearest_external(anchor, target, vp) {
+            let rho = di / d_intra.max(1.0);
+            acc = min_outcome(
+                acc,
+                Some(
+                    cell(
+                        score_ramp_up(rho, 1.0, 1.45, 2.2),
                         rho,
-                        thr,
+                        1.45,
                         "proximity",
                         "Tighten label/heading proximity to its target relative to neighboring elements.",
                     )
-                    .with_refs(refs),
+                    .with_refs(vec![a_ref, t_ref, ext_ref]),
                 ),
             );
         }
@@ -176,15 +230,7 @@ pub(super) fn eval_dsn020(vp: &ViewportSnapshot) -> Option<CellOutcome> {
 }
 
 fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
-    if node.non_text {
-        return if bands.contrast_floor >= 7.0 {
-            4.5
-        } else {
-            3.0
-        };
-    }
-    let is_large = node.font_size_px.is_some_and(|s| s >= 24.0);
-    if is_large {
+    if node.non_text || node.font_size_px.is_some_and(|s| s >= 24.0) {
         if bands.contrast_floor >= 7.0 {
             4.5
         } else {
