@@ -186,6 +186,7 @@ fn make_scene_node(id: String, role: NodeRole, rect: Rect) -> SceneNode {
         clipped_by_ancestor: false,
         non_text: false,
         responsive_crop: false,
+        pixel_contrast: None,
     }
 }
 

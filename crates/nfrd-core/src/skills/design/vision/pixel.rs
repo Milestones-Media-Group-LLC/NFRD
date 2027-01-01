@@ -284,12 +284,7 @@ pub(super) fn sample_box_contrast_and_halo(
 }
 
 fn is_enrichable(n: &SceneNode) -> bool {
-    use super::super::ux_matrix::scene::NodeRole;
-    !n.is_sr_only()
-        && !n.role.is_container()
-        && n.role != NodeRole::Media
-        && !n.non_text
-        && n.rect.is_visible()
+    !n.is_sr_only() && n.role.is_contrast_role() && !n.non_text && n.rect.is_visible()
 }
 
 pub(super) fn enrich_nodes_from_pixels(
@@ -301,9 +296,8 @@ pub(super) fn enrich_nodes_from_pixels(
     let mut max_halo: Option<f64> = None;
     for node in nodes.iter_mut().filter(|n| is_enrichable(n)) {
         let (contrast, halo) = sample_box_contrast_and_halo(img, &node.rect, vp_w, vp_h);
-        let needs_px = node.fg.is_none() || node.bg.is_none() || halo.is_some_and(|h| h > 0.18);
-        if contrast.is_some() && node.rendered_contrast.is_none() && needs_px {
-            node.rendered_contrast = contrast;
+        if contrast.is_some() {
+            node.pixel_contrast = contrast;
         }
         if let Some(h) = halo {
             node.halo_luma_sigma = Some(h);

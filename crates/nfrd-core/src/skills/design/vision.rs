@@ -12,8 +12,8 @@ use super::ux_matrix::scene::{
     AnalysisScope, SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier,
 };
 use super::ux_matrix::{
-    builtin_matrix_preset, canonical_preset_id, evaluate_ux_bundle, parse_matrix_spec,
-    parse_scene_bundle,
+    BundleEvalOpts, builtin_matrix_preset, canonical_preset_id, evaluate_ux_bundle,
+    parse_matrix_spec, parse_scene_bundle,
 };
 use crate::security::MAX_SCAN_BYTES;
 use std::collections::BTreeSet;
@@ -146,13 +146,16 @@ pub fn audit_ux_visual(
         .scope
         .map(|raw| AnalysisScope::parse(raw).ok_or(VisionError::ProfileInvalid))
         .transpose()?;
-    let mut bundle = match opts.hybrid_scene_json {
+    let bundle = match opts.hybrid_scene_json {
         Some(scene_json) => build_hybrid_bundle(&shots, scene_json, opts.profile)?,
         None => build_screenshot_bundle(&shots, opts.profile)?,
     };
-    if let Some(sc) = scope_override {
-        bundle.scope = Some(sc);
-    }
-    evaluate_ux_bundle(bundle, custom_spec, opts.barbaric, opts.json_output)
-        .map_err(|_| VisionError::SerializeFailed)
+    let eval_opts = BundleEvalOpts {
+        custom_spec,
+        scope_override,
+        hybrid_requested: opts.hybrid_scene_json.is_some(),
+        barbaric: opts.barbaric,
+        json_output: opts.json_output,
+    };
+    evaluate_ux_bundle(bundle, eval_opts).map_err(|_| VisionError::SerializeFailed)
 }

@@ -3,6 +3,7 @@
 
 #![forbid(unsafe_code)]
 
+mod baseline;
 mod continuity;
 mod ergonomics;
 mod fit;
@@ -13,6 +14,12 @@ pub(super) mod scene;
 mod scope;
 mod spec;
 
+pub use baseline::{
+    BASELINE_VERSION, BaselineCells, BaselineDelta, BaselineDiffReport, BaselineRow,
+    DEFAULT_BASELINE_TOLERANCE, UxBaseline, baseline_from_report_json, compare_ux_baseline,
+    parse_ux_baseline, render_baseline_diff_json, render_baseline_diff_tsv,
+    render_ux_baseline_json,
+};
 #[cfg(feature = "design-vision")]
 pub(super) use spec::canonical_preset_id;
 pub use spec::{
@@ -29,8 +36,8 @@ use scene::{
     AnalysisScope, SceneError, SceneSource, UxSceneBundle, ValidatedScene, validate_bundle,
 };
 use scope::{
-    CoverageEntry, apply_viewport_scope, classify_finding_diag, strip_directives,
-    summarize_coverage,
+    CoverageEntry, apply_viewport_scope, build_coverage_meta, classify_finding_diag,
+    strip_directives,
 };
 
 const MAX_FINDINGS: usize = 128;
@@ -66,6 +73,15 @@ impl UxVerdict {
     }
 }
 
+#[cfg(feature = "design-vision")]
+pub(super) struct BundleEvalOpts {
+    pub custom_spec: Option<MatrixSpec>,
+    pub scope_override: Option<AnalysisScope>,
+    pub hybrid_requested: bool,
+    pub barbaric: bool,
+    pub json_output: bool,
+}
+
 pub(super) struct FindingEntry {
     pub rule: &'static str,
     pub is_high: bool,
@@ -79,15 +95,22 @@ pub(super) struct FindingEntry {
     pub scope: &'static str,
     pub confidence: f64,
     pub evidence: &'static str,
+    pub declared_value: Option<f64>,
+    pub measured_value: Option<f64>,
+    pub conflicting_evidence: bool,
     pub action: &'static str,
 }
 
 pub(super) struct UxReport {
     pub profile: &'static str,
     pub matrix_preset: Option<String>,
+    pub(in crate::skills::design::ux_matrix) effective_bands: Option<fit::ProfileBands>,
     pub scope: AnalysisScope,
+    pub collected_scope: AnalysisScope,
     pub truncated: bool,
     pub coverage_status: &'static str,
+    pub dom_coverage_status: &'static str,
+    pub pixel_coverage_status: &'static str,
     pub coverage_warning: Option<String>,
     pub coverage: Vec<CoverageEntry>,
     pub verdict: UxVerdict,
@@ -111,9 +134,13 @@ fn incomplete_report(
     UxReport {
         profile,
         matrix_preset,
+        effective_bands: None,
         scope,
+        collected_scope: scope,
         truncated: false,
         coverage_status: "unknown",
+        dom_coverage_status: "unknown",
+        pixel_coverage_status: "unknown",
         coverage_warning: None,
         coverage: Vec::new(),
         verdict: UxVerdict::Incomplete,
@@ -145,7 +172,7 @@ impl EvalState {
         if o.score < 0 {
             let spec = RULES[row_idx];
             let vp_src = self.vp_sources.get(col_idx).copied().flatten();
-            let (f_scope, confidence, evidence) =
+            let (f_scope, base_conf, base_ev) =
                 classify_finding_diag(self.scope, col_idx, o.relation, vp_src);
             let action = if self.tone == UxTone::Barbaric {
                 barbaric_action(spec.rule)
@@ -163,8 +190,11 @@ impl EvalState {
                 relation: o.relation,
                 refs: o.refs,
                 scope: f_scope,
-                confidence,
-                evidence,
+                confidence: o.confidence_override.unwrap_or(base_conf),
+                evidence: o.evidence_override.unwrap_or(base_ev),
+                declared_value: o.declared_value,
+                measured_value: o.measured_value,
+                conflicting_evidence: o.conflicting_evidence,
                 action,
             });
         }
@@ -244,40 +274,6 @@ fn collect_sources(scene: &ValidatedScene) -> ([Option<SceneSource>; 4], Vec<usi
     (vp_sources, pre_counts)
 }
 
-fn build_coverage_report(
-    scene: &ValidatedScene,
-    pre_counts: &[usize],
-    eff_scope: AnalysisScope,
-) -> (Vec<CoverageEntry>, bool, &'static str, Option<String>) {
-    let mut coverage = Vec::new();
-    let (mut pre_total, mut ana_total, mut dropped) = (0usize, 0usize, 0usize);
-    for (vp, &pre) in scene.viewports.iter().zip(pre_counts) {
-        let ana = vp.nodes.len();
-        pre_total += pre;
-        ana_total += ana;
-        if eff_scope == AnalysisScope::Viewport {
-            dropped += pre.saturating_sub(ana);
-        }
-        if let Some(c) = vp.coverage {
-            coverage.push(CoverageEntry {
-                tier: vp.tier,
-                eligible_nodes: c.eligible_nodes,
-                collected_nodes: c.collected_nodes,
-                analyzed_nodes: ana as u32,
-                truncated: c.truncated,
-            });
-        }
-    }
-    let (truncated, status, warning) = summarize_coverage(
-        &coverage,
-        scene.viewports.len(),
-        pre_total,
-        ana_total,
-        dropped,
-    );
-    (coverage, truncated, status, warning)
-}
-
 fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut EvalState) {
     for vp in &scene.viewports {
         let col = vp.tier.column_idx();
@@ -305,14 +301,20 @@ fn evaluate_scene(
     tone: UxTone,
     scope_override: Option<AnalysisScope>,
     custom_spec: Option<MatrixSpec>,
+    hybrid_requested: bool,
 ) -> UxReport {
-    let eff_scope = scope_override.unwrap_or(scene.scope);
+    let collected_scope = scene.scope;
+    let eff_scope = scope_override.unwrap_or(collected_scope);
     let (vp_sources, pre_counts) = collect_sources(scene);
     if eff_scope == AnalysisScope::Viewport {
         apply_viewport_scope(&mut scene.viewports);
     }
-    let (coverage, truncated, coverage_status, coverage_warning) =
-        build_coverage_report(scene, &pre_counts, eff_scope);
+    let meta = build_coverage_meta(
+        &scene.viewports,
+        &pre_counts,
+        (collected_scope, eff_scope),
+        hybrid_requested,
+    );
     let bands = custom_spec.as_ref().map_or_else(
         || profile_bands(scene.profile),
         MatrixSpec::to_profile_bands,
@@ -330,11 +332,15 @@ fn evaluate_scene(
     UxReport {
         profile: scene.profile,
         matrix_preset: custom_spec.map(|s| s.id),
+        effective_bands: Some(bands),
         scope: eff_scope,
-        truncated,
-        coverage_status,
-        coverage_warning,
-        coverage,
+        collected_scope,
+        truncated: meta.truncated,
+        coverage_status: meta.overall_status,
+        dom_coverage_status: meta.dom_status,
+        pixel_coverage_status: meta.pixel_status,
+        coverage_warning: meta.warning,
+        coverage: meta.entries,
         verdict: sum.verdict,
         tone: st.tone,
         incomplete_reason: sum.reason,
@@ -357,27 +363,31 @@ pub(super) fn parse_scene_bundle(body: &str) -> Result<UxSceneBundle, SceneError
 #[cfg(feature = "design-vision")]
 pub(super) fn evaluate_ux_bundle(
     bundle: UxSceneBundle,
-    custom_spec: Option<MatrixSpec>,
-    barbaric: bool,
-    json_output: bool,
+    opts: BundleEvalOpts,
 ) -> Result<String, Error> {
-    let tone = if barbaric {
+    let tone = if opts.barbaric {
         UxTone::Barbaric
     } else {
         UxTone::Standard
     };
     let fallback_scope = bundle.scope.unwrap_or(AnalysisScope::FullDocument);
     let report = match validate_bundle(bundle) {
-        Ok(mut scene) => evaluate_scene(&mut scene, tone, None, custom_spec),
+        Ok(mut scene) => evaluate_scene(
+            &mut scene,
+            tone,
+            opts.scope_override,
+            opts.custom_spec,
+            opts.hybrid_requested,
+        ),
         Err(err) => incomplete_report(
             err.profile,
-            custom_spec.map(|s| s.id),
+            opts.custom_spec.map(|s| s.id),
             fallback_scope,
             err.reason,
             tone,
         ),
     };
-    if json_output {
+    if opts.json_output {
         render_json(&report)
     } else {
         Ok(render_tsv(&report))
@@ -396,7 +406,7 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
     let tone = dirs.tone.unwrap_or(UxTone::Standard);
     let format = dirs.format.unwrap_or(UxFormat::Tsv);
     let report = match parse_scene_bundle(body).and_then(validate_bundle) {
-        Ok(mut scene) => evaluate_scene(&mut scene, tone, dirs.scope, dirs.matrix_spec),
+        Ok(mut scene) => evaluate_scene(&mut scene, tone, dirs.scope, dirs.matrix_spec, false),
         Err(err) => incomplete_report(
             err.profile,
             dirs.matrix_spec.map(|s| s.id),

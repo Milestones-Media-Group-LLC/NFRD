@@ -17,8 +17,11 @@ pub mod vision;
 
 pub use profiles::recommend_ui_ux;
 pub use ux_matrix::{
-    MATRIX_SPEC_VERSION, MatrixSpec, audit_ux_matrix, builtin_matrix_preset, calibrate_matrix_spec,
-    parse_matrix_spec,
+    BASELINE_VERSION, BaselineCells, BaselineDelta, BaselineDiffReport, BaselineRow,
+    DEFAULT_BASELINE_TOLERANCE, MATRIX_SPEC_VERSION, MatrixSpec, UxBaseline, audit_ux_matrix,
+    baseline_from_report_json, builtin_matrix_preset, calibrate_matrix_spec, compare_ux_baseline,
+    parse_matrix_spec, parse_ux_baseline, render_baseline_diff_json, render_baseline_diff_tsv,
+    render_ux_baseline_json,
 };
 
 use super::normalize_newlines;

@@ -4,6 +4,8 @@
 mod assist_cli;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod atomic_fs;
+#[cfg(feature = "design")]
+mod baseline_cli;
 mod batch_run;
 #[cfg(feature = "design")]
 mod calibrate_cli;
@@ -208,6 +210,11 @@ fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>>
 
     #[cfg(feature = "design-vision")]
     if collect_cli::dispatch_ux_collect(&cli.command)?.is_some() {
+        return Ok(true);
+    }
+
+    #[cfg(feature = "design")]
+    if baseline_cli::dispatch_ux_baseline(&cli.command)?.is_some() {
         return Ok(true);
     }
 

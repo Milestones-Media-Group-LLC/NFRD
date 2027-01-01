@@ -232,6 +232,7 @@ fn dispatch_doctor_cmd(
         strict,
         collector,
         python,
+        browser_executable,
     } = &cli.command
     else {
         return Ok(None);
@@ -244,6 +245,7 @@ fn dispatch_doctor_cmd(
             json: matches!(format, crate::cli_types::RunEncoding::Json),
             collector: collector.as_deref(),
             python: python.as_deref(),
+            browser_executable: browser_executable.as_deref(),
         },
     )?;
     if *strict && issues > 0 {

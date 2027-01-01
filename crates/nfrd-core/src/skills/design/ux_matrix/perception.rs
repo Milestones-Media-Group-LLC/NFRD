@@ -250,56 +250,126 @@ pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
 }
 
 fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
-    if node.non_text || node.font_size_px.is_some_and(|s| s >= 24.0) {
-        if bands.contrast_floor >= 7.0 {
-            4.5
-        } else {
-            3.0
-        }
-    } else {
-        bands.contrast_floor
+    let large = node.non_text || node.font_size_px.is_some_and(|s| s >= 24.0);
+    match (large, bands.contrast_floor >= 7.0) {
+        (true, true) => 4.5,
+        (true, false) => 3.0,
+        (false, _) => bands.contrast_floor,
     }
 }
 
-fn node_contrast_outcome(idx: usize, node: &SceneNode, bands: ProfileBands) -> Option<CellOutcome> {
-    let parsed_pair = match (node.fg.as_deref(), node.bg.as_deref()) {
-        (Some(fg_s), Some(bg_s)) => parse_color_expr(fg_s).zip(parse_color_expr(bg_s)),
-        _ => None,
-    };
-    let harsh = !node.non_text
-        && bands.anti_halation
-        && parsed_pair.is_some_and(|(fg, bg)| {
-            (is_pure_black(&fg) && is_pure_white(&bg)) || (is_pure_white(&fg) && is_pure_black(&bg))
-        });
-    let ratio = node
-        .rendered_contrast
-        .or_else(|| parsed_pair.and_then(|(fg, bg)| wcag_contrast_ratio(fg, bg)))?;
-    let floor = node_contrast_floor(node, bands);
-    let raw_score = score_ramp_up(ratio, 1.5, floor, (floor + 2.5).max(7.0));
-    let nref = vec![node_ref(idx, &node.id)];
-    if harsh && raw_score > -250 {
-        return Some(
-            cell(
-                -250,
-                ratio,
-                floor,
-                "anti_halation",
-                "Soften harsh #000000/#ffffff pairs with tinted charcoal ink and off-white surfaces.",
-            )
-            .with_refs(nref)
-            .mark_soft(),
-        );
-    }
-    Some(
-        cell(
-            raw_score,
-            ratio,
-            floor,
+fn with_meta(mut o: CellOutcome, dec: Option<f64>, meas: Option<f64>, conf: f64) -> CellOutcome {
+    o.declared_value = dec;
+    o.measured_value = meas;
+    o.confidence_override = Some(conf);
+    o
+}
+
+fn ccell(score: i16, value: f64, floor: f64, nref: Vec<String>, harsh: bool) -> CellOutcome {
+    let (s, rel, act) = if harsh && score > -250 {
+        (
+            -250,
+            "anti_halation",
+            "Soften harsh #000000/#ffffff pairs with tinted charcoal ink and off-white surfaces.",
+        )
+    } else {
+        (
+            score,
             "contrast",
             "Raise foreground-to-background contrast to meet the active profile WCAG floor.",
         )
-        .with_refs(nref),
-    )
+    };
+    let o = cell(s, value, floor, rel, act).with_refs(nref);
+    if harsh && score > -250 {
+        o.mark_soft()
+    } else {
+        o
+    }
+}
+
+fn css_contrast_outcome(
+    cr: f64,
+    px: Option<f64>,
+    halo: f64,
+    floor: f64,
+    flags: (bool, Vec<String>),
+) -> CellOutcome {
+    let (harsh, nref) = flags;
+    let ramp = |r: f64| score_ramp_up(r, 1.5, floor, (floor + 2.5).max(7.0));
+    if let Some(pr) = px
+        && halo > 0.18
+        && pr < floor
+    {
+        if cr >= floor {
+            let mut o = with_meta(
+                ccell(ramp(pr).max(-499), pr, floor, nref, false),
+                Some(cr),
+                Some(pr),
+                0.55,
+            )
+            .mark_soft();
+            o.evidence_override = Some("conflicting_evidence");
+            o.conflicting_evidence = true;
+            return o;
+        }
+        let val = pr.min(cr);
+        return with_meta(
+            ccell(ramp(val), val, floor, nref, false),
+            Some(cr),
+            Some(pr),
+            0.90,
+        );
+    }
+    with_meta(ccell(ramp(cr), cr, floor, nref, harsh), Some(cr), px, 0.95)
+}
+
+fn pixel_contrast_outcome(pr: f64, halo: f64, floor: f64, nref: Vec<String>) -> CellOutcome {
+    let raw = score_ramp_up(pr, 1.5, floor, (floor + 2.5).max(7.0));
+    let (score, conf, ev, soft) = if halo <= 0.12 {
+        (raw, 0.85, "pixel", false)
+    } else {
+        (raw.max(-499), 0.60, "pixel_uncertain", true)
+    };
+    let mut o = with_meta(ccell(score, pr, floor, nref, false), None, Some(pr), conf);
+    o.evidence_override = Some(ev);
+    if soft { o.mark_soft() } else { o }
+}
+
+fn node_contrast_outcome(idx: usize, node: &SceneNode, bands: ProfileBands) -> Option<CellOutcome> {
+    let pair = node
+        .fg
+        .as_deref()
+        .zip(node.bg.as_deref())
+        .and_then(|(f, b)| parse_color_expr(f).zip(parse_color_expr(b)));
+    let harsh = !node.non_text
+        && bands.anti_halation
+        && pair.is_some_and(|(f, b)| {
+            (is_pure_black(&f) && is_pure_white(&b)) || (is_pure_white(&f) && is_pure_black(&b))
+        });
+    let css_ratio = pair.and_then(|(f, b)| wcag_contrast_ratio(f, b));
+    let halo = node.halo_luma_sigma.unwrap_or(0.0);
+    let floor = node_contrast_floor(node, bands);
+    let nref = vec![node_ref(idx, &node.id)];
+    if let Some(r) = node.rendered_contrast {
+        let raw = score_ramp_up(r, 1.5, floor, (floor + 2.5).max(7.0));
+        return Some(with_meta(
+            ccell(raw, r, floor, nref, harsh),
+            css_ratio,
+            Some(r),
+            0.95,
+        ));
+    }
+    if let Some(cr) = css_ratio {
+        return Some(css_contrast_outcome(
+            cr,
+            node.pixel_contrast,
+            halo,
+            floor,
+            (harsh, nref),
+        ));
+    }
+    node.pixel_contrast
+        .map(|pr| pixel_contrast_outcome(pr, halo, floor, nref))
 }
 
 pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
@@ -315,7 +385,7 @@ pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
     };
     let mut acc = None;
     for (idx, node) in vp.nodes.iter().enumerate() {
-        if node.is_sr_only() || node.role.is_container() || node.role == NodeRole::Media {
+        if node.is_sr_only() || !node.role.is_contrast_role() {
             continue;
         }
         acc = min_outcome(acc, node_contrast_outcome(idx, node, bands));

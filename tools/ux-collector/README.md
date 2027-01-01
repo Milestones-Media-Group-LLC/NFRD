@@ -7,12 +7,19 @@
 ## Prerequisites
 
 - Python `3.10+`
-- Playwright for Python with Chromium installed:
+- Playwright for Python with either Playwright's managed Chromium **or** a system Chromium/Chrome/Edge installation:
 
 ```bash
 python3 -m pip install playwright
-python3 -m playwright install chromium
+python3 -m playwright install chromium   # optional if system Chrome/Chromium/Edge is installed
 ```
+
+Browser resolution order (`collect_ux_scene.py`, `nfrd ux-collect`, and `nfrd doctor`):
+
+1. Explicit `--browser-executable <path>` (symlinks such as `/usr/bin/google-chrome` are allowed).
+2. Environment variables `NFRD_CHROMIUM_PATH` or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+3. Playwright's managed Chromium cache.
+4. Automatic system fallback via `PATH` (`chromium`, `chromium-browser`, `google-chrome`, `google-chrome-stable`, `msedge`) and standard macOS (`/Applications/...`) / Windows (`%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, `%LOCALAPPDATA%`) install paths.
 
 If Playwright is not installed in the active Python environment, `collect_ux_scene.py` exits cleanly with status `1` (without a Python traceback) and prints:
 
@@ -33,7 +40,47 @@ nfrd ux-collect \
   --require-complete
 ```
 
-Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` touch targets), or `--save-dir /tmp/ux-artifacts` to retain the intermediate `scene.json` and `<prefix>_<tier>.png` captures.
+When `--profile` is omitted, `nfrd ux-collect` picks a preset-matched default profile (`editorial-craft` -> `editorial-longform`, `material-3`/`apple-hig` -> `mobile-first-utility`, other presets/specs -> `universal-accessible`). Reports emit `effective_bands:` immediately after `matrix_preset:` in TSV (e.g. `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)`) and always include top-level `effective_bands` in JSON.
+
+Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` touch targets), `--browser-executable <path>` to pin a specific Chrome/Chromium binary, or `--save-dir /tmp/ux-artifacts` to retain the intermediate `scene.json` and `<prefix>_<tier>.png` captures. Run `nfrd doctor` (or `nfrd doctor --browser-executable <path>`) to verify whether Playwright Chromium or a system browser is detected.
+
+## Committed Golden CI Regression Fixture
+
+For deterministic CI checks without launching a browser, the committed `milestones.media` golden viewport fixture lives at [`crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json`](../../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json) and is verified by `crates/nfrd-core/tests/ux_golden_v023.rs` (`Clean`/`healthy_bell` under `editorial-craft`, `High` under `strict-wcag`):
+
+```bash
+nfrd --enable design run design.ux-matrix \
+  --preset editorial-craft \
+  --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json \
+  --fail-on high \
+  --require-complete
+```
+
+## UX Regression Baselines (`#162`)
+
+Record a frozen baseline JSON from a live capture or an existing audit JSON report, then fail CI (`exit 2`) on regressions:
+
+```bash
+# Record directly from a live capture (or use --write-baseline on nfrd ux-visual)
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
+  --write-baseline .nfrd/ux-baseline.json
+
+# Or record from an existing design.ux-matrix JSON report
+nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
+
+# Enforce no regressions in CI (exits 2 on verdict drop, coverage downgrade, crossing < 0, dropped cell, mismatch, or > tolerance drop)
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
+  --baseline .nfrd/ux-baseline.json --baseline-tolerance 0.05 --require-complete
+
+# Offline diff between two saved baseline/report files
+nfrd ux-baseline diff --baseline .nfrd/ux-baseline.json --current /tmp/curr.json --tolerance 0.05 --format tsv
+```
+
+Diagnostic integrity invariants (`#158`–`#161`):
+
+- **No scope escalation (`#158`):** `collected_scope` stays immutable; requesting `full_document` on a `viewport`-collected scene reports `coverage_status: "insufficient_scope"` and `SCOPE ESCALATION`, exiting `2` under `--require-complete`.
+- **Separate DOM & pixel coverage (`#159`):** JSON exposes `dom_coverage_status`, `pixel_coverage_status`, and per-viewport `evidence_mode` / `has_pixels`; missing PNGs in hybrid mode set `pixel_coverage_status: "partial"` and fail `--require-complete`.
+- **Media collisions & contrast confidence (`#160`–`#161`):** same-`z_index` undecorated `Media`-on-`Media` overlaps require `>= 3x` backdrop containment (distinct `z_index` or `decorative_overlap: true` stay exempt); structural `nav` is excluded from contrast sampling; and findings carry measurement-derived `confidence`, `declared_value`, `measured_value`, and `conflicting_evidence`.
 
 ## Direct Collector CLI Flags
 
@@ -45,6 +92,7 @@ Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` tou
 | `--prefix <SLUG>` | `capture` | Filename prefix for screenshots written into `--screenshot-dir`. |
 | `--profile <PROFILE_ID>` | `universal-accessible` | Target NFRD design profile ID (`1..=64` UTF-8 bytes). |
 | `--scope <SCOPE>` | `full-document` | Analysis scope (`full-document` / `full_document` or `viewport`). `viewport` filters candidates to above-the-fold `[0, vp.height)` before the 256-node cap so 100% of the node budget goes to the active fold. |
+| `--browser-executable <PATH>` | *(auto)* | Optional path to a Chromium/Chrome/Edge binary (symlinks allowed). Overrides `NFRD_CHROMIUM_PATH`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, Playwright cache, and system fallback. |
 | `--ignore-https-errors` | `false` | Ignore HTTPS certificate errors inside isolated container or corporate TLS-intercepting proxy environments. |
 | `--viewports <CSV>` | `phone,tablet,desktop,ultrawide` | Comma-separated subset of canonical tiers: `phone` (`390x844`), `tablet` (`768x1024`), `desktop` (`1440x900`), `ultrawide` (`1920x1080`). |
 
