@@ -2,7 +2,7 @@
 
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
-use crate::cli_types::{ToneArg, output_breaches_fail_on};
+use crate::cli_types::{ScopeArg, ToneArg, output_breaches_fail_on};
 use clap::ValueEnum;
 use nfrd_core::security::MAX_SCAN_BYTES;
 use nfrd_core::skills::design::vision::{MAX_PNG_BYTES, VisualAuditOptions, audit_ux_visual};
@@ -75,6 +75,7 @@ pub(crate) fn dispatch_ux_visual(
         format,
         matrix_spec,
         fail_on,
+        scope,
     } = command
     else {
         return Ok(None);
@@ -90,6 +91,7 @@ pub(crate) fn dispatch_ux_visual(
         profile: profile.as_deref(),
         hybrid_scene_json: scene.as_deref(),
         matrix_spec_json: spec_str.as_deref(),
+        scope: scope.map(ScopeArg::as_str),
         barbaric: matches!(tone, Some(ToneArg::Barbaric)),
         json_output: *format == UxVisualFormat::Json,
     };

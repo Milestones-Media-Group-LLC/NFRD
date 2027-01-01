@@ -76,6 +76,12 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     if let Some(preset) = r.matrix_preset.as_deref() {
         let _ = writeln!(out, "matrix_preset: {preset}");
     }
+    if r.scope == super::scene::AnalysisScope::Viewport {
+        let _ = writeln!(out, "scope: viewport");
+    }
+    if r.truncated {
+        let _ = writeln!(out, "truncated: true");
+    }
     if r.tone == UxTone::Barbaric {
         let _ = writeln!(
             out,
@@ -98,26 +104,8 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     out
 }
 
-pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
-    let mut obj = Map::new();
-    obj.insert("skill".into(), json!("design.ux-matrix"));
-    obj.insert("profile".into(), json!(r.profile));
-    if let Some(preset) = r.matrix_preset.as_deref() {
-        obj.insert("matrix_preset".into(), json!(preset));
-    }
-    obj.insert("verdict".into(), json!(r.verdict.as_str()));
-    if r.tone == UxTone::Barbaric {
-        obj.insert("tone".into(), json!("barbaric"));
-        obj.insert("verdict_note".into(), json!(barbaric_note(r.verdict)));
-    }
-    if let Some(reason) = r.incomplete_reason {
-        obj.insert("incomplete_reason".into(), json!(reason));
-    }
-    obj.insert("min_hard".into(), bps_json(r.min_hard));
-    obj.insert("min_soft".into(), bps_json(r.min_soft));
-    obj.insert("min_cell".into(), bps_json(r.min_cell));
-    obj.insert("bell_state".into(), json!(r.bell_state));
-    let matrix: Vec<Value> = r
+fn json_matrix(r: &UxReport) -> Value {
+    let rows = r
         .cells
         .iter()
         .enumerate()
@@ -133,7 +121,11 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
             })
         })
         .collect();
-    let findings: Vec<Value> = r
+    Value::Array(rows)
+}
+
+fn json_findings(r: &UxReport) -> Value {
+    let rows = r
         .findings
         .iter()
         .map(|f| {
@@ -147,12 +139,54 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
                 "threshold": metric_json(f.threshold),
                 "relation": f.relation,
                 "refs": f.refs,
+                "scope": f.scope,
+                "confidence": f.confidence,
+                "evidence": f.evidence,
                 "action": f.action,
             })
         })
         .collect();
-    obj.insert("matrix".into(), Value::Array(matrix));
-    obj.insert("findings".into(), Value::Array(findings));
+    Value::Array(rows)
+}
+
+pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
+    let mut obj = Map::new();
+    obj.insert("skill".into(), json!("design.ux-matrix"));
+    obj.insert("profile".into(), json!(r.profile));
+    if let Some(preset) = r.matrix_preset.as_deref() {
+        obj.insert("matrix_preset".into(), json!(preset));
+    }
+    obj.insert("scope".into(), json!(r.scope.as_str()));
+    obj.insert("truncated".into(), json!(r.truncated));
+    if !r.coverage.is_empty() {
+        let cov: Vec<Value> = r
+            .coverage
+            .iter()
+            .map(|(tier, c)| {
+                json!({
+                    "viewport": COL_NAMES[tier.column_idx()],
+                    "eligible_nodes": c.eligible_nodes,
+                    "collected_nodes": c.collected_nodes,
+                    "truncated": c.truncated,
+                })
+            })
+            .collect();
+        obj.insert("coverage".into(), Value::Array(cov));
+    }
+    obj.insert("verdict".into(), json!(r.verdict.as_str()));
+    if r.tone == UxTone::Barbaric {
+        obj.insert("tone".into(), json!("barbaric"));
+        obj.insert("verdict_note".into(), json!(barbaric_note(r.verdict)));
+    }
+    if let Some(reason) = r.incomplete_reason {
+        obj.insert("incomplete_reason".into(), json!(reason));
+    }
+    obj.insert("min_hard".into(), bps_json(r.min_hard));
+    obj.insert("min_soft".into(), bps_json(r.min_soft));
+    obj.insert("min_cell".into(), bps_json(r.min_cell));
+    obj.insert("bell_state".into(), json!(r.bell_state));
+    obj.insert("matrix".into(), json_matrix(r));
+    obj.insert("findings".into(), json_findings(r));
     serde_json::to_string_pretty(&Value::Object(obj))
         .map_err(|_| Error::InvalidCatalog("ux matrix serialization failed".into()))
 }
