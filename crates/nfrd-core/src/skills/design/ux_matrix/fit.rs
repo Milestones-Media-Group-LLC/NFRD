@@ -107,6 +107,7 @@ pub(super) struct ProfileBands {
     pub touch_floor: f64,
     pub balance_pass: f64,
     pub anti_halation: bool,
+    pub type_scale_max: u8,
 }
 
 #[derive(Clone, Debug)]
@@ -163,6 +164,24 @@ pub(super) fn id_ref(id: &str) -> String {
     format!("id:{short}")
 }
 
+fn editorial_bands(profile_id: &str) -> ProfileBands {
+    let editorial = profile_id != "product-launch-landing";
+    ProfileBands {
+        whitespace: band([0.16, 0.28, 0.35, 0.62, 0.76, 0.88]),
+        align_pass: if editorial { 0.78 } else { 0.65 },
+        align_fail: if editorial { 0.96 } else { 0.90 },
+        contrast_floor: 4.5,
+        touch_floor: if editorial { 24.0 } else { 44.0 },
+        balance_pass: if profile_id == "creative-showcase" {
+            0.26
+        } else {
+            0.18
+        },
+        anti_halation: true,
+        type_scale_max: if editorial { 7 } else { 6 },
+    }
+}
+
 pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
     match profile_id {
         "fintech-terminal" | "enterprise-console" => ProfileBands {
@@ -173,22 +192,10 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
             touch_floor: 44.0,
             balance_pass: 0.18,
             anti_halation: true,
+            type_scale_max: 6,
         },
         "editorial-longform" | "creative-showcase" | "product-launch-landing" => {
-            let wide_align = profile_id != "product-launch-landing";
-            ProfileBands {
-                whitespace: band([0.16, 0.28, 0.35, 0.62, 0.76, 0.88]),
-                align_pass: if wide_align { 0.78 } else { 0.65 },
-                align_fail: if wide_align { 0.96 } else { 0.90 },
-                contrast_floor: 4.5,
-                touch_floor: 44.0,
-                balance_pass: if profile_id == "creative-showcase" {
-                    0.26
-                } else {
-                    0.18
-                },
-                anti_halation: true,
-            }
+            editorial_bands(profile_id)
         }
         _ => {
             let normative_aaa = matches!(profile_id, "clinical-health" | "universal-accessible");
@@ -204,6 +211,7 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
                 },
                 balance_pass: 0.18,
                 anti_halation: !normative_aaa,
+                type_scale_max: 6,
             }
         }
     }

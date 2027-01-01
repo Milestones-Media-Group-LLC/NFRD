@@ -1,8 +1,8 @@
 # NFRD External Playwright UX Scene Collector
 
-`collect_ux_scene.py` is the supported external reference collector for [`design.ux-matrix`](../../docs/adr-ux-matrix.md) and `nfrd ux-visual`.
+`collect_ux_scene.py` is the supported external reference collector for [`design.ux-matrix`](../../docs/adr-ux-matrix.md), `nfrd ux-visual`, and the single-command `nfrd ux-collect` CLI wrapper.
 
-`nfrd-core` and `nfrd` enforce `#![forbid(unsafe_code)]`, minimal dependencies, and zero browser automation, shell execution, or network calls. Browser rendering stays strictly outside the Rust crate tree: `collect_ux_scene.py` drives headless Chromium via Playwright (`playwright.sync_api`) and writes a bounded, schema-valid `UxSceneBundle` v1 JSON payload (`<= 64,000` UTF-8 bytes) plus optional above-the-fold PNG screenshots (`1x` CSS pixel scale) for hybrid pixel auditing.
+`nfrd-core` enforces `#![forbid(unsafe_code)]`, minimal dependencies, and zero browser automation, shell execution, or network calls. Browser rendering stays strictly outside `nfrd-core`: `collect_ux_scene.py` drives headless Chromium via Playwright (`playwright.sync_api`) and writes a bounded, schema-valid `UxSceneBundle` v1 JSON payload (`<= 64,000` UTF-8 bytes) plus optional above-the-fold PNG screenshots (`1x` CSS pixel scale) for hybrid pixel auditing. Release archives bundle `tools/ux-collector/collect_ux_scene.py` alongside `nfrd` so `nfrd ux-collect` works out of the box once Playwright Chromium is installed.
 
 ## Prerequisites
 
@@ -14,7 +14,28 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 ```
 
-## CLI Flags
+If Playwright is not installed in the active Python environment, `collect_ux_scene.py` exits cleanly with status `1` (without a Python traceback) and prints:
+
+```text
+error: playwright is not installed; run: pip install playwright && playwright install chromium
+```
+
+## Single-Command CLI Wrapper (`nfrd ux-collect`)
+
+For end-to-end hybrid DOM + pixel auditing in one command (defaulting to `--scope viewport --preset editorial-craft` and `--viewports phone,desktop`):
+
+```bash
+nfrd ux-collect \
+  --url https://milestones.media \
+  --scope viewport \
+  --preset editorial-craft \
+  --fail-on high \
+  --require-complete
+```
+
+Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` touch targets), or `--save-dir /tmp/ux-artifacts` to retain the intermediate `scene.json` and `<prefix>_<tier>.png` captures.
+
+## Direct Collector CLI Flags
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -27,18 +48,18 @@ python3 -m playwright install chromium
 | `--ignore-https-errors` | `false` | Ignore HTTPS certificate errors inside isolated container or corporate TLS-intercepting proxy environments. |
 | `--viewports <CSV>` | `phone,tablet,desktop,ultrawide` | Comma-separated subset of canonical tiers: `phone` (`390x844`), `tablet` (`768x1024`), `desktop` (`1440x900`), `ultrawide` (`1920x1080`). |
 
-## Usage Examples
+## Direct Two-Step Usage Examples
 
 ### 1. Multi-Viewport DOM Scene Audit (`full-document` vs `viewport`)
 
 ```bash
 python3 tools/ux-collector/collect_ux_scene.py \
   --url https://example.com \
-  --profile product-launch-landing \
+  --profile editorial-longform \
   --scope viewport \
   --out-scene /tmp/scene.json
 
-nfrd --enable design run design.ux-matrix --file /tmp/scene.json --fail-on high
+nfrd --enable design run design.ux-matrix --preset editorial-craft --file /tmp/scene.json --fail-on high --require-complete
 ```
 
 ### 2. Hybrid DOM + Pixel Visual Audit (`nfrd ux-visual`)
@@ -53,22 +74,14 @@ python3 tools/ux-collector/collect_ux_scene.py \
   --prefix site
 
 nfrd ux-visual \
+  --preset editorial-craft \
   --scene /tmp/scene.json \
   --viewport phone=/tmp/shots/site_phone.png \
   --viewport tablet=/tmp/shots/site_tablet.png \
   --viewport desktop=/tmp/shots/site_desktop.png \
   --viewport ultrawide=/tmp/shots/site_ultrawide.png \
-  --fail-on high
-```
-
-### 3. Isolated TLS Proxy / Local HTML Capture
-
-```bash
-python3 tools/ux-collector/collect_ux_scene.py \
-  --url https://github.com/ \
-  --ignore-https-errors \
-  --viewports phone,desktop \
-  --out-scene /tmp/gh_scene.json
+  --fail-on high \
+  --require-complete
 ```
 
 ## DOM Capture Semantics
@@ -82,7 +95,12 @@ To prevent synthetic collector false positives without weakening `design.ux-matr
 5. **Scroll-Container Awareness:** Sets `scrollable_x: true` / `scrollable_y: true` when an element or enclosing scroll container has `overflow-x` / `overflow-y` in `auto | scroll` with active scrollable range.
 6. **Full-Card Transparent Overlay Links:** Marks `<a>` overlays covering `> 25%` of viewport area (or transparent card-wrapper / stretched-link anchors without direct text) with `decorative_overlap: true` and `non_text: true`.
 7. **Inline Lead-In Typography Disambiguation:** Inspects `getClientRects()` line boxes for `display: inline` siblings (such as inline `<h2>` + `<p>` run-in copy). When outer `getBoundingClientRect()` boxes overlap solely because the second element wraps onto subsequent lines without line-box intersection (`<= 2px²`), marks the lead-in inline element `decorative_overlap: true`.
-8. **Intentional Media Layering & `responsive_crop`:** Marks `media` (`<img>`, `<video>`, `<canvas>`) with `responsive_crop: true` when `object-fit` is `cover` or `contain` so `DSN-026` distinguishes intentional art-directed framing from `object-fit: fill` aspect distortion, and marks stacked stage media or large background media backdrops (`>= 3x` foreground area covering `>= 80%` of foreground content) `decorative_overlap: true`.
+8. **Intentional Media Layering & Hardened `responsive_crop` (`#150`):** Marks `media` (`<img>`, `<video>`, `<canvas>`) with `responsive_crop: true` when any intentional responsive framing signal is present:
+   - Explicit opt-in attribute `data-nfrd-crop` (or `data-ux-crop`)
+   - Aspect-preserving `object-fit` (`cover`, `contain`, `scale-down`, `none`)
+   - Art-directed `<picture>` containing `<source media="...">` or `<source srcset="...">`
+   - Ancestor-clipped hero frame (`overflow: hidden | clip`) or viewport-spanning hero `<video>` / `<canvas>` (`>= 75%` viewport width)
+   Meanwhile, `natural_aspect` continues to be emitted on `<img>` elements with `object-fit: fill` (`naturalWidth > 0 && naturalHeight > 0`), so genuinely stretched or squished images still fail `DSN-026`. Stacked stage media and large background media backdrops (`>= 3x` foreground area covering `>= 80%` of foreground content) are marked `decorative_overlap: true`.
 9. **Non-Text Controls:** Marks icon-only `<button>` / `<a>` controls with zero visible text characters `non_text: true`, omits typography metrics, and never fabricates text contrast/halation from unused inherited `color` (resolving visible `<svg>` stroke/fill only when an explicit solid background fill is present).
 10. **Effective Background Compositing:** Walks ancestors alpha-compositing solid `rgb`/`rgba` layers into `#rrggbb`. If any ancestor before an opaque solid surface uses `background-image` (gradients or URLs) or an overlapping `<video>`, `<canvas>`, `<img>`, or `<picture>` backdrop, `bg` is omitted (`null`) rather than fabricating `#ffffff` so hybrid `nfrd ux-visual` measures actual rendered pixels.
 11. **Primary CTA & Destructive Action Detection:** Marks primary submit/accent/hero CTAs `primary_cta: true` (preferring above-the-fold primary CTAs over repeated footer buttons, while preserving below-the-fold detection when no above-the-fold CTA exists) and marks explicit danger/delete actions `destructive: true`.

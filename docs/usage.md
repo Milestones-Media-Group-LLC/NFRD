@@ -48,11 +48,11 @@ Enabling `design` exposes five built-in capabilities backed by `crates/nfrd-core
 - `design.architect` (persona): requires `design.policy` and recommends the three analysis skills below.
 - `design.ui-ux.recommend` (skill): ranks 13 curated domain profiles via `Bm25Index` (falling back to `universal-accessible`, `saas-dashboard` and `developer-docs-cli`), returning typography pairings, OKLCH palettes, WCAG floors, layout patterns, W3C DTCG JSON templates plus anti-patterns without echoing raw input.
 - `design.ui-audit` (skill): pure-Rust static Tree-sitter HTML/CSS/SVG and W3C DTCG JSON auditor (`DSN-001`..`DSN-014`). Prefix input with an optional first line `lang:html`, `lang:css`, `lang:svg`, or `lang:dtcg` (or omit it for auto-detection); `nfrd run --stdin` reads up to `64 KiB`. Emits TSV findings (`rule`, `severity`, `category`, `line`, `value`, `threshold`, `action`) and `verdict` (`Clean`, `Review`, `High`, `Incomplete`) with zero raw input reflection.
-- `design.ux-matrix` (skill; aliases: `ux-matrix`, `layout-audit`, `ux-fit`): pure-Rust rendered geometry, ergonomics, and cross-viewport continuity matrix (`DSN-015`..`DSN-026`, see [`adr-ux-matrix.md`](adr-ux-matrix.md)). Consumes a bounded `UxSceneBundle` v1 JSON payload (`MAX_SCAN_BYTES = 64 KiB`, schema via `nfrd pkg schema ux-scene`, up to `4` viewports, `256` nodes/viewport, `128` flows/viewport) and emits signed `[-1.00, +1.00]` basis-point scores or literal `null`, worst-case minima (`min_hard`, `min_soft`, `min_cell`), `bell_state` (`healthy_bell`, `skew_negative`, `saturated_high`, `incomplete`), `verdict` (`Clean`, `Review`, `High`, `Incomplete`), and negative-cell findings only with zero raw input reflection. Findings carry `relation` and bounded opaque `refs` (`#idx:sha8` / `id:sha8`, or `"-"` in TSV when viewport-wide): TSV columns `rule`, `severity`, `category`, `viewport`, `score`, `value`, `threshold`, `relation`, `refs`, `action`. TSV emits optional `scope: viewport` right after `verdict:` only when `scope == viewport`, and `truncated: true` only when any viewport reports `coverage.truncated == true`. JSON adds top-level `scope` (`"full_document"` | `"viewport"`), `truncated` (`bool`), optional `coverage` (`[{"viewport", "eligible_nodes", "collected_nodes", "truncated"}]`), and per-finding `scope` (`"cross"|"document"|"viewport"|"section"`), `confidence` (`0.75` screenshot, `0.85` hybrid pixel `halo_noise`/`pixel_clutter`, `0.95` otherwise), and `evidence` (`"pixel"|"hybrid"|"dom"`). Supports up to four optional leading directive lines in any order: `tone:standard|barbaric` (or CLI `--tone barbaric`, rejecting duplicates), `format:tsv|json` (default `tsv`; distinct from CLI `--format json`, which formats batch-run summaries), `scope:viewport|full_document|full-document` (or CLI `--scope viewport|full-document`; overrides `bundle.scope`, default `full_document`), and either `matrix:<preset>` (`material-3`, `apple-hig`, `wcag-2.2-aa`, or `wcag-2.2-aaa`) or `matrix-json:<single-line MatrixSpec JSON>` (mutually exclusive; emits `matrix_preset: <id>` only when set). On CLI `nfrd run`, pass `--matrix-spec <path.json>` (regular non-symlink `<= 64 KiB`, injects `matrix-json:`) and `--fail-on review|high|incomplete` (prints full report to stdout, exits `2` on breach, `0` when omitted or clean, `1` on runtime/input error).
+- `design.ux-matrix` (skill; aliases: `ux-matrix`, `layout-audit`, `ux-fit`): pure-Rust rendered geometry, ergonomics, and cross-viewport continuity matrix (`DSN-015`..`DSN-026`, see [`adr-ux-matrix.md`](adr-ux-matrix.md)). Consumes a bounded `UxSceneBundle` v1 JSON payload (`MAX_SCAN_BYTES = 64 KiB`, schema via `nfrd pkg schema ux-scene`, up to `4` viewports, `256` nodes/viewport, `128` flows/viewport) and emits signed `[-1.00, +1.00]` basis-point scores or literal `null`, worst-case minima (`min_hard`, `min_soft`, `min_cell`), `bell_state` (`healthy_bell`, `skew_negative`, `saturated_high`, `incomplete`), `verdict` (`Clean`, `Review`, `High`, `Incomplete`), and negative-cell findings only with zero raw input reflection. Findings carry `relation` and bounded opaque `refs` (`#idx:sha8` / `id:sha8`, or `"-"` in TSV when viewport-wide): TSV columns `rule`, `severity`, `category`, `viewport`, `score`, `value`, `threshold`, `relation`, `refs`, `action`. TSV emits optional `scope: viewport` right after `verdict:` only when `scope == viewport`, `truncated: true` when any viewport is truncated, and either `coverage_warning: ...` (also printed as `WARNING: ...` on `stderr`) or `coverage: complete (<col>/<elig> nodes across <n> viewports)`. JSON adds top-level `scope` (`"full_document"` | `"viewport"`), `truncated` (`bool`), `coverage_status` (`"complete"` | `"partial"` | `"unknown"`), optional `coverage_warning`, optional `coverage` (`[{"viewport", "eligible_nodes", "collected_nodes", "analyzed_nodes", "truncated"}]`), and per-finding `scope` (`"cross"|"document"|"viewport"|"section"`), `confidence` (`0.75` screenshot, `0.85` hybrid pixel `halo_noise`/`pixel_clutter`, `0.95` otherwise), and `evidence` (`"pixel"|"hybrid"|"dom"`). Supports up to four optional leading directive lines in any order: `tone:standard|barbaric` (or CLI `--tone barbaric`, rejecting duplicates), `format:tsv|json` (default `tsv`; distinct from CLI `--format json`, which formats batch-run summaries), `scope:viewport|full_document|full-document` (or CLI `--scope viewport|full-document`; overrides `bundle.scope`, default `full_document`), and either `matrix:<preset>` (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, or `wcag-2.2-aaa`) or `matrix-json:<single-line MatrixSpec JSON>` (mutually exclusive; emits `matrix_preset: <id>` only when set). On CLI `nfrd run`, pass `--preset <PRESET>` or `--matrix-spec <path.json>` (mutually exclusive; `--matrix-spec` requires a regular non-symlink file `<= 64 KiB` and injects `matrix-json:`), `--fail-on review|high|incomplete` (prints full report to stdout, exits `2` on breach, `0` when omitted or clean, `1` on runtime/input error), and `--require-complete` (exits `2` unless coverage is explicitly `complete` and not truncated).
 
 ```sh
 ./target/release/nfrd --enable design run design.ux-matrix --stdin < scene.json
-./target/release/nfrd --enable design run design.ux-matrix --scope viewport --tone barbaric --fail-on high --stdin < scene.json
+./target/release/nfrd --enable design run design.ux-matrix --scope viewport --preset editorial-craft --tone barbaric --fail-on high --require-complete --stdin < scene.json
 { printf 'format:json\nscope:viewport\n'; cat scene.json; } | ./target/release/nfrd --enable design run design.ux-matrix --stdin
 { printf 'matrix:wcag-2.2-aa\n'; cat scene.json; } | ./target/release/nfrd --enable design run design.ux-matrix --stdin
 ./target/release/nfrd --enable design run design.ux-matrix --matrix-spec matrix-spec.json --fail-on review --file scene.json
@@ -66,13 +66,22 @@ python3 tools/ux-collector/collect_ux_scene.py \
   --out-scene /tmp/scene.json \
   --screenshot-dir /tmp/shots \
   --prefix capture \
-  --profile universal-accessible \
+  --profile editorial-longform \
   --scope viewport \
   --viewports phone,tablet,desktop,ultrawide
 # Add --ignore-https-errors behind corporate/sandbox TLS interception proxies.
 ```
 
-`matrix:<preset>` applies a built-in `MatrixSpec` (`spec_version = 1`, schema `urn:nfrd:schema:v1:ux-matrix-spec`): `material-3` (`M3`, `48px` touch, `align 0.60/0.88`, `4.5:1` contrast, `anti_halation: true`), `apple-hig` (`HIG`, `44px` touch, whitespace `[0.14..0.88]`, `4.5:1` contrast, `anti_halation: true`), `wcag-2.2-aa` (`WCAG-AA`, `24px` AA target, `4.5:1` contrast, `anti_halation: false`), or `wcag-2.2-aaa` (`WCAG-AAA`, `44px` AAA target, `7.0:1` contrast, `anti_halation: false`). Normative accessibility presets and `universal-accessible`/`clinical-health` profiles pass `21:1` `#000000/#ffffff` contrast cleanly; opinionated profiles/presets with `anti_halation: true` emit `-0.25` as a `soft_override` `Review` (never `High`), skipped on `non_text: true` controls and `Media`. CLI-only `nfrd ux-calibrate` reads `1..=32` regular non-symlink `UxSceneBundle` JSON files (`<= 64 KiB` each), derives deterministic clamped flat-top bell bands, and emits `MatrixSpec` JSON to freeze in Git. These bands check measurable layout, rhythm, contrast, and ergonomic density — not qualitative UX, spring physics, or copy quality.
+`matrix:<preset>` (or `--preset <PRESET>`) applies a built-in `MatrixSpec` (`spec_version = 1`, schema `urn:nfrd:schema:v1:ux-matrix-spec`, optional `type_scale_max` in `2..=16`, default `6`):
+
+- **`editorial-craft`** (`CRAFT`): `4.5:1` contrast, `24px` SC 2.5.8 touch floor, `type_scale_max: 7`, whitespace `[0.14..0.92]`, `align 0.78/0.96`, `balance_pass: 0.22`, `anti_halation: true`.
+- **`strict-wcag`** (`STRICT-WCAG`): `7.0:1` WCAG 2.2 AAA contrast, `44px` touch floor, `type_scale_max: 6`, whitespace `[0.10..0.88]`, `align 0.70/0.92`, `balance_pass: 0.20`, `anti_halation: false` (opt-in strict accessibility gate).
+- **`material-3`** (`M3`): `48px` touch, `align 0.60/0.88`, `4.5:1` contrast, `anti_halation: true`.
+- **`apple-hig`** (`HIG`): `44px` touch, whitespace `[0.14..0.88]`, `4.5:1` contrast, `anti_halation: true`.
+- **`wcag-2.2-aa`** (`WCAG-AA`): `24px` AA target, `4.5:1` contrast, `anti_halation: false`.
+- **`wcag-2.2-aaa`** (`WCAG-AAA`): `44px` AAA target, `7.0:1` contrast, `anti_halation: false`.
+
+Normative accessibility presets (`strict-wcag`, `wcag-2.2-aa`, `wcag-2.2-aaa`) and `universal-accessible`/`clinical-health` profiles pass `21:1` `#000000/#ffffff` contrast cleanly; opinionated profiles/presets with `anti_halation: true` emit `-0.25` as a `soft_override` `Review` (never `High`), skipped on `non_text: true` controls and `Media`. Without `--preset`, raw `design.ux-matrix` and `ux-visual` keep `universal-accessible` and `full_document` defaults for backward compatibility. CLI-only `nfrd ux-calibrate` reads `1..=32` regular non-symlink `UxSceneBundle` JSON files (`<= 64 KiB` each), derives deterministic clamped flat-top bell bands, and emits `MatrixSpec` JSON to freeze in Git. These bands check measurable layout, rhythm, contrast, and ergonomic density — not qualitative UX, spring physics, or copy quality.
 
 #### Pure-Rust pixel analyzer (`design-vision`)
 
@@ -85,10 +94,96 @@ cargo build --locked --release -p nfrd
 ./target/release/nfrd ux-visual --viewport phone=phone.png --viewport desktop=desktop.png --profile saas-dashboard
 
 # Hybrid (enriches supplied UxSceneBundle JSON with pixel contrast, halo, and clutter metrics)
-./target/release/nfrd ux-visual --viewport desktop=desktop.png --scene scene.json --scope viewport --matrix-spec matrix-spec.json --tone barbaric --format json --fail-on high
+./target/release/nfrd ux-visual --viewport desktop=desktop.png --scene scene.json --scope viewport --preset editorial-craft --tone barbaric --format json --fail-on high --require-complete
 ```
 
-Flags: `--viewport <tier>=<path.png>` (`phone`, `tablet`, `desktop`, or `ultrawide`; repeatable up to `4`, rejects symlinks), optional `--scene <path>`, optional `--profile <id>`, optional `--scope full-document|viewport`, optional `--matrix-spec <path.json>`, optional `--tone standard|barbaric`, optional `--fail-on review|high|incomplete` (exits `2` on breach, `0` when omitted or clean, `1` on runtime/input error), and `--format tsv|json` (default `tsv`; rejects `sarif`). `ux-visual` is strictly CLI-only and keeps the 9-tool read-only stdio MCP server unchanged.
+Flags: `--viewport <tier>=<path.png>` (`phone`, `tablet`, `desktop`, or `ultrawide`; repeatable up to `4`, rejects symlinks), optional `--scene <path>`, optional `--profile <id>`, optional `--scope full-document|viewport`, optional `--preset <PRESET>` or `--matrix-spec <path.json>` (mutually exclusive), optional `--tone standard|barbaric`, optional `--fail-on review|high|incomplete` (exits `2` on breach, `0` when omitted or clean, `1` on runtime/input error), optional `--require-complete` (exits `2` if coverage is partial or unverified), and `--format tsv|json` (default `tsv`; rejects `sarif`). `ux-visual` is strictly CLI-only and keeps the 9-tool read-only stdio MCP server unchanged.
+
+#### Single-command live audit (`nfrd ux-collect`)
+
+Release archives bundle `tools/ux-collector/collect_ux_scene.py` and `tools/ux-collector/README.md` alongside the `nfrd` binary so `nfrd ux-collect` captures DOM + PNG screenshots via Python Playwright and evaluates them in-process via `audit_ux_visual`. When `--preset`, `--matrix-spec`, and `--profile` are all omitted, `nfrd ux-collect` defaults to **`--preset editorial-craft --scope viewport`** (`editorial-longform` profile: `4.5:1` contrast, `24px` SC 2.5.8 touch floor, 7-step editorial type scale, generous whitespace, soft `Review` anti-halation) so clean editorial and photographic sites have an honest pass path above the fold while still catching `< 24px` targets, collisions, and low contrast.
+
+Flags: required `--url <URL_OR_HTML_FILE>`, `--viewports <CSV>` (default `phone,desktop`; `1..=4` unique tiers), `--scope viewport|full-document` (default `viewport`), `--preset <PRESET>` (mutually exclusive with `--matrix-spec`), `--profile <id>`, `--matrix-spec <path.json>`, `--tone standard|barbaric`, `--format tsv|json` (default `tsv`), `--fail-on review|high|incomplete`, `--require-complete`, `--ignore-https-errors`, `--save-dir <DIR>` (persists captured JSON/PNGs instead of deleting a temp dir), `--collector <path.py>` (overrides `NFRD_UX_COLLECTOR`, `<exe_dir>/tools/ux-collector/collect_ux_scene.py`, `<exe_dir>/../../tools/ux-collector/collect_ux_scene.py`, and `./tools/ux-collector/collect_ux_scene.py`), and `--python <path>` (overrides `python3`/`python` probing). Missing Python, Playwright, or Chromium returns actionable installation instructions (`pip install playwright && playwright install chromium`) without raw Python tracebacks.
+
+### How to dogfood your own site
+
+Install Playwright and Chromium once, then verify your local toolchain with `nfrd doctor`:
+
+```sh
+pip install playwright && playwright install chromium
+nfrd doctor          # fast local summary (legacy headers + [✓]/[!] checks; exits 0 on optional warnings)
+nfrd doctor -v       # verbose details for every category
+nfrd doctor --format json
+nfrd doctor --strict # exits 2 if any optional check warns (e.g. missing Playwright/Chromium)
+```
+
+`nfrd doctor` preserves all legacy integrity headers (`status: healthy`, `ruleset`, `features_available`, `cellar_packages_verified`, `history_revisions`, `registries_verified`, optional `workspace_config` / `memory_entries_verified`; exits `1` on tampering) and runs 5 fast local read-only checks with `[✓]`/`[!]`/`[✗]` status markers and `• Fix:` hints (zero network calls, zero browser launch): `runtime` (`NFRD runtime`), `catalog_cellar` (`Catalog & cellar integrity`), `design_vision` (`Design & UX vision engine`), `git` (`Git CLI`), and `ux_collector` (`UX collector toolchain` — collector script, Python interpreter, Playwright package, and Chromium cache; accepts `--collector` and `--python`).
+
+Run the default above-the-fold editorial craft gate against a live URL:
+
+```sh
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft --fail-on high --require-complete
+```
+
+Verified output (`nfrd 0.2.3`, exit `0`, empty stderr):
+
+```text
+skill: design.ux-matrix
+profile: universal-accessible
+verdict: Clean
+matrix_preset: editorial-craft
+scope: viewport
+coverage: complete (40/40 nodes across 2 viewports)
+min_hard: +0.04
+min_soft: +0.17
+min_cell: +0.04
+bell_state: healthy_bell
+rule	category	phone	tablet	desktop	ultrawide	cross
+DSN-015	layout_collision	+1.00	null	+1.00	null	null
+DSN-017	touch_ergonomics	+0.17	null	null	null	null
+DSN-018	fitts_flow	null	null	null	null	null
+DSN-020	gestalt_proximity	+1.00	null	+1.00	null	null
+DSN-021	grid_alignment	+0.20	null	+0.28	null	null
+DSN-023	whitespace_balance	+1.00	null	+0.85	null	null
+DSN-024	rendered_contrast	+0.04	null	+0.04	null	null
+DSN-026	viewport_continuity	null	null	null	null	+1.00
+findings: 0
+rule	severity	category	viewport	score	value	threshold	relation	refs	action
+```
+
+Run an opt-in strict WCAG 2.2 AAA accessibility check (`7.0:1` contrast, `44px` touch floor, `type_scale_max: 6`, `anti_halation: false`):
+
+```sh
+nfrd ux-collect --url https://milestones.media --scope viewport --preset strict-wcag --fail-on high --require-complete
+```
+
+Add a GitHub Actions gate to CI:
+
+```yaml
+name: UX Audit
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ux-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: |
+          # Install the pinned NFRD release archive (includes tools/ux-collector/)
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.3/nfrd-v0.2.3-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.3-x86_64-unknown-linux-gnu/nfrd ux-collect \
+            --url https://your-site.example \
+            --scope viewport \
+            --preset editorial-craft \
+            --fail-on high \
+            --require-complete
+```
 
 ### Compiled Barberism capabilities (`--enable barberism`)
 

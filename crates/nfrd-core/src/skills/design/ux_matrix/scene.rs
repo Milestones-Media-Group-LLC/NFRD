@@ -365,12 +365,7 @@ fn validate_viewport(vp: &ViewportSnapshot) -> Result<(), &'static str> {
         return Err("too_many_flows");
     }
     validate_pixel_stats(vp.pixel_stats)?;
-    if let Some(cov) = vp.coverage
-        && (cov.collected_nodes > MAX_NODES_PER_VIEWPORT as u32
-            || cov.eligible_nodes < cov.collected_nodes)
-    {
-        return Err("invalid_coverage");
-    }
+    super::scope::validate_viewport_coverage(vp)?;
     let mut ids = BTreeSet::new();
     for node in &vp.nodes {
         validate_node(node)?;

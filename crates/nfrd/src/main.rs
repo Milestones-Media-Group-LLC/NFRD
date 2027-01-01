@@ -12,6 +12,10 @@ mod cli_io;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod cli_subcommands;
 mod cli_types;
+#[cfg(feature = "design-vision")]
+mod collect_cli;
+#[cfg(feature = "package")]
+mod doctor_cli;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
@@ -199,6 +203,11 @@ fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>>
     #[cfg(feature = "design-vision")]
     if let Some(out) = vision_cli::dispatch_ux_visual(&cli.command)? {
         print!("{out}");
+        return Ok(true);
+    }
+
+    #[cfg(feature = "design-vision")]
+    if collect_cli::dispatch_ux_collect(&cli.command)?.is_some() {
         return Ok(true);
     }
 

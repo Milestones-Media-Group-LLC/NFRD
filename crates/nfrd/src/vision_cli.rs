@@ -2,7 +2,7 @@
 
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
-use crate::cli_types::{ScopeArg, ToneArg, output_breaches_fail_on};
+use crate::cli_types::{ScopeArg, ToneArg, check_output_gates};
 use clap::ValueEnum;
 use nfrd_core::security::MAX_SCAN_BYTES;
 use nfrd_core::skills::design::vision::{MAX_PNG_BYTES, VisualAuditOptions, audit_ux_visual};
@@ -74,7 +74,9 @@ pub(crate) fn dispatch_ux_visual(
         tone,
         format,
         matrix_spec,
+        preset,
         fail_on,
+        require_complete,
         scope,
     } = command
     else {
@@ -91,12 +93,13 @@ pub(crate) fn dispatch_ux_visual(
         profile: profile.as_deref(),
         hybrid_scene_json: scene.as_deref(),
         matrix_spec_json: spec_str.as_deref(),
+        matrix_preset: preset.as_deref(),
         scope: scope.map(ScopeArg::as_str),
         barbaric: matches!(tone, Some(ToneArg::Barbaric)),
         json_output: *format == UxVisualFormat::Json,
     };
     let out = audit_ux_visual(&shots, opts)?;
-    if fail_on.is_some_and(|gate| output_breaches_fail_on(&out, gate)) {
+    if check_output_gates(&out, *fail_on, *require_complete) {
         print!("{out}");
         std::process::exit(2);
     }

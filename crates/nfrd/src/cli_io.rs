@@ -18,6 +18,7 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) tone: Option<ToneArg>,
     pub(crate) format: RunEncoding,
     pub(crate) matrix_spec: Option<&'a Path>,
+    pub(crate) preset: Option<&'a str>,
     pub(crate) scope: Option<ScopeArg>,
 }
 
@@ -148,11 +149,7 @@ pub(crate) fn apply_cli_lang(
         }
         return Ok(text);
     }
-    let out = format!("lang:{lang}\n{text}");
-    if out.len() > max_bytes {
-        return Err(nfrd_core::Error::InputLimit.into());
-    }
-    Ok(out)
+    prepend_bounded(format!("lang:{lang}\n{text}"), max_bytes)
 }
 
 pub(crate) fn apply_cli_tone(
@@ -171,11 +168,7 @@ pub(crate) fn apply_cli_tone(
     if has_tone_header {
         return Err("input already starts with a `tone:` header; omit --tone".into());
     }
-    let out = format!("tone:{}\n{text}", tone.as_str());
-    if out.len() > max_bytes {
-        return Err(nfrd_core::Error::InputLimit.into());
-    }
-    Ok(out)
+    prepend_bounded(format!("tone:{}\n{text}", tone.as_str()), max_bytes)
 }
 
 fn load_compact_matrix_spec(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
@@ -216,6 +209,23 @@ fn load_compact_matrix_spec(path: &Path) -> Result<String, Box<dyn std::error::E
     }
 }
 
+fn prepend_bounded(out: String, max_bytes: usize) -> Result<String, Box<dyn std::error::Error>> {
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
+}
+
+fn has_matrix_header(text: &str) -> bool {
+    text.lines()
+        .filter(|line| !line.trim().is_empty())
+        .take(4)
+        .any(|line| {
+            let low = line.trim_start().to_ascii_lowercase();
+            low.starts_with("matrix:") || low.starts_with("matrix-json:")
+        })
+}
+
 pub(crate) fn apply_cli_matrix_spec(
     text: String,
     matrix_spec: Option<&Path>,
@@ -224,26 +234,14 @@ pub(crate) fn apply_cli_matrix_spec(
     let Some(path) = matrix_spec else {
         return Ok(text);
     };
-    let has_matrix_header = text
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .take(4)
-        .any(|line| {
-            let low = line.trim_start().to_ascii_lowercase();
-            low.starts_with("matrix:") || low.starts_with("matrix-json:")
-        });
-    if has_matrix_header {
+    if has_matrix_header(&text) {
         return Err(
             "input already starts with a `matrix:` or `matrix-json:` header; omit --matrix-spec"
                 .into(),
         );
     }
     let compact = load_compact_matrix_spec(path)?;
-    let out = format!("matrix-json:{compact}\n{text}");
-    if out.len() > max_bytes {
-        return Err(nfrd_core::Error::InputLimit.into());
-    }
-    Ok(out)
+    prepend_bounded(format!("matrix-json:{compact}\n{text}"), max_bytes)
 }
 
 #[cfg(feature = "design")]
@@ -252,6 +250,39 @@ fn is_ux_matrix_id(skill_id: &str) -> bool {
         skill_id,
         "design.ux-matrix" | "ux-matrix" | "layout-audit" | "ux-fit"
     )
+}
+
+pub(crate) fn apply_cli_preset(
+    skill_id: &str,
+    text: String,
+    preset: Option<&str>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let Some(raw) = preset else {
+        return Ok(text);
+    };
+    #[cfg(not(feature = "design"))]
+    {
+        let _ = (skill_id, text, raw, max_bytes);
+        Err("--preset requires rebuilding with --features design".into())
+    }
+    #[cfg(feature = "design")]
+    {
+        if !is_ux_matrix_id(skill_id) {
+            return Err("--preset is only supported for design.ux-matrix".into());
+        }
+        let name = raw.trim();
+        if name.is_empty() || name.chars().any(char::is_control) {
+            return Err("invalid --preset value".into());
+        }
+        if has_matrix_header(&text) {
+            return Err(
+                "input already starts with a `matrix:` or `matrix-json:` header; omit --preset"
+                    .into(),
+            );
+        }
+        prepend_bounded(format!("matrix:{name}\n{text}"), max_bytes)
+    }
 }
 
 pub(crate) fn apply_cli_scope(
@@ -273,19 +304,15 @@ pub(crate) fn apply_cli_scope(
         if !is_ux_matrix_id(skill_id) {
             return Err("--scope is only supported for design.ux-matrix".into());
         }
-        let has_scope_header = text
+        let has_scope = text
             .lines()
             .filter(|line| !line.trim().is_empty())
             .take(4)
             .any(|line| line.trim_start().to_ascii_lowercase().starts_with("scope:"));
-        if has_scope_header {
+        if has_scope {
             return Err("input already starts with a `scope:` header; omit --scope".into());
         }
-        let out = format!("scope:{}\n{text}", scope.as_str());
-        if out.len() > max_bytes {
-            return Err(nfrd_core::Error::InputLimit.into());
-        }
-        Ok(out)
+        prepend_bounded(format!("scope:{}\n{text}", scope.as_str()), max_bytes)
     }
 }
 
@@ -306,7 +333,8 @@ fn read_single_skill_input(
     let with_lang = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
     let with_tone = apply_cli_tone(with_lang, req.tone, max_bytes)?;
     let with_matrix = apply_cli_matrix_spec(with_tone, req.matrix_spec, max_bytes)?;
-    apply_cli_scope(req.id, with_matrix, req.scope, max_bytes)
+    let with_preset = apply_cli_preset(req.id, with_matrix, req.preset, max_bytes)?;
+    apply_cli_scope(req.id, with_preset, req.scope, max_bytes)
 }
 
 fn format_skill_err(registry: &Registry, err: nfrd_core::Error) -> Box<dyn std::error::Error> {

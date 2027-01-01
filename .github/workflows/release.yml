@@ -66,6 +66,7 @@ jobs:
       - run: ./target/release/${{ matrix.bin }} audit
       - run: ./target/release/${{ matrix.bin }} doctor
       - run: ./target/release/${{ matrix.bin }} ux-visual --help
+      - run: ./target/release/${{ matrix.bin }} ux-collect --help
       - run: python tests/mcp_smoke.py target/release/${{ matrix.bin }}
       - name: "Package release archive"
         shell: bash
@@ -77,9 +78,10 @@ jobs:
         run: |
           set -euo pipefail
           STAGE="nfrd-${TAG}-${TARGET}"
-          mkdir -p "dist/${STAGE}"
+          mkdir -p "dist/${STAGE}/tools/ux-collector"
           cp "target/release/${BIN}" "dist/${STAGE}/${BIN}"
           cp LICENSE README.md THIRD_PARTY_NOTICES.md "dist/${STAGE}/"
+          cp tools/ux-collector/collect_ux_scene.py tools/ux-collector/README.md "dist/${STAGE}/tools/ux-collector/"
           if [ "${ARCHIVE}" = "tar.gz" ]; then
             tar -C dist -czf "dist/${STAGE}.tar.gz" "${STAGE}"
           else

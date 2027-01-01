@@ -11,7 +11,10 @@ mod xycut;
 use super::ux_matrix::scene::{
     AnalysisScope, SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier,
 };
-use super::ux_matrix::{evaluate_ux_bundle, parse_matrix_spec, parse_scene_bundle};
+use super::ux_matrix::{
+    builtin_matrix_preset, canonical_preset_id, evaluate_ux_bundle, parse_matrix_spec,
+    parse_scene_bundle,
+};
 use crate::security::MAX_SCAN_BYTES;
 use std::collections::BTreeSet;
 
@@ -28,6 +31,7 @@ pub struct VisualAuditOptions<'a> {
     pub profile: Option<&'a str>,
     pub hybrid_scene_json: Option<&'a str>,
     pub matrix_spec_json: Option<&'a str>,
+    pub matrix_preset: Option<&'a str>,
     pub scope: Option<&'a str>,
     pub barbaric: bool,
     pub json_output: bool,
@@ -128,10 +132,16 @@ pub fn audit_ux_visual(
     opts: VisualAuditOptions<'_>,
 ) -> Result<String, VisionError> {
     let shots = validate_shots(screenshots)?;
-    let custom_spec = opts
-        .matrix_spec_json
-        .map(|raw| parse_matrix_spec(raw).map_err(|_| VisionError::ProfileInvalid))
-        .transpose()?;
+    let custom_spec = match (opts.matrix_spec_json, opts.matrix_preset) {
+        (Some(_), Some(_)) => return Err(VisionError::ProfileInvalid),
+        (Some(raw), None) => Some(parse_matrix_spec(raw).map_err(|_| VisionError::ProfileInvalid)?),
+        (None, Some(raw)) => Some(
+            canonical_preset_id(raw)
+                .and_then(builtin_matrix_preset)
+                .ok_or(VisionError::ProfileInvalid)?,
+        ),
+        (None, None) => None,
+    };
     let scope_override = opts
         .scope
         .map(|raw| AnalysisScope::parse(raw).ok_or(VisionError::ProfileInvalid))
