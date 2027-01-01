@@ -87,7 +87,10 @@ fn scene_node_schema() -> Value {
             "rendered_contrast": { "type": ["number", "null"], "minimum": 0 },
             "halo_luma_sigma": nullable_unit_number(),
             "natural_aspect": { "type": ["number", "null"], "exclusiveMinimum": 0 },
-            "clickable_div": { "type": "boolean" }
+            "clickable_div": { "type": "boolean" },
+            "sr_only": { "type": "boolean" },
+            "clipped_by_ancestor": { "type": "boolean" },
+            "non_text": { "type": "boolean" }
         }
     })
 }

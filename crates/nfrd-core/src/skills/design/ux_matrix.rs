@@ -3,9 +3,11 @@
 
 #![forbid(unsafe_code)]
 
+mod continuity;
 mod ergonomics;
 mod fit;
 mod geometry;
+mod perception;
 mod render;
 pub(super) mod scene;
 mod spec;
@@ -64,12 +66,14 @@ pub(super) struct FindingEntry {
     pub score_bps: i16,
     pub value: f64,
     pub threshold: f64,
+    pub relation: &'static str,
+    pub refs: Vec<String>,
     pub action: &'static str,
 }
 
 pub(super) struct UxReport {
     pub profile: &'static str,
-    pub matrix_preset: Option<&'static str>,
+    pub matrix_preset: Option<String>,
     pub verdict: UxVerdict,
     pub tone: UxTone,
     pub incomplete_reason: Option<&'static str>,
@@ -83,7 +87,7 @@ pub(super) struct UxReport {
 
 fn incomplete_report(
     profile: &'static str,
-    matrix_preset: Option<&'static str>,
+    matrix_preset: Option<String>,
     reason: &'static str,
     tone: UxTone,
 ) -> UxReport {
@@ -106,7 +110,7 @@ fn incomplete_report(
 struct Directives {
     tone: Option<UxTone>,
     format: Option<UxFormat>,
-    matrix_preset: Option<&'static str>,
+    matrix_spec: Option<MatrixSpec>,
 }
 
 fn parse_tone(raw: &str) -> Result<UxTone, Error> {
@@ -133,44 +137,44 @@ fn set_directive<T>(slot: &mut Option<T>, val: T, dup_msg: &str) -> Result<bool,
     Ok(true)
 }
 
+fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
+    s.get(..prefix.len())
+        .filter(|p| p.eq_ignore_ascii_case(prefix))
+        .map(|_| &s[prefix.len()..])
+}
+
 fn parse_directive(trimmed: &str, dirs: &mut Directives) -> Result<bool, Error> {
-    if let Some(rest) = trimmed
-        .get(..5)
-        .filter(|p| p.eq_ignore_ascii_case("tone:"))
-        .map(|_| &trimmed[5..])
-    {
+    if let Some(rest) = strip_prefix_ci(trimmed, "tone:") {
         return set_directive(
             &mut dirs.tone,
             parse_tone(rest)?,
             "duplicate tone directive",
         );
     }
-    if let Some(rest) = trimmed
-        .get(..7)
-        .filter(|p| p.eq_ignore_ascii_case("format:"))
-        .map(|_| &trimmed[7..])
-    {
+    if let Some(rest) = strip_prefix_ci(trimmed, "format:") {
         return set_directive(
             &mut dirs.format,
             parse_format(rest)?,
             "duplicate format directive",
         );
     }
-    if let Some(rest) = trimmed
-        .get(..7)
-        .filter(|p| p.eq_ignore_ascii_case("matrix:"))
-        .map(|_| &trimmed[7..])
-    {
-        let id = canonical_preset_id(rest)
+    if let Some(rest) = strip_prefix_ci(trimmed, "matrix:") {
+        let spec = canonical_preset_id(rest)
+            .and_then(builtin_matrix_preset)
             .ok_or_else(|| Error::NotFound("unsupported matrix directive".into()))?;
-        return set_directive(&mut dirs.matrix_preset, id, "unsupported matrix directive");
+        return set_directive(&mut dirs.matrix_spec, spec, "unsupported matrix directive");
+    }
+    if let Some(rest) = strip_prefix_ci(trimmed, "matrix-json:") {
+        let spec = parse_matrix_spec(rest.trim())
+            .map_err(|_| Error::NotFound("unsupported matrix directive".into()))?;
+        return set_directive(&mut dirs.matrix_spec, spec, "unsupported matrix directive");
     }
     Ok(false)
 }
 
 fn strip_directives(
     normalized: &str,
-) -> Result<(UxTone, UxFormat, Option<&'static str>, &str), Error> {
+) -> Result<(UxTone, UxFormat, Option<MatrixSpec>, &str), Error> {
     let mut dirs = Directives::default();
     let mut rest = normalized;
     for _ in 0..3 {
@@ -183,7 +187,7 @@ fn strip_directives(
     Ok((
         dirs.tone.unwrap_or(UxTone::Standard),
         dirs.format.unwrap_or(UxFormat::Tsv),
-        dirs.matrix_preset,
+        dirs.matrix_spec,
         rest,
     ))
 }
@@ -195,6 +199,7 @@ fn min_opt(a: Option<i16>, b: i16) -> Option<i16> {
 struct EvalState {
     tone: UxTone,
     cells: [[Option<i16>; 5]; 8],
+    soft_overrides: [[bool; 5]; 8],
     findings: Vec<FindingEntry>,
 }
 
@@ -202,6 +207,7 @@ impl EvalState {
     fn record(&mut self, row_idx: usize, col_idx: usize, outcome: Option<CellOutcome>) {
         let Some(o) = outcome else { return };
         self.cells[row_idx][col_idx] = Some(o.score);
+        self.soft_overrides[row_idx][col_idx] = o.soft_override;
         if o.score < 0 {
             let spec = RULES[row_idx];
             let action = if self.tone == UxTone::Barbaric {
@@ -211,12 +217,14 @@ impl EvalState {
             };
             self.findings.push(FindingEntry {
                 rule: spec.rule,
-                is_high: spec.is_hard || o.score <= -500,
+                is_high: (spec.is_hard && !o.soft_override) || o.score <= -500,
                 category: spec.category,
                 col_idx,
                 score_bps: o.score,
                 value: o.value,
                 threshold: o.threshold,
+                relation: o.relation,
+                refs: o.refs,
                 action,
             });
         }
@@ -259,13 +267,14 @@ fn verdict_and_bell(
     (UxVerdict::Clean, None, bell)
 }
 
-fn summarize_cells(cells: &[[Option<i16>; 5]; 8]) -> Summary {
+fn summarize_cells(cells: &[[Option<i16>; 5]; 8], soft_overrides: &[[bool; 5]; 8]) -> Summary {
     let (mut min_hard, mut min_soft, mut min_cell) = (None, None, None);
     let (mut soft_count, mut soft_high) = (0usize, 0usize);
     for (idx, row) in cells.iter().enumerate() {
-        for &val in row.iter().flatten() {
+        for (col, cell) in row.iter().enumerate() {
+            let Some(&val) = cell.as_ref() else { continue };
             min_cell = min_opt(min_cell, val);
-            if RULES[idx].is_hard {
+            if RULES[idx].is_hard && !soft_overrides[idx][col] {
                 min_hard = min_opt(min_hard, val);
             } else {
                 min_soft = min_opt(min_soft, val);
@@ -288,14 +297,16 @@ fn summarize_cells(cells: &[[Option<i16>; 5]; 8]) -> Summary {
 fn evaluate_scene(
     scene: &ValidatedScene,
     tone: UxTone,
-    matrix_preset: Option<&'static str>,
+    custom_spec: Option<MatrixSpec>,
 ) -> UxReport {
-    let bands = matrix_preset
-        .and_then(builtin_matrix_preset)
-        .map_or_else(|| profile_bands(scene.profile), |p| p.to_profile_bands());
+    let bands = custom_spec.as_ref().map_or_else(
+        || profile_bands(scene.profile),
+        MatrixSpec::to_profile_bands,
+    );
     let mut st = EvalState {
         tone,
         cells: [[None; 5]; 8],
+        soft_overrides: [[false; 5]; 8],
         findings: Vec::new(),
     };
     for vp in &scene.viewports {
@@ -303,13 +314,13 @@ fn evaluate_scene(
         st.record(0, col, geometry::eval_dsn015(vp));
         st.record(1, col, ergonomics::eval_dsn017(vp, bands));
         st.record(2, col, ergonomics::eval_dsn018(vp));
-        st.record(3, col, ergonomics::eval_dsn020(vp));
+        st.record(3, col, perception::eval_dsn020(vp));
         st.record(4, col, geometry::eval_dsn021(vp, bands));
         st.record(5, col, geometry::eval_dsn023(vp, bands));
-        st.record(6, col, ergonomics::eval_dsn024(vp, bands));
+        st.record(6, col, perception::eval_dsn024(vp, bands));
     }
-    st.record(7, 4, geometry::eval_dsn026(&scene.viewports, bands));
-    let sum = summarize_cells(&st.cells);
+    st.record(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
+    let sum = summarize_cells(&st.cells, &st.soft_overrides);
     st.findings.sort_by(|a, b| {
         b.is_high
             .cmp(&a.is_high)
@@ -320,7 +331,7 @@ fn evaluate_scene(
     st.findings.truncate(MAX_FINDINGS);
     UxReport {
         profile: scene.profile,
-        matrix_preset,
+        matrix_preset: custom_spec.map(|s| s.id),
         verdict: sum.verdict,
         tone: st.tone,
         incomplete_reason: sum.reason,
@@ -343,6 +354,7 @@ pub(super) fn parse_scene_bundle(body: &str) -> Result<UxSceneBundle, SceneError
 #[cfg(feature = "design-vision")]
 pub(super) fn evaluate_ux_bundle(
     bundle: UxSceneBundle,
+    custom_spec: Option<MatrixSpec>,
     barbaric: bool,
     json_output: bool,
 ) -> Result<String, Error> {
@@ -352,8 +364,8 @@ pub(super) fn evaluate_ux_bundle(
         UxTone::Standard
     };
     let report = match validate_bundle(bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone, None),
-        Err(err) => incomplete_report(err.profile, None, err.reason, tone),
+        Ok(scene) => evaluate_scene(&scene, tone, custom_spec),
+        Err(err) => incomplete_report(err.profile, custom_spec.map(|s| s.id), err.reason, tone),
     };
     if json_output {
         render_json(&report)
@@ -370,10 +382,10 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
-    let (tone, format, matrix_preset, body) = strip_directives(&normalized)?;
+    let (tone, format, custom_spec, body) = strip_directives(&normalized)?;
     let report = match parse_scene_bundle(body).and_then(validate_bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone, matrix_preset),
-        Err(err) => incomplete_report(err.profile, matrix_preset, err.reason, tone),
+        Ok(scene) => evaluate_scene(&scene, tone, custom_spec),
+        Err(err) => incomplete_report(err.profile, custom_spec.map(|s| s.id), err.reason, tone),
     };
     match format {
         UxFormat::Tsv => Ok(render_tsv(&report)),

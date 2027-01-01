@@ -134,6 +134,12 @@ pub(crate) enum Command {
         /// Output format for batch runs (`text` or `json`).
         #[arg(long, value_enum, default_value = "text")]
         format: RunEncoding,
+        /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB; CLI-only).
+        #[arg(long)]
+        matrix_spec: Option<PathBuf>,
+        /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
+        #[arg(long, value_enum)]
+        fail_on: Option<crate::cli_types::FailOnArg>,
     },
     /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
@@ -285,6 +291,12 @@ pub(crate) enum Command {
         /// Output encoding (`tsv` or `json`).
         #[arg(long, value_enum, default_value = "tsv")]
         format: UxVisualFormat,
+        /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB).
+        #[arg(long)]
+        matrix_spec: Option<PathBuf>,
+        /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
+        #[arg(long, value_enum)]
+        fail_on: Option<crate::cli_types::FailOnArg>,
     },
     /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]

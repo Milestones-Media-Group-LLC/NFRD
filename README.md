@@ -107,7 +107,7 @@ Workspace configuration is strictly opt-in via `--workspace` or `--config`. NFRD
 The current release covers four core subsystems:
 
 - Workspace and monorepo harness: `.nfrd/` layout, additive `.nfrd.ignore` with non-overridable sensitive-file protection, declarative `[[scopes]]` boundaries, `nfrd init --discover`, oversized-graph scope suggestions, and `workspace audit`.
-- Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar and rendered `design.ux-matrix` audits (plus opt-in zero-dependency `--features design-vision` `nfrd ux-visual`), and `engineering` policies.
+- Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar, rendered `design.ux-matrix` audits, pure-Rust `nfrd ux-visual` (zero-dependency `design-vision`, enabled by default in `nfrd`), and `engineering` policies.
 - Persistent learning memory: split-trust `proposed.toml` to `memory.toml` promotion with closed Draft 2020-12 JSON Schema validation, scanner screening, and Lattice-backed staleness checks.
 - Declarative package cellar: local `.nfrd.tar` bundles, `Nfrd.lock`, SemVer dependency solver, rollback history, offline Ed25519 M-of-N signed indexes, and anti-rollback registry pins.
 

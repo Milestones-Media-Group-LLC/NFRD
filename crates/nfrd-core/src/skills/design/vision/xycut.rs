@@ -182,6 +182,9 @@ fn make_scene_node(id: String, role: NodeRole, rect: Rect) -> SceneNode {
         halo_luma_sigma: None,
         natural_aspect: None,
         clickable_div: false,
+        sr_only: false,
+        clipped_by_ancestor: false,
+        non_text: false,
     }
 }
 
@@ -281,9 +284,11 @@ pub(super) fn segment_screenshot(img: &RgbaImage) -> Vec<SceneNode> {
         let (role, level, is_btn) = classify_leaf(img, rect, chroma, density, &mut seen_h1);
         let mut node = make_scene_node(format!("seg_{idx}"), role, rect);
         node.level = level;
-        let (contrast, halo) = sample_box_contrast_and_halo(img, &rect, vp_w, vp_h);
-        node.rendered_contrast = contrast;
-        node.halo_luma_sigma = halo;
+        if role != NodeRole::Media {
+            let (contrast, halo) = sample_box_contrast_and_halo(img, &rect, vp_w, vp_h);
+            node.rendered_contrast = contrast;
+            node.halo_luma_sigma = halo;
+        }
         if is_btn {
             btns.push((nodes.len(), (chroma + 0.01) * rect.w * rect.h));
         }

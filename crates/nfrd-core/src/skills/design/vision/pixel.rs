@@ -204,13 +204,27 @@ fn sample_box_contrast(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
             lums.push(srgb_u8_luminance(img.pixel(x, y)));
         }
     }
-    if lums.len() < 2 {
+    if lums.len() < 8 {
         return None;
     }
     lums.sort_by(f64::total_cmp);
-    let lo = lums[lums.len() / 10];
-    let hi = lums[(lums.len() * 9 / 10).min(lums.len() - 1)];
-    (hi - lo > 0.01).then_some((hi + 0.05) / (lo + 0.05))
+    let bg_lum = lums[lums.len() / 2];
+    let lo = lums[lums.len() / 50];
+    let hi = lums[(lums.len() * 49 / 50).min(lums.len() - 1)];
+    if hi - lo <= 0.015 {
+        return None;
+    }
+    let fg_lum = if (bg_lum - lo) >= (hi - bg_lum) {
+        lo
+    } else {
+        hi
+    };
+    let (bright, dark) = if bg_lum >= fg_lum {
+        (bg_lum, fg_lum)
+    } else {
+        (fg_lum, bg_lum)
+    };
+    Some((bright + 0.05) / (dark + 0.05))
 }
 
 fn sample_box_halo(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
@@ -249,6 +263,15 @@ pub(super) fn sample_box_contrast_and_halo(
     (sample_box_contrast(img, b), sample_box_halo(img, b))
 }
 
+fn is_enrichable(n: &SceneNode) -> bool {
+    use super::super::ux_matrix::scene::NodeRole;
+    !n.is_sr_only()
+        && !n.role.is_container()
+        && n.role != NodeRole::Media
+        && !n.non_text
+        && n.rect.is_visible()
+}
+
 pub(super) fn enrich_nodes_from_pixels(
     nodes: &mut [SceneNode],
     img: &RgbaImage,
@@ -256,12 +279,10 @@ pub(super) fn enrich_nodes_from_pixels(
     vp_h: f64,
 ) -> Option<f64> {
     let mut max_halo: Option<f64> = None;
-    for node in nodes
-        .iter_mut()
-        .filter(|n| !n.role.is_container() && n.rect.is_visible())
-    {
+    for node in nodes.iter_mut().filter(|n| is_enrichable(n)) {
         let (contrast, halo) = sample_box_contrast_and_halo(img, &node.rect, vp_w, vp_h);
-        if contrast.is_some() {
+        let needs_px = node.fg.is_none() || node.bg.is_none() || halo.is_some_and(|h| h > 0.12);
+        if contrast.is_some() && node.rendered_contrast.is_none() && needs_px {
             node.rendered_contrast = contrast;
         }
         if let Some(h) = halo {

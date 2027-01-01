@@ -1,9 +1,10 @@
 //! Fixed-point basis-point (`-1000..=1000`) fit scoring helpers, profile-calibrated
-//! bands, rule metadata, formatting, and geometry primitives.
+//! bands, opaque defect-localization refs, rule metadata, and geometry primitives.
 
 #![forbid(unsafe_code)]
 
 use super::scene::Rect;
+use crate::hash::short_sha256_hex;
 use serde_json::{Number, Value};
 
 pub(super) const BPS_MIN: i16 = -1000;
@@ -105,28 +106,61 @@ pub(super) struct ProfileBands {
     pub contrast_floor: f64,
     pub touch_floor: f64,
     pub balance_pass: f64,
+    pub anti_halation: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct CellOutcome {
     pub score: i16,
     pub value: f64,
     pub threshold: f64,
+    pub relation: &'static str,
+    pub refs: Vec<String>,
+    pub soft_override: bool,
     pub action: &'static str,
+}
+
+impl CellOutcome {
+    pub(super) fn with_refs(mut self, mut refs: Vec<String>) -> Self {
+        refs.truncate(4);
+        self.refs = refs;
+        self
+    }
+
+    pub(super) fn mark_soft(mut self) -> Self {
+        self.soft_override = true;
+        self
+    }
 }
 
 pub(super) const fn cell(
     score: i16,
     value: f64,
     threshold: f64,
+    relation: &'static str,
     action: &'static str,
 ) -> CellOutcome {
     CellOutcome {
         score,
         value,
         threshold,
+        relation,
+        refs: Vec::new(),
+        soft_override: false,
         action,
     }
+}
+
+pub(super) fn node_ref(idx: usize, id: &str) -> String {
+    let digest = short_sha256_hex(id.as_bytes());
+    let short = &digest[..8];
+    format!("#{idx}:{short}")
+}
+
+pub(super) fn id_ref(id: &str) -> String {
+    let digest = short_sha256_hex(id.as_bytes());
+    let short = &digest[..8];
+    format!("id:{short}")
 }
 
 pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
@@ -138,6 +172,7 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
             contrast_floor: 4.5,
             touch_floor: 44.0,
             balance_pass: 0.18,
+            anti_halation: true,
         },
         "editorial-longform" | "creative-showcase" | "product-launch-landing" => {
             let wide_align = profile_id != "product-launch-landing";
@@ -152,24 +187,25 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
                 } else {
                     0.18
                 },
+                anti_halation: true,
             }
         }
-        _ => ProfileBands {
-            whitespace: band([0.10, 0.20, 0.26, 0.52, 0.68, 0.84]),
-            align_pass: 0.65,
-            align_fail: 0.90,
-            contrast_floor: if matches!(profile_id, "clinical-health" | "universal-accessible") {
-                7.0
-            } else {
-                4.5
-            },
-            touch_floor: if profile_id == "mobile-first-utility" {
-                48.0
-            } else {
-                44.0
-            },
-            balance_pass: 0.18,
-        },
+        _ => {
+            let normative_aaa = matches!(profile_id, "clinical-health" | "universal-accessible");
+            ProfileBands {
+                whitespace: band([0.10, 0.20, 0.26, 0.52, 0.68, 0.84]),
+                align_pass: 0.65,
+                align_fail: 0.90,
+                contrast_floor: if normative_aaa { 7.0 } else { 4.5 },
+                touch_floor: if profile_id == "mobile-first-utility" {
+                    48.0
+                } else {
+                    44.0
+                },
+                balance_pass: 0.18,
+                anti_halation: !normative_aaa,
+            }
+        }
     }
 }
 
@@ -185,8 +221,7 @@ fn lerp_bps(x: f64, x0: f64, y0: f64, x1: f64, y1: f64) -> i16 {
     if span.abs() <= f64::EPSILON {
         return clamp_bps(y1);
     }
-    let t = ((x - x0) / span).clamp(0.0, 1.0);
-    clamp_bps(y0 + t * (y1 - y0))
+    clamp_bps(y0 + ((x - x0) / span).clamp(0.0, 1.0) * (y1 - y0))
 }
 
 pub(super) fn score_binary(violations: usize) -> i16 {
@@ -270,11 +305,8 @@ pub(super) fn format_bps(cell_val: Option<i16>) -> String {
 }
 
 pub(super) fn bps_json(cell_val: Option<i16>) -> Value {
-    let Some(bps) = cell_val else {
-        return Value::Null;
-    };
-    Number::from_f64(f64::from(bps) / 1000.0)
-        .map(Value::Number)
+    cell_val
+        .and_then(|bps| Number::from_f64(f64::from(bps) / 1000.0).map(Value::Number))
         .unwrap_or(Value::Null)
 }
 

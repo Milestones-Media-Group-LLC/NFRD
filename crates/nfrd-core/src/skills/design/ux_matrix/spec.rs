@@ -17,6 +17,10 @@ pub const MAX_CALIBRATE_BUNDLES: usize = 32;
 const PRESET_IDS: [&str; 4] = ["material-3", "apple-hig", "wcag-2.2-aa", "wcag-2.2-aaa"];
 const DEFAULT_WS: [f64; 6] = [0.10, 0.20, 0.26, 0.52, 0.68, 0.84];
 
+const fn default_true() -> bool {
+    true
+}
+
 /// Declarative, versioned band calibration for `design.ux-matrix`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,6 +35,8 @@ pub struct MatrixSpec {
     pub contrast_floor: f64,
     pub touch_floor: f64,
     pub balance_pass: f64,
+    #[serde(default = "default_true")]
+    pub anti_halation: bool,
 }
 
 impl MatrixSpec {
@@ -42,6 +48,7 @@ impl MatrixSpec {
             contrast_floor: self.contrast_floor,
             touch_floor: self.touch_floor,
             balance_pass: self.balance_pass,
+            anti_halation: self.anti_halation,
         }
     }
 }
@@ -64,6 +71,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
             contrast_floor: 4.5,
             touch_floor: 48.0,
             balance_pass: 0.18,
+            anti_halation: true,
         },
         "apple-hig" => MatrixSpec {
             spec_version: MATRIX_SPEC_VERSION,
@@ -75,6 +83,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
             contrast_floor: 4.5,
             touch_floor: 44.0,
             balance_pass: 0.18,
+            anti_halation: true,
         },
         "wcag-2.2-aa" => MatrixSpec {
             spec_version: MATRIX_SPEC_VERSION,
@@ -86,6 +95,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
             contrast_floor: 4.5,
             touch_floor: 24.0,
             balance_pass: 0.25,
+            anti_halation: false,
         },
         "wcag-2.2-aaa" => MatrixSpec {
             spec_version: MATRIX_SPEC_VERSION,
@@ -97,6 +107,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
             contrast_floor: 7.0,
             touch_floor: 44.0,
             balance_pass: 0.20,
+            anti_halation: false,
         },
         _ => return None,
     };
@@ -207,7 +218,7 @@ fn push_viewport_samples(samples: &mut CalibrationSamples, vp: &ViewportSnapshot
     if let Some(d) = centroid_drift_x(vp) {
         samples.drift.push(d);
     }
-    for n in &vp.nodes {
+    for n in vp.nodes.iter().filter(|n| !n.is_sr_only()) {
         if let Some(c) = node_contrast(n) {
             samples.contrast.push(c);
         }
@@ -228,8 +239,7 @@ fn quantile_sorted(sorted: &[f64], q: f64) -> f64 {
     let pos = q.clamp(0.0, 1.0) * (sorted.len() - 1) as f64;
     let lo = pos.floor() as usize;
     let hi = pos.ceil() as usize;
-    let frac = pos - lo as f64;
-    sorted[lo] * (1.0 - frac) + sorted[hi] * frac
+    sorted[lo] * (1.0 - (pos - lo as f64)) + sorted[hi] * (pos - lo as f64)
 }
 
 fn derive_whitespace(ws: &mut [f64]) -> [f64; 6] {
@@ -280,6 +290,7 @@ fn derive_spec(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
         contrast_floor,
         touch_floor,
         balance_pass,
+        anti_halation: true,
     }
 }
 

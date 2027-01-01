@@ -42,8 +42,30 @@ jobs:
           git merge-base --is-ancestor "${GITHUB_SHA}" FETCH_HEAD || { echo "::error::Tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) is not contained in main"; exit 1; }
       - run: rustup update stable
       - run: cargo +stable build --locked --release -p nfrd
+      - name: "Verify binary version matches release tag"
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          BIN: ${{ matrix.bin }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ACTUAL="$("./target/release/${BIN}" --version)"
+          echo "Binary version: ${ACTUAL}"
+          if [[ "${ACTUAL}" == *"-dev"* ]]; then
+            echo "::error::Release binary version must not contain -dev: ${ACTUAL}"
+            exit 1
+          fi
+          if [[ "${TAG}" != *-* ]]; then
+            EXPECTED="nfrd ${TAG#v}"
+            if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then
+              echo "::error::Expected '${EXPECTED}', got '${ACTUAL}'"
+              exit 1
+            fi
+          fi
       - run: ./target/release/${{ matrix.bin }} audit
       - run: ./target/release/${{ matrix.bin }} doctor
+      - run: ./target/release/${{ matrix.bin }} ux-visual --help
       - run: python tests/mcp_smoke.py target/release/${{ matrix.bin }}
       - name: "Package release archive"
         shell: bash

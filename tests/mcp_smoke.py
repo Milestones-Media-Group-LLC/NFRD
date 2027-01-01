@@ -662,9 +662,15 @@ try:
         '{"id":"CANARY_UX_MCP_2","parent_id":"CANARY_UX_MCP_P","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":200,"y":150,"w":800,"h":120}}'
         ']}]}'
     )
+    ux_bw = (
+        '{"scene_version":1,"profile":"product-launch-landing","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":['
+        '{"id":"CANARY_UX_MCP_BW","role":"text","font_size_px":16,"fg":"#000000","bg":"#ffffff","rect":{"x":220,"y":150,"w":1000,"h":600}}'
+        ']}]}'
+    )
+    ux_spec = '{"spec_version":1,"id":"mcp-wcag","anti_halation":false,"whitespace":[0.06,0.12,0.18,0.6,0.8,0.95],"align_pass":0.75,"align_fail":0.95,"contrast_floor":4.5,"touch_floor":24.0,"balance_pass":0.35}'
     for payload, expected_tokens, extra_cli_args in [
-        (ux_clean, ["skill: design.ux-matrix", "verdict: Clean", "findings: 0"], []),
-        (ux_adv, ["verdict: High", "DSN-015", "DSN-024"], []),
+        (ux_clean, ["skill: design.ux-matrix", "verdict: Clean", "findings: 0", "\trelation\trefs\taction"], []),
+        (ux_adv, ["verdict: High", "DSN-015", "DSN-024", "\trelation\trefs\taction"], []),
         (
             "tone:barbaric\n" + ux_adv,
             ["verdict: High", "tone: barbaric", "verdict_note:", "DSN-015", "DSN-024"],
@@ -672,7 +678,12 @@ try:
         ),
         (
             "tone:barbaric\nformat:json\n" + ux_adv,
-            ['"skill": "design.ux-matrix"', '"verdict": "High"', '"tone": "barbaric"', '"verdict_note":'],
+            ['"skill": "design.ux-matrix"', '"verdict": "High"', '"tone": "barbaric"', '"relation":', '"refs":'],
+            [],
+        ),
+        (
+            f"matrix-json:{ux_spec}\nformat:json\n" + ux_bw,
+            ['"matrix_preset": "mcp-wcag"', '"verdict": "Clean"'],
             [],
         ),
     ]:
