@@ -1,0 +1,1670 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          }
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 784.0,
+            "w": 390.0,
+            "h": 60.0
+          },
+          "z_index": 101,
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "a-svelte",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 784.0,
+            "w": 34.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 50.0,
+            "y": 784.0,
+            "w": 324.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 231.0,
+            "y": 798.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-font",
+          "role": "button",
+          "rect": {
+            "x": 268.0,
+            "y": 798.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 305.0,
+            "y": 798.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-menu",
+          "role": "button",
+          "rect": {
+            "x": 342.0,
+            "y": 798.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          },
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 2752.8
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 376.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-3",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 390.0,
+            "h": 144.4
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2"
+        },
+        {
+          "id": "h1-main-web-development-for-the-rest-of-us",
+          "role": "heading",
+          "rect": {
+            "x": 33.0,
+            "y": 60.0,
+            "w": 324.0,
+            "h": 86.4
+          },
+          "level": 1,
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#141414",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 43.2
+        },
+        {
+          "id": "a-main-get-started",
+          "role": "link",
+          "rect": {
+            "x": 124.5,
+            "y": 174.4,
+            "w": 141.0,
+            "h": 30.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#d43008",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-main-the-svelte-compiler-packaging-up-",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 244.4,
+            "w": 390.0,
+            "h": 165.3
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2",
+          "natural_aspect": 2.3576,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-main-attractively-thin-graceful-and-st",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 416.0,
+            "w": 390.0,
+            "h": 581.3
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "p-main-attractively-thin-graceful-and-styl",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 416.0,
+            "w": 358.0,
+            "h": 48.0
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "img-main-svelte-pronunciation-guide",
+          "role": "media",
+          "rect": {
+            "x": 50.7,
+            "y": 421.4,
+            "w": 118.6,
+            "h": 36.0
+          },
+          "parent_id": "p-main-attractively-thin-graceful-and-styl",
+          "natural_aspect": 3.2967
+        },
+        {
+          "id": "div-main-svelte-is-a-ui-framework-that-use",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 504.0,
+            "w": 358.0,
+            "h": 229.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "p-main-svelte-is-a-ui-framework-that-uses-",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 504.0,
+            "w": 358.0,
+            "h": 135.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "p-main-but-don-t-take-our-word-for-it.-dev",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 652.5,
+            "w": 358.0,
+            "h": 81.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "div-main-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 773.5,
+            "w": 358.0,
+            "h": 223.8
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "a-main-https-survey.stackover",
+          "role": "link",
+          "rect": {
+            "x": 7.2,
+            "y": 770.4,
+            "w": 361.4,
+            "h": 203.2
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-stack-overflow-2024-developer-sur",
+          "role": "media",
+          "rect": {
+            "x": 7.2,
+            "y": 770.4,
+            "w": 358.0,
+            "h": 197.0
+          },
+          "parent_id": "a-main-https-survey.stackover",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "a-main-https-2025.stateofjs.c",
+          "role": "link",
+          "rect": {
+            "x": 93.8,
+            "y": 843.3,
+            "w": 288.2,
+            "h": 155.0
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-state-of-javascript-2025",
+          "role": "media",
+          "rect": {
+            "x": 93.8,
+            "y": 843.3,
+            "w": 286.0,
+            "h": 151.0
+          },
+          "parent_id": "a-main-https-2025.stateofjs.c",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 26,
+        "collected_nodes": 26,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          }
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 964.0,
+            "w": 768.0,
+            "h": 60.0
+          },
+          "z_index": 101,
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "a-svelte",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 964.0,
+            "w": 112.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 144.0,
+            "y": 964.0,
+            "w": 592.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 593.0,
+            "y": 978.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-font",
+          "role": "button",
+          "rect": {
+            "x": 630.0,
+            "y": 978.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 667.0,
+            "y": 978.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-menu",
+          "role": "button",
+          "rect": {
+            "x": 704.0,
+            "y": 978.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          },
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 2955.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 527.2
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-3",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 768.0,
+            "h": 144.4
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2"
+        },
+        {
+          "id": "h1-main-web-development-for-the-rest-of-us",
+          "role": "heading",
+          "rect": {
+            "x": 222.0,
+            "y": 60.0,
+            "w": 324.0,
+            "h": 86.4
+          },
+          "level": 1,
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#141414",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 43.2
+        },
+        {
+          "id": "a-main-get-started",
+          "role": "link",
+          "rect": {
+            "x": 313.5,
+            "y": 174.4,
+            "w": 141.0,
+            "h": 30.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#d43008",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-main-the-svelte-compiler-packaging-up-",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 244.4,
+            "w": 768.0,
+            "h": 325.6
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2",
+          "natural_aspect": 2.3631,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-main-attractively-thin-graceful-and-st",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 567.2,
+            "w": 768.0,
+            "h": 716.5
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "p-main-attractively-thin-graceful-and-styl",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 567.2,
+            "w": 704.0,
+            "h": 48.0
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "img-main-svelte-pronunciation-guide",
+          "role": "media",
+          "rect": {
+            "x": 239.7,
+            "y": 572.6,
+            "w": 118.6,
+            "h": 36.0
+          },
+          "parent_id": "p-main-attractively-thin-graceful-and-styl",
+          "natural_aspect": 3.2967
+        },
+        {
+          "id": "div-main-svelte-is-a-ui-framework-that-use",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 655.2,
+            "w": 704.0,
+            "h": 148.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "p-main-svelte-is-a-ui-framework-that-uses-",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 655.2,
+            "w": 704.0,
+            "h": 81.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "p-main-but-don-t-take-our-word-for-it.-dev",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 749.7,
+            "w": 704.0,
+            "h": 54.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "div-main-container",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 843.7,
+            "w": 704.0,
+            "h": 440.0
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "a-main-https-survey.stackover",
+          "role": "link",
+          "rect": {
+            "x": 14.6,
+            "y": 837.6,
+            "w": 710.6,
+            "h": 395.8
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-stack-overflow-2024-developer-sur",
+          "role": "media",
+          "rect": {
+            "x": 14.6,
+            "y": 837.6,
+            "w": 704.0,
+            "h": 384.0
+          },
+          "parent_id": "a-main-https-survey.stackover",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "a-main-https-2025.stateofjs.c",
+          "role": "link",
+          "rect": {
+            "x": 185.1,
+            "y": 981.1,
+            "w": 566.7,
+            "h": 300.9
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-state-of-javascript-2025",
+          "role": "media",
+          "rect": {
+            "x": 185.1,
+            "y": 981.1,
+            "w": 563.0,
+            "h": 294.0
+          },
+          "parent_id": "a-main-https-2025.stateofjs.c",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 26,
+        "collected_nodes": 26,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          }
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 60.0
+          },
+          "z_index": 101,
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "a-svelte",
+          "role": "link",
+          "rect": {
+            "x": 48.0,
+            "y": 0.0,
+            "w": 132.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-docs-playground-tutorial-packages-",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 0.0,
+            "w": 606.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 180.0,
+            "y": 0.0,
+            "w": 70.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 250.0,
+            "y": 0.0,
+            "w": 118.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-tutorial",
+          "role": "link",
+          "rect": {
+            "x": 368.0,
+            "y": 0.0,
+            "w": 72.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-packages",
+          "role": "link",
+          "rect": {
+            "x": 440.0,
+            "y": 0.0,
+            "w": 82.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 522.0,
+            "y": 0.0,
+            "w": 48.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-ctrl-k",
+          "role": "container",
+          "rect": {
+            "x": 786.0,
+            "y": 0.0,
+            "w": 606.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "form-nav-ctrl-k",
+          "role": "container",
+          "rect": {
+            "x": 1019.0,
+            "y": 13.0,
+            "w": 190.0,
+            "h": 34.0
+          },
+          "parent_id": "div-nav-ctrl-k"
+        },
+        {
+          "id": "input-search",
+          "role": "input",
+          "rect": {
+            "x": 1019.0,
+            "y": 13.0,
+            "w": 190.0,
+            "h": 34.0
+          },
+          "parent_id": "form-nav-ctrl-k",
+          "fg": "#000000",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1219.0,
+            "y": 0.0,
+            "w": 94.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-ctrl-k"
+        },
+        {
+          "id": "a-discord-chat",
+          "role": "link",
+          "rect": {
+            "x": 1219.0,
+            "y": 0.0,
+            "w": 34.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-svelte-on-bluesky",
+          "role": "link",
+          "rect": {
+            "x": 1253.0,
+            "y": 0.0,
+            "w": 30.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-github-organization",
+          "role": "link",
+          "rect": {
+            "x": 1283.0,
+            "y": 0.0,
+            "w": 30.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-font",
+          "role": "button",
+          "rect": {
+            "x": 1323.0,
+            "y": 14.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-ctrl-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 1360.0,
+            "y": 14.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-ctrl-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 1440.0,
+            "h": 3379.3
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 1440.0,
+            "h": 488.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-3",
+          "role": "container",
+          "rect": {
+            "x": 168.0,
+            "y": 155.2,
+            "w": 720.0,
+            "h": 196.6
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2"
+        },
+        {
+          "id": "h1-main-web-development-for-the-rest-of-us",
+          "role": "heading",
+          "rect": {
+            "x": 168.0,
+            "y": 155.2,
+            "w": 486.0,
+            "h": 129.6
+          },
+          "level": 1,
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#141414",
+          "bg": "#ffffff",
+          "font_size_px": 54.0,
+          "line_height_px": 64.8
+        },
+        {
+          "id": "a-main-get-started",
+          "role": "link",
+          "rect": {
+            "x": 168.0,
+            "y": 321.8,
+            "w": 141.0,
+            "h": 30.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#d43008",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-main-the-svelte-compiler-packaging-up-",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 160.0,
+            "w": 1440.0,
+            "h": 376.5
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2",
+          "natural_aspect": 3.8298,
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-main-attractively-thin-graceful-and-st",
+          "role": "container",
+          "rect": {
+            "x": 120.0,
+            "y": 588.0,
+            "w": 1200.0,
+            "h": 433.5
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "p-main-attractively-thin-graceful-and-styl",
+          "role": "text",
+          "rect": {
+            "x": 168.0,
+            "y": 588.0,
+            "w": 1104.0,
+            "h": 61.0
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "img-main-svelte-pronunciation-guide",
+          "role": "media",
+          "rect": {
+            "x": 168.0,
+            "y": 593.4,
+            "w": 177.9,
+            "h": 54.0
+          },
+          "parent_id": "p-main-attractively-thin-graceful-and-styl",
+          "natural_aspect": 3.2967
+        },
+        {
+          "id": "div-main-svelte-is-a-ui-framework-that-use",
+          "role": "container",
+          "rect": {
+            "x": 168.0,
+            "y": 689.0,
+            "w": 532.0,
+            "h": 332.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "p-main-svelte-is-a-ui-framework-that-uses-",
+          "role": "text",
+          "rect": {
+            "x": 168.0,
+            "y": 689.0,
+            "w": 532.0,
+            "h": 108.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "p-main-but-don-t-take-our-word-for-it.-dev",
+          "role": "text",
+          "rect": {
+            "x": 168.0,
+            "y": 810.5,
+            "w": 532.0,
+            "h": 54.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "div-main-container",
+          "role": "container",
+          "rect": {
+            "x": 740.0,
+            "y": 619.0,
+            "w": 532.0,
+            "h": 332.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "a-main-https-survey.stackover",
+          "role": "link",
+          "rect": {
+            "x": 726.9,
+            "y": 614.4,
+            "w": 537.0,
+            "h": 300.1
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-stack-overflow-2024-developer-sur",
+          "role": "media",
+          "rect": {
+            "x": 726.9,
+            "y": 614.4,
+            "w": 532.0,
+            "h": 291.0
+          },
+          "parent_id": "a-main-https-survey.stackover",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "a-main-https-2025.stateofjs.c",
+          "role": "link",
+          "rect": {
+            "x": 855.7,
+            "y": 722.8,
+            "w": 428.3,
+            "h": 228.4
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-state-of-javascript-2025",
+          "role": "media",
+          "rect": {
+            "x": 855.7,
+            "y": 722.8,
+            "w": 426.0,
+            "h": 223.0
+          },
+          "parent_id": "a-main-https-2025.stateofjs.c",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 36,
+        "collected_nodes": 36,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          }
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 60.0
+          },
+          "z_index": 101,
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "a-svelte",
+          "role": "link",
+          "rect": {
+            "x": 48.0,
+            "y": 0.0,
+            "w": 132.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-docs-playground-tutorial-packages-",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 0.0,
+            "w": 846.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 180.0,
+            "y": 0.0,
+            "w": 70.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 250.0,
+            "y": 0.0,
+            "w": 118.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-tutorial",
+          "role": "link",
+          "rect": {
+            "x": 368.0,
+            "y": 0.0,
+            "w": 72.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-packages",
+          "role": "link",
+          "rect": {
+            "x": 440.0,
+            "y": 0.0,
+            "w": 82.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 522.0,
+            "y": 0.0,
+            "w": 48.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-docs-playground-tutorial-packages-",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-ctrl-k",
+          "role": "container",
+          "rect": {
+            "x": 1026.0,
+            "y": 0.0,
+            "w": 846.0,
+            "h": 60.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "form-nav-ctrl-k",
+          "role": "container",
+          "rect": {
+            "x": 1499.0,
+            "y": 13.0,
+            "w": 190.0,
+            "h": 34.0
+          },
+          "parent_id": "div-nav-ctrl-k"
+        },
+        {
+          "id": "input-search",
+          "role": "input",
+          "rect": {
+            "x": 1499.0,
+            "y": 13.0,
+            "w": 190.0,
+            "h": 34.0
+          },
+          "parent_id": "form-nav-ctrl-k",
+          "fg": "#000000",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1699.0,
+            "y": 0.0,
+            "w": 94.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-ctrl-k"
+        },
+        {
+          "id": "a-discord-chat",
+          "role": "link",
+          "rect": {
+            "x": 1699.0,
+            "y": 0.0,
+            "w": 34.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-svelte-on-bluesky",
+          "role": "link",
+          "rect": {
+            "x": 1733.0,
+            "y": 0.0,
+            "w": 30.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-github-organization",
+          "role": "link",
+          "rect": {
+            "x": 1763.0,
+            "y": 0.0,
+            "w": 30.0,
+            "h": 60.0
+          },
+          "parent_id": "div-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-font",
+          "role": "button",
+          "rect": {
+            "x": 1803.0,
+            "y": 14.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-ctrl-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 1840.0,
+            "y": 14.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-ctrl-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "parent_id": "div-root-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 1920.0,
+            "h": 3602.8
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 1920.0,
+            "h": 584.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "div-main-web-development-for-the-rest-of-u-3",
+          "role": "container",
+          "rect": {
+            "x": 408.0,
+            "y": 193.6,
+            "w": 800.0,
+            "h": 196.6
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2"
+        },
+        {
+          "id": "h1-main-web-development-for-the-rest-of-us",
+          "role": "heading",
+          "rect": {
+            "x": 408.0,
+            "y": 193.6,
+            "w": 486.0,
+            "h": 129.6
+          },
+          "level": 1,
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#141414",
+          "bg": "#ffffff",
+          "font_size_px": 54.0,
+          "line_height_px": 64.8
+        },
+        {
+          "id": "a-main-get-started",
+          "role": "link",
+          "rect": {
+            "x": 408.0,
+            "y": 360.2,
+            "w": 141.0,
+            "h": 30.0
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-3",
+          "fg": "#d43008",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-main-the-svelte-compiler-packaging-up-",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 160.0,
+            "w": 1920.0,
+            "h": 502.1
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u-2",
+          "natural_aspect": 3.8247,
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-main-attractively-thin-graceful-and-st",
+          "role": "container",
+          "rect": {
+            "x": 360.0,
+            "y": 684.0,
+            "w": 1200.0,
+            "h": 433.5
+          },
+          "parent_id": "div-main-web-development-for-the-rest-of-u"
+        },
+        {
+          "id": "p-main-attractively-thin-graceful-and-styl",
+          "role": "text",
+          "rect": {
+            "x": 408.0,
+            "y": 684.0,
+            "w": 1104.0,
+            "h": 61.0
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "img-main-svelte-pronunciation-guide",
+          "role": "media",
+          "rect": {
+            "x": 408.0,
+            "y": 689.4,
+            "w": 177.9,
+            "h": 54.0
+          },
+          "parent_id": "p-main-attractively-thin-graceful-and-styl",
+          "natural_aspect": 3.2967
+        },
+        {
+          "id": "div-main-svelte-is-a-ui-framework-that-use",
+          "role": "container",
+          "rect": {
+            "x": 408.0,
+            "y": 785.0,
+            "w": 532.0,
+            "h": 332.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "p-main-svelte-is-a-ui-framework-that-uses-",
+          "role": "text",
+          "rect": {
+            "x": 408.0,
+            "y": 785.0,
+            "w": 532.0,
+            "h": 108.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "p-main-but-don-t-take-our-word-for-it.-dev",
+          "role": "text",
+          "rect": {
+            "x": 408.0,
+            "y": 906.5,
+            "w": 532.0,
+            "h": 54.0
+          },
+          "parent_id": "div-main-svelte-is-a-ui-framework-that-use",
+          "fg": "#262626",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "div-main-container",
+          "role": "container",
+          "rect": {
+            "x": 980.0,
+            "y": 715.0,
+            "w": 532.0,
+            "h": 332.5
+          },
+          "parent_id": "div-main-attractively-thin-graceful-and-st"
+        },
+        {
+          "id": "a-main-https-survey.stackover",
+          "role": "link",
+          "rect": {
+            "x": 966.9,
+            "y": 710.4,
+            "w": 537.0,
+            "h": 300.1
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-stack-overflow-2024-developer-sur",
+          "role": "media",
+          "rect": {
+            "x": 966.9,
+            "y": 710.4,
+            "w": 532.0,
+            "h": 291.0
+          },
+          "parent_id": "a-main-https-survey.stackover",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "a-main-https-2025.stateofjs.c",
+          "role": "link",
+          "rect": {
+            "x": 1095.7,
+            "y": 818.8,
+            "w": 428.3,
+            "h": 228.4
+          },
+          "parent_id": "div-main-container",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-main-state-of-javascript-2025",
+          "role": "media",
+          "rect": {
+            "x": 1095.7,
+            "y": 818.8,
+            "w": 426.0,
+            "h": 223.0
+          },
+          "parent_id": "a-main-https-2025.stateofjs.c",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 36,
+        "collected_nodes": 36,
+        "truncated": false
+      }
+    }
+  ]
+}

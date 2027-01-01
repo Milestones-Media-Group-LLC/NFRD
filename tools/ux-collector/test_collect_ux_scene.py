@@ -137,5 +137,67 @@ class TestLaunchChromium(unittest.TestCase):
         self.assertEqual(args.browser_executable, str(self.sys_bin))
 
 
+class TestCaptureMetadata(unittest.TestCase):
+    def test_compact_node_preserves_bg_kind_and_animated(self) -> None:
+        raw = {
+            "id": "card-1",
+            "role": "text",
+            "rect": {"x": 10, "y": 20, "w": 200, "h": 40},
+            "fg": "rgba(0,0,0,0.8)",
+            "bg": "rgba(255,255,255,0.5)",
+            "bg_kind": "translucent",
+            "animated": True,
+        }
+        node = collector.compact_node(raw)
+        self.assertEqual(node["bg_kind"], "translucent")
+        self.assertTrue(node["animated"])
+
+        grad = collector.compact_node({
+            "id": "hero",
+            "role": "heading",
+            "rect": {"x": 0, "y": 0, "w": 320, "h": 80},
+            "bg_kind": "gradient",
+        })
+        self.assertEqual(grad["bg_kind"], "gradient")
+        self.assertNotIn("animated", grad)
+
+    def test_capture_js_handles_bg_kind_and_eff_opacity(self) -> None:
+        js = collector.CAPTURE_DOM_JS
+        self.assertIn("resolveBgInfo", js)
+        self.assertIn("gradient", js)
+        self.assertIn("media", js)
+        self.assertIn("translucent", js)
+        self.assertIn("effOpacity", js)
+        self.assertIn("isAnim", js)
+
+    def test_capture_viewport_emits_pixel_capture_meta(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            shot = Path(td) / "capture_desktop.png"
+            fake_page = Mock()
+            fake_page.evaluate.return_value = {"nodes": [], "eligible_nodes": 0}
+            fake_ctx = Mock()
+            fake_ctx.new_page.return_value = fake_page
+            fake_browser = Mock()
+            fake_browser.new_context.return_value = fake_ctx
+            cfg = collector.CollectorConfig(
+                "https://example.com",
+                Path(td) / "scene.json",
+                Path(td),
+                "capture",
+                "editorial-longform",
+                "viewport",
+                False,
+                [("desktop", 1440, 900)],
+                None,
+            )
+            vp = collector.capture_viewport(fake_browser, cfg, ("desktop", 1440, 900), shot)
+            self.assertEqual(
+                vp["pixel_capture"],
+                {"width": 1440, "height": 900, "dpr": 1.0, "full_page": False},
+            )
+            vp_no_shot = collector.capture_viewport(fake_browser, cfg, ("desktop", 1440, 900), None)
+            self.assertNotIn("pixel_capture", vp_no_shot)
+
+
 if __name__ == "__main__":
     unittest.main()

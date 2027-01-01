@@ -8,8 +8,8 @@ use nfrd_core::skills::design::{
     DEFAULT_BASELINE_TOLERANCE, baseline_from_report_json, compare_ux_baseline, parse_ux_baseline,
     render_baseline_diff_json, render_baseline_diff_tsv, render_ux_baseline_json,
 };
-#[cfg(feature = "design-vision")]
 use serde_json::Value;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
@@ -41,7 +41,6 @@ pub(crate) enum UxBaselineCmd {
     },
 }
 
-#[cfg(feature = "design-vision")]
 pub(crate) struct BaselineHooks<'a> {
     pub(crate) write_baseline: Option<&'a Path>,
     pub(crate) baseline: Option<&'a Path>,
@@ -74,7 +73,6 @@ fn write_baseline_file(path: &Path, json: &str) -> Result<(), Box<dyn std::error
     Ok(())
 }
 
-#[cfg(feature = "design-vision")]
 pub(crate) fn apply_baseline_hooks(
     out: &str,
     report_json: &str,
@@ -83,7 +81,7 @@ pub(crate) fn apply_baseline_hooks(
     if let Some(path) = hooks.write_baseline {
         let base = baseline_from_report_json(report_json)?;
         write_baseline_file(path, &render_ux_baseline_json(&base)?)?;
-        eprintln!("baseline written: {}", path.display());
+        let _ = writeln!(std::io::stderr(), "baseline written: {}", path.display());
     }
     let Some(base_path) = hooks.baseline else {
         return Ok((out.to_string(), false));
@@ -102,6 +100,77 @@ pub(crate) fn apply_baseline_hooks(
         format!("{out}\n{}", render_baseline_diff_tsv(&diff))
     };
     Ok((merged, diff.regressed))
+}
+
+const UX_DIRS: &[&str] = &[
+    "tone:",
+    "format:",
+    "scope:",
+    "matrix:",
+    "matrix-json:",
+    "baseline-json:",
+    "baseline-tol:",
+    "curve:",
+    "curve-json:",
+];
+
+fn force_json_directive(prepared: &str) -> String {
+    let mut kept = Vec::new();
+    let mut replaced = false;
+    let mut body_started = false;
+    for (i, line) in prepared.lines().enumerate() {
+        let trimmed = line.trim_start().to_ascii_lowercase();
+        let is_dir = !body_started && i < 7 && UX_DIRS.iter().any(|p| trimmed.starts_with(p));
+        if !is_dir {
+            body_started = true;
+        }
+        if is_dir && trimmed.starts_with("format:") {
+            kept.push("format:json");
+            replaced = true;
+        } else {
+            kept.push(line);
+        }
+    }
+    if replaced {
+        kept.join("\n")
+    } else {
+        format!("format:json\n{prepared}")
+    }
+}
+
+pub(crate) fn apply_run_baselines(
+    registry: &nfrd_core::Registry,
+    skill_id: &str,
+    prepared: &str,
+    out: &str,
+    hooks: BaselineHooks<'_>,
+) -> Result<(String, bool), Box<dyn std::error::Error>> {
+    if hooks.write_baseline.is_none() && hooks.baseline.is_none() {
+        return Ok((out.to_string(), false));
+    }
+    let is_ux = matches!(
+        skill_id,
+        "design.ux-matrix" | "ux-matrix" | "layout-audit" | "ux-fit"
+    );
+    if !is_ux {
+        return Err(
+            "--baseline and --write-baseline are only supported for design.ux-matrix".into(),
+        );
+    }
+    let is_json = out.trim_start().starts_with('{');
+    let json_rep = if is_json {
+        out.to_string()
+    } else {
+        registry.run(skill_id, &force_json_directive(prepared))?
+    };
+    apply_baseline_hooks(
+        out,
+        &json_rep,
+        BaselineHooks {
+            json_output: is_json,
+            ..hooks
+        },
+    )
 }
 
 fn run_record(report: Option<&Path>, out: &Path) -> Result<String, Box<dyn std::error::Error>> {

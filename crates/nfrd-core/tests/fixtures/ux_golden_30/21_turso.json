@@ -1,0 +1,1448 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 12673.7
+          }
+        },
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 165.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "a-root-turso-is-now-part-of-supabase.-your",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 80.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "fg": "#0d1318",
+          "bg": "#7ffade",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-global",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 390.0,
+            "h": 84.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 19.0,
+            "y": 102.0,
+            "w": 116.6,
+            "h": 40.0
+          },
+          "parent_id": "nav-global",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-try-cloud-free",
+          "role": "container",
+          "rect": {
+            "x": 178.0,
+            "y": 100.0,
+            "w": 187.0,
+            "h": 44.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav-try-cloud-free",
+          "role": "link",
+          "rect": {
+            "x": 178.0,
+            "y": 100.0,
+            "w": 151.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-try-cloud-free",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-button",
+          "role": "button",
+          "rect": {
+            "x": 331.0,
+            "y": 100.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-try-cloud-free",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-root-millions-of-databases.-one-ar",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 165.0,
+            "w": 390.0,
+            "h": 1032.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc",
+          "role": "container",
+          "rect": {
+            "x": 1.0,
+            "y": 165.0,
+            "w": 388.0,
+            "h": 852.0
+          },
+          "parent_id": "section-root-millions-of-databases.-one-ar"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-2",
+          "role": "container",
+          "rect": {
+            "x": 25.0,
+            "y": 189.0,
+            "w": 340.0,
+            "h": 348.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "h1-section-millions-of-databases.-one-arch",
+          "role": "heading",
+          "rect": {
+            "x": 25.0,
+            "y": 189.0,
+            "w": 340.0,
+            "h": 120.0
+          },
+          "level": 1,
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "#ffffff",
+          "bg": "#101317",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "p-section-built-on-sqlite.-fast-and-lightw",
+          "role": "text",
+          "rect": {
+            "x": 25.0,
+            "y": 333.0,
+            "w": 340.0,
+            "h": 128.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "rgba(255,255,255,0.5)",
+          "bg": "#101317",
+          "font_size_px": 18.0,
+          "line_height_px": 32.0
+        },
+        {
+          "id": "a-section-start-for-free-now",
+          "role": "link",
+          "rect": {
+            "x": 25.0,
+            "y": 493.0,
+            "w": 190.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "pre-section--spin-up-a-database-for-every-",
+          "role": "text",
+          "rect": {
+            "x": 26.0,
+            "y": 616.0,
+            "w": 338.0,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc",
+          "fg": "rgba(255,255,255,0.9)",
+          "bg": "#0d1318",
+          "font_size_px": 13.0,
+          "line_height_px": 24.0,
+          "scrollable_x": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 9665.5
+          }
+        },
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 145.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "a-root-turso-is-now-part-of-supabase.-your",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 60.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "fg": "#0d1318",
+          "bg": "#7ffade",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-global",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 60.0,
+            "w": 768.0,
+            "h": 84.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 19.0,
+            "y": 82.0,
+            "w": 116.6,
+            "h": 40.0
+          },
+          "parent_id": "nav-global",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-try-cloud-free",
+          "role": "container",
+          "rect": {
+            "x": 556.0,
+            "y": 80.0,
+            "w": 187.0,
+            "h": 44.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav-try-cloud-free",
+          "role": "link",
+          "rect": {
+            "x": 556.0,
+            "y": 80.0,
+            "w": 151.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-try-cloud-free",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-button",
+          "role": "button",
+          "rect": {
+            "x": 709.0,
+            "y": 80.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-try-cloud-free",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-root-millions-of-databases.-one-ar",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 145.0,
+            "w": 768.0,
+            "h": 979.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 145.0,
+            "w": 768.0,
+            "h": 978.0
+          },
+          "parent_id": "section-root-millions-of-databases.-one-ar"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-2",
+          "role": "container",
+          "rect": {
+            "x": 1.0,
+            "y": 145.0,
+            "w": 766.0,
+            "h": 844.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-3",
+          "role": "container",
+          "rect": {
+            "x": 41.0,
+            "y": 185.0,
+            "w": 686.0,
+            "h": 292.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2"
+        },
+        {
+          "id": "h1-section-millions-of-databases.-one-arch",
+          "role": "heading",
+          "rect": {
+            "x": 41.0,
+            "y": 185.0,
+            "w": 686.0,
+            "h": 96.0
+          },
+          "level": 1,
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#ffffff",
+          "bg": "#101317",
+          "font_size_px": 48.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "p-section-built-on-sqlite.-fast-and-lightw",
+          "role": "text",
+          "rect": {
+            "x": 41.0,
+            "y": 305.0,
+            "w": 448.0,
+            "h": 96.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "rgba(255,255,255,0.5)",
+          "bg": "#101317",
+          "font_size_px": 18.0,
+          "line_height_px": 32.0
+        },
+        {
+          "id": "a-section-start-for-free-now",
+          "role": "link",
+          "rect": {
+            "x": 41.0,
+            "y": 433.0,
+            "w": 190.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "pre-section--spin-up-a-database-for-every-",
+          "role": "text",
+          "rect": {
+            "x": 42.0,
+            "y": 572.0,
+            "w": 684.0,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "rgba(255,255,255,0.9)",
+          "bg": "#0d1318",
+          "font_size_px": 13.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 266.0,
+            "y": 990.0,
+            "w": 460.0,
+            "h": 92.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc",
+          "scrollable_x": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 17,
+        "collected_nodes": 17,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 8229.9
+          }
+        },
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 125.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "a-root-turso-is-now-part-of-supabase.-your",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "fg": "#0d1318",
+          "bg": "#7ffade",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-global",
+          "role": "nav",
+          "rect": {
+            "x": 80.0,
+            "y": 40.0,
+            "w": 1280.0,
+            "h": 84.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2"
+        },
+        {
+          "id": "div-nav-product-solutions-customers-partne",
+          "role": "container",
+          "rect": {
+            "x": 105.0,
+            "y": 64.0,
+            "w": 826.6,
+            "h": 36.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 99.0,
+            "y": 62.0,
+            "w": 116.6,
+            "h": 40.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-product-solutions-customers-partne-2",
+          "role": "container",
+          "rect": {
+            "x": 249.6,
+            "y": 64.0,
+            "w": 682.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne"
+        },
+        {
+          "id": "headlessui-popover-button--r1mcokvecva",
+          "role": "button",
+          "rect": {
+            "x": 249.6,
+            "y": 64.0,
+            "w": 98.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-solutions",
+          "role": "link",
+          "rect": {
+            "x": 351.6,
+            "y": 64.0,
+            "w": 109.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 464.6,
+            "y": 64.0,
+            "w": 101.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-partners",
+          "role": "link",
+          "rect": {
+            "x": 569.6,
+            "y": 64.0,
+            "w": 103.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 676.6,
+            "y": 64.0,
+            "w": 55.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "headlessui-popover-button--r1nkokvecva",
+          "role": "button",
+          "rect": {
+            "x": 735.6,
+            "y": 64.0,
+            "w": 118.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 857.6,
+            "y": 64.0,
+            "w": 74.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-login-try-cloud-free",
+          "role": "container",
+          "rect": {
+            "x": 1097.0,
+            "y": 60.0,
+            "w": 238.0,
+            "h": 44.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav-login",
+          "role": "link",
+          "rect": {
+            "x": 1097.0,
+            "y": 64.0,
+            "w": 71.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-login-try-cloud-free",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-try-cloud-free",
+          "role": "link",
+          "rect": {
+            "x": 1184.0,
+            "y": 60.0,
+            "w": 151.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-login-try-cloud-free",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "section-root-millions-of-databases.-one-ar",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 125.0,
+            "w": 1440.0,
+            "h": 679.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc",
+          "role": "container",
+          "rect": {
+            "x": 80.0,
+            "y": 125.0,
+            "w": 1280.0,
+            "h": 678.0
+          },
+          "parent_id": "section-root-millions-of-databases.-one-ar"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-2",
+          "role": "container",
+          "rect": {
+            "x": 81.0,
+            "y": 125.0,
+            "w": 1278.0,
+            "h": 528.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-3",
+          "role": "container",
+          "rect": {
+            "x": 137.0,
+            "y": 201.0,
+            "w": 528.6,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2"
+        },
+        {
+          "id": "h1-section-millions-of-databases.-one-arch",
+          "role": "heading",
+          "rect": {
+            "x": 137.0,
+            "y": 201.0,
+            "w": 528.6,
+            "h": 180.0
+          },
+          "level": 1,
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#ffffff",
+          "bg": "#101317",
+          "font_size_px": 60.0,
+          "line_height_px": 60.0
+        },
+        {
+          "id": "p-section-built-on-sqlite.-fast-and-lightw",
+          "role": "text",
+          "rect": {
+            "x": 137.0,
+            "y": 405.0,
+            "w": 448.0,
+            "h": 96.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "rgba(255,255,255,0.5)",
+          "bg": "#101317",
+          "font_size_px": 18.0,
+          "line_height_px": 32.0
+        },
+        {
+          "id": "a-section-start-for-free-now",
+          "role": "link",
+          "rect": {
+            "x": 137.0,
+            "y": 533.0,
+            "w": 190.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "pre-section--spin-up-a-database-for-every-",
+          "role": "text",
+          "rect": {
+            "x": 722.6,
+            "y": 220.0,
+            "w": 579.0,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "rgba(255,255,255,0.9)",
+          "bg": "#0d1318",
+          "font_size_px": 13.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 362.0,
+            "y": 654.0,
+            "w": 940.0,
+            "h": 92.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "img-section-superhuman",
+          "role": "media",
+          "rect": {
+            "x": 375.8,
+            "y": 692.0,
+            "w": 112.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.993
+        },
+        {
+          "id": "img-section-mastra",
+          "role": "media",
+          "rect": {
+            "x": 515.3,
+            "y": 692.5,
+            "w": 96.0,
+            "h": 15.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.397
+        },
+        {
+          "id": "img-section-val-town",
+          "role": "media",
+          "rect": {
+            "x": 638.8,
+            "y": 692.4,
+            "w": 80.0,
+            "h": 15.1
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.2857
+        },
+        {
+          "id": "img-section-resonate",
+          "role": "media",
+          "rect": {
+            "x": 746.3,
+            "y": 692.0,
+            "w": 96.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.013
+        },
+        {
+          "id": "img-section-drizzle",
+          "role": "media",
+          "rect": {
+            "x": 869.8,
+            "y": 690.0,
+            "w": 112.0,
+            "h": 20.1
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.5714
+        },
+        {
+          "id": "img-section-cto",
+          "role": "media",
+          "rect": {
+            "x": 1009.3,
+            "y": 687.3,
+            "w": 48.0,
+            "h": 25.5
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 1.8822
+        },
+        {
+          "id": "img-section-poke",
+          "role": "media",
+          "rect": {
+            "x": 1084.8,
+            "y": 690.8,
+            "w": 96.0,
+            "h": 18.3
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.2464
+        },
+        {
+          "id": "img-section-spice-ai",
+          "role": "media",
+          "rect": {
+            "x": 1208.3,
+            "y": 687.1,
+            "w": 80.0,
+            "h": 25.8
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 3.0949
+        },
+        {
+          "id": "section-root-the-database-wasn-t-built-for",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 804.0,
+            "w": 1440.0,
+            "h": 1029.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 35,
+        "collected_nodes": 35,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 8229.9
+          }
+        },
+        {
+          "id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 125.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "a-root-turso-is-now-part-of-supabase.-your",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2",
+          "fg": "#0d1318",
+          "bg": "#7ffade",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-global",
+          "role": "nav",
+          "rect": {
+            "x": 320.0,
+            "y": 40.0,
+            "w": 1280.0,
+            "h": 84.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo-2"
+        },
+        {
+          "id": "div-nav-product-solutions-customers-partne",
+          "role": "container",
+          "rect": {
+            "x": 345.0,
+            "y": 64.0,
+            "w": 826.6,
+            "h": 36.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 339.0,
+            "y": 62.0,
+            "w": 116.6,
+            "h": 40.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-product-solutions-customers-partne-2",
+          "role": "container",
+          "rect": {
+            "x": 489.6,
+            "y": 64.0,
+            "w": 682.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne"
+        },
+        {
+          "id": "headlessui-popover-button--r1mcokvecva",
+          "role": "button",
+          "rect": {
+            "x": 489.6,
+            "y": 64.0,
+            "w": 98.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-solutions",
+          "role": "link",
+          "rect": {
+            "x": 591.6,
+            "y": 64.0,
+            "w": 109.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 704.6,
+            "y": 64.0,
+            "w": 101.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-partners",
+          "role": "link",
+          "rect": {
+            "x": 809.6,
+            "y": 64.0,
+            "w": 103.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 916.6,
+            "y": 64.0,
+            "w": 55.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "headlessui-popover-button--r1nkokvecva",
+          "role": "button",
+          "rect": {
+            "x": 975.6,
+            "y": 64.0,
+            "w": 118.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1097.6,
+            "y": 64.0,
+            "w": 74.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-product-solutions-customers-partne-2",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-login-try-cloud-free",
+          "role": "container",
+          "rect": {
+            "x": 1337.0,
+            "y": 60.0,
+            "w": 238.0,
+            "h": 44.0
+          },
+          "parent_id": "nav-global"
+        },
+        {
+          "id": "a-nav-login",
+          "role": "link",
+          "rect": {
+            "x": 1337.0,
+            "y": 64.0,
+            "w": 71.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-login-try-cloud-free",
+          "fg": "#ffffff",
+          "bg": "#0e1318",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-try-cloud-free",
+          "role": "link",
+          "rect": {
+            "x": 1424.0,
+            "y": 60.0,
+            "w": 151.0,
+            "h": 44.0
+          },
+          "parent_id": "div-nav-login-try-cloud-free",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "section-root-millions-of-databases.-one-ar",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 125.0,
+            "w": 1920.0,
+            "h": 679.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc",
+          "role": "container",
+          "rect": {
+            "x": 320.0,
+            "y": 125.0,
+            "w": 1280.0,
+            "h": 678.0
+          },
+          "parent_id": "section-root-millions-of-databases.-one-ar"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-2",
+          "role": "container",
+          "rect": {
+            "x": 321.0,
+            "y": 125.0,
+            "w": 1278.0,
+            "h": 528.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "div-section-millions-of-databases.-one-arc-3",
+          "role": "container",
+          "rect": {
+            "x": 377.0,
+            "y": 201.0,
+            "w": 528.6,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2"
+        },
+        {
+          "id": "h1-section-millions-of-databases.-one-arch",
+          "role": "heading",
+          "rect": {
+            "x": 377.0,
+            "y": 201.0,
+            "w": 528.6,
+            "h": 180.0
+          },
+          "level": 1,
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#ffffff",
+          "bg": "#101317",
+          "font_size_px": 60.0,
+          "line_height_px": 60.0
+        },
+        {
+          "id": "p-section-built-on-sqlite.-fast-and-lightw",
+          "role": "text",
+          "rect": {
+            "x": 377.0,
+            "y": 405.0,
+            "w": 448.0,
+            "h": 96.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "rgba(255,255,255,0.5)",
+          "bg": "#101317",
+          "font_size_px": 18.0,
+          "line_height_px": 32.0
+        },
+        {
+          "id": "a-section-start-for-free-now",
+          "role": "link",
+          "rect": {
+            "x": 377.0,
+            "y": 533.0,
+            "w": 190.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-3",
+          "fg": "#000000",
+          "bg": "#4ff8d2",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "pre-section--spin-up-a-database-for-every-",
+          "role": "text",
+          "rect": {
+            "x": 962.6,
+            "y": 220.0,
+            "w": 579.0,
+            "h": 376.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc-2",
+          "fg": "rgba(255,255,255,0.9)",
+          "bg": "#0d1318",
+          "font_size_px": 13.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 602.0,
+            "y": 654.0,
+            "w": 940.0,
+            "h": 92.0
+          },
+          "parent_id": "div-section-millions-of-databases.-one-arc"
+        },
+        {
+          "id": "img-section-superhuman",
+          "role": "media",
+          "rect": {
+            "x": 615.8,
+            "y": 692.0,
+            "w": 112.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.993
+        },
+        {
+          "id": "img-section-mastra",
+          "role": "media",
+          "rect": {
+            "x": 755.3,
+            "y": 692.5,
+            "w": 96.0,
+            "h": 15.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.397
+        },
+        {
+          "id": "img-section-val-town",
+          "role": "media",
+          "rect": {
+            "x": 878.8,
+            "y": 692.4,
+            "w": 80.0,
+            "h": 15.1
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.2857
+        },
+        {
+          "id": "img-section-resonate",
+          "role": "media",
+          "rect": {
+            "x": 986.3,
+            "y": 692.0,
+            "w": 96.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 6.013
+        },
+        {
+          "id": "img-section-drizzle",
+          "role": "media",
+          "rect": {
+            "x": 1109.8,
+            "y": 690.0,
+            "w": 112.0,
+            "h": 20.1
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.5714
+        },
+        {
+          "id": "img-section-cto",
+          "role": "media",
+          "rect": {
+            "x": 1249.3,
+            "y": 687.3,
+            "w": 48.0,
+            "h": 25.5
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 1.8822
+        },
+        {
+          "id": "img-section-poke",
+          "role": "media",
+          "rect": {
+            "x": 1324.8,
+            "y": 690.8,
+            "w": 96.0,
+            "h": 18.3
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 5.2464
+        },
+        {
+          "id": "img-section-spice-ai",
+          "role": "media",
+          "rect": {
+            "x": 1448.3,
+            "y": 687.1,
+            "w": 80.0,
+            "h": 25.8
+          },
+          "parent_id": "div-section-container",
+          "natural_aspect": 3.0949
+        },
+        {
+          "id": "section-root-the-database-wasn-t-built-for",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 804.0,
+            "w": 1920.0,
+            "h": 1029.0
+          },
+          "parent_id": "div-root-turso-is-now-part-of-supabase.-yo"
+        },
+        {
+          "id": "div-section-the-database-wasn-t-built-for-",
+          "role": "container",
+          "rect": {
+            "x": 576.0,
+            "y": 861.0,
+            "w": 768.0,
+            "h": 340.0
+          },
+          "parent_id": "section-root-the-database-wasn-t-built-for"
+        },
+        {
+          "id": "h2-section-the-database-wasn-t-built-for-a",
+          "role": "heading",
+          "rect": {
+            "x": 600.0,
+            "y": 925.0,
+            "w": 720.0,
+            "h": 80.0
+          },
+          "level": 2,
+          "parent_id": "div-section-the-database-wasn-t-built-for-",
+          "fg": "#ffffff",
+          "bg": "#0f1317",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "p-section-for-decades-the-default-has-been",
+          "role": "text",
+          "rect": {
+            "x": 600.0,
+            "y": 1037.0,
+            "w": 720.0,
+            "h": 120.0
+          },
+          "parent_id": "div-section-the-database-wasn-t-built-for-",
+          "fg": "rgba(255,255,255,0.5)",
+          "bg": "#0f1317",
+          "font_size_px": 16.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 38,
+        "collected_nodes": 38,
+        "truncated": false
+      }
+    }
+  ]
+}

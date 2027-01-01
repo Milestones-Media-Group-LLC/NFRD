@@ -3,7 +3,7 @@
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
 use nfrd_core::security::MAX_SCAN_BYTES;
-use nfrd_core::skills::design::calibrate_matrix_spec;
+use nfrd_core::skills::design::{calibrate_matrix_spec, distill_ux_manifold, parse_ux_manifold};
 use std::path::{Path, PathBuf};
 
 const MAX_CALIBRATE_BUNDLES: usize = 32;
@@ -30,16 +30,78 @@ fn load_scene_bundles(paths: &[PathBuf]) -> Result<Vec<String>, Box<dyn std::err
     Ok(loaded)
 }
 
+pub(crate) fn load_curve_json(
+    curve_file: Option<&Path>,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    let Some(path) = curve_file else {
+        return Ok(None);
+    };
+    let raw = load_scene_bundle(path)?;
+    let parsed = parse_ux_manifold(&raw).map_err(|_| "invalid UX manifold JSON")?;
+    Ok(Some(serde_json::to_string(&parsed)?))
+}
+
+pub(crate) fn apply_cli_curve(
+    skill_id: &str,
+    text: String,
+    curve: Option<&str>,
+    curve_file: Option<&Path>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    if curve.is_none() && curve_file.is_none() {
+        return Ok(text);
+    }
+    let is_ux = matches!(
+        skill_id,
+        "design.ux-matrix" | "ux-matrix" | "layout-audit" | "ux-fit"
+    );
+    if !is_ux {
+        return Err("--curve and --curve-file are only supported for design.ux-matrix".into());
+    }
+    let has_curve = text
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .take(7)
+        .any(|l| {
+            let low = l.trim_start().to_ascii_lowercase();
+            low.starts_with("curve:") || low.starts_with("curve-json:")
+        });
+    if has_curve {
+        return Err("input already starts with a `curve:` or `curve-json:` header".into());
+    }
+    let out = if let Some(id) = curve {
+        format!("curve:{}\n{text}", id.trim())
+    } else if let Some(compact) = load_curve_json(curve_file)? {
+        format!("curve-json:{compact}\n{text}")
+    } else {
+        text
+    };
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
+}
+
 pub(crate) fn dispatch_ux_calibrate(
     command: &Command,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
-    let Command::UxCalibrate { id, scenes } = command else {
+    let Command::UxCalibrate {
+        id,
+        scenes,
+        manifold,
+    } = command
+    else {
         return Ok(None);
     };
     let loaded = load_scene_bundles(scenes)?;
     let refs: Vec<&str> = loaded.iter().map(String::as_str).collect();
-    let spec = calibrate_matrix_spec(id, &refs)?;
-    let mut out = serde_json::to_string_pretty(&spec)?;
+    let mut out = if *manifold {
+        let m = distill_ux_manifold(id, &refs)?;
+        serde_json::to_string_pretty(&m)?
+    } else {
+        let spec = calibrate_matrix_spec(id, &refs)?;
+        serde_json::to_string_pretty(&spec)?
+    };
     out.push('\n');
     Ok(Some(out))
 }

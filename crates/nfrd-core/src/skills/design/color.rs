@@ -2,9 +2,9 @@
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct ColorRepr {
-    pub r_lin: f64,
-    pub g_lin: f64,
-    pub b_lin: f64,
+    pub r_srgb: f64,
+    pub g_srgb: f64,
+    pub b_srgb: f64,
     pub alpha: f64,
     pub srgb8: Option<(u8, u8, u8)>,
     pub is_raw_hex_or_rgb: bool,
@@ -20,14 +20,18 @@ fn srgb_channel_to_linear(c: f64) -> f64 {
     }
 }
 
-fn linear_to_srgb_u8(lin: f64) -> u8 {
+fn linear_channel_to_srgb(lin: f64) -> f64 {
     let c = lin.clamp(0.0, 1.0);
-    let gamma = if c <= 0.003_130_8 {
+    if c <= 0.003_130_8 {
         12.92 * c
     } else {
         1.055 * c.powf(1.0 / 2.4) - 0.055
-    };
-    (gamma.clamp(0.0, 1.0) * 255.0).round() as u8
+    }
+    .clamp(0.0, 1.0)
+}
+
+fn linear_to_srgb_u8(lin: f64) -> u8 {
+    (linear_channel_to_srgb(lin) * 255.0).round() as u8
 }
 
 pub(super) fn make_srgb_color(r: f64, g: f64, b: f64, alpha: f64, is_raw: bool) -> ColorRepr {
@@ -39,9 +43,9 @@ pub(super) fn make_srgb_color(r: f64, g: f64, b: f64, alpha: f64, is_raw: bool) 
     let g_lin = srgb_channel_to_linear(gc);
     let b_lin = srgb_channel_to_linear(bc);
     ColorRepr {
-        r_lin,
-        g_lin,
-        b_lin,
+        r_srgb: rc,
+        g_srgb: gc,
+        b_srgb: bc,
         alpha: ac,
         srgb8: Some((
             (rc * 255.0).round() as u8,
@@ -88,9 +92,9 @@ pub(super) fn make_oklch_color(l: f64, c: f64, h: f64, alpha: f64) -> ColorRepr 
     let a_clamped = alpha.clamp(0.0, 1.0);
     let (r_lin, g_lin, b_lin) = oklch_to_linear_srgb(l_clamped, c_pos, h);
     ColorRepr {
-        r_lin,
-        g_lin,
-        b_lin,
+        r_srgb: linear_channel_to_srgb(r_lin),
+        g_srgb: linear_channel_to_srgb(g_lin),
+        b_srgb: linear_channel_to_srgb(b_lin),
         alpha: a_clamped,
         srgb8: Some((
             linear_to_srgb_u8(r_lin),
@@ -299,28 +303,81 @@ fn relative_luminance(r_lin: f64, g_lin: f64, b_lin: f64) -> f64 {
     0.2126 * r_lin + 0.7152 * g_lin + 0.0722 * b_lin
 }
 
-pub(super) fn wcag_contrast_ratio(fg: ColorRepr, bg: ColorRepr) -> Option<f64> {
-    if bg.alpha < 0.5 || fg.alpha <= 0.0 {
-        return None;
-    }
-    let (fr, fg_g, fb) = if fg.alpha < 0.999 {
-        let a = fg.alpha;
-        (
-            a * fg.r_lin + (1.0 - a) * bg.r_lin,
-            a * fg.g_lin + (1.0 - a) * bg.g_lin,
-            a * fg.b_lin + (1.0 - a) * bg.b_lin,
-        )
-    } else {
-        (fg.r_lin, fg.g_lin, fg.b_lin)
-    };
-    let l_fg = relative_luminance(fr, fg_g, fb);
-    let l_bg = relative_luminance(bg.r_lin, bg.g_lin, bg.b_lin);
+fn composite_srgb_over_opaque(
+    fg: (f64, f64, f64),
+    alpha: f64,
+    bg: (f64, f64, f64),
+) -> (f64, f64, f64) {
+    let a = alpha.clamp(0.0, 1.0);
+    (
+        a * fg.0 + (1.0 - a) * bg.0,
+        a * fg.1 + (1.0 - a) * bg.1,
+        a * fg.2 + (1.0 - a) * bg.2,
+    )
+}
+
+fn ratio_from_opaque_srgb(fg: (f64, f64, f64), bg: (f64, f64, f64)) -> f64 {
+    let l_fg = relative_luminance(
+        srgb_channel_to_linear(fg.0),
+        srgb_channel_to_linear(fg.1),
+        srgb_channel_to_linear(fg.2),
+    );
+    let l_bg = relative_luminance(
+        srgb_channel_to_linear(bg.0),
+        srgb_channel_to_linear(bg.1),
+        srgb_channel_to_linear(bg.2),
+    );
     let (hi, lo) = if l_fg >= l_bg {
         (l_fg, l_bg)
     } else {
         (l_bg, l_fg)
     };
-    Some((hi + 0.05) / (lo + 0.05))
+    (hi + 0.05) / (lo + 0.05)
+}
+
+pub(in crate::skills::design) fn wcag_contrast_bounds(
+    fg: ColorRepr,
+    bg: ColorRepr,
+) -> Option<(f64, f64)> {
+    if fg.alpha <= 0.0 || bg.alpha <= 0.0 {
+        return None;
+    }
+    let fg_srgb = (fg.r_srgb, fg.g_srgb, fg.b_srgb);
+    let bg_srgb = (bg.r_srgb, bg.g_srgb, bg.b_srgb);
+    if bg.alpha >= 0.999 {
+        let comp_fg = composite_srgb_over_opaque(fg_srgb, fg.alpha, bg_srgb);
+        let r = ratio_from_opaque_srgb(comp_fg, bg_srgb);
+        return Some((r, r));
+    }
+    let poles = [(0.0, 0.0, 0.0), (0.5, 0.5, 0.5), (1.0, 1.0, 1.0), fg_srgb];
+    let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    for backdrop in poles {
+        let eff_bg = composite_srgb_over_opaque(bg_srgb, bg.alpha, backdrop);
+        let eff_fg = composite_srgb_over_opaque(fg_srgb, fg.alpha, eff_bg);
+        let r = ratio_from_opaque_srgb(eff_fg, eff_bg);
+        lo = lo.min(r);
+        hi = hi.max(r);
+    }
+    Some((lo, hi))
+}
+
+pub(super) fn wcag_contrast_ratio(fg: ColorRepr, bg: ColorRepr) -> Option<f64> {
+    if bg.alpha < 0.5 || fg.alpha <= 0.0 {
+        return None;
+    }
+    let fg_srgb = (fg.r_srgb, fg.g_srgb, fg.b_srgb);
+    let raw_bg = (bg.r_srgb, bg.g_srgb, bg.b_srgb);
+    let eff_bg = if bg.alpha < 0.999 {
+        composite_srgb_over_opaque(raw_bg, bg.alpha, (1.0, 1.0, 1.0))
+    } else {
+        raw_bg
+    };
+    let eff_fg = if fg.alpha < 0.999 {
+        composite_srgb_over_opaque(fg_srgb, fg.alpha, eff_bg)
+    } else {
+        fg_srgb
+    };
+    Some(ratio_from_opaque_srgb(eff_fg, eff_bg))
 }
 
 pub(super) fn is_pure_black(c: &ColorRepr) -> bool {

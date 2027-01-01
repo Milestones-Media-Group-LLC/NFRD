@@ -8,8 +8,9 @@ mod pixel;
 mod png;
 mod xycut;
 
+use super::ux_matrix::pixel_gate::validate_viewport_pixels;
 use super::ux_matrix::scene::{
-    AnalysisScope, SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier,
+    AnalysisScope, PixelCaptureMeta, SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier,
 };
 use super::ux_matrix::{
     BundleEvalOpts, builtin_matrix_preset, canonical_preset_id, evaluate_ux_bundle,
@@ -33,6 +34,8 @@ pub struct VisualAuditOptions<'a> {
     pub matrix_spec_json: Option<&'a str>,
     pub matrix_preset: Option<&'a str>,
     pub scope: Option<&'a str>,
+    pub curve_id: Option<&'a str>,
+    pub curve_json: Option<&'a str>,
     pub barbaric: bool,
     pub json_output: bool,
 }
@@ -86,6 +89,12 @@ fn build_screenshot_bundle(
             nodes,
             flows: Vec::new(),
             pixel_stats: Some(stats),
+            pixel_capture: Some(super::ux_matrix::pixel_gate::PixelCaptureMeta {
+                width: img.width,
+                height: img.height,
+                dpr: Some(1.0),
+                full_page: false,
+            }),
             coverage: None,
         });
     }
@@ -113,16 +122,45 @@ fn build_hybrid_bundle(
             .find(|v| v.tier == tier)
             .ok_or(VisionError::MissingHybridViewport)?;
         let img = decode_png(bytes)?;
-        let mut stats = pixel::analyze_pixel_field(&img);
-        vp.source = SceneSource::Hybrid;
-        stats.halo_luma_sigma_max =
-            pixel::enrich_nodes_from_pixels(&mut vp.nodes, &img, vp.width, vp.height);
-        vp.pixel_stats = Some(stats);
+        let cap = PixelCaptureMeta {
+            width: img.width,
+            height: img.height,
+            dpr: vp.pixel_capture.and_then(|c| c.dpr),
+            full_page: vp.pixel_capture.is_some_and(|c| c.full_page),
+        };
+        vp.pixel_capture = Some(cap);
+        if let Ok(dpr) = validate_viewport_pixels(vp.width, vp.height, &vp.nodes, cap) {
+            let css_h = if cap.full_page {
+                f64::from(img.height) / dpr
+            } else {
+                vp.height
+            };
+            let mut stats = pixel::analyze_pixel_field(&img);
+            vp.source = SceneSource::Hybrid;
+            stats.halo_luma_sigma_max =
+                pixel::enrich_nodes_from_pixels(&mut vp.nodes, &img, (vp.width, css_h), dpr);
+            vp.pixel_stats = Some(stats);
+        }
     }
     if let Some(p) = profile {
         bundle.profile = Some(p.to_string());
     }
     Ok(bundle)
+}
+
+fn resolve_visual_curve(
+    opts: &VisualAuditOptions<'_>,
+) -> Result<Option<super::ux_matrix::UxManifold>, VisionError> {
+    match (opts.curve_id, opts.curve_json) {
+        (Some(_), Some(_)) => Err(VisionError::ProfileInvalid),
+        (Some(id), None) => Ok(Some(
+            super::ux_matrix::builtin_ux_manifold(id).ok_or(VisionError::ProfileInvalid)?,
+        )),
+        (None, Some(raw)) => Ok(Some(
+            super::ux_matrix::parse_ux_manifold(raw).map_err(|_| VisionError::ProfileInvalid)?,
+        )),
+        (None, None) => Ok(None),
+    }
 }
 
 /// Analyze 1..=4 PNG screenshots (and optional hybrid `UxSceneBundle` JSON) through
@@ -150,9 +188,11 @@ pub fn audit_ux_visual(
         Some(scene_json) => build_hybrid_bundle(&shots, scene_json, opts.profile)?,
         None => build_screenshot_bundle(&shots, opts.profile)?,
     };
+    let curve = resolve_visual_curve(&opts)?;
     let eval_opts = BundleEvalOpts {
         custom_spec,
         scope_override,
+        curve,
         hybrid_requested: opts.hybrid_scene_json.is_some(),
         barbaric: opts.barbaric,
         json_output: opts.json_output,

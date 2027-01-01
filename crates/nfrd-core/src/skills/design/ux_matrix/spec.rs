@@ -14,13 +14,14 @@ use serde::{Deserialize, Serialize};
 pub const MATRIX_SPEC_VERSION: u32 = 1;
 pub const MAX_CALIBRATE_BUNDLES: usize = 32;
 
-const PRESET_IDS: [&str; 6] = [
+const PRESET_IDS: [&str; 7] = [
     "material-3",
     "apple-hig",
     "wcag-2.2-aa",
     "wcag-2.2-aaa",
     "editorial-craft",
     "strict-wcag",
+    "golden-30",
 ];
 const DEFAULT_WS: [f64; 6] = [0.10, 0.20, 0.26, 0.52, 0.68, 0.84];
 
@@ -80,73 +81,76 @@ struct PresetRow {
     type_scale_max: Option<u8>,
 }
 
-const PRESETS: [PresetRow; 6] = [
+const fn preset(
+    id: &'static str,
+    prefix: &'static str,
+    ws: [f64; 6],
+    align: (f64, f64),
+    meta: (f64, f64, f64, bool, Option<u8>),
+) -> PresetRow {
     PresetRow {
-        id: "material-3",
-        prefix: "M3",
-        ws: [0.10, 0.20, 0.26, 0.52, 0.68, 0.84],
-        align: (0.60, 0.88),
-        contrast: 4.5,
-        touch: 48.0,
-        balance: 0.18,
-        anti_halation: true,
-        type_scale_max: None,
-    },
-    PresetRow {
-        id: "apple-hig",
-        prefix: "HIG",
-        ws: [0.14, 0.24, 0.30, 0.58, 0.74, 0.88],
-        align: (0.68, 0.92),
-        contrast: 4.5,
-        touch: 44.0,
-        balance: 0.18,
-        anti_halation: true,
-        type_scale_max: None,
-    },
-    PresetRow {
-        id: "wcag-2.2-aa",
-        prefix: "WCAG-AA",
-        ws: [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
-        align: (0.75, 0.95),
-        contrast: 4.5,
-        touch: 24.0,
-        balance: 0.25,
-        anti_halation: false,
-        type_scale_max: None,
-    },
-    PresetRow {
-        id: "wcag-2.2-aaa",
-        prefix: "WCAG-AAA",
-        ws: [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
-        align: (0.70, 0.92),
-        contrast: 7.0,
-        touch: 44.0,
-        balance: 0.20,
-        anti_halation: false,
-        type_scale_max: None,
-    },
-    PresetRow {
-        id: "editorial-craft",
-        prefix: "CRAFT",
-        ws: [0.14, 0.24, 0.32, 0.64, 0.80, 0.92],
-        align: (0.78, 0.96),
-        contrast: 4.5,
-        touch: 24.0,
-        balance: 0.22,
-        anti_halation: true,
-        type_scale_max: Some(7),
-    },
-    PresetRow {
-        id: "strict-wcag",
-        prefix: "STRICT-WCAG",
-        ws: [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
-        align: (0.70, 0.92),
-        contrast: 7.0,
-        touch: 44.0,
-        balance: 0.20,
-        anti_halation: false,
-        type_scale_max: Some(6),
-    },
+        id,
+        prefix,
+        ws,
+        align,
+        contrast: meta.0,
+        touch: meta.1,
+        balance: meta.2,
+        anti_halation: meta.3,
+        type_scale_max: meta.4,
+    }
+}
+
+const PRESETS: [PresetRow; 7] = [
+    preset(
+        "material-3",
+        "M3",
+        [0.10, 0.20, 0.26, 0.52, 0.68, 0.84],
+        (0.60, 0.88),
+        (4.5, 48.0, 0.18, true, None),
+    ),
+    preset(
+        "apple-hig",
+        "HIG",
+        [0.14, 0.24, 0.30, 0.58, 0.74, 0.88],
+        (0.68, 0.92),
+        (4.5, 44.0, 0.18, true, None),
+    ),
+    preset(
+        "wcag-2.2-aa",
+        "WCAG-AA",
+        [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
+        (0.75, 0.95),
+        (4.5, 24.0, 0.25, false, None),
+    ),
+    preset(
+        "wcag-2.2-aaa",
+        "WCAG-AAA",
+        [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
+        (0.70, 0.92),
+        (7.0, 44.0, 0.20, false, None),
+    ),
+    preset(
+        "editorial-craft",
+        "CRAFT",
+        [0.14, 0.24, 0.32, 0.64, 0.80, 0.92],
+        (0.78, 0.96),
+        (4.5, 24.0, 0.22, true, Some(7)),
+    ),
+    preset(
+        "strict-wcag",
+        "STRICT-WCAG",
+        [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
+        (0.70, 0.92),
+        (7.0, 44.0, 0.20, false, Some(6)),
+    ),
+    preset(
+        "golden-30",
+        "GOLDEN30",
+        [0.013, 0.093, 0.369, 0.806, 0.908, 0.988],
+        (0.832, 1.032),
+        (4.795, 24.0, 0.113, true, Some(7)),
+    ),
 ];
 
 /// Return one of the compiled design-system / accessibility `MatrixSpec` presets.
@@ -167,7 +171,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
     })
 }
 
-fn valid_spec_id(id: &str) -> bool {
+pub(super) fn valid_spec_id(id: &str) -> bool {
     let b = id.as_bytes();
     (2..=64).contains(&b.len())
         && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
@@ -352,6 +356,53 @@ fn derive_spec(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
     }
 }
 
+fn derive_whitespace_large(ws: &mut [f64]) -> [f64; 6] {
+    if ws.is_empty() {
+        return DEFAULT_WS;
+    }
+    ws.sort_by(f64::total_cmp);
+    let p10 = quantile_sorted(ws, 0.10);
+    let p25 = quantile_sorted(ws, 0.25);
+    let p75 = quantile_sorted(ws, 0.75);
+    let p90 = quantile_sorted(ws, 0.90);
+    let pass_lo = p10.clamp(0.02, 0.75);
+    let fail_lo = (pass_lo - 0.08).clamp(0.0, pass_lo);
+    let sweet_lo = p25.clamp(pass_lo, 0.80);
+    let sweet_hi = p75.clamp(sweet_lo + 0.04, 0.90);
+    let pass_hi = p90.clamp(sweet_hi, 0.96);
+    let fail_hi = (pass_hi + 0.08).clamp(pass_hi, 1.0);
+    [fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi].map(round3)
+}
+
+fn derive_spec_large(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
+    let q_or = |v: &mut Vec<f64>, q: f64| -> Option<f64> {
+        (!v.is_empty()).then(|| {
+            v.sort_by(f64::total_cmp);
+            quantile_sorted(v, q)
+        })
+    };
+    let whitespace = derive_whitespace_large(&mut s.whitespace);
+    let align_pass = q_or(&mut s.align, 0.90).map_or(0.65, |a| round3((a + 0.06).clamp(0.45, 1.0)));
+    let align_fail = round3((align_pass + 0.20).clamp(align_pass + 0.05, 1.5));
+    let balance_pass =
+        q_or(&mut s.drift, 0.90).map_or(0.18, |d| round3((d + 0.05).clamp(0.10, 0.50)));
+    let contrast_floor = q_or(&mut s.contrast, 0.10).map_or(4.5, |c| round3(c.clamp(4.5, 7.0)));
+    let touch_floor = q_or(&mut s.touch, 0.10).map_or(24.0, |t| round3(t.clamp(24.0, 48.0)));
+    MatrixSpec {
+        spec_version: MATRIX_SPEC_VERSION,
+        id: id.to_string(),
+        clause_prefix: String::new(),
+        whitespace,
+        align_pass,
+        align_fail,
+        contrast_floor,
+        touch_floor,
+        balance_pass,
+        anti_halation: true,
+        type_scale_max: None,
+    }
+}
+
 /// Derive a deterministic, validated `MatrixSpec` calibrated from 1..=32 golden `UxSceneBundle` JSON payloads.
 pub fn calibrate_matrix_spec(id: &str, scene_jsons: &[&str]) -> Result<MatrixSpec, &'static str> {
     if !valid_spec_id(id) {
@@ -372,7 +423,11 @@ pub fn calibrate_matrix_spec(id: &str, scene_jsons: &[&str]) -> Result<MatrixSpe
             push_viewport_samples(&mut samples, vp);
         }
     }
-    let spec = derive_spec(id, samples);
+    let spec = if scene_jsons.len() >= 8 {
+        derive_spec_large(id, samples)
+    } else {
+        derive_spec(id, samples)
+    };
     validate_spec(&spec)?;
     Ok(spec)
 }
