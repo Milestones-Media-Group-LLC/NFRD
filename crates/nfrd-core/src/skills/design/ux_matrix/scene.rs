@@ -87,6 +87,19 @@ impl NodeRole {
             Self::Heading | Self::Button | Self::Nav | Self::Input | Self::Text
         )
     }
+
+    pub(in crate::skills::design) const fn is_contrast_role(self) -> bool {
+        matches!(
+            self,
+            Self::Heading
+                | Self::Text
+                | Self::Label
+                | Self::Button
+                | Self::Link
+                | Self::Input
+                | Self::Badge
+        )
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Deserialize)]
@@ -175,6 +188,8 @@ pub(in crate::skills::design) struct SceneNode {
     pub non_text: bool,
     #[serde(default)]
     pub responsive_crop: bool,
+    #[serde(skip)]
+    pub pixel_contrast: Option<f64>,
 }
 
 impl SceneNode {

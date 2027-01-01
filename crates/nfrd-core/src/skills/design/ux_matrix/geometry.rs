@@ -96,10 +96,7 @@ pub(super) fn backdrop_contains(media: &SceneNode, fg: &SceneNode) -> bool {
 
 fn is_intentional_media_layer(a: &SceneNode, b: &SceneNode) -> bool {
     match (a.role == NodeRole::Media, b.role == NodeRole::Media) {
-        (true, true) => {
-            let min_a = (a.rect.w * a.rect.h).min(b.rect.w * b.rect.h);
-            min_a > 0.0 && intersection_area(a.rect, b.rect) >= 0.80 * min_a
-        }
+        (true, true) => backdrop_contains(a, b) || backdrop_contains(b, a),
         (true, false) => backdrop_contains(a, b),
         (false, true) => backdrop_contains(b, a),
         (false, false) => false,
