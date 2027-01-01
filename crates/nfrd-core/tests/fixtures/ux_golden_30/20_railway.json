@@ -1,0 +1,1573 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-railway-express-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 14154.0
+          }
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 100.0
+          },
+          "z_index": 10,
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-3",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 16.0,
+            "w": 310.0,
+            "h": 68.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2"
+        },
+        {
+          "id": "p-root-introducing-the-railway-express-rel",
+          "role": "text",
+          "rect": {
+            "x": 40.0,
+            "y": 16.0,
+            "w": 310.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-root-learn-more",
+          "role": "link",
+          "rect": {
+            "x": 150.3,
+            "y": 64.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "p-root-learn-more",
+          "role": "text",
+          "rect": {
+            "x": 150.3,
+            "y": 64.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "a-root-learn-more",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 341.0,
+            "y": 33.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-let-agents-ship-products-as-fast-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.0,
+            "w": 390.0,
+            "h": 14054.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 116.0,
+            "w": 358.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-let-agents-ship-products-as-fast-"
+        },
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 122.0,
+            "w": 101.4,
+            "h": 22.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-root-button-2",
+          "role": "button",
+          "rect": {
+            "x": 340.0,
+            "y": 116.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-let-agents-ship-products-as-fast",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 166.0,
+            "w": 390.0,
+            "h": 12549.0
+          },
+          "parent_id": "div-root-let-agents-ship-products-as-fast-"
+        },
+        {
+          "id": "section-main-let-agents-ship-products-as-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 166.0,
+            "w": 390.0,
+            "h": 1667.2
+          },
+          "parent_id": "main-root-let-agents-ship-products-as-fast"
+        },
+        {
+          "id": "section-section-let-agents-ship-products-a",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 166.0,
+            "w": 358.0,
+            "h": 1619.2
+          },
+          "parent_id": "section-main-let-agents-ship-products-as-f"
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 166.0,
+            "w": 358.0,
+            "h": 675.2
+          },
+          "parent_id": "section-section-let-agents-ship-products-a"
+        },
+        {
+          "id": "div-a-train-crossing-a-steel-arch-bridge-i",
+          "role": "media",
+          "rect": {
+            "x": 16.0,
+            "y": 166.0,
+            "w": 358.0,
+            "h": 675.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa",
+          "decorative_overlap": true
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 166.0,
+            "w": 358.0,
+            "h": 563.6
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa"
+        },
+        {
+          "id": "r55n6ad36-heading",
+          "role": "heading",
+          "rect": {
+            "x": 40.0,
+            "y": 358.0,
+            "w": 310.0,
+            "h": 120.0
+          },
+          "level": 1,
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "#f7f7f8",
+          "bg": "#0c1837",
+          "font_size_px": 32.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "p-section-build-test-deploy-and-improve-yo",
+          "role": "text",
+          "rect": {
+            "x": 40.0,
+            "y": 494.0,
+            "w": 310.0,
+            "h": 75.6
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 32.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "a-section-agents",
+          "role": "link",
+          "rect": {
+            "x": 247.9,
+            "y": 546.4,
+            "w": 50.2,
+            "h": 20.0
+          },
+          "parent_id": "p-section-build-test-deploy-and-improve-yo",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 18.0,
+          "line_height_px": 25.2,
+          "interactive": true
+        },
+        {
+          "id": "div-section-connect-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 613.6,
+            "w": 310.0,
+            "h": 116.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2"
+        },
+        {
+          "id": "a-section-deploy",
+          "role": "link",
+          "rect": {
+            "x": 131.0,
+            "y": 613.6,
+            "w": 128.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#13111c",
+          "bg": "#f7f7f8",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-connect-your-agent",
+          "role": "button",
+          "rect": {
+            "x": 92.2,
+            "y": 679.6,
+            "w": 205.7,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#f7f7f8",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-railway-express-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 13927.3
+          }
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 52.0
+          },
+          "z_index": 10,
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-3",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 16.0,
+            "w": 688.0,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2"
+        },
+        {
+          "id": "p-root-introducing-the-railway-express-rel",
+          "role": "text",
+          "rect": {
+            "x": 53.2,
+            "y": 16.0,
+            "w": 564.2,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-root-learn-more",
+          "role": "link",
+          "rect": {
+            "x": 625.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "p-root-learn-more",
+          "role": "text",
+          "rect": {
+            "x": 625.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "a-root-learn-more",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 719.0,
+            "y": 9.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-let-agents-ship-products-as-fast-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 52.0,
+            "w": 768.0,
+            "h": 13875.3
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 68.0,
+            "w": 736.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-let-agents-ship-products-as-fast-"
+        },
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 76.0,
+            "w": 110.6,
+            "h": 24.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-container-2",
+          "role": "container",
+          "rect": {
+            "x": 502.0,
+            "y": 68.0,
+            "w": 250.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-container"
+        },
+        {
+          "id": "svg-root-media",
+          "role": "media",
+          "rect": {
+            "x": 502.0,
+            "y": 68.0,
+            "w": 112.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-container-2"
+        },
+        {
+          "id": "button-root-button-2",
+          "role": "button",
+          "rect": {
+            "x": 718.0,
+            "y": 71.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-let-agents-ship-products-as-fast",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 768.0,
+            "h": 12742.3
+          },
+          "parent_id": "div-root-let-agents-ship-products-as-fast-"
+        },
+        {
+          "id": "section-main-let-agents-ship-products-as-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 768.0,
+            "h": 2032.0
+          },
+          "parent_id": "main-root-let-agents-ship-products-as-fast"
+        },
+        {
+          "id": "section-section-let-agents-ship-products-a",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 736.0,
+            "h": 1968.0
+          },
+          "parent_id": "section-main-let-agents-ship-products-as-f"
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 736.0,
+            "h": 1024.0
+          },
+          "parent_id": "section-section-let-agents-ship-products-a"
+        },
+        {
+          "id": "div-a-train-crossing-a-steel-arch-bridge-i",
+          "role": "media",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 736.0,
+            "h": 1024.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa",
+          "decorative_overlap": true
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 736.0,
+            "h": 481.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa"
+        },
+        {
+          "id": "r55n6ad36-heading",
+          "role": "heading",
+          "rect": {
+            "x": 48.0,
+            "y": 316.0,
+            "w": 672.0,
+            "h": 112.0
+          },
+          "level": 1,
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "#f7f7f8",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "p-section-build-test-deploy-and-improve-yo",
+          "role": "text",
+          "rect": {
+            "x": 74.0,
+            "y": 444.0,
+            "w": 620.0,
+            "h": 67.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "a-section-agents",
+          "role": "link",
+          "rect": {
+            "x": 493.2,
+            "y": 480.6,
+            "w": 66.3,
+            "h": 27.0
+          },
+          "parent_id": "p-section-build-test-deploy-and-improve-yo",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 24.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "div-section-connect-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 48.0,
+            "y": 555.2,
+            "w": 672.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2"
+        },
+        {
+          "id": "a-section-deploy",
+          "role": "link",
+          "rect": {
+            "x": 209.2,
+            "y": 555.2,
+            "w": 128.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#13111c",
+          "bg": "#f7f7f8",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-connect-your-agent",
+          "role": "button",
+          "rect": {
+            "x": 353.2,
+            "y": 555.2,
+            "w": 205.7,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#f7f7f8",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-railway-express-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 12383.0
+          }
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 52.0
+          },
+          "z_index": 10,
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-3",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 16.0,
+            "w": 1360.0,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2"
+        },
+        {
+          "id": "p-root-introducing-the-railway-express-rel",
+          "role": "text",
+          "rect": {
+            "x": 389.2,
+            "y": 16.0,
+            "w": 564.2,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-root-learn-more",
+          "role": "link",
+          "rect": {
+            "x": 961.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "p-root-learn-more",
+          "role": "text",
+          "rect": {
+            "x": 961.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "a-root-learn-more",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 1391.0,
+            "y": 9.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-product-developers-enterprise-com",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 52.0,
+            "w": 1440.0,
+            "h": 12331.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-product-developers-enterprise-com-2",
+          "role": "container",
+          "rect": {
+            "x": 140.0,
+            "y": 68.0,
+            "w": 1160.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com"
+        },
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 140.0,
+            "y": 76.0,
+            "w": 110.6,
+            "h": 24.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 420.5,
+            "y": 72.0,
+            "w": 517.6,
+            "h": 32.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-product-developers-enterprise-com-2"
+        },
+        {
+          "id": "ul-nav-product-developers-enterprise-compa",
+          "role": "container",
+          "rect": {
+            "x": 420.5,
+            "y": 72.0,
+            "w": 517.6,
+            "h": 32.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 420.5,
+            "y": 72.0,
+            "w": 92.3,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_2n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 420.5,
+            "y": 72.0,
+            "w": 92.3,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-developers",
+          "role": "container",
+          "rect": {
+            "x": 520.7,
+            "y": 72.0,
+            "w": 114.8,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_4n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 520.7,
+            "y": 72.0,
+            "w": 114.8,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-developers",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-enterprise",
+          "role": "container",
+          "rect": {
+            "x": 643.6,
+            "y": 72.0,
+            "w": 107.8,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_6n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 643.6,
+            "y": 72.0,
+            "w": 107.8,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-enterprise",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-company",
+          "role": "container",
+          "rect": {
+            "x": 759.4,
+            "y": 72.0,
+            "w": 103.9,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_8n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 759.4,
+            "y": 72.0,
+            "w": 103.9,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-company",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 871.3,
+            "y": 75.0,
+            "w": 66.8,
+            "h": 26.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 871.3,
+            "y": 80.0,
+            "w": 66.8,
+            "h": 16.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#dcdce0",
+          "bg": "#13111c",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "svg-root-media",
+          "role": "media",
+          "rect": {
+            "x": 1096.0,
+            "y": 68.0,
+            "w": 112.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com-2"
+        },
+        {
+          "id": "main-root-let-agents-ship-products-as-fast",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 1440.0,
+            "h": 11542.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com"
+        },
+        {
+          "id": "section-main-let-agents-ship-products-as-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 1440.0,
+            "h": 1908.0
+          },
+          "parent_id": "main-root-let-agents-ship-products-as-fast"
+        },
+        {
+          "id": "section-section-let-agents-ship-products-a",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 1408.0,
+            "h": 1844.0
+          },
+          "parent_id": "section-main-let-agents-ship-products-as-f"
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 1408.0,
+            "h": 900.0
+          },
+          "parent_id": "section-section-let-agents-ship-products-a"
+        },
+        {
+          "id": "div-a-train-crossing-a-steel-arch-bridge-i",
+          "role": "media",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 1408.0,
+            "h": 900.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa",
+          "decorative_overlap": true
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 124.0,
+            "w": 1408.0,
+            "h": 481.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa"
+        },
+        {
+          "id": "r55n6ad36-heading",
+          "role": "heading",
+          "rect": {
+            "x": 360.0,
+            "y": 316.0,
+            "w": 720.0,
+            "h": 112.0
+          },
+          "level": 1,
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "#f7f7f8",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "p-section-build-test-deploy-and-improve-yo",
+          "role": "text",
+          "rect": {
+            "x": 410.0,
+            "y": 444.0,
+            "w": 620.0,
+            "h": 67.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "a-section-agents",
+          "role": "link",
+          "rect": {
+            "x": 829.2,
+            "y": 480.6,
+            "w": 66.3,
+            "h": 27.0
+          },
+          "parent_id": "p-section-build-test-deploy-and-improve-yo",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 24.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "div-section-connect-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 140.0,
+            "y": 555.2,
+            "w": 1160.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2"
+        },
+        {
+          "id": "a-section-deploy",
+          "role": "link",
+          "rect": {
+            "x": 545.2,
+            "y": 555.2,
+            "w": 128.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#13111c",
+          "bg": "#f7f7f8",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-connect-your-agent",
+          "role": "button",
+          "rect": {
+            "x": 689.2,
+            "y": 555.2,
+            "w": 205.7,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#f7f7f8",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 35,
+        "collected_nodes": 35,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-railway-express-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 12563.0
+          }
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 52.0
+          },
+          "z_index": 10,
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-introducing-the-railway-express-r-3",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 16.0,
+            "w": 1840.0,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2"
+        },
+        {
+          "id": "p-root-introducing-the-railway-express-rel",
+          "role": "text",
+          "rect": {
+            "x": 629.2,
+            "y": 16.0,
+            "w": 564.2,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-root-learn-more",
+          "role": "link",
+          "rect": {
+            "x": 1201.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-3",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "p-root-learn-more",
+          "role": "text",
+          "rect": {
+            "x": 1201.3,
+            "y": 16.0,
+            "w": 89.5,
+            "h": 20.0
+          },
+          "parent_id": "a-root-learn-more",
+          "fg": "#a667e4",
+          "bg": "#1f132a",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 1871.0,
+            "y": 9.0,
+            "w": 34.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-product-developers-enterprise-com",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 52.0,
+            "w": 1920.0,
+            "h": 12511.0
+          },
+          "parent_id": "div-root-introducing-the-railway-express-r"
+        },
+        {
+          "id": "div-root-product-developers-enterprise-com-2",
+          "role": "container",
+          "rect": {
+            "x": 380.0,
+            "y": 68.0,
+            "w": 1160.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com"
+        },
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 380.0,
+            "y": 76.0,
+            "w": 110.6,
+            "h": 24.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 660.5,
+            "y": 72.0,
+            "w": 517.6,
+            "h": 32.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-product-developers-enterprise-com-2"
+        },
+        {
+          "id": "ul-nav-product-developers-enterprise-compa",
+          "role": "container",
+          "rect": {
+            "x": 660.5,
+            "y": 72.0,
+            "w": 517.6,
+            "h": 32.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 660.5,
+            "y": 72.0,
+            "w": 92.3,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_2n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 660.5,
+            "y": 72.0,
+            "w": 92.3,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-developers",
+          "role": "container",
+          "rect": {
+            "x": 760.7,
+            "y": 72.0,
+            "w": 114.8,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_4n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 760.7,
+            "y": 72.0,
+            "w": 114.8,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-developers",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-enterprise",
+          "role": "container",
+          "rect": {
+            "x": 883.6,
+            "y": 72.0,
+            "w": 107.8,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_6n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 883.6,
+            "y": 72.0,
+            "w": 107.8,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-enterprise",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-company",
+          "role": "container",
+          "rect": {
+            "x": 999.4,
+            "y": 72.0,
+            "w": 103.9,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "radix-_r_16f6ad36_-trigger-radix-_r_8n6f6a",
+          "role": "button",
+          "rect": {
+            "x": 999.4,
+            "y": 72.0,
+            "w": 103.9,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-company",
+          "fg": "#f7f7f8",
+          "bg": "#13111c",
+          "font_size_px": 16.0,
+          "line_height_px": 26.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 1111.3,
+            "y": 75.0,
+            "w": 66.8,
+            "h": 26.0
+          },
+          "parent_id": "ul-nav-product-developers-enterprise-compa"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1111.3,
+            "y": 80.0,
+            "w": 66.8,
+            "h": 16.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#dcdce0",
+          "bg": "#13111c",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "svg-root-media",
+          "role": "media",
+          "rect": {
+            "x": 1336.0,
+            "y": 68.0,
+            "w": 112.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com-2"
+        },
+        {
+          "id": "main-root-let-agents-ship-products-as-fast",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 1920.0,
+            "h": 11722.0
+          },
+          "parent_id": "div-root-product-developers-enterprise-com"
+        },
+        {
+          "id": "section-main-let-agents-ship-products-as-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 124.0,
+            "w": 1920.0,
+            "h": 2088.0
+          },
+          "parent_id": "main-root-let-agents-ship-products-as-fast"
+        },
+        {
+          "id": "section-section-let-agents-ship-products-a",
+          "role": "container",
+          "rect": {
+            "x": 112.0,
+            "y": 124.0,
+            "w": 1696.0,
+            "h": 2024.0
+          },
+          "parent_id": "section-main-let-agents-ship-products-as-f"
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa",
+          "role": "container",
+          "rect": {
+            "x": 112.0,
+            "y": 124.0,
+            "w": 1696.0,
+            "h": 1080.0
+          },
+          "parent_id": "section-section-let-agents-ship-products-a"
+        },
+        {
+          "id": "div-a-train-crossing-a-steel-arch-bridge-i",
+          "role": "media",
+          "rect": {
+            "x": 112.0,
+            "y": 124.0,
+            "w": 1696.0,
+            "h": 1080.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa",
+          "decorative_overlap": true
+        },
+        {
+          "id": "div-section-let-agents-ship-products-as-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 112.0,
+            "y": 124.0,
+            "w": 1696.0,
+            "h": 481.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa"
+        },
+        {
+          "id": "r55n6ad36-heading",
+          "role": "heading",
+          "rect": {
+            "x": 600.0,
+            "y": 316.0,
+            "w": 720.0,
+            "h": 112.0
+          },
+          "level": 1,
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "#f7f7f8",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "p-section-build-test-deploy-and-improve-yo",
+          "role": "text",
+          "rect": {
+            "x": 650.0,
+            "y": 444.0,
+            "w": 620.0,
+            "h": 67.2
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "a-section-agents",
+          "role": "link",
+          "rect": {
+            "x": 1069.2,
+            "y": 480.6,
+            "w": 66.3,
+            "h": 27.0
+          },
+          "parent_id": "p-section-build-test-deploy-and-improve-yo",
+          "fg": "rgba(247,247,248,0.75)",
+          "bg": "#0c1837",
+          "font_size_px": 24.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "div-section-connect-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 380.0,
+            "y": 555.2,
+            "w": 1160.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-let-agents-ship-products-as-fa-2"
+        },
+        {
+          "id": "a-section-deploy",
+          "role": "link",
+          "rect": {
+            "x": 785.2,
+            "y": 555.2,
+            "w": 128.0,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#13111c",
+          "bg": "#f7f7f8",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-connect-your-agent",
+          "role": "button",
+          "rect": {
+            "x": 929.2,
+            "y": 555.2,
+            "w": 205.7,
+            "h": 50.0
+          },
+          "parent_id": "div-section-connect-your-agent",
+          "fg": "#f7f7f8",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 35,
+        "collected_nodes": 35,
+        "truncated": false
+      }
+    }
+  ]
+}

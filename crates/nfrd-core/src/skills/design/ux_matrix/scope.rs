@@ -41,6 +41,9 @@ pub(super) struct Directives {
     pub format: Option<UxFormat>,
     pub matrix_spec: Option<MatrixSpec>,
     pub scope: Option<AnalysisScope>,
+    pub baseline_json: Option<String>,
+    pub baseline_tol: Option<f64>,
+    pub curve: Option<super::manifold::UxManifold>,
 }
 
 fn parse_tone(raw: &str) -> Result<UxTone, Error> {
@@ -59,6 +62,17 @@ fn parse_format(raw: &str) -> Result<UxFormat, Error> {
     }
 }
 
+fn parse_tol(raw: &str) -> Result<f64, Error> {
+    let v: f64 = raw
+        .trim()
+        .parse()
+        .map_err(|_| Error::NotFound("invalid baseline-tol directive".into()))?;
+    if !v.is_finite() || !(0.0..=1.0).contains(&v) {
+        return Err(Error::NotFound("invalid baseline-tol directive".into()));
+    }
+    Ok(v)
+}
+
 fn set_directive<T>(slot: &mut Option<T>, val: T, dup_msg: &str) -> Result<bool, Error> {
     if slot.is_some() {
         return Err(Error::NotFound(dup_msg.into()));
@@ -73,7 +87,24 @@ fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
         .map(|_| &s[prefix.len()..])
 }
 
+fn parse_curve_directive(trimmed: &str, dirs: &mut Directives) -> Result<Option<bool>, Error> {
+    if let Some(rest) = strip_prefix_ci(trimmed, "curve:") {
+        let m = super::manifold::builtin_ux_manifold(rest.trim())
+            .ok_or_else(|| Error::NotFound("unsupported curve directive".into()))?;
+        return set_directive(&mut dirs.curve, m, "unsupported curve directive").map(Some);
+    }
+    if let Some(rest) = strip_prefix_ci(trimmed, "curve-json:") {
+        let m = super::manifold::parse_ux_manifold(rest.trim())
+            .map_err(|_| Error::NotFound("unsupported curve directive".into()))?;
+        return set_directive(&mut dirs.curve, m, "unsupported curve directive").map(Some);
+    }
+    Ok(None)
+}
+
 fn parse_directive(trimmed: &str, dirs: &mut Directives) -> Result<bool, Error> {
+    if let Some(hit) = parse_curve_directive(trimmed, dirs)? {
+        return Ok(hit);
+    }
     if let Some(rest) = strip_prefix_ci(trimmed, "tone:") {
         return set_directive(
             &mut dirs.tone,
@@ -104,13 +135,27 @@ fn parse_directive(trimmed: &str, dirs: &mut Directives) -> Result<bool, Error> 
             .map_err(|_| Error::NotFound("unsupported matrix directive".into()))?;
         return set_directive(&mut dirs.matrix_spec, spec, "unsupported matrix directive");
     }
+    if let Some(rest) = strip_prefix_ci(trimmed, "baseline-json:") {
+        return set_directive(
+            &mut dirs.baseline_json,
+            rest.trim().to_string(),
+            "duplicate baseline-json directive",
+        );
+    }
+    if let Some(rest) = strip_prefix_ci(trimmed, "baseline-tol:") {
+        return set_directive(
+            &mut dirs.baseline_tol,
+            parse_tol(rest)?,
+            "duplicate baseline-tol directive",
+        );
+    }
     Ok(false)
 }
 
 pub(super) fn strip_directives(normalized: &str) -> Result<(Directives, &str), Error> {
     let mut dirs = Directives::default();
     let mut rest = normalized;
-    for _ in 0..4 {
+    for _ in 0..7 {
         let (line, tail) = rest.split_once('\n').unwrap_or((rest, ""));
         if !parse_directive(line.trim(), &mut dirs)? {
             break;
@@ -236,81 +281,11 @@ pub(super) fn validate_viewport_coverage(vp: &ViewportSnapshot) -> Result<(), &'
     Ok(())
 }
 
-fn source_mode(src: SceneSource) -> (&'static str, bool) {
-    match src {
-        SceneSource::Screenshot => ("pixel", true),
-        SceneSource::Hybrid => ("hybrid", true),
-        SceneSource::Dom | SceneSource::Flutter => ("dom", false),
-    }
-}
-
-fn compute_pixel_status(
-    viewports: &[ViewportSnapshot],
-    hybrid_requested: bool,
-) -> (&'static str, Vec<&'static str>) {
-    let missing_hybrid: Vec<&'static str> = viewports
-        .iter()
-        .filter(|vp| vp.source != SceneSource::Hybrid)
-        .map(|vp| TIER_NAMES[vp.tier.column_idx()])
-        .collect();
-    if viewports
-        .iter()
-        .any(|vp| vp.source == SceneSource::Screenshot)
-    {
-        return ("complete", Vec::new());
-    }
-    if hybrid_requested {
-        return if missing_hybrid.is_empty() {
-            ("complete", Vec::new())
-        } else {
-            ("partial", missing_hybrid)
-        };
-    }
-    if viewports.iter().any(|vp| vp.source == SceneSource::Hybrid) {
-        return if missing_hybrid.is_empty() {
-            ("complete", Vec::new())
-        } else {
-            ("partial", missing_hybrid)
-        };
-    }
-    ("none", Vec::new())
-}
-
-fn collect_entries(
-    viewports: &[ViewportSnapshot],
-    pre_counts: &[usize],
-    eff_scope: AnalysisScope,
-) -> (Vec<CoverageEntry>, usize, usize, usize) {
-    let mut entries = Vec::new();
-    let (mut pre_total, mut ana_total, mut dropped) = (0usize, 0usize, 0usize);
-    for (vp, &pre) in viewports.iter().zip(pre_counts) {
-        let ana = vp.nodes.len();
-        pre_total += pre;
-        ana_total += ana;
-        if eff_scope == AnalysisScope::Viewport {
-            dropped += pre.saturating_sub(ana);
-        }
-        if let Some(c) = vp.coverage {
-            let (evidence_mode, has_pixels) = source_mode(vp.source);
-            entries.push(CoverageEntry {
-                tier: vp.tier,
-                eligible_nodes: c.eligible_nodes,
-                collected_nodes: c.collected_nodes,
-                analyzed_nodes: ana as u32,
-                truncated: c.truncated,
-                evidence_mode,
-                has_pixels,
-            });
-        }
-    }
-    (entries, pre_total, ana_total, dropped)
-}
-
 fn build_warnings(
     entries: &[CoverageEntry],
     counts: (usize, usize, usize),
     flags: (bool, bool, bool),
-    missing_px: &[&str],
+    px: &super::pixel_gate::PixelCoverageState,
 ) -> Option<String> {
     let (pre_total, ana_total, dropped) = counts;
     let (scope_escalated, hybrid_requested, truncated) = flags;
@@ -318,10 +293,23 @@ fn build_warnings(
     if scope_escalated {
         warns.push("SCOPE ESCALATION: scene was collected with scope=viewport but full_document analysis was requested; below-fold defects cannot be verified. Recapture with --scope full-document.".to_string());
     }
-    if hybrid_requested && !missing_px.is_empty() {
+    if !px.mismatched.is_empty() {
+        let reason = px.mismatch_reason.unwrap_or("dimension_mismatch");
+        warns.push(format!(
+            "PIXEL EVIDENCE MISMATCH: invalid screenshot dimensions/aspect/DPR on viewport(s): {} ({reason}); supply matching viewport PNGs.",
+            px.mismatched.join(",")
+        ));
+    }
+    if !px.viewport_only.is_empty() {
+        warns.push(format!(
+            "VIEWPORT PIXEL SCOPE: screenshots cover viewport height only while full_document analysis was requested ({}); use --scope viewport or supply full-page pixel captures.",
+            px.viewport_only.join(",")
+        ));
+    }
+    if hybrid_requested && !px.missing_hybrid.is_empty() && px.mismatched.is_empty() {
         warns.push(format!(
             "PARTIAL HYBRID EVIDENCE: missing screenshots for viewport(s): {} (fell back to DOM-only); supply all viewport PNGs or omit --require-complete.",
-            missing_px.join(",")
+            px.missing_hybrid.join(",")
         ));
     }
     if truncated {
@@ -344,6 +332,36 @@ fn build_warnings(
     (!warns.is_empty()).then(|| warns.join(" | "))
 }
 
+fn collect_entries(
+    viewports: &[ViewportSnapshot],
+    pre_counts: &[usize],
+    eff_scope: AnalysisScope,
+) -> (Vec<CoverageEntry>, usize, usize, usize) {
+    let mut entries = Vec::new();
+    let (mut pre_total, mut ana_total, mut dropped) = (0usize, 0usize, 0usize);
+    for (vp, &pre) in viewports.iter().zip(pre_counts) {
+        let ana = vp.nodes.len();
+        pre_total += pre;
+        ana_total += ana;
+        if eff_scope == AnalysisScope::Viewport {
+            dropped += pre.saturating_sub(ana);
+        }
+        if let Some(c) = vp.coverage {
+            let (evidence_mode, has_pixels) = super::pixel_gate::vp_evidence_mode(vp);
+            entries.push(CoverageEntry {
+                tier: vp.tier,
+                eligible_nodes: c.eligible_nodes,
+                collected_nodes: c.collected_nodes,
+                analyzed_nodes: ana as u32,
+                truncated: c.truncated,
+                evidence_mode,
+                has_pixels,
+            });
+        }
+    }
+    (entries, pre_total, ana_total, dropped)
+}
+
 fn coverage_statuses(
     scope_escalated: bool,
     incomplete_dom: bool,
@@ -359,9 +377,10 @@ fn coverage_statuses(
     } else {
         "unknown"
     };
+    let px_bad = matches!(pixel_status, "partial" | "mismatched" | "viewport_only");
     let overall = if scope_escalated {
         "insufficient_scope"
-    } else if incomplete_dom || pixel_status == "partial" {
+    } else if incomplete_dom || px_bad {
         "partial"
     } else {
         dom
@@ -380,26 +399,30 @@ pub(super) fn build_coverage_meta(
     let (entries, pre_total, ana_total, dropped) =
         collect_entries(viewports, pre_counts, scope_pair.1);
     let truncated = entries.iter().any(|c| c.truncated);
-    let (pixel_status, missing_px) = compute_pixel_status(viewports, hybrid_requested);
+    let px = super::pixel_gate::evaluate_pixel_coverage(
+        viewports,
+        scope_pair.1 == AnalysisScope::FullDocument,
+        hybrid_requested,
+    );
     let all_present = entries.len() == viewports.len() && !viewports.is_empty();
     let (overall_status, dom_status) = coverage_statuses(
         scope_escalated,
         truncated || dropped > 0,
         all_present,
-        pixel_status,
+        px.status,
     );
     let warning = build_warnings(
         &entries,
         (pre_total, ana_total, dropped),
         (scope_escalated, hybrid_requested, truncated),
-        &missing_px,
+        &px,
     );
     CoverageMeta {
         entries,
         truncated,
         overall_status,
         dom_status,
-        pixel_status,
+        pixel_status: px.status,
         warning,
     }
 }

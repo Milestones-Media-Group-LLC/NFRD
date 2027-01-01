@@ -4,11 +4,15 @@
 #![forbid(unsafe_code)]
 
 mod baseline;
+mod baseline_check;
+mod confidence;
 mod continuity;
 mod ergonomics;
 mod fit;
 mod geometry;
+pub(super) mod manifold;
 mod perception;
+pub(super) mod pixel_gate;
 mod render;
 pub(super) mod scene;
 mod scope;
@@ -19,6 +23,10 @@ pub use baseline::{
     DEFAULT_BASELINE_TOLERANCE, UxBaseline, baseline_from_report_json, compare_ux_baseline,
     parse_ux_baseline, render_baseline_diff_json, render_baseline_diff_tsv,
     render_ux_baseline_json,
+};
+pub use manifold::{
+    CRAFT_AXES, MANIFOLD_VERSION, ManifoldProjection, UxManifold, VIEWPORT_KNOTS_PX,
+    ViewportCurveFit, builtin_ux_manifold, distill_ux_manifold, parse_ux_manifold, phi_basis,
 };
 #[cfg(feature = "design-vision")]
 pub(super) use spec::canonical_preset_id;
@@ -77,6 +85,7 @@ impl UxVerdict {
 pub(super) struct BundleEvalOpts {
     pub custom_spec: Option<MatrixSpec>,
     pub scope_override: Option<AnalysisScope>,
+    pub curve: Option<manifold::UxManifold>,
     pub hybrid_requested: bool,
     pub barbaric: bool,
     pub json_output: bool,
@@ -120,6 +129,7 @@ pub(super) struct UxReport {
     pub min_soft: Option<i16>,
     pub min_cell: Option<i16>,
     pub bell_state: &'static str,
+    pub curve: Option<manifold::ManifoldProjection>,
     pub cells: [[Option<i16>; 5]; 8],
     pub findings: Vec<FindingEntry>,
 }
@@ -150,6 +160,7 @@ fn incomplete_report(
         min_soft: None,
         min_cell: None,
         bell_state: "incomplete",
+        curve: None,
         cells: [[None; 5]; 8],
         findings: Vec::new(),
     }
@@ -201,68 +212,7 @@ impl EvalState {
     }
 }
 
-struct Summary {
-    min_hard: Option<i16>,
-    min_soft: Option<i16>,
-    min_cell: Option<i16>,
-    verdict: UxVerdict,
-    reason: Option<&'static str>,
-    bell_state: &'static str,
-}
-
-fn verdict_and_bell(
-    min_hard: Option<i16>,
-    min_cell: Option<i16>,
-    soft_count: usize,
-    soft_high: usize,
-) -> (UxVerdict, Option<&'static str>, &'static str) {
-    let Some(c) = min_cell else {
-        return (
-            UxVerdict::Incomplete,
-            Some("no_evaluable_cells"),
-            "incomplete",
-        );
-    };
-    if min_hard.is_some_and(|h| h < 0) || c <= -500 {
-        return (UxVerdict::High, None, "skew_negative");
-    }
-    if c < 0 {
-        return (UxVerdict::Review, None, "skew_negative");
-    }
-    let bell = if soft_count >= 4 && soft_high == soft_count {
-        "saturated_high"
-    } else {
-        "healthy_bell"
-    };
-    (UxVerdict::Clean, None, bell)
-}
-
-fn summarize_cells(cells: &[[Option<i16>; 5]; 8], soft_overrides: &[[bool; 5]; 8]) -> Summary {
-    let (mut min_hard, mut min_soft, mut min_cell) = (None, None, None);
-    let (mut soft_count, mut soft_high) = (0usize, 0usize);
-    for (idx, row) in cells.iter().enumerate() {
-        for (col, cell) in row.iter().enumerate() {
-            let Some(&val) = cell.as_ref() else { continue };
-            min_cell = Some(min_cell.map_or(val, |cur: i16| cur.min(val)));
-            if RULES[idx].is_hard && !soft_overrides[idx][col] {
-                min_hard = Some(min_hard.map_or(val, |cur: i16| cur.min(val)));
-            } else {
-                min_soft = Some(min_soft.map_or(val, |cur: i16| cur.min(val)));
-                soft_count += 1;
-                soft_high += usize::from(val >= 980);
-            }
-        }
-    }
-    let (verdict, reason, bell_state) = verdict_and_bell(min_hard, min_cell, soft_count, soft_high);
-    Summary {
-        min_hard,
-        min_soft,
-        min_cell,
-        verdict,
-        reason,
-        bell_state,
-    }
-}
+use render::summarize_cells;
 
 fn collect_sources(scene: &ValidatedScene) -> ([Option<SceneSource>; 4], Vec<usize>) {
     let mut vp_sources = [None; 4];
@@ -296,15 +246,17 @@ fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut Eva
     st.findings.truncate(MAX_FINDINGS);
 }
 
-fn evaluate_scene(
-    scene: &mut ValidatedScene,
+struct SceneEvalParams<'a> {
     tone: UxTone,
     scope_override: Option<AnalysisScope>,
     custom_spec: Option<MatrixSpec>,
+    curve: Option<&'a manifold::UxManifold>,
     hybrid_requested: bool,
-) -> UxReport {
+}
+
+fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxReport {
     let collected_scope = scene.scope;
-    let eff_scope = scope_override.unwrap_or(collected_scope);
+    let eff_scope = p.scope_override.unwrap_or(collected_scope);
     let (vp_sources, pre_counts) = collect_sources(scene);
     if eff_scope == AnalysisScope::Viewport {
         apply_viewport_scope(&mut scene.viewports);
@@ -313,14 +265,14 @@ fn evaluate_scene(
         &scene.viewports,
         &pre_counts,
         (collected_scope, eff_scope),
-        hybrid_requested,
+        p.hybrid_requested,
     );
-    let bands = custom_spec.as_ref().map_or_else(
+    let bands = p.custom_spec.as_ref().map_or_else(
         || profile_bands(scene.profile),
         MatrixSpec::to_profile_bands,
     );
     let mut st = EvalState {
-        tone,
+        tone: p.tone,
         scope: eff_scope,
         vp_sources,
         cells: [[None; 5]; 8],
@@ -329,9 +281,12 @@ fn evaluate_scene(
     };
     run_eval_rules(scene, bands, &mut st);
     let sum = summarize_cells(&st.cells, &st.soft_overrides);
+    let curve_proj = p
+        .curve
+        .map(|m| manifold::project_scene_onto_manifold(scene, bands, m, sum.min_hard));
     UxReport {
         profile: scene.profile,
-        matrix_preset: custom_spec.map(|s| s.id),
+        matrix_preset: p.custom_spec.map(|s| s.id),
         effective_bands: Some(bands),
         scope: eff_scope,
         collected_scope,
@@ -348,6 +303,7 @@ fn evaluate_scene(
         min_soft: sum.min_soft,
         min_cell: sum.min_cell,
         bell_state: sum.bell_state,
+        curve: curve_proj,
         cells: st.cells,
         findings: st.findings,
     }
@@ -374,10 +330,13 @@ pub(super) fn evaluate_ux_bundle(
     let report = match validate_bundle(bundle) {
         Ok(mut scene) => evaluate_scene(
             &mut scene,
-            tone,
-            opts.scope_override,
-            opts.custom_spec,
-            opts.hybrid_requested,
+            SceneEvalParams {
+                tone,
+                scope_override: opts.scope_override,
+                custom_spec: opts.custom_spec,
+                curve: opts.curve.as_ref(),
+                hybrid_requested: opts.hybrid_requested,
+            },
         ),
         Err(err) => incomplete_report(
             err.profile,
@@ -406,7 +365,16 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
     let tone = dirs.tone.unwrap_or(UxTone::Standard);
     let format = dirs.format.unwrap_or(UxFormat::Tsv);
     let report = match parse_scene_bundle(body).and_then(validate_bundle) {
-        Ok(mut scene) => evaluate_scene(&mut scene, tone, dirs.scope, dirs.matrix_spec, false),
+        Ok(mut scene) => evaluate_scene(
+            &mut scene,
+            SceneEvalParams {
+                tone,
+                scope_override: dirs.scope,
+                custom_spec: dirs.matrix_spec,
+                curve: dirs.curve.as_ref(),
+                hybrid_requested: false,
+            },
+        ),
         Err(err) => incomplete_report(
             err.profile,
             dirs.matrix_spec.map(|s| s.id),
@@ -415,8 +383,24 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
             tone,
         ),
     };
-    match format {
-        UxFormat::Tsv => Ok(render_tsv(&report)),
-        UxFormat::Json => render_json(&report),
-    }
+    let rendered = match format {
+        UxFormat::Tsv => render_tsv(&report),
+        UxFormat::Json => render_json(&report)?,
+    };
+    let Some(base_json) = dirs.baseline_json.as_deref() else {
+        return Ok(rendered);
+    };
+    let json_rep = if format == UxFormat::Json {
+        rendered.clone()
+    } else {
+        render_json(&report)?
+    };
+    let tol = dirs.baseline_tol.unwrap_or(DEFAULT_BASELINE_TOLERANCE);
+    baseline_check::attach_baseline_diff(
+        rendered,
+        &json_rep,
+        base_json,
+        tol,
+        format == UxFormat::Json,
+    )
 }

@@ -2,11 +2,16 @@
 
 #![forbid(unsafe_code)]
 
+pub use super::baseline_check::render_baseline_diff_tsv;
+use super::baseline_check::{
+    BaselineBands, check_coverage_deltas, collect_strict_mismatches, valid_bands,
+    valid_coverage_status,
+};
 use super::fit::{RULES, RuleSpec};
 use crate::Error;
 use crate::security::MAX_SCAN_BYTES;
 use serde::{Deserialize, Serialize};
-use std::fmt::Write as _;
+use std::collections::BTreeMap;
 
 pub const BASELINE_VERSION: u32 = 1;
 pub const DEFAULT_BASELINE_TOLERANCE: f64 = 0.05;
@@ -51,10 +56,20 @@ pub struct UxBaseline {
     pub profile: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matrix_preset: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective_bands: Option<BaselineBands>,
     pub scope: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub collected_scope: Option<String>,
     pub coverage_status: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dom_coverage_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pixel_coverage_status: Option<String>,
+    #[serde(default)]
+    pub truncated: bool,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub viewport_evidence: BTreeMap<String, String>,
     pub verdict: String,
     pub bell_state: String,
     pub min_hard: Option<f64>,
@@ -87,15 +102,31 @@ pub struct BaselineDiffReport {
 }
 
 #[derive(Deserialize)]
+struct CoverageProjection {
+    viewport: String,
+    evidence_mode: String,
+}
+
+#[derive(Deserialize)]
 struct ReportProjection {
     skill: String,
     profile: String,
     #[serde(default)]
     matrix_preset: Option<String>,
+    #[serde(default)]
+    effective_bands: Option<BaselineBands>,
     scope: String,
     #[serde(default)]
     collected_scope: Option<String>,
     coverage_status: String,
+    #[serde(default)]
+    dom_coverage_status: Option<String>,
+    #[serde(default)]
+    pixel_coverage_status: Option<String>,
+    #[serde(default)]
+    truncated: bool,
+    #[serde(default)]
+    coverage: Vec<CoverageProjection>,
     verdict: String,
     bell_state: String,
     min_hard: Option<f64>,
@@ -152,28 +183,57 @@ fn validate_matrix(rows: &[BaselineRow]) -> Result<(), Error> {
     Ok(())
 }
 
-fn validate_baseline(b: &UxBaseline) -> Result<(), Error> {
+fn validate_baseline_meta(b: &UxBaseline) -> bool {
     let is_scope = |s: &str| matches!(s, "full_document" | "viewport");
-    let valid_cov = matches!(
-        b.coverage_status.as_str(),
-        "complete" | "partial" | "insufficient_scope" | "truncated" | "unknown"
-    );
-    let ok = b.baseline_version == BASELINE_VERSION
+    b.baseline_version == BASELINE_VERSION
         && valid_id(&b.profile)
         && b.matrix_preset.as_deref().is_none_or(valid_id)
+        && b.effective_bands.as_ref().is_none_or(valid_bands)
         && is_scope(&b.scope)
         && b.collected_scope.as_deref().is_none_or(is_scope)
-        && valid_cov
-        && verdict_rank(&b.verdict).is_some()
+}
+
+fn validate_baseline_coverage_and_scores(b: &UxBaseline) -> bool {
+    let cov_ok = valid_coverage_status(&b.coverage_status)
+        && b.dom_coverage_status
+            .as_deref()
+            .is_none_or(valid_coverage_status)
+        && b.pixel_coverage_status
+            .as_deref()
+            .is_none_or(valid_coverage_status);
+    let scores_ok = verdict_rank(&b.verdict).is_some()
         && valid_id(&b.bell_state)
         && [b.min_hard, b.min_soft, b.min_cell]
             .into_iter()
             .flatten()
             .all(valid_score);
-    if !ok {
+    cov_ok && scores_ok
+}
+
+fn validate_baseline(b: &UxBaseline) -> Result<(), Error> {
+    if !validate_baseline_meta(b) || !validate_baseline_coverage_and_scores(b) {
         return Err(invalid("invalid ux baseline metadata or summary scores"));
     }
     validate_matrix(&b.matrix)
+}
+
+fn build_vp_evidence(
+    cov: &[CoverageProjection],
+    matrix: &[BaselineRow],
+) -> BTreeMap<String, String> {
+    let mut map = BTreeMap::new();
+    if !cov.is_empty() {
+        for c in cov {
+            map.insert(c.viewport.clone(), c.evidence_mode.clone());
+        }
+        return map;
+    }
+    for (idx, vp) in VIEWPORTS.iter().take(4).enumerate() {
+        if matrix.iter().any(|r| r.cells.as_array()[idx].is_some()) {
+            map.insert((*vp).to_string(), "dom".to_string());
+        }
+    }
+    map
 }
 
 pub fn baseline_from_report_json(report_json: &str) -> Result<UxBaseline, Error> {
@@ -185,13 +245,19 @@ pub fn baseline_from_report_json(report_json: &str) -> Result<UxBaseline, Error>
     if p.skill != "design.ux-matrix" {
         return Err(invalid("report json is not a design.ux-matrix payload"));
     }
+    let viewport_evidence = build_vp_evidence(&p.coverage, &p.matrix);
     let baseline = UxBaseline {
         baseline_version: BASELINE_VERSION,
         profile: p.profile,
         matrix_preset: p.matrix_preset,
+        effective_bands: p.effective_bands,
         scope: p.scope,
         collected_scope: p.collected_scope,
         coverage_status: p.coverage_status,
+        dom_coverage_status: p.dom_coverage_status,
+        pixel_coverage_status: p.pixel_coverage_status,
+        truncated: p.truncated,
+        viewport_evidence,
         verdict: p.verdict,
         bell_state: p.bell_state,
         min_hard: p.min_hard,
@@ -226,29 +292,6 @@ pub fn render_baseline_diff_json(diff: &BaselineDiffReport) -> Result<String, Er
         .map_err(|_| invalid("ux baseline diff serialization failed"))
 }
 
-fn collect_mismatches(b: &UxBaseline, c: &UxBaseline) -> Vec<String> {
-    let mut out = Vec::new();
-    if b.scope != c.scope {
-        out.push(format!(
-            "scope mismatch: baseline={} current={}",
-            b.scope, c.scope
-        ));
-    }
-    if b.matrix_preset != c.matrix_preset {
-        let bp = b.matrix_preset.as_deref().unwrap_or("none");
-        let cp = c.matrix_preset.as_deref().unwrap_or("none");
-        out.push(format!(
-            "matrix_preset mismatch: baseline={bp} current={cp}"
-        ));
-    } else if b.matrix_preset.is_none() && b.profile != c.profile {
-        out.push(format!(
-            "profile mismatch: baseline={} current={}",
-            b.profile, c.profile
-        ));
-    }
-    out
-}
-
 fn make_delta(
     kind: &'static str,
     rule: &str,
@@ -277,22 +320,29 @@ fn compare_summary(
     regs: &mut Vec<BaselineDelta>,
     imps: &mut Vec<BaselineDelta>,
 ) {
-    let ov = |k, r, s| make_delta(k, r, "overall", (None, None), s);
     let (br, cr) = (
         verdict_rank(&b.verdict).unwrap_or(3),
         verdict_rank(&c.verdict).unwrap_or(3),
     );
     if cr > br {
         let sev = if cr >= 2 { "High" } else { "Review" };
-        regs.push(ov("verdict_degraded", "verdict", sev));
+        regs.push(make_delta(
+            "verdict_degraded",
+            "verdict",
+            "overall",
+            (None, None),
+            sev,
+        ));
     } else if cr < br {
-        imps.push(ov("verdict_improved", "verdict", "Info"));
+        imps.push(make_delta(
+            "verdict_improved",
+            "verdict",
+            "overall",
+            (None, None),
+            "Info",
+        ));
     }
-    if b.coverage_status == "complete" && c.coverage_status != "complete" {
-        regs.push(ov("coverage_downgraded", "coverage", "High"));
-    } else if b.coverage_status != "complete" && c.coverage_status == "complete" {
-        imps.push(ov("coverage_improved", "coverage", "Info"));
-    }
+    check_coverage_deltas(b, c, regs, imps);
 }
 
 fn classify_scored(
@@ -350,7 +400,7 @@ pub fn compare_ux_baseline(
     }
     validate_baseline(baseline)?;
     validate_baseline(current)?;
-    let mismatches = collect_mismatches(baseline, current);
+    let mismatches = collect_strict_mismatches(baseline, current);
     let (mut regressions, mut improvements) = (Vec::new(), Vec::new());
     compare_summary(baseline, current, &mut regressions, &mut improvements);
     for spec in RULES {
@@ -376,36 +426,4 @@ pub fn compare_ux_baseline(
         regressions,
         improvements,
     })
-}
-
-fn write_delta_table(out: &mut String, heading: &str, rows: &[BaselineDelta]) {
-    let fmt = |v: Option<f64>| v.map_or_else(|| "null".into(), |n| format!("{n:+.2}"));
-    let n = rows.len();
-    let _ = writeln!(
-        out,
-        "{heading}: {n}\nkind\trule\tviewport\tbaseline\tcurrent\tdelta\tseverity"
-    );
-    for d in rows {
-        let (b, c, dl) = (fmt(d.baseline), fmt(d.current), fmt(d.delta));
-        let (k, r, vp, s) = (d.kind, &d.rule, &d.viewport, d.severity);
-        let _ = writeln!(out, "{k}\t{r}\t{vp}\t{b}\t{c}\t{dl}\t{s}");
-    }
-}
-
-pub fn render_baseline_diff_tsv(diff: &BaselineDiffReport) -> String {
-    let (r, bv, cv) = (
-        diff.regressed,
-        &diff.baseline_verdict,
-        &diff.current_verdict,
-    );
-    let (tol, mm) = (diff.tolerance, diff.mismatches.len());
-    let mut out = format!(
-        "skill: design.ux-baseline\nregressed: {r}\nbaseline_verdict: {bv}\ncurrent_verdict: {cv}\ntolerance: {tol:.2}\nmismatches: {mm}\n"
-    );
-    for m in &diff.mismatches {
-        let _ = writeln!(out, "mismatch: {m}");
-    }
-    write_delta_table(&mut out, "regressions", &diff.regressions);
-    write_delta_table(&mut out, "improvements", &diff.improvements);
-    out
 }

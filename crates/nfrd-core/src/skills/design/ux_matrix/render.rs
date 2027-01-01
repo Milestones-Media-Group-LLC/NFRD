@@ -65,24 +65,126 @@ fn write_tsv_tables(out: &mut String, r: &UxReport) {
     }
 }
 
-pub(super) fn render_tsv(r: &UxReport) -> String {
-    let mut out = String::new();
+fn band_scalars(b: super::fit::ProfileBands) -> [f64; 11] {
+    [
+        b.contrast_floor,
+        b.touch_floor,
+        f64::from(b.type_scale_max),
+        f64::from(u8::from(b.anti_halation)),
+        b.align_pass,
+        b.align_fail,
+        b.balance_pass,
+        b.whitespace.fail_lo,
+        b.whitespace.pass_lo,
+        b.whitespace.sweet_lo,
+        b.whitespace.sweet_hi,
+    ]
+}
+
+fn bands_differ(a: super::fit::ProfileBands, b: super::fit::ProfileBands) -> bool {
+    let tail_diff = (a.whitespace.pass_hi - b.whitespace.pass_hi).abs() > 1e-6
+        || (a.whitespace.fail_hi - b.whitespace.fail_hi).abs() > 1e-6;
+    tail_diff
+        || band_scalars(a)
+            .iter()
+            .zip(band_scalars(b))
+            .any(|(x, y)| (x - y).abs() > 1e-6)
+}
+
+pub(super) struct Summary {
+    pub min_hard: Option<i16>,
+    pub min_soft: Option<i16>,
+    pub min_cell: Option<i16>,
+    pub verdict: UxVerdict,
+    pub reason: Option<&'static str>,
+    pub bell_state: &'static str,
+}
+
+fn verdict_and_bell(
+    min_hard: Option<i16>,
+    min_cell: Option<i16>,
+    soft_count: usize,
+    soft_high: usize,
+) -> (UxVerdict, Option<&'static str>, &'static str) {
+    let Some(c) = min_cell else {
+        return (
+            UxVerdict::Incomplete,
+            Some("no_evaluable_cells"),
+            "incomplete",
+        );
+    };
+    if min_hard.is_some_and(|h| h < 0) || c <= -500 {
+        return (UxVerdict::High, None, "skew_negative");
+    }
+    if c < 0 {
+        return (UxVerdict::Review, None, "skew_negative");
+    }
+    let bell = if soft_count >= 4 && soft_high == soft_count {
+        "saturated_high"
+    } else {
+        "healthy_bell"
+    };
+    (UxVerdict::Clean, None, bell)
+}
+
+pub(super) fn summarize_cells(
+    cells: &[[Option<i16>; 5]; 8],
+    soft_overrides: &[[bool; 5]; 8],
+) -> Summary {
+    let (mut min_hard, mut min_soft, mut min_cell) = (None, None, None);
+    let (mut soft_count, mut soft_high) = (0usize, 0usize);
+    for (idx, row) in cells.iter().enumerate() {
+        for (col, cell) in row.iter().enumerate() {
+            let Some(&val) = cell.as_ref() else { continue };
+            min_cell = Some(min_cell.map_or(val, |cur: i16| cur.min(val)));
+            if RULES[idx].is_hard && !soft_overrides[idx][col] {
+                min_hard = Some(min_hard.map_or(val, |cur: i16| cur.min(val)));
+            } else {
+                min_soft = Some(min_soft.map_or(val, |cur: i16| cur.min(val)));
+                soft_count += 1;
+                soft_high += usize::from(val >= 980);
+            }
+        }
+    }
+    let (verdict, reason, bell_state) = verdict_and_bell(min_hard, min_cell, soft_count, soft_high);
+    Summary {
+        min_hard,
+        min_soft,
+        min_cell,
+        verdict,
+        reason,
+        bell_state,
+    }
+}
+
+fn write_tsv_header(out: &mut String, r: &UxReport) {
     let _ = writeln!(
         out,
         "skill: design.ux-matrix\nprofile: {}\nverdict: {}",
         r.profile,
         r.verdict.as_str()
     );
-    if let Some(preset) = r.matrix_preset.as_deref() {
-        let _ = writeln!(out, "matrix_preset: {preset}");
-        if let Some(b) = r.effective_bands {
+    let Some(preset) = r.matrix_preset.as_deref() else {
+        return;
+    };
+    let _ = writeln!(out, "matrix_preset: {preset}");
+    if let Some(b) = r.effective_bands {
+        if bands_differ(b, super::fit::profile_bands(r.profile)) {
             let _ = writeln!(
                 out,
-                "effective_bands: preset {preset} (contrast>={:.2}, touch>={:.0}px, type_scale<={}, anti_halation={})",
-                b.contrast_floor, b.touch_floor, b.type_scale_max, b.anti_halation
+                "profile_override: preset {preset} overrides profile {}",
+                r.profile
             );
         }
+        let _ = writeln!(
+            out,
+            "effective_bands: preset {preset} (contrast>={:.2}, touch>={:.0}px, type_scale<={}, anti_halation={})",
+            b.contrast_floor, b.touch_floor, b.type_scale_max, b.anti_halation
+        );
     }
+}
+
+fn write_tsv_coverage(out: &mut String, r: &UxReport) {
     if r.scope == super::scene::AnalysisScope::Viewport {
         let _ = writeln!(out, "scope: viewport");
     }
@@ -103,6 +205,12 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
             r.coverage.len()
         );
     }
+}
+
+pub(super) fn render_tsv(r: &UxReport) -> String {
+    let mut out = String::new();
+    write_tsv_header(&mut out, r);
+    write_tsv_coverage(&mut out, r);
     if r.tone == UxTone::Barbaric {
         let _ = writeln!(
             out,
@@ -112,6 +220,9 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     }
     if let Some(reason) = r.incomplete_reason {
         let _ = writeln!(out, "incomplete_reason: {reason}");
+    }
+    if let Some(c) = r.curve.as_ref() {
+        super::manifold::write_curve_tsv(&mut out, c);
     }
     let _ = writeln!(
         out,
@@ -213,14 +324,28 @@ fn insert_header_json(obj: &mut Map<String, Value>, r: &UxReport) {
         } else {
             "profile"
         };
+        let overridden =
+            r.matrix_preset.is_some() && bands_differ(b, super::fit::profile_bands(r.profile));
         obj.insert(
             "effective_bands".into(),
             json!({
                 "source": source,
+                "profile_overridden_by_preset": overridden,
                 "contrast_floor": b.contrast_floor,
                 "touch_floor": b.touch_floor,
                 "type_scale_max": b.type_scale_max,
                 "anti_halation": b.anti_halation,
+                "whitespace": [
+                    b.whitespace.fail_lo,
+                    b.whitespace.pass_lo,
+                    b.whitespace.sweet_lo,
+                    b.whitespace.sweet_hi,
+                    b.whitespace.pass_hi,
+                    b.whitespace.fail_hi,
+                ],
+                "align_pass": b.align_pass,
+                "align_fail": b.align_fail,
+                "balance_pass": b.balance_pass,
             }),
         );
     }
@@ -251,6 +376,9 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     }
     if let Some(reason) = r.incomplete_reason {
         obj.insert("incomplete_reason".into(), json!(reason));
+    }
+    if let Some(c) = r.curve.as_ref() {
+        obj.insert("curve".into(), super::manifold::curve_to_json(c));
     }
     obj.insert("min_hard".into(), bps_json(r.min_hard));
     obj.insert("min_soft".into(), bps_json(r.min_soft));

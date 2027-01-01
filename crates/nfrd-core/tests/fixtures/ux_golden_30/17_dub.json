@@ -1,0 +1,1044 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-our-startup-program-t",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 14863.3
+          },
+          "z_index": 10
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 344.0,
+            "y": 10.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "z_index": 30,
+          "parent_id": "div-root-introducing-our-startup-program-t",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-root--home",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 8.0,
+            "w": 54.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-t-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 56.0,
+            "w": 358.0,
+            "h": 444.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t"
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-t-3",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 120.0,
+            "w": 326.0,
+            "h": 222.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t-2"
+        },
+        {
+          "id": "a-root-introducing-our-startup-program",
+          "role": "link",
+          "rect": {
+            "x": 75.5,
+            "y": 120.5,
+            "w": 239.0,
+            "h": 30.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t-3",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "h1-root-turn-clicks-into-revenue",
+          "role": "heading",
+          "rect": {
+            "x": 48.0,
+            "y": 171.9,
+            "w": 294.0,
+            "h": 80.0
+          },
+          "level": 1,
+          "parent_id": "div-root-introducing-our-startup-program-t-3",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0,
+          "animated": true
+        },
+        {
+          "id": "p-root-dub-is-the-modern-link-attribution-",
+          "role": "text",
+          "rect": {
+            "x": 48.0,
+            "y": 272.0,
+            "w": 294.0,
+            "h": 72.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t-3",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-start-for-free-get-a-demo",
+          "role": "container",
+          "rect": {
+            "x": 59.5,
+            "y": 384.0,
+            "w": 271.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t-2",
+          "animated": true
+        },
+        {
+          "id": "a-root-start-for-free",
+          "role": "link",
+          "rect": {
+            "x": 59.5,
+            "y": 384.0,
+            "w": 132.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "fg": "rgba(255,255,255,0.6)",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "a-root-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 207.5,
+            "y": 384.0,
+            "w": 123.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "button-root-affiliate-programs",
+          "role": "button",
+          "rect": {
+            "x": 108.5,
+            "y": 524.1,
+            "w": 173.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-t",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 12,
+        "collected_nodes": 12,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-our-startup-program-l",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 12977.8
+          },
+          "z_index": 10
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 722.0,
+            "y": 10.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "z_index": 30,
+          "parent_id": "div-root-introducing-our-startup-program-l",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-root--home",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 8.0,
+            "w": 54.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 56.0,
+            "w": 736.0,
+            "h": 403.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l"
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l-3",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 120.0,
+            "w": 640.0,
+            "h": 181.2
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2"
+        },
+        {
+          "id": "a-root-introducing-our-startup-program-lea",
+          "role": "link",
+          "rect": {
+            "x": 221.5,
+            "y": 120.7,
+            "w": 325.0,
+            "h": 30.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-3",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "h1-root-turn-clicks-into-revenue",
+          "role": "heading",
+          "rect": {
+            "x": 132.0,
+            "y": 172.8,
+            "w": 504.0,
+            "h": 55.2
+          },
+          "level": 1,
+          "parent_id": "div-root-introducing-our-startup-program-l-3",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 55.2,
+          "animated": true
+        },
+        {
+          "id": "p-root-dub-is-the-modern-link-attribution-",
+          "role": "text",
+          "rect": {
+            "x": 80.0,
+            "y": 248.0,
+            "w": 608.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-3",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-start-for-free-get-a-demo",
+          "role": "container",
+          "rect": {
+            "x": 248.5,
+            "y": 344.0,
+            "w": 271.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "animated": true
+        },
+        {
+          "id": "a-root-start-for-free",
+          "role": "link",
+          "rect": {
+            "x": 248.5,
+            "y": 344.0,
+            "w": 132.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "fg": "rgba(255,255,255,0.43)",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "a-root-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 396.5,
+            "y": 344.0,
+            "w": 123.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 11,
+        "collected_nodes": 11,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-product-solutions-resources-custo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 12302.1
+          },
+          "z_index": 10
+        },
+        {
+          "id": "div-root-product-solutions-resources-custo-2",
+          "role": "container",
+          "rect": {
+            "x": 208.0,
+            "y": 0.0,
+            "w": 1024.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo"
+        },
+        {
+          "id": "a-root--home",
+          "role": "link",
+          "rect": {
+            "x": 208.0,
+            "y": 8.0,
+            "w": 54.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 477.5,
+            "y": 12.0,
+            "w": 485.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo-2"
+        },
+        {
+          "id": "ul-nav-product-solutions-resources-custome",
+          "role": "container",
+          "rect": {
+            "x": 477.5,
+            "y": 12.0,
+            "w": 485.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 477.5,
+            "y": 12.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-product",
+          "role": "button",
+          "rect": {
+            "x": 477.5,
+            "y": 12.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-solutions",
+          "role": "container",
+          "rect": {
+            "x": 571.5,
+            "y": 12.0,
+            "w": 106.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-solutions",
+          "role": "button",
+          "rect": {
+            "x": 571.5,
+            "y": 12.0,
+            "w": 106.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-solutions",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 677.5,
+            "y": 12.0,
+            "w": 114.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-resources",
+          "role": "button",
+          "rect": {
+            "x": 677.5,
+            "y": 12.0,
+            "w": 114.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-resources",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-customers",
+          "role": "container",
+          "rect": {
+            "x": 791.5,
+            "y": 12.0,
+            "w": 99.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "nav--customers",
+          "role": "link",
+          "rect": {
+            "x": 791.5,
+            "y": 12.0,
+            "w": 99.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-customers",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 890.5,
+            "y": 12.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "nav--pricing",
+          "role": "link",
+          "rect": {
+            "x": 890.5,
+            "y": 12.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-pricing",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 56.0,
+            "w": 1080.0,
+            "h": 403.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo"
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l-2",
+          "role": "container",
+          "rect": {
+            "x": 384.0,
+            "y": 120.0,
+            "w": 672.0,
+            "h": 181.2
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l"
+        },
+        {
+          "id": "a-root-introducing-our-startup-program-lea",
+          "role": "link",
+          "rect": {
+            "x": 557.5,
+            "y": 120.5,
+            "w": 325.0,
+            "h": 30.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "h1-root-turn-clicks-into-revenue",
+          "role": "heading",
+          "rect": {
+            "x": 468.0,
+            "y": 172.2,
+            "w": 504.0,
+            "h": 55.2
+          },
+          "level": 1,
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 55.2,
+          "animated": true
+        },
+        {
+          "id": "p-root-dub-is-the-modern-link-attribution-",
+          "role": "text",
+          "rect": {
+            "x": 400.0,
+            "y": 247.4,
+            "w": 640.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-start-for-free-get-a-demo",
+          "role": "container",
+          "rect": {
+            "x": 584.5,
+            "y": 343.4,
+            "w": 271.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l",
+          "animated": true
+        },
+        {
+          "id": "a-root-start-for-free",
+          "role": "link",
+          "rect": {
+            "x": 584.5,
+            "y": 343.4,
+            "w": 132.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "fg": "rgba(255,255,255,0.55)",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "a-root-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 732.5,
+            "y": 343.4,
+            "w": 123.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "button-root-affiliate-programs",
+          "role": "button",
+          "rect": {
+            "x": 462.5,
+            "y": 483.2,
+            "w": 173.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 24,
+        "collected_nodes": 24,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-product-solutions-resources-custo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 12302.1
+          },
+          "z_index": 10
+        },
+        {
+          "id": "div-root-product-solutions-resources-custo-2",
+          "role": "container",
+          "rect": {
+            "x": 448.0,
+            "y": 0.0,
+            "w": 1024.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo"
+        },
+        {
+          "id": "a-root--home",
+          "role": "link",
+          "rect": {
+            "x": 448.0,
+            "y": 8.0,
+            "w": 54.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 717.5,
+            "y": 12.0,
+            "w": 485.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo-2"
+        },
+        {
+          "id": "ul-nav-product-solutions-resources-custome",
+          "role": "container",
+          "rect": {
+            "x": 717.5,
+            "y": 12.0,
+            "w": 485.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 717.5,
+            "y": 12.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-product",
+          "role": "button",
+          "rect": {
+            "x": 717.5,
+            "y": 12.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-solutions",
+          "role": "container",
+          "rect": {
+            "x": 811.5,
+            "y": 12.0,
+            "w": 106.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-solutions",
+          "role": "button",
+          "rect": {
+            "x": 811.5,
+            "y": 12.0,
+            "w": 106.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-solutions",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 917.5,
+            "y": 12.0,
+            "w": 114.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "radix-_r_l9jiivb_-trigger-resources",
+          "role": "button",
+          "rect": {
+            "x": 917.5,
+            "y": 12.0,
+            "w": 114.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-resources",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-customers",
+          "role": "container",
+          "rect": {
+            "x": 1031.5,
+            "y": 12.0,
+            "w": 99.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "nav--customers",
+          "role": "link",
+          "rect": {
+            "x": 1031.5,
+            "y": 12.0,
+            "w": 99.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-customers",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 1130.5,
+            "y": 12.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-solutions-resources-custome"
+        },
+        {
+          "id": "nav--pricing",
+          "role": "link",
+          "rect": {
+            "x": 1130.5,
+            "y": 12.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-pricing",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 56.0,
+            "w": 1080.0,
+            "h": 403.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo"
+        },
+        {
+          "id": "div-root-introducing-our-startup-program-l-2",
+          "role": "container",
+          "rect": {
+            "x": 624.0,
+            "y": 120.0,
+            "w": 672.0,
+            "h": 181.2
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l"
+        },
+        {
+          "id": "a-root-introducing-our-startup-program-lea",
+          "role": "link",
+          "rect": {
+            "x": 797.5,
+            "y": 120.4,
+            "w": 325.0,
+            "h": 30.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "h1-root-turn-clicks-into-revenue",
+          "role": "heading",
+          "rect": {
+            "x": 708.0,
+            "y": 171.5,
+            "w": 504.0,
+            "h": 55.2
+          },
+          "level": 1,
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 55.2,
+          "animated": true
+        },
+        {
+          "id": "p-root-dub-is-the-modern-link-attribution-",
+          "role": "text",
+          "rect": {
+            "x": 640.0,
+            "y": 246.7,
+            "w": 640.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l-2",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-start-for-free-get-a-demo",
+          "role": "container",
+          "rect": {
+            "x": 824.5,
+            "y": 342.8,
+            "w": 271.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-introducing-our-startup-program-l",
+          "animated": true
+        },
+        {
+          "id": "a-root-start-for-free",
+          "role": "link",
+          "rect": {
+            "x": 824.5,
+            "y": 342.8,
+            "w": 132.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "fg": "rgba(255,255,255,0.69)",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "a-root-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 972.5,
+            "y": 342.8,
+            "w": 123.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-start-for-free-get-a-demo",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "div-root-affiliate-programs-conversion-ana",
+          "role": "container",
+          "rect": {
+            "x": 695.0,
+            "y": 459.2,
+            "w": 530.0,
+            "h": 64.0
+          },
+          "parent_id": "div-root-product-solutions-resources-custo"
+        },
+        {
+          "id": "button-root-affiliate-programs",
+          "role": "button",
+          "rect": {
+            "x": 702.5,
+            "y": 480.6,
+            "w": 173.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-affiliate-programs-conversion-ana",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "button-root-conversion-analytics",
+          "role": "button",
+          "rect": {
+            "x": 885.5,
+            "y": 483.2,
+            "w": 196.0,
+            "h": 34.0
+          },
+          "parent_id": "div-root-affiliate-programs-conversion-ana",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 26,
+        "collected_nodes": 26,
+        "truncated": false
+      }
+    }
+  ]
+}

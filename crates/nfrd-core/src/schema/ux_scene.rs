@@ -91,7 +91,27 @@ fn scene_node_schema() -> Value {
             "sr_only": { "type": "boolean" },
             "clipped_by_ancestor": { "type": "boolean" },
             "non_text": { "type": "boolean" },
-            "responsive_crop": { "type": "boolean" }
+            "responsive_crop": { "type": "boolean" },
+            "bg_kind": {
+                "type": ["string", "null"],
+                "enum": ["solid", "gradient", "media", "translucent", "unknown", null]
+            },
+            "animated": { "type": "boolean" },
+            "pixel_contrast": { "type": ["number", "null"], "exclusiveMinimum": 0 }
+        }
+    })
+}
+
+fn pixel_capture_schema() -> Value {
+    json!({
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["width", "height"],
+        "properties": {
+            "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+            "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
+            "dpr": { "type": ["number", "null"], "minimum": 0.5, "maximum": 8.0 },
+            "full_page": { "type": "boolean" }
         }
     })
 }
@@ -143,7 +163,8 @@ fn viewport_schema() -> Value {
                 "items": flow_edge_schema()
             },
             "pixel_stats": pixel_stats_schema(),
-            "coverage": coverage_schema()
+            "coverage": coverage_schema(),
+            "pixel_capture": pixel_capture_schema()
         }
     })
 }

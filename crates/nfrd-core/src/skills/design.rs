@@ -17,10 +17,12 @@ pub mod vision;
 
 pub use profiles::recommend_ui_ux;
 pub use ux_matrix::{
-    BASELINE_VERSION, BaselineCells, BaselineDelta, BaselineDiffReport, BaselineRow,
-    DEFAULT_BASELINE_TOLERANCE, MATRIX_SPEC_VERSION, MatrixSpec, UxBaseline, audit_ux_matrix,
-    baseline_from_report_json, builtin_matrix_preset, calibrate_matrix_spec, compare_ux_baseline,
-    parse_matrix_spec, parse_ux_baseline, render_baseline_diff_json, render_baseline_diff_tsv,
+    BASELINE_VERSION, BaselineCells, BaselineDelta, BaselineDiffReport, BaselineRow, CRAFT_AXES,
+    DEFAULT_BASELINE_TOLERANCE, MANIFOLD_VERSION, MATRIX_SPEC_VERSION, ManifoldProjection,
+    MatrixSpec, UxBaseline, UxManifold, VIEWPORT_KNOTS_PX, ViewportCurveFit, audit_ux_matrix,
+    baseline_from_report_json, builtin_matrix_preset, builtin_ux_manifold, calibrate_matrix_spec,
+    compare_ux_baseline, distill_ux_manifold, parse_matrix_spec, parse_ux_baseline,
+    parse_ux_manifold, phi_basis, render_baseline_diff_json, render_baseline_diff_tsv,
     render_ux_baseline_json,
 };
 

@@ -1,0 +1,2123 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 8.0,
+            "y": 8.0,
+            "w": 374.0,
+            "h": 64.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 22.0,
+            "y": 29.0,
+            "w": 101.0,
+            "h": 22.0
+          },
+          "parent_id": "nav-main",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-get-started",
+          "role": "container",
+          "rect": {
+            "x": 213.0,
+            "y": 22.0,
+            "w": 155.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "a-nav-get-started",
+          "role": "link",
+          "rect": {
+            "x": 221.0,
+            "y": 22.0,
+            "w": 107.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-get-started",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "base-ui-_r_i",
+          "role": "button",
+          "rect": {
+            "x": 332.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-get-started",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "base-ui-_r_k",
+          "role": "button",
+          "rect": {
+            "x": 322.0,
+            "y": 776.0,
+            "w": 52.0,
+            "h": 52.0
+          },
+          "bg_kind": "media",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-1-agentic-scheduling-platfor",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 390.0,
+            "h": 19180.3
+          }
+        },
+        {
+          "id": "div-main-new-1-agentic-scheduling-platform",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 390.0,
+            "h": 19180.3
+          },
+          "parent_id": "main-root-new-1-agentic-scheduling-platfor"
+        },
+        {
+          "id": "section-main-new-1-agentic-scheduling-plat",
+          "role": "container",
+          "rect": {
+            "x": 8.0,
+            "y": 72.0,
+            "w": 374.0,
+            "h": 731.7
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "a-section-new-1-agentic-scheduling-platfor",
+          "role": "link",
+          "rect": {
+            "x": 52.5,
+            "y": 184.0,
+            "w": 285.0,
+            "h": 34.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-making-time-for-millions-of-peop",
+          "role": "text",
+          "rect": {
+            "x": 22.0,
+            "y": 390.1,
+            "w": 346.0,
+            "h": 47.6
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#6a6e78",
+          "bg": "#ffffff",
+          "font_size_px": 17.0,
+          "line_height_px": 23.8
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi",
+          "role": "container",
+          "rect": {
+            "x": 22.0,
+            "y": 469.7,
+            "w": 346.0,
+            "h": 238.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat"
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "role": "container",
+          "rect": {
+            "x": 22.0,
+            "y": 469.7,
+            "w": 346.0,
+            "h": 128.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 22.0,
+            "y": 469.7,
+            "w": 346.0,
+            "h": 56.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 18.0,
+          "line_height_px": 28.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-microsoft",
+          "role": "link",
+          "rect": {
+            "x": 22.0,
+            "y": 541.7,
+            "w": 346.0,
+            "h": 56.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-sign-up-with-email.-no-credit-ca",
+          "role": "text",
+          "rect": {
+            "x": 22.0,
+            "y": 613.7,
+            "w": 346.0,
+            "h": 42.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi",
+          "fg": "#676b75",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0
+        },
+        {
+          "id": "a-section-sign-up-with-email",
+          "role": "link",
+          "rect": {
+            "x": 50.5,
+            "y": 615.7,
+            "w": 129.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-cal.com-auth.md",
+          "role": "link",
+          "rect": {
+            "x": 188.5,
+            "y": 634.7,
+            "w": 118.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#f3f4f6",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "button-copy-instruction",
+          "role": "button",
+          "rect": {
+            "x": 310.5,
+            "y": 637.2,
+            "w": 16.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 22.0,
+            "y": 671.7,
+            "w": 346.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 105.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_m",
+          "role": "link",
+          "rect": {
+            "x": 105.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 153.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_o",
+          "role": "link",
+          "rect": {
+            "x": 153.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 201.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_q",
+          "role": "link",
+          "rect": {
+            "x": 201.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 249.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_s",
+          "role": "link",
+          "rect": {
+            "x": 249.0,
+            "y": 671.7,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-the-product",
+          "role": "container",
+          "rect": {
+            "x": 8.0,
+            "y": 803.7,
+            "w": 374.0,
+            "h": 1128.0
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "figure-section-container",
+          "role": "container",
+          "rect": {
+            "x": 22.0,
+            "y": 803.7,
+            "w": 346.0,
+            "h": 684.0
+          },
+          "parent_id": "section-the-product"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 30,
+        "collected_nodes": 30,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 8.0,
+            "y": 8.0,
+            "w": 752.0,
+            "h": 64.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 22.0,
+            "y": 29.0,
+            "w": 101.0,
+            "h": 22.0
+          },
+          "parent_id": "nav-main",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-nav-talk-to-sales-sign-in-get-started",
+          "role": "container",
+          "rect": {
+            "x": 370.0,
+            "y": 22.0,
+            "w": 376.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "a-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 370.0,
+            "y": 22.0,
+            "w": 150.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 524.0,
+            "y": 22.0,
+            "w": 67.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-get-started",
+          "role": "link",
+          "rect": {
+            "x": 603.0,
+            "y": 22.0,
+            "w": 107.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "base-ui-_r_7r9mivb",
+          "role": "button",
+          "rect": {
+            "x": 714.0,
+            "y": 24.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "base-ui-_r_fpmivb",
+          "role": "button",
+          "rect": {
+            "x": 688.0,
+            "y": 944.0,
+            "w": 56.0,
+            "h": 56.0
+          },
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-1-agentic-scheduling-platfor",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 768.0,
+            "h": 17686.7
+          }
+        },
+        {
+          "id": "div-main-new-1-agentic-scheduling-platform",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 768.0,
+            "h": 17686.7
+          },
+          "parent_id": "main-root-new-1-agentic-scheduling-platfor"
+        },
+        {
+          "id": "section-main-new-1-agentic-scheduling-plat",
+          "role": "container",
+          "rect": {
+            "x": 8.0,
+            "y": 72.0,
+            "w": 752.0,
+            "h": 575.5
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "a-section-new-1-agentic-scheduling-platfor",
+          "role": "link",
+          "rect": {
+            "x": 241.5,
+            "y": 184.0,
+            "w": 285.0,
+            "h": 32.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-where-people-find-the-time-to-meet",
+          "role": "heading",
+          "rect": {
+            "x": 22.0,
+            "y": 236.0,
+            "w": 724.0,
+            "h": 90.7
+          },
+          "level": 1,
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 42.0,
+          "line_height_px": 45.4,
+          "animated": true
+        },
+        {
+          "id": "p-section-making-time-for-millions-of-peop",
+          "role": "text",
+          "rect": {
+            "x": 22.0,
+            "y": 342.7,
+            "w": 724.0,
+            "h": 23.8
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#6a6e78",
+          "bg": "#ffffff",
+          "font_size_px": 17.0,
+          "line_height_px": 23.8
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 398.5,
+            "w": 640.0,
+            "h": 153.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat"
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 398.5,
+            "w": 640.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 64.0,
+            "y": 398.5,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-microsoft",
+          "role": "link",
+          "rect": {
+            "x": 392.0,
+            "y": 398.5,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-sign-up-with-email.-no-credit-ca",
+          "role": "text",
+          "rect": {
+            "x": 64.0,
+            "y": 478.5,
+            "w": 640.0,
+            "h": 21.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi",
+          "fg": "#676b75",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0
+        },
+        {
+          "id": "a-section-sign-up-with-email",
+          "role": "link",
+          "rect": {
+            "x": 102.5,
+            "y": 480.5,
+            "w": 129.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-cal.com-auth.md",
+          "role": "link",
+          "rect": {
+            "x": 523.5,
+            "y": 478.5,
+            "w": 118.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#f3f4f6",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "button-copy-instruction",
+          "role": "button",
+          "rect": {
+            "x": 645.5,
+            "y": 481.0,
+            "w": 16.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 515.5,
+            "w": 640.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 294.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_f685bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 294.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 342.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fa85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 342.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 390.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fe85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 390.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 438.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fi85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 438.0,
+            "y": 515.5,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-the-product",
+          "role": "container",
+          "rect": {
+            "x": 8.0,
+            "y": 647.5,
+            "w": 752.0,
+            "h": 996.0
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "figure-section-container",
+          "role": "container",
+          "rect": {
+            "x": 22.0,
+            "y": 647.5,
+            "w": 724.0,
+            "h": 684.0
+          },
+          "parent_id": "section-the-product"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 33,
+        "collected_nodes": 33,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 60.0,
+            "y": 8.0,
+            "w": 1320.0,
+            "h": 64.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 74.0,
+            "y": 29.0,
+            "w": 101.0,
+            "h": 22.0
+          },
+          "parent_id": "nav-main",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-nav-products-use-cases-ai-features-res",
+          "role": "nav",
+          "rect": {
+            "x": 223.0,
+            "y": 22.0,
+            "w": 685.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "ul-nav-products-use-cases-ai-features-reso",
+          "role": "container",
+          "rect": {
+            "x": 223.0,
+            "y": 22.0,
+            "w": 685.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-nav-products-use-cases-ai-features-res"
+        },
+        {
+          "id": "li-nav-products",
+          "role": "container",
+          "rect": {
+            "x": 223.0,
+            "y": 22.0,
+            "w": 105.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 223.0,
+            "y": 22.0,
+            "w": 105.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-products",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-use-cases",
+          "role": "container",
+          "rect": {
+            "x": 332.0,
+            "y": 22.0,
+            "w": 110.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-use-cases",
+          "role": "button",
+          "rect": {
+            "x": 332.0,
+            "y": 22.0,
+            "w": 110.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-use-cases",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-ai",
+          "role": "container",
+          "rect": {
+            "x": 446.0,
+            "y": 22.0,
+            "w": 58.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-ai",
+          "role": "button",
+          "rect": {
+            "x": 446.0,
+            "y": 22.0,
+            "w": 58.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-ai",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-features",
+          "role": "container",
+          "rect": {
+            "x": 508.0,
+            "y": 22.0,
+            "w": 102.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-features",
+          "role": "button",
+          "rect": {
+            "x": 508.0,
+            "y": 22.0,
+            "w": 102.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-features",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 614.0,
+            "y": 22.0,
+            "w": 113.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 614.0,
+            "y": 22.0,
+            "w": 113.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-enterprise",
+          "role": "container",
+          "rect": {
+            "x": 731.0,
+            "y": 22.0,
+            "w": 97.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 731.0,
+            "y": 22.0,
+            "w": 97.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-enterprise",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 832.0,
+            "y": 22.0,
+            "w": 76.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 832.0,
+            "y": 22.0,
+            "w": 76.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-talk-to-sales-sign-in-get-started",
+          "role": "container",
+          "rect": {
+            "x": 1010.0,
+            "y": 22.0,
+            "w": 356.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "a-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 1010.0,
+            "y": 22.0,
+            "w": 158.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 1172.0,
+            "y": 22.0,
+            "w": 75.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-get-started",
+          "role": "link",
+          "rect": {
+            "x": 1259.0,
+            "y": 22.0,
+            "w": 107.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "base-ui-_r_fpmivb",
+          "role": "button",
+          "rect": {
+            "x": 1360.0,
+            "y": 820.0,
+            "w": 56.0,
+            "h": 56.0
+          },
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-1-agentic-scheduling-platfor",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 1440.0,
+            "h": 16520.2
+          }
+        },
+        {
+          "id": "div-main-new-1-agentic-scheduling-platform",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 1440.0,
+            "h": 16520.2
+          },
+          "parent_id": "main-root-new-1-agentic-scheduling-platfor"
+        },
+        {
+          "id": "section-main-new-1-agentic-scheduling-plat",
+          "role": "container",
+          "rect": {
+            "x": 60.0,
+            "y": 72.0,
+            "w": 1320.0,
+            "h": 729.8
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "a-section-new-1-agentic-scheduling-platfor",
+          "role": "link",
+          "rect": {
+            "x": 577.5,
+            "y": 240.0,
+            "w": 285.0,
+            "h": 32.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-where-people-find-the-time-to-meet",
+          "role": "heading",
+          "rect": {
+            "x": 230.0,
+            "y": 300.0,
+            "w": 980.0,
+            "h": 172.8
+          },
+          "level": 1,
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 80.0,
+          "line_height_px": 86.4,
+          "animated": true
+        },
+        {
+          "id": "p-section-making-time-for-millions-of-peop",
+          "role": "text",
+          "rect": {
+            "x": 74.0,
+            "y": 492.8,
+            "w": 1292.0,
+            "h": 28.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#6a6e78",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi",
+          "role": "container",
+          "rect": {
+            "x": 400.0,
+            "y": 552.8,
+            "w": 640.0,
+            "h": 153.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat"
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "role": "container",
+          "rect": {
+            "x": 400.0,
+            "y": 552.8,
+            "w": 640.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 400.0,
+            "y": 552.8,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-microsoft",
+          "role": "link",
+          "rect": {
+            "x": 728.0,
+            "y": 552.8,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-sign-up-with-email.-no-credit-ca",
+          "role": "text",
+          "rect": {
+            "x": 400.0,
+            "y": 632.8,
+            "w": 640.0,
+            "h": 21.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi",
+          "fg": "#676b75",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0
+        },
+        {
+          "id": "a-section-sign-up-with-email",
+          "role": "link",
+          "rect": {
+            "x": 438.5,
+            "y": 634.8,
+            "w": 129.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-cal.com-auth.md",
+          "role": "link",
+          "rect": {
+            "x": 859.5,
+            "y": 632.8,
+            "w": 118.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#f3f4f6",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "button-copy-instruction",
+          "role": "button",
+          "rect": {
+            "x": 981.5,
+            "y": 635.3,
+            "w": 16.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 400.0,
+            "y": 669.8,
+            "w": 640.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 630.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_f685bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 630.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 678.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fa85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 678.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 726.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fe85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 726.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 774.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_fi85bqmivb",
+          "role": "link",
+          "rect": {
+            "x": 774.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-the-product",
+          "role": "container",
+          "rect": {
+            "x": 60.0,
+            "y": 801.8,
+            "w": 1320.0,
+            "h": 982.0
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "figure-section-container",
+          "role": "container",
+          "rect": {
+            "x": 74.0,
+            "y": 801.8,
+            "w": 1292.0,
+            "h": 614.0
+          },
+          "parent_id": "section-the-product"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 48,
+        "collected_nodes": 48,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 300.0,
+            "y": 8.0,
+            "w": 1320.0,
+            "h": 64.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 314.0,
+            "y": 29.0,
+            "w": 101.0,
+            "h": 22.0
+          },
+          "parent_id": "nav-main",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-nav-products-use-cases-ai-features-res",
+          "role": "nav",
+          "rect": {
+            "x": 463.0,
+            "y": 22.0,
+            "w": 685.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "ul-nav-products-use-cases-ai-features-reso",
+          "role": "container",
+          "rect": {
+            "x": 463.0,
+            "y": 22.0,
+            "w": 685.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-nav-products-use-cases-ai-features-res"
+        },
+        {
+          "id": "li-nav-products",
+          "role": "container",
+          "rect": {
+            "x": 463.0,
+            "y": 22.0,
+            "w": 105.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 463.0,
+            "y": 22.0,
+            "w": 105.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-products",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-use-cases",
+          "role": "container",
+          "rect": {
+            "x": 572.0,
+            "y": 22.0,
+            "w": 110.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-use-cases",
+          "role": "button",
+          "rect": {
+            "x": 572.0,
+            "y": 22.0,
+            "w": 110.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-use-cases",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-ai",
+          "role": "container",
+          "rect": {
+            "x": 686.0,
+            "y": 22.0,
+            "w": 58.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-ai",
+          "role": "button",
+          "rect": {
+            "x": 686.0,
+            "y": 22.0,
+            "w": 58.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-ai",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-features",
+          "role": "container",
+          "rect": {
+            "x": 748.0,
+            "y": 22.0,
+            "w": 102.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-features",
+          "role": "button",
+          "rect": {
+            "x": 748.0,
+            "y": 22.0,
+            "w": 102.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-features",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 854.0,
+            "y": 22.0,
+            "w": 113.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 854.0,
+            "y": 22.0,
+            "w": 113.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-enterprise",
+          "role": "container",
+          "rect": {
+            "x": 971.0,
+            "y": 22.0,
+            "w": 97.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 971.0,
+            "y": 22.0,
+            "w": 97.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-enterprise",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 1072.0,
+            "y": 22.0,
+            "w": 76.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-nav-products-use-cases-ai-features-reso"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1072.0,
+            "y": 22.0,
+            "w": 76.0,
+            "h": 36.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-talk-to-sales-sign-in-get-started",
+          "role": "container",
+          "rect": {
+            "x": 1250.0,
+            "y": 22.0,
+            "w": 356.0,
+            "h": 36.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "a-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 1250.0,
+            "y": 22.0,
+            "w": 158.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 1412.0,
+            "y": 22.0,
+            "w": 75.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#242424",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-get-started",
+          "role": "link",
+          "rect": {
+            "x": 1499.0,
+            "y": 22.0,
+            "w": 107.0,
+            "h": 36.0
+          },
+          "parent_id": "div-nav-talk-to-sales-sign-in-get-started",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "base-ui-_r_k",
+          "role": "button",
+          "rect": {
+            "x": 1840.0,
+            "y": 1000.0,
+            "w": 56.0,
+            "h": 56.0
+          },
+          "bg_kind": "media",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-1-agentic-scheduling-platfor",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 1920.0,
+            "h": 16520.2
+          }
+        },
+        {
+          "id": "div-main-new-1-agentic-scheduling-platform",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 72.0,
+            "w": 1920.0,
+            "h": 16520.2
+          },
+          "parent_id": "main-root-new-1-agentic-scheduling-platfor"
+        },
+        {
+          "id": "section-main-new-1-agentic-scheduling-plat",
+          "role": "container",
+          "rect": {
+            "x": 300.0,
+            "y": 72.0,
+            "w": 1320.0,
+            "h": 729.8
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "a-section-new-1-agentic-scheduling-platfor",
+          "role": "link",
+          "rect": {
+            "x": 817.5,
+            "y": 240.0,
+            "w": 285.0,
+            "h": 32.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-making-time-for-millions-of-peop",
+          "role": "text",
+          "rect": {
+            "x": 314.0,
+            "y": 492.8,
+            "w": 1292.0,
+            "h": 28.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#6a6e78",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi",
+          "role": "container",
+          "rect": {
+            "x": 640.0,
+            "y": 552.8,
+            "w": 640.0,
+            "h": 153.0
+          },
+          "parent_id": "section-main-new-1-agentic-scheduling-plat"
+        },
+        {
+          "id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "role": "container",
+          "rect": {
+            "x": 640.0,
+            "y": 552.8,
+            "w": 640.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 640.0,
+            "y": 552.8,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#ffffff",
+          "bg": "#242424",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-microsoft",
+          "role": "link",
+          "rect": {
+            "x": 968.0,
+            "y": 552.8,
+            "w": 312.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi-2",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "p-section-sign-up-with-email.-no-credit-ca",
+          "role": "text",
+          "rect": {
+            "x": 640.0,
+            "y": 632.8,
+            "w": 640.0,
+            "h": 21.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi",
+          "fg": "#676b75",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0
+        },
+        {
+          "id": "a-section-sign-up-with-email",
+          "role": "link",
+          "rect": {
+            "x": 678.5,
+            "y": 634.8,
+            "w": 129.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-cal.com-auth.md",
+          "role": "link",
+          "rect": {
+            "x": 1099.5,
+            "y": 632.8,
+            "w": 118.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "fg": "#242424",
+          "bg": "#f3f4f6",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        },
+        {
+          "id": "button-copy-instruction",
+          "role": "button",
+          "rect": {
+            "x": 1221.5,
+            "y": 635.3,
+            "w": 16.0,
+            "h": 16.0
+          },
+          "parent_id": "p-section-sign-up-with-email.-no-credit-ca",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 640.0,
+            "y": 669.8,
+            "w": 640.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-sign-up-with-google-sign-up-wi"
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 870.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_m",
+          "role": "link",
+          "rect": {
+            "x": 870.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 918.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_o",
+          "role": "link",
+          "rect": {
+            "x": 918.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 966.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_q",
+          "role": "link",
+          "rect": {
+            "x": 966.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 1014.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "base-ui-_r_s",
+          "role": "link",
+          "rect": {
+            "x": 1014.0,
+            "y": 669.8,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-the-product",
+          "role": "container",
+          "rect": {
+            "x": 300.0,
+            "y": 801.8,
+            "w": 1320.0,
+            "h": 982.0
+          },
+          "parent_id": "div-main-new-1-agentic-scheduling-platform"
+        },
+        {
+          "id": "figure-section-container",
+          "role": "container",
+          "rect": {
+            "x": 314.0,
+            "y": 801.8,
+            "w": 1292.0,
+            "h": 614.0
+          },
+          "parent_id": "section-the-product"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 47,
+        "collected_nodes": 47,
+        "truncated": false
+      }
+    }
+  ]
+}
