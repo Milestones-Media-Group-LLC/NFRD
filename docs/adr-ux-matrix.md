@@ -1,6 +1,6 @@
 # ADR: Signed UX Fit Matrix (`design.ux-matrix`) and `UxSceneBundle` v1
 
-Status: **Accepted & Implemented — Slice 1 (`design.ux-matrix`) and Slice 2 (`design-vision`) (2026-12-31)**.
+Status: **Accepted & Implemented — Slice 1 (`design.ux-matrix`), Slice 2 (`design-vision`), and Slice 3 (`MatrixSpec`, presets, `ux-calibrate`) (2026-12-31)**.
 
 ## Context
 
@@ -24,7 +24,7 @@ Because `nfrd-core` enforces `#![forbid(unsafe_code)]`, minimal dependencies, an
 
 ## Decision
 
-`NFRD` adds `design.ux-matrix` (aliases: `ux-matrix`, `layout-audit`, `ux-fit`) under `crates/nfrd-core/src/skills/design/ux_matrix.rs` and submodules (`scene.rs`, `fit.rs`, `geometry.rs`, `ergonomics.rs`, `render.rs`), recommended by `design.architect`, alongside the closed Draft 2020-12 schema `SchemaKind::UxScene` (`crates/nfrd-core/src/schema/ux_scene.rs`, `nfrd pkg schema ux-scene`). `ux_matrix.rs` exposes `evaluate_ux_bundle` and `parse_scene_bundle` so the opt-in Slice 2 `design-vision` analyzer reuses the identical validation, scoring, and TSV/JSON rendering pipeline.
+`NFRD` adds `design.ux-matrix` (aliases: `ux-matrix`, `layout-audit`, `ux-fit`) under `crates/nfrd-core/src/skills/design/ux_matrix.rs` and submodules (`scene.rs`, `fit.rs`, `geometry.rs`, `ergonomics.rs`, `render.rs`, `spec.rs`), recommended by `design.architect`, alongside the closed Draft 2020-12 schemas `SchemaKind::UxScene` (`crates/nfrd-core/src/schema/ux_scene.rs`, `nfrd pkg schema ux-scene`) and `SchemaKind::UxMatrixSpec` (`crates/nfrd-core/src/schema/ux_matrix_spec.rs`, `nfrd pkg schema ux-matrix-spec`). `ux_matrix.rs` exposes `evaluate_ux_bundle` and `parse_scene_bundle` so the opt-in Slice 2 `design-vision` analyzer reuses the identical validation, scoring, and TSV/JSON rendering pipeline.
 
 ### 1. Signed Vector Axis `[-1.00, +1.00] ∪ {null}`
 
@@ -115,12 +115,13 @@ Bounded limits:
 - `pixel_stats`: optional nullable object whose five fields (`clutter_tile_ratio`, `centroid_x`, `centroid_y`, `halo_luma_sigma_max`, `harsh_bw_ratio`) are finite numbers in `[0.0, 1.0]`.
 - `MAX_FINDINGS`: `128`.
 
-Optional leading directive headers (up to 2 lines, either order, case-insensitive prefix):
+Optional leading directive headers (up to 3 lines, any order, case-insensitive prefix):
 
 - `tone:standard|barbaric` (default `standard`; emits `tone: barbaric` and a blunt, non-vulgar `verdict_note:` only when `barbaric` is requested).
 - `format:tsv|json` (default `tsv`; distinct from the CLI `--format json` flag, which formats batch-run summaries).
+- `matrix:<preset>` (optional built-in `MatrixSpec` override: `material-3`, `apple-hig`, `wcag-2.2-aa`, or `wcag-2.2-aaa`; emits `matrix_preset: <id>` only when set, keeping output byte-identical when omitted; duplicate or unknown values return `Err(Error::NotFound("unsupported matrix directive"))`).
 
-TSV output header sequence: `skill: design.ux-matrix`, `profile: <id>`, `verdict: <Clean|Review|High|Incomplete>`, optional `tone:`/`verdict_note:`, optional `incomplete_reason:`, `min_hard:`, `min_soft:`, `min_cell:`, `bell_state:`, the matrix header `rule\tcategory\tphone\ttablet\tdesktop\tultrawide\tcross` plus 8 rows, `findings: <N>`, and `rule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\taction` plus deterministically sorted negative rows. JSON output emits the matching structured object (`matrix` entries with `cells: {phone, tablet, desktop, ultrawide, cross}` and `findings` containing negative cells only).
+TSV output header sequence: `skill: design.ux-matrix`, `profile: <id>`, optional `matrix_preset: <id>`, `verdict: <Clean|Review|High|Incomplete>`, optional `tone:`/`verdict_note:`, optional `incomplete_reason:`, `min_hard:`, `min_soft:`, `min_cell:`, `bell_state:`, the matrix header `rule\tcategory\tphone\ttablet\tdesktop\tultrawide\tcross` plus 8 rows, `findings: <N>`, and `rule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\taction` plus deterministically sorted negative rows. JSON output emits the matching structured object (`matrix` entries with `cells: {phone, tablet, desktop, ultrawide, cross}` and `findings` containing negative cells only).
 
 ### 7. Thin External Collector Recipes
 
@@ -189,8 +190,27 @@ nfrd ux-visual --viewport <tier>=<path.png> [--scene <scene.json>] [--profile <i
 
 `--viewport` repeats up to `4` times (`phone`, `tablet`, `desktop`, `ultrawide`), reading regular non-symlink PNGs (`<= 16 MiB`) and optional `--scene` JSON (`<= 64 KiB`) via `read_bounded_cli_bytes`. `--format` accepts `tsv` or `json` only (rejecting `sarif`).
 
+## Slice 3: Declarative `MatrixSpec`, Presets, and Golden Calibration
+
+Slice 3 decouples threshold bands from hardcoded Rust constants using `MatrixSpec` v1 (`MATRIX_SPEC_VERSION = 1`, `crates/nfrd-core/src/skills/design/ux_matrix/spec.rs`) and its closed Draft 2020-12 JSON Schema (`SchemaKind::UxMatrixSpec`, `crates/nfrd-core/src/schema/ux_matrix_spec.rs`, `nfrd pkg schema ux-matrix-spec`, `$id = "urn:nfrd:schema:v1:ux-matrix-spec"`, `additionalProperties: false`, expanding `pkg schema all` to `12` formats).
+
+- **Schema & bounds:** `spec_version` (`const: 1`), `id` (`^[a-z0-9][a-z0-9._-]{1,63}$`), optional `clause_prefix` (`^$|^[A-Z0-9._-]{1,24}$`), `whitespace` (6 non-decreasing numbers in `[0.0, 1.0]` with `w[5] > w[0]`), `align_pass` (`(0.0, 1.0]`), `align_fail` (`(align_pass, 1.5]`), `contrast_floor` (`[1.0, 21.0]`), `touch_floor` (`[16.0, 96.0]`), and `balance_pass` (`(0.0, 0.5]`).
+- **Built-in presets (`matrix:<preset>` directive):**
+
+| Preset ID | `clause_prefix` | Whitespace `[fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi]` | `align_pass` / `align_fail` | `contrast_floor` | `touch_floor` | `balance_pass` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `material-3` | `M3` | `[0.10, 0.20, 0.26, 0.52, 0.68, 0.84]` | `0.60 / 0.88` | `4.5` | `48.0` | `0.18` |
+| `apple-hig` | `HIG` | `[0.14, 0.24, 0.30, 0.58, 0.74, 0.88]` | `0.68 / 0.92` | `4.5` | `44.0` | `0.18` |
+| `wcag-2.2-aa` | `WCAG-AA` | `[0.06, 0.12, 0.18, 0.56, 0.76, 0.90]` | `0.75 / 0.95` | `4.5` | `24.0` | `0.25` |
+| `wcag-2.2-aaa` | `WCAG-AAA` | `[0.10, 0.20, 0.26, 0.54, 0.72, 0.88]` | `0.70 / 0.92` | `7.0` | `44.0` | `0.20` |
+
+- **Golden-example calibration (`nfrd ux-calibrate`):** CLI-only subcommand (`crates/nfrd/src/calibrate_cli.rs`, gated `#[cfg(feature = "design")]`):
+  `nfrd ux-calibrate --id <slug> --scene <path.json> [--scene <path2.json> ...]`.
+  Reads `1..=32` (`MAX_CALIBRATE_BUNDLES = 32`) regular non-symlink `UxSceneBundle` JSON files (`<= 64 KiB` each), invokes `calibrate_matrix_spec` to derive deterministic clamped flat-top bell bands (around `[q25, q75]` with safe margins, falling back to `universal-accessible` defaults when a metric has zero samples), and outputs validated `MatrixSpec` JSON to freeze in Git.
+- **Scope honesty:** `MatrixSpec` presets and calibrated specs guarantee measurable **layout, rhythm, contrast, and ergonomic density** — not qualitative UX, spring physics, or copy quality.
+
 ## Security & Architecture Invariants
 
 - **Domain purity:** `nfrd-core` contains only deterministic geometry, curve math, schema validation, and pure-Rust pixel decoding/analysis (`#![forbid(unsafe_code)]`, zero filesystem I/O, browser processes, shell calls, network calls, or LLM calls).
-- **Zero reflection & fail-closed admission:** arbitrary strings (`id`, `profile`, `fg`, `bg`) are never echoed; invalid bundles yield `verdict: Incomplete` with static codes, `VisionError` emits static messages only, and oversized/malformed PNGs or zip bombs fail closed before unbounded allocation.
-- **Feature isolation & constant MCP surface:** `SchemaKind::UxScene` compiles under `package` without `design`; `design-vision` is opt-in and excluded from default builds; `ux-visual` is strictly CLI-only; `design.ux-matrix` runs through the existing `run` tool on the constant 9-tool read-only MCP server (`< 4 KiB` combined input schemas).
+- **Zero reflection & fail-closed admission:** arbitrary strings (`id`, `profile`, `fg`, `bg`) are never echoed; invalid bundles yield `verdict: Incomplete` with static codes, `VisionError` and `parse_matrix_spec` / `calibrate_matrix_spec` emit static messages only, and oversized/malformed PNGs or zip bombs fail closed before unbounded allocation.
+- **Feature isolation & constant MCP surface:** `SchemaKind::UxScene` and `SchemaKind::UxMatrixSpec` compile under `package` without `design`; `design-vision` is opt-in and excluded from default builds; `ux-visual` and `ux-calibrate` are strictly CLI-only; `design.ux-matrix` runs through the existing `run` tool on the constant 9-tool read-only MCP server (`< 4 KiB` combined input schemas).

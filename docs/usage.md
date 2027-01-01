@@ -48,14 +48,19 @@ Enabling `design` exposes five built-in capabilities backed by `crates/nfrd-core
 - `design.architect` (persona): requires `design.policy` and recommends the three analysis skills below.
 - `design.ui-ux.recommend` (skill): ranks 13 curated domain profiles via `Bm25Index` (falling back to `universal-accessible`, `saas-dashboard` and `developer-docs-cli`), returning typography pairings, OKLCH palettes, WCAG floors, layout patterns, W3C DTCG JSON templates plus anti-patterns without echoing raw input.
 - `design.ui-audit` (skill): pure-Rust static Tree-sitter HTML/CSS/SVG and W3C DTCG JSON auditor (`DSN-001`..`DSN-014`). Prefix input with an optional first line `lang:html`, `lang:css`, `lang:svg`, or `lang:dtcg` (or omit it for auto-detection); `nfrd run --stdin` reads up to `64 KiB`. Emits TSV findings (`rule`, `severity`, `category`, `line`, `value`, `threshold`, `action`) and `verdict` (`Clean`, `Review`, `High`, `Incomplete`) with zero raw input reflection.
-- `design.ux-matrix` (skill; aliases: `ux-matrix`, `layout-audit`, `ux-fit`): pure-Rust rendered geometry, ergonomics, and cross-viewport continuity matrix (`DSN-015`..`DSN-026`, see [`adr-ux-matrix.md`](adr-ux-matrix.md)). Consumes a bounded `UxSceneBundle` v1 JSON payload (`MAX_SCAN_BYTES = 64 KiB`, schema via `nfrd pkg schema ux-scene`, up to `4` viewports, `256` nodes/viewport, `128` flows/viewport) and emits signed `[-1.00, +1.00]` basis-point scores or literal `null`, worst-case minima (`min_hard`, `min_soft`, `min_cell`), `bell_state` (`healthy_bell`, `skew_negative`, `saturated_high`, `incomplete`), `verdict` (`Clean`, `Review`, `High`, `Incomplete`), and negative-cell findings only with zero raw input reflection. Supports up to two optional leading directive lines in either order: `tone:standard|barbaric` (or CLI `--tone barbaric`, rejecting duplicates) and `format:tsv|json` (default `tsv`; distinct from CLI `--format json`, which formats batch-run summaries).
+- `design.ux-matrix` (skill; aliases: `ux-matrix`, `layout-audit`, `ux-fit`): pure-Rust rendered geometry, ergonomics, and cross-viewport continuity matrix (`DSN-015`..`DSN-026`, see [`adr-ux-matrix.md`](adr-ux-matrix.md)). Consumes a bounded `UxSceneBundle` v1 JSON payload (`MAX_SCAN_BYTES = 64 KiB`, schema via `nfrd pkg schema ux-scene`, up to `4` viewports, `256` nodes/viewport, `128` flows/viewport) and emits signed `[-1.00, +1.00]` basis-point scores or literal `null`, worst-case minima (`min_hard`, `min_soft`, `min_cell`), `bell_state` (`healthy_bell`, `skew_negative`, `saturated_high`, `incomplete`), `verdict` (`Clean`, `Review`, `High`, `Incomplete`), and negative-cell findings only with zero raw input reflection. Supports up to three optional leading directive lines in any order: `tone:standard|barbaric` (or CLI `--tone barbaric`, rejecting duplicates), `format:tsv|json` (default `tsv`; distinct from CLI `--format json`, which formats batch-run summaries), and `matrix:<preset>` (`material-3`, `apple-hig`, `wcag-2.2-aa`, or `wcag-2.2-aaa`; emits `matrix_preset: <id>` only when set).
 
 ```sh
 ./target/release/nfrd --enable design run design.ux-matrix --stdin < scene.json
 ./target/release/nfrd --enable design run design.ux-matrix --tone barbaric --stdin < scene.json
 { printf 'format:json\n'; cat scene.json; } | ./target/release/nfrd --enable design run design.ux-matrix --stdin
+{ printf 'matrix:material-3\n'; cat scene.json; } | ./target/release/nfrd --enable design run design.ux-matrix --stdin
 ./target/release/nfrd pkg schema ux-scene
+./target/release/nfrd pkg schema ux-matrix-spec
+./target/release/nfrd ux-calibrate --id team-design --scene golden-1.json --scene golden-2.json > matrix-spec.json
 ```
+
+`matrix:<preset>` applies a built-in `MatrixSpec` (`spec_version = 1`, schema `urn:nfrd:schema:v1:ux-matrix-spec`): `material-3` (`M3`, `48px` touch, `align 0.60/0.88`, `4.5:1` contrast), `apple-hig` (`HIG`, `44px` touch, whitespace `[0.14..0.88]`, `4.5:1` contrast), `wcag-2.2-aa` (`WCAG-AA`, `24px` AA target, `4.5:1` contrast), or `wcag-2.2-aaa` (`WCAG-AAA`, `44px` AAA target, `7.0:1` contrast). CLI-only `nfrd ux-calibrate` reads `1..=32` regular non-symlink `UxSceneBundle` JSON files (`<= 64 KiB` each), derives deterministic clamped flat-top bell bands, and emits `MatrixSpec` JSON to freeze in Git. These bands check measurable layout, rhythm, contrast, and ergonomic density — not qualitative UX, spring physics, or copy quality.
 
 #### Opt-in pure-Rust pixel analyzer (`--features design-vision`)
 
@@ -181,11 +186,12 @@ Author, check, score, bundle, sign, index, register and resolve declarative pack
 ./target/release/nfrd --config workspace.toml doctor
 ./target/release/nfrd --config workspace.toml resolve my-package.guide
 
-# Closed Draft 2020-12 JSON Schemas (all 11 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config, memory, llm-routes, ux-scene):
+# Closed Draft 2020-12 JSON Schemas (all 12 formats: manifest, lockfile, stamp, index, trust-root, scan-report, registries, workspace-config, memory, llm-routes, ux-scene, ux-matrix-spec):
 ./target/release/nfrd pkg schema registries
 ./target/release/nfrd pkg schema workspace-config
 ./target/release/nfrd pkg schema memory
 ./target/release/nfrd pkg schema ux-scene
+./target/release/nfrd pkg schema ux-matrix-spec
 ./target/release/nfrd pkg schema all
 ./target/release/nfrd pkg workflow > .github/workflows/release-package.yml
 ```
@@ -341,7 +347,7 @@ nfrd --workspace . workspace audit --snapshot .nfrd/snapshot.json
 - `docs/adr-lattice-convergence.md`: ADR converging graph kernel and AST extraction onto Lattice.
 - `docs/adr-token-economy.md`: ADR for token budgets, projection tiers, pruning, facts and hydration deduplication.
 - `docs/adr-learning-memory.md`: ADR for `.nfrd/` workspace layout, `.nfrd.ignore` and persistent learning memory.
-- `docs/adr-ux-matrix.md`: ADR for `design.ux-matrix`, signed basis-point vector scoring, `UxSceneBundle` v1, and opt-in `design-vision` (`nfrd ux-visual`).
+- `docs/adr-ux-matrix.md`: ADR for `design.ux-matrix`, signed basis-point vector scoring, `UxSceneBundle` v1, opt-in `design-vision` (`nfrd ux-visual`), `MatrixSpec` presets, and `nfrd ux-calibrate`.
 - `docs/roadmap.md`: staged package manager and upstream migration plan.
 
 ```sh

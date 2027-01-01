@@ -1902,7 +1902,7 @@ mod f2_registry_ux_tests {
         assert!(all.status.success());
         let all_json: serde_json::Value = serde_json::from_slice(&all.stdout).unwrap();
         let obj = all_json.as_object().unwrap();
-        assert_eq!(obj.len(), 11);
+        assert_eq!(obj.len(), 12);
         for key in [
             "manifest",
             "lockfile",
@@ -1914,6 +1914,7 @@ mod f2_registry_ux_tests {
             "workspace-config",
             "memory",
             "ux-scene",
+            "ux-matrix-spec",
         ] {
             assert!(obj.contains_key(key), "all missing {key}");
         }
@@ -4241,6 +4242,87 @@ summary = "Keep domain logic independent of CLI and MCP transports"
             let link_out = run_cli(root, &["ux-visual", "--viewport", &link_arg]);
             assert!(!link_out.status.success(), "{link_out:?}");
         }
+    }
+
+    #[cfg(feature = "package")]
+    #[test]
+    fn cli_emits_ux_matrix_spec_schema() {
+        let tmp = TempDirGuard::new("f32-ux-matrix-spec-schema");
+        let root = tmp.path();
+        let out = run_cli(root, &["pkg", "schema", "ux-matrix-spec"]);
+        assert!(out.status.success(), "{out:?}");
+        let txt = String::from_utf8(out.stdout).unwrap();
+        let schema: serde_json::Value = serde_json::from_str(&txt).unwrap();
+        assert_eq!(schema["$id"], "urn:nfrd:schema:v1:ux-matrix-spec");
+        assert_eq!(schema["additionalProperties"], false);
+    }
+
+    #[cfg(feature = "design")]
+    #[test]
+    fn cli_runs_ux_calibrate_and_matrix_preset() {
+        let tmp = TempDirGuard::new("f32-ux-calibrate");
+        let root = tmp.path();
+
+        let scene = concat!(
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":["#,
+            r##"{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c1","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":328,"w":520,"h":240}},"##,
+            r##"{"id":"c3","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":328,"w":520,"h":240}}"##,
+            r#"],"flows":[{"from":"h","to":"c1","kind":"primary"}]}]}"#,
+        );
+        let scene_path = root.join("golden.json");
+        fs::write(&scene_path, scene).unwrap();
+
+        let cal_out = run_cli(
+            root,
+            &[
+                "ux-calibrate",
+                "--id",
+                "my-brand",
+                "--scene",
+                scene_path.to_str().unwrap(),
+            ],
+        );
+        assert!(cal_out.status.success(), "{cal_out:?}");
+        let cal_txt = String::from_utf8(cal_out.stdout).unwrap();
+        let cal_json: serde_json::Value = serde_json::from_str(&cal_txt).unwrap();
+        assert_eq!(cal_json["spec_version"], 1, "{cal_txt}");
+        assert_eq!(cal_json["id"], "my-brand", "{cal_txt}");
+        assert_eq!(
+            cal_json["whitespace"].as_array().unwrap().len(),
+            6,
+            "{cal_txt}"
+        );
+
+        #[cfg(unix)]
+        {
+            let link_path = root.join("golden-link.json");
+            std::os::unix::fs::symlink(&scene_path, &link_path).unwrap();
+            let bad_link = run_cli(
+                root,
+                &[
+                    "ux-calibrate",
+                    "--id",
+                    "my-brand",
+                    "--scene",
+                    link_path.to_str().unwrap(),
+                ],
+            );
+            assert!(!bad_link.status.success(), "{bad_link:?}");
+        }
+
+        let preset_in = format!("matrix:material-3\n{scene}");
+        let preset_out = run_stdin(
+            &["--enable", "design", "run", "design.ux-matrix", "--stdin"],
+            preset_in.as_bytes(),
+        );
+        assert!(preset_out.status.success(), "{preset_out:?}");
+        let preset_txt = String::from_utf8(preset_out.stdout).unwrap();
+        assert!(
+            preset_txt.contains("matrix_preset: material-3"),
+            "{preset_txt}"
+        );
     }
 
     #[cfg(all(feature = "package", feature = "ast"))]

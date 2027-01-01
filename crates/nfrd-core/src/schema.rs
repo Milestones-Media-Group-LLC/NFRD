@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod llm_routes;
+mod ux_matrix_spec;
 mod ux_scene;
 
 use crate::economy::{
@@ -46,6 +47,7 @@ pub enum SchemaKind {
     Memory,
     LlmRoutes,
     UxScene,
+    UxMatrixSpec,
 }
 
 impl SchemaKind {
@@ -62,6 +64,7 @@ impl SchemaKind {
             Self::Memory => "memory",
             Self::LlmRoutes => "llm-routes",
             Self::UxScene => "ux-scene",
+            Self::UxMatrixSpec => "ux-matrix-spec",
         }
     }
 
@@ -78,6 +81,7 @@ impl SchemaKind {
             Self::Memory,
             Self::LlmRoutes,
             Self::UxScene,
+            Self::UxMatrixSpec,
         ]
     }
 }
@@ -678,6 +682,7 @@ pub fn schema_value(kind: SchemaKind) -> Value {
         SchemaKind::Memory => memory_schema(schema_id),
         SchemaKind::LlmRoutes => llm_routes::llm_routes_schema(schema_id),
         SchemaKind::UxScene => ux_scene::ux_scene_schema(schema_id),
+        SchemaKind::UxMatrixSpec => ux_matrix_spec::ux_matrix_spec_schema(schema_id),
     }
 }
 
