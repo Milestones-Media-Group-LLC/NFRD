@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -83,7 +83,7 @@
           "role": "container",
           "rect": {
             "x": 24.0,
-            "y": 288.3,
+            "y": 288.0,
             "w": 342.0,
             "h": 376.0
           },
@@ -95,7 +95,7 @@
           "role": "heading",
           "rect": {
             "x": 24.0,
-            "y": 288.3,
+            "y": 288.0,
             "w": 342.0,
             "h": 140.0
           },
@@ -110,12 +110,12 @@
           "role": "text",
           "rect": {
             "x": 24.0,
-            "y": 436.3,
+            "y": 436.0,
             "w": 342.0,
             "h": 84.0
           },
           "parent_id": "div-section-email-for-developers-the-best--2",
-          "fg": "rgba(161,164,165,0.79)",
+          "fg": "rgba(161,164,165,0.81)",
           "bg": "#000000",
           "font_size_px": 16.0,
           "line_height_px": 28.0,
@@ -126,7 +126,7 @@
           "role": "container",
           "rect": {
             "x": 24.0,
-            "y": 552.3,
+            "y": 552.0,
             "w": 342.0,
             "h": 112.0
           },
@@ -138,12 +138,12 @@
           "role": "link",
           "rect": {
             "x": 24.0,
-            "y": 552.3,
+            "y": 552.0,
             "w": 342.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(255,255,255,0.79)",
+          "fg": "rgba(255,255,255,0.81)",
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -155,12 +155,12 @@
           "role": "button",
           "rect": {
             "x": 24.0,
-            "y": 616.3,
+            "y": 616.0,
             "w": 342.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(161,164,165,0.79)",
+          "fg": "rgba(161,164,165,0.81)",
           "bg": "#000000",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -534,7 +534,7 @@
           "role": "container",
           "rect": {
             "x": 31.5,
-            "y": 321.5,
+            "y": 321.8,
             "w": 480.0,
             "h": 346.0
           },
@@ -546,7 +546,7 @@
           "role": "heading",
           "rect": {
             "x": 31.5,
-            "y": 321.5,
+            "y": 321.8,
             "w": 480.0,
             "h": 204.0
           },
@@ -561,12 +561,12 @@
           "role": "text",
           "rect": {
             "x": 31.5,
-            "y": 533.5,
+            "y": 533.8,
             "w": 480.0,
             "h": 54.0
           },
           "parent_id": "div-section-email-for-developers-the-best--2",
-          "fg": "rgba(161,164,165,0.9)",
+          "fg": "rgba(161,164,165,0.89)",
           "bg": "#000000",
           "font_size_px": 18.0,
           "line_height_px": 27.0,
@@ -577,7 +577,7 @@
           "role": "container",
           "rect": {
             "x": 31.5,
-            "y": 619.5,
+            "y": 619.8,
             "w": 480.0,
             "h": 48.0
           },
@@ -589,12 +589,12 @@
           "role": "link",
           "rect": {
             "x": 31.5,
-            "y": 619.5,
+            "y": 619.8,
             "w": 133.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(255,255,255,0.9)",
+          "fg": "rgba(255,255,255,0.89)",
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -606,12 +606,12 @@
           "role": "button",
           "rect": {
             "x": 180.5,
-            "y": 619.5,
+            "y": 619.8,
             "w": 209.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(161,164,165,0.9)",
+          "fg": "rgba(161,164,165,0.89)",
           "bg": "#000000",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -1001,7 +1001,7 @@
           "role": "container",
           "rect": {
             "x": 104.0,
-            "y": 298.0,
+            "y": 299.1,
             "w": 544.0,
             "h": 346.0
           },
@@ -1013,7 +1013,7 @@
           "role": "heading",
           "rect": {
             "x": 168.0,
-            "y": 298.0,
+            "y": 299.1,
             "w": 480.0,
             "h": 204.0
           },
@@ -1028,12 +1028,12 @@
           "role": "text",
           "rect": {
             "x": 168.0,
-            "y": 510.0,
+            "y": 511.1,
             "w": 480.0,
             "h": 54.0
           },
           "parent_id": "div-section-email-for-developers-the-best--2",
-          "fg": "rgba(161,164,165,0.81)",
+          "fg": "rgba(161,164,165,0.74)",
           "bg": "#000000",
           "font_size_px": 18.0,
           "line_height_px": 27.0,
@@ -1044,7 +1044,7 @@
           "role": "container",
           "rect": {
             "x": 168.0,
-            "y": 596.0,
+            "y": 597.1,
             "w": 480.0,
             "h": 48.0
           },
@@ -1056,12 +1056,12 @@
           "role": "link",
           "rect": {
             "x": 168.0,
-            "y": 596.0,
+            "y": 597.1,
             "w": 133.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(255,255,255,0.81)",
+          "fg": "rgba(255,255,255,0.74)",
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -1073,12 +1073,12 @@
           "role": "button",
           "rect": {
             "x": 317.0,
-            "y": 596.0,
+            "y": 597.1,
             "w": 209.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(161,164,165,0.81)",
+          "fg": "rgba(161,164,165,0.74)",
           "bg": "#000000",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -1455,7 +1455,7 @@
           "role": "container",
           "rect": {
             "x": 344.0,
-            "y": 320.7,
+            "y": 320.6,
             "w": 544.0,
             "h": 346.0
           },
@@ -1467,7 +1467,7 @@
           "role": "heading",
           "rect": {
             "x": 408.0,
-            "y": 320.7,
+            "y": 320.6,
             "w": 480.0,
             "h": 204.0
           },
@@ -1482,12 +1482,12 @@
           "role": "text",
           "rect": {
             "x": 408.0,
-            "y": 532.7,
+            "y": 532.6,
             "w": 480.0,
             "h": 54.0
           },
           "parent_id": "div-section-email-for-developers-the-best--2",
-          "fg": "rgba(161,164,165,0.95)",
+          "fg": "rgba(161,164,165,0.96)",
           "bg": "#000000",
           "font_size_px": 18.0,
           "line_height_px": 27.0,
@@ -1498,7 +1498,7 @@
           "role": "container",
           "rect": {
             "x": 408.0,
-            "y": 618.7,
+            "y": 618.6,
             "w": 480.0,
             "h": 48.0
           },
@@ -1510,12 +1510,12 @@
           "role": "link",
           "rect": {
             "x": 408.0,
-            "y": 618.7,
+            "y": 618.6,
             "w": 133.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(255,255,255,0.95)",
+          "fg": "rgba(255,255,255,0.96)",
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
@@ -1527,12 +1527,12 @@
           "role": "button",
           "rect": {
             "x": 557.0,
-            "y": 618.7,
+            "y": 618.6,
             "w": 209.0,
             "h": 48.0
           },
           "parent_id": "div-section-get-started-copy-agent-prompt",
-          "fg": "rgba(161,164,165,0.95)",
+          "fg": "rgba(161,164,165,0.96)",
           "bg": "#000000",
           "font_size_px": 16.0,
           "line_height_px": 24.0,

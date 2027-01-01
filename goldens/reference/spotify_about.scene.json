@@ -1,0 +1,1239 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-1-5-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 8890.0
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 62.0
+          },
+          "parent_id": "div-root-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "top-bar-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 62.0
+          },
+          "z_index": 105,
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "ul-header-container",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "ul-header-container"
+        },
+        {
+          "id": "a-spotify",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "li-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 313.0,
+            "y": 9.0,
+            "w": 57.0,
+            "h": 44.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 313.0,
+            "y": 9.0,
+            "w": 16.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "search-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 313.0,
+            "y": 9.0,
+            "w": 16.0,
+            "h": 44.0
+          },
+          "parent_id": "li-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-header-container-3",
+          "role": "container",
+          "rect": {
+            "x": 353.0,
+            "y": 9.0,
+            "w": 17.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "nav-icon",
+          "role": "button",
+          "rect": {
+            "x": 353.0,
+            "y": 24.0,
+            "w": 17.0,
+            "h": 14.0
+          },
+          "z_index": 10,
+          "parent_id": "li-header-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-1-5-tune-in-to-the-latest-news-a",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 390.0,
+            "h": 7160.7
+          },
+          "parent_id": "div-root-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "div-main-1-5-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 390.0,
+            "h": 7160.7
+          },
+          "parent_id": "main-root-1-5-tune-in-to-the-latest-news-a"
+        },
+        {
+          "id": "section-featured-stories",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 390.0,
+            "h": 426.3
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "nav-featured-stories-carousel",
+          "role": "nav",
+          "rect": {
+            "x": 20.0,
+            "y": 436.3,
+            "w": 350.0,
+            "h": 32.0
+          },
+          "parent_id": "section-featured-stories"
+        },
+        {
+          "id": "button-previous-slide",
+          "role": "button",
+          "rect": {
+            "x": 20.0,
+            "y": 436.3,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-next-slide",
+          "role": "button",
+          "rect": {
+            "x": 110.0,
+            "y": 436.3,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 488.3,
+            "w": 390.0,
+            "h": 3600.0
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "home-tune-in-heading",
+          "role": "heading",
+          "rect": {
+            "x": 20.0,
+            "y": 658.3,
+            "w": 350.0,
+            "h": 58.0
+          },
+          "level": 2,
+          "parent_id": "section-main-tune-in-to-the-latest-news-an",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "article-section-news-announcements-audiobo",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 716.3,
+            "w": 350.0,
+            "h": 562.0
+          },
+          "parent_id": "section-main-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "a-article-https-newsroom.spotify",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 760.3,
+            "w": 350.0,
+            "h": 350.0
+          },
+          "parent_id": "article-section-news-announcements-audiobo",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        },
+        {
+          "id": "img-article-media",
+          "role": "media",
+          "rect": {
+            "x": 20.0,
+            "y": 760.3,
+            "w": 350.0,
+            "h": 350.0
+          },
+          "parent_id": "a-article-https-newsroom.spotify",
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 22,
+        "collected_nodes": 22,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-1-5-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 6406.0
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 62.0
+          },
+          "parent_id": "div-root-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "top-bar-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 62.0
+          },
+          "z_index": 105,
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "ul-header-container",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "ul-header-container"
+        },
+        {
+          "id": "a-spotify",
+          "role": "link",
+          "rect": {
+            "x": 30.0,
+            "y": 0.0,
+            "w": 156.0,
+            "h": 62.0
+          },
+          "parent_id": "li-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 681.0,
+            "y": 9.0,
+            "w": 57.0,
+            "h": 44.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 681.0,
+            "y": 9.0,
+            "w": 16.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "search-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 681.0,
+            "y": 9.0,
+            "w": 16.0,
+            "h": 44.0
+          },
+          "parent_id": "li-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-header-container-3",
+          "role": "container",
+          "rect": {
+            "x": 721.0,
+            "y": 9.0,
+            "w": 17.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "nav-icon",
+          "role": "button",
+          "rect": {
+            "x": 721.0,
+            "y": 24.0,
+            "w": 17.0,
+            "h": 14.0
+          },
+          "z_index": 10,
+          "parent_id": "li-header-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-1-5-tune-in-to-the-latest-news-a",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 768.0,
+            "h": 5035.8
+          },
+          "parent_id": "div-root-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "div-main-1-5-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 768.0,
+            "h": 5035.8
+          },
+          "parent_id": "main-root-1-5-tune-in-to-the-latest-news-a"
+        },
+        {
+          "id": "section-featured-stories",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 62.0,
+            "w": 768.0,
+            "h": 540.0
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "nav-featured-stories-carousel",
+          "role": "nav",
+          "rect": {
+            "x": 30.0,
+            "y": 530.0,
+            "w": 708.0,
+            "h": 32.0
+          },
+          "parent_id": "section-featured-stories"
+        },
+        {
+          "id": "button-previous-slide",
+          "role": "button",
+          "rect": {
+            "x": 30.0,
+            "y": 530.0,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-next-slide",
+          "role": "button",
+          "rect": {
+            "x": 120.0,
+            "y": 530.0,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 602.0,
+            "w": 768.0,
+            "h": 1788.0
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "home-tune-in-heading",
+          "role": "heading",
+          "rect": {
+            "x": 159.0,
+            "y": 662.0,
+            "w": 450.0,
+            "h": 64.0
+          },
+          "level": 2,
+          "parent_id": "section-main-tune-in-to-the-latest-news-an",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "div-section-news-announcements-audiobooks-",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 726.0,
+            "w": 738.0,
+            "h": 1664.0
+          },
+          "parent_id": "section-main-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "article-section-news-announcements-audiobo",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 726.0,
+            "w": 339.0,
+            "h": 536.0
+          },
+          "parent_id": "div-section-news-announcements-audiobooks-"
+        },
+        {
+          "id": "a-article-https-newsroom.spotify",
+          "role": "link",
+          "rect": {
+            "x": 30.0,
+            "y": 770.0,
+            "w": 339.0,
+            "h": 339.0
+          },
+          "parent_id": "article-section-news-announcements-audiobo",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "article-section-artists-creators-inside-th",
+          "role": "container",
+          "rect": {
+            "x": 399.0,
+            "y": 726.0,
+            "w": 339.0,
+            "h": 536.0
+          },
+          "parent_id": "div-section-news-announcements-audiobooks-"
+        },
+        {
+          "id": "a-article-https-newsroom.spotify-2",
+          "role": "link",
+          "rect": {
+            "x": 399.0,
+            "y": 770.0,
+            "w": 339.0,
+            "h": 339.0
+          },
+          "parent_id": "article-section-artists-creators-inside-th",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 24,
+        "collected_nodes": 24,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-news-company-1-5-tune-in-to-the-l",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 5905.0
+          }
+        },
+        {
+          "id": "header-root-news-company",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 80.0
+          },
+          "parent_id": "div-root-news-company-1-5-tune-in-to-the-l"
+        },
+        {
+          "id": "top-bar-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 80.0
+          },
+          "z_index": 105,
+          "parent_id": "header-root-news-company"
+        },
+        {
+          "id": "div-header-news-company",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 866.0,
+            "h": 80.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "ul-header-container",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 80.0
+          },
+          "parent_id": "div-header-news-company"
+        },
+        {
+          "id": "li-header-container",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-header-container"
+        },
+        {
+          "id": "a-spotify",
+          "role": "link",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 78.0
+          },
+          "parent_id": "li-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 258.0,
+            "y": 0.0,
+            "w": 280.0,
+            "h": 80.0
+          },
+          "parent_id": "div-header-news-company"
+        },
+        {
+          "id": "ul-nav-news-company",
+          "role": "container",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 250.0,
+            "h": 80.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "li-nav-news",
+          "role": "container",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 111.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-nav-news-company"
+        },
+        {
+          "id": "news-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 111.0,
+            "h": 80.0
+          },
+          "parent_id": "li-nav-news",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 22.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-company",
+          "role": "container",
+          "rect": {
+            "x": 399.0,
+            "y": 0.0,
+            "w": 139.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-nav-news-company"
+        },
+        {
+          "id": "company-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 399.0,
+            "y": 0.0,
+            "w": 139.0,
+            "h": 80.0
+          },
+          "parent_id": "li-nav-company",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 22.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 906.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 59.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 906.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 51.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "form-header-container",
+          "role": "container",
+          "rect": {
+            "x": 906.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 51.0
+          },
+          "parent_id": "li-header-container-2"
+        },
+        {
+          "id": "search-field-1",
+          "role": "input",
+          "rect": {
+            "x": 906.0,
+            "y": 10.5,
+            "w": 444.0,
+            "h": 50.0
+          },
+          "parent_id": "form-header-container",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 25.0,
+          "line_height_px": 50.0,
+          "interactive": true
+        },
+        {
+          "id": "button-submit-search",
+          "role": "button",
+          "rect": {
+            "x": 1350.0,
+            "y": 10.5,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "form-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-1-5-tune-in-to-the-latest-news-a",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 1440.0,
+            "h": 5067.9
+          },
+          "parent_id": "div-root-news-company-1-5-tune-in-to-the-l"
+        },
+        {
+          "id": "section-featured-stories",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 1440.0,
+            "h": 820.0
+          },
+          "parent_id": "main-root-1-5-tune-in-to-the-latest-news-a"
+        },
+        {
+          "id": "nav-featured-stories-carousel",
+          "role": "nav",
+          "rect": {
+            "x": 40.0,
+            "y": 803.0,
+            "w": 1360.0,
+            "h": 37.0
+          },
+          "parent_id": "section-featured-stories"
+        },
+        {
+          "id": "button-previous-slide",
+          "role": "button",
+          "rect": {
+            "x": 40.0,
+            "y": 805.5,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-next-slide",
+          "role": "button",
+          "rect": {
+            "x": 144.0,
+            "y": 805.5,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-news-company-1-5-tune-in-to-the-l",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 5905.0
+          }
+        },
+        {
+          "id": "header-root-news-company",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 80.0
+          },
+          "parent_id": "div-root-news-company-1-5-tune-in-to-the-l"
+        },
+        {
+          "id": "top-bar-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 80.0
+          },
+          "z_index": 105,
+          "parent_id": "header-root-news-company"
+        },
+        {
+          "id": "div-header-news-company",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 1346.0,
+            "h": 80.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "ul-header-container",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 80.0
+          },
+          "parent_id": "div-header-news-company"
+        },
+        {
+          "id": "li-header-container",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-header-container"
+        },
+        {
+          "id": "a-spotify",
+          "role": "link",
+          "rect": {
+            "x": 40.0,
+            "y": 0.0,
+            "w": 218.0,
+            "h": 78.0
+          },
+          "parent_id": "li-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-primary",
+          "role": "nav",
+          "rect": {
+            "x": 258.0,
+            "y": 0.0,
+            "w": 280.0,
+            "h": 80.0
+          },
+          "parent_id": "div-header-news-company"
+        },
+        {
+          "id": "ul-nav-news-company",
+          "role": "container",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 250.0,
+            "h": 80.0
+          },
+          "parent_id": "nav-primary"
+        },
+        {
+          "id": "li-nav-news",
+          "role": "container",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 111.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-nav-news-company"
+        },
+        {
+          "id": "news-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 288.0,
+            "y": 0.0,
+            "w": 111.0,
+            "h": 80.0
+          },
+          "parent_id": "li-nav-news",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 22.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-company",
+          "role": "container",
+          "rect": {
+            "x": 399.0,
+            "y": 0.0,
+            "w": 139.0,
+            "h": 80.0
+          },
+          "parent_id": "ul-nav-news-company"
+        },
+        {
+          "id": "company-menu-button",
+          "role": "button",
+          "rect": {
+            "x": 399.0,
+            "y": 0.0,
+            "w": 139.0,
+            "h": 80.0
+          },
+          "parent_id": "li-nav-company",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 22.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1386.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 59.0
+          },
+          "parent_id": "top-bar-menu"
+        },
+        {
+          "id": "li-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1386.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 51.0
+          },
+          "parent_id": "ul-header-container-2"
+        },
+        {
+          "id": "form-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1386.0,
+            "y": 10.5,
+            "w": 494.0,
+            "h": 51.0
+          },
+          "parent_id": "li-header-container-2"
+        },
+        {
+          "id": "search-field-1",
+          "role": "input",
+          "rect": {
+            "x": 1386.0,
+            "y": 10.5,
+            "w": 444.0,
+            "h": 50.0
+          },
+          "parent_id": "form-header-container",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 25.0,
+          "line_height_px": 50.0,
+          "interactive": true
+        },
+        {
+          "id": "button-submit-search",
+          "role": "button",
+          "rect": {
+            "x": 1830.0,
+            "y": 10.5,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "form-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-1-5-tune-in-to-the-latest-news-a",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 1920.0,
+            "h": 5067.9
+          },
+          "parent_id": "div-root-news-company-1-5-tune-in-to-the-l"
+        },
+        {
+          "id": "div-main-1-5-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 1920.0,
+            "h": 5067.9
+          },
+          "parent_id": "main-root-1-5-tune-in-to-the-latest-news-a"
+        },
+        {
+          "id": "section-featured-stories",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 80.0,
+            "w": 1920.0,
+            "h": 820.0
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "nav-featured-stories-carousel",
+          "role": "nav",
+          "rect": {
+            "x": 280.0,
+            "y": 803.0,
+            "w": 1360.0,
+            "h": 37.0
+          },
+          "parent_id": "section-featured-stories"
+        },
+        {
+          "id": "button-previous-slide",
+          "role": "button",
+          "rect": {
+            "x": 280.0,
+            "y": 805.5,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-next-slide",
+          "role": "button",
+          "rect": {
+            "x": 384.0,
+            "y": 805.5,
+            "w": 34.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-featured-stories-carousel",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-tune-in-to-the-latest-news-an",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 900.0,
+            "w": 1920.0,
+            "h": 1546.7
+          },
+          "parent_id": "div-main-1-5-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "home-tune-in-heading",
+          "role": "heading",
+          "rect": {
+            "x": 623.0,
+            "y": 960.0,
+            "w": 674.0,
+            "h": 98.0
+          },
+          "level": 2,
+          "parent_id": "section-main-tune-in-to-the-latest-news-an",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 98.0,
+          "line_height_px": 98.0
+        },
+        {
+          "id": "div-section-news-announcements-audiobooks-",
+          "role": "container",
+          "rect": {
+            "x": 265.0,
+            "y": 1058.0,
+            "w": 1390.0,
+            "h": 1388.7
+          },
+          "parent_id": "section-main-tune-in-to-the-latest-news-an"
+        },
+        {
+          "id": "article-section-news-announcements-audiobo",
+          "role": "container",
+          "rect": {
+            "x": 280.0,
+            "y": 1058.0,
+            "w": 433.3,
+            "h": 694.3
+          },
+          "parent_id": "div-section-news-announcements-audiobooks-"
+        },
+        {
+          "id": "article-section-artists-creators-inside-th",
+          "role": "container",
+          "rect": {
+            "x": 743.3,
+            "y": 1058.0,
+            "w": 433.3,
+            "h": 694.3
+          },
+          "parent_id": "div-section-news-announcements-audiobooks-"
+        },
+        {
+          "id": "article-section-culture-trends-spotify-edi",
+          "role": "container",
+          "rect": {
+            "x": 1206.7,
+            "y": 1058.0,
+            "w": 433.3,
+            "h": 694.3
+          },
+          "parent_id": "div-section-news-announcements-audiobooks-"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 30,
+        "collected_nodes": 30,
+        "truncated": false
+      }
+    }
+  ]
+}

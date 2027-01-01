@@ -1,8 +1,9 @@
 {
   "baseline_version": 1,
-  "source_url": "https://www.theguardian.com",
+  "source_url": "https://www.theverge.com",
   "captured_at": "2027-01-01",
   "tags": [
+    "dark-studio",
     "editorial-typography",
     "news"
   ],
@@ -30,10 +31,10 @@
   },
   "scope": "viewport",
   "collected_scope": "viewport",
-  "coverage_status": "partial",
-  "dom_coverage_status": "partial",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
   "pixel_coverage_status": "none",
-  "truncated": true,
+  "truncated": false,
   "viewport_evidence": {
     "desktop": "dom",
     "phone": "dom",
@@ -43,37 +44,37 @@
   "coverage": [
     {
       "viewport": "phone",
-      "eligible_nodes": 142,
-      "collected_nodes": 80,
-      "analyzed_nodes": 80,
-      "truncated": true,
+      "eligible_nodes": 32,
+      "collected_nodes": 32,
+      "analyzed_nodes": 32,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 157,
-      "collected_nodes": 80,
-      "analyzed_nodes": 80,
-      "truncated": true,
+      "eligible_nodes": 25,
+      "collected_nodes": 25,
+      "analyzed_nodes": 25,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 130,
-      "collected_nodes": 80,
-      "analyzed_nodes": 80,
-      "truncated": true,
+      "eligible_nodes": 58,
+      "collected_nodes": 58,
+      "analyzed_nodes": 58,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 136,
-      "collected_nodes": 80,
-      "analyzed_nodes": 80,
-      "truncated": true,
+      "eligible_nodes": 61,
+      "collected_nodes": 61,
+      "analyzed_nodes": 61,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     }
@@ -83,7 +84,7 @@
   "min_hard": -1.0,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 10,
+  "findings_count": 9,
   "matrix": [
     {
       "rule": "DSN-015",
@@ -91,8 +92,8 @@
       "cells": {
         "phone": -1.0,
         "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -123,9 +124,9 @@
       "category": "gestalt_proximity",
       "cells": {
         "phone": 1.0,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -133,10 +134,10 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": 0.078,
-        "tablet": 0.5,
-        "desktop": 0.286,
-        "ultrawide": 0.286,
+        "phone": -0.01,
+        "tablet": -0.115,
+        "desktop": 0.245,
+        "ultrawide": 0.278,
         "cross": null
       }
     },
@@ -145,9 +146,9 @@
       "category": "whitespace_balance",
       "cells": {
         "phone": 1.0,
-        "tablet": 0.326,
-        "desktop": 0.348,
-        "ultrawide": 0.028,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 0.583,
         "cross": null
       }
     },
@@ -155,10 +156,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": 1.0,
+        "phone": 0.603,
         "tablet": 1.0,
-        "desktop": 1.0,
-        "ultrawide": 1.0,
+        "desktop": 0.603,
+        "ultrawide": 0.603,
         "cross": null
       }
     },
@@ -170,7 +171,7 @@
         "tablet": null,
         "desktop": null,
         "ultrawide": null,
-        "cross": -0.705
+        "cross": -1.0
       }
     }
   ]

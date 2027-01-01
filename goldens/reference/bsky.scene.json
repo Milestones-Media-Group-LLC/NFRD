@@ -1,0 +1,1125 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "next",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 9498.6
+          }
+        },
+        {
+          "id": "button-toggle-mobile-menu",
+          "role": "button",
+          "rect": {
+            "x": 338.0,
+            "y": -39.1,
+            "w": 40.0,
+            "h": 40.0
+          },
+          "parent_id": "next",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-welcome-to-the-social-internet.-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 8975.6
+          },
+          "parent_id": "next"
+        },
+        {
+          "id": "section-main-welcome-to-the-social-interne",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 824.0
+          },
+          "parent_id": "main-root-welcome-to-the-social-internet.-",
+          "overflow_x": true,
+          "overflow_y": true
+        },
+        {
+          "id": "div-section-welcome-to-the-social-internet",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 40.0,
+            "w": 390.0,
+            "h": 640.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-welcome-to-the-social-interne"
+        },
+        {
+          "id": "h1-section-welcome-to-the-social-internet",
+          "role": "heading",
+          "rect": {
+            "x": 0.0,
+            "y": 120.0,
+            "w": 390.0,
+            "h": 92.0
+          },
+          "level": 1,
+          "parent_id": "div-section-welcome-to-the-social-internet",
+          "fg": "#ffffff",
+          "bg_kind": "gradient",
+          "font_size_px": 42.0,
+          "line_height_px": 46.0
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 372.2,
+            "w": 358.0,
+            "h": 340.0
+          },
+          "parent_id": "div-section-welcome-to-the-social-internet"
+        },
+        {
+          "id": "img-section-image-of-a-post-by-user-mnates",
+          "role": "media",
+          "rect": {
+            "x": 36.0,
+            "y": 340.4,
+            "w": 200.0,
+            "h": 137.9
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "natural_aspect": 1.4498,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it--2",
+          "role": "container",
+          "rect": {
+            "x": 48.0,
+            "y": 445.8,
+            "w": 294.0,
+            "h": 192.9
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-"
+        },
+        {
+          "id": "p-section-bluesky-is-social-media-as-it-sh",
+          "role": "text",
+          "rect": {
+            "x": 48.0,
+            "y": 445.8,
+            "w": 294.0,
+            "h": 80.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.42)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 48.0,
+            "y": 549.8,
+            "w": 294.0,
+            "h": 40.9
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2"
+        },
+        {
+          "id": "a-section-https-apps.apple.com-u",
+          "role": "link",
+          "rect": {
+            "x": 48.0,
+            "y": 549.8,
+            "w": 139.0,
+            "h": 40.9
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-section-https-play.google.com",
+          "role": "link",
+          "rect": {
+            "x": 203.0,
+            "y": 549.8,
+            "w": 139.0,
+            "h": 40.9
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "role": "text",
+          "rect": {
+            "x": 48.0,
+            "y": 614.6,
+            "w": 294.0,
+            "h": 24.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.42)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "a-section-log-in",
+          "role": "link",
+          "rect": {
+            "x": 79.0,
+            "y": 616.6,
+            "w": 42.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "fg": "rgba(28,34,40,0.42)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "inline_prose": true
+        },
+        {
+          "id": "a-section-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 148.0,
+            "y": 616.6,
+            "w": 57.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "fg": "rgba(28,34,40,0.42)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "inline_prose": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 16,
+        "collected_nodes": 16,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "main-root-welcome-to-the-social-internet.-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 11177.3
+          }
+        },
+        {
+          "id": "section-main-welcome-to-the-social-interne",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 824.0
+          },
+          "parent_id": "main-root-welcome-to-the-social-internet.-",
+          "overflow_y": true
+        },
+        {
+          "id": "div-section-welcome-to-the-social-internet",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 40.0,
+            "w": 768.0,
+            "h": 640.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-welcome-to-the-social-interne"
+        },
+        {
+          "id": "h1-section-welcome-to-the-social-internet",
+          "role": "heading",
+          "rect": {
+            "x": 54.0,
+            "y": 120.0,
+            "w": 660.0,
+            "h": 92.0
+          },
+          "level": 1,
+          "parent_id": "div-section-welcome-to-the-social-internet",
+          "fg": "rgba(255,255,255,0.96)",
+          "bg_kind": "gradient",
+          "font_size_px": 42.0,
+          "line_height_px": 46.0
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it-",
+          "role": "container",
+          "rect": {
+            "x": 54.0,
+            "y": 376.9,
+            "w": 660.0,
+            "h": 340.0
+          },
+          "parent_id": "div-section-welcome-to-the-social-internet"
+        },
+        {
+          "id": "img-section-image-of-a-post-by-user-mnates",
+          "role": "media",
+          "rect": {
+            "x": 74.0,
+            "y": 349.8,
+            "w": 200.0,
+            "h": 137.9
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "natural_aspect": 1.4498,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it--2",
+          "role": "container",
+          "rect": {
+            "x": 174.0,
+            "y": 458.8,
+            "w": 420.0,
+            "h": 176.1
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-"
+        },
+        {
+          "id": "p-section-bluesky-is-social-media-as-it-sh",
+          "role": "text",
+          "rect": {
+            "x": 174.0,
+            "y": 458.8,
+            "w": 420.0,
+            "h": 60.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 174.0,
+            "y": 542.8,
+            "w": 420.0,
+            "h": 44.1
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2"
+        },
+        {
+          "id": "a-section-https-apps.apple.com-u",
+          "role": "link",
+          "rect": {
+            "x": 226.0,
+            "y": 542.8,
+            "w": 150.0,
+            "h": 44.1
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-section-https-play.google.com",
+          "role": "link",
+          "rect": {
+            "x": 392.0,
+            "y": 542.8,
+            "w": 150.0,
+            "h": 44.1
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "role": "text",
+          "rect": {
+            "x": 174.0,
+            "y": 610.9,
+            "w": 420.0,
+            "h": 24.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "a-section-log-in",
+          "role": "link",
+          "rect": {
+            "x": 268.0,
+            "y": 612.9,
+            "w": 42.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "inline_prose": true
+        },
+        {
+          "id": "a-section-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 337.0,
+            "y": 612.9,
+            "w": 57.0,
+            "h": 21.0
+          },
+          "parent_id": "p-section-or-log-in-or-sign-up-in-your-bro",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "inline_prose": true
+        },
+        {
+          "id": "h2-main-social-media-is-too-important-to-b",
+          "role": "heading",
+          "rect": {
+            "x": 32.0,
+            "y": 888.0,
+            "w": 704.0,
+            "h": 140.0
+          },
+          "level": 2,
+          "parent_id": "main-root-welcome-to-the-social-internet.-",
+          "fg": "#ffffff",
+          "bg_kind": "gradient",
+          "font_size_px": 32.0,
+          "line_height_px": 35.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "next",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 7880.0
+          }
+        },
+        {
+          "id": "div-root-company-blog-at-protocol-app",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": -0.4,
+            "w": 1440.0,
+            "h": 104.0
+          },
+          "z_index": 20,
+          "parent_id": "next",
+          "animated": true
+        },
+        {
+          "id": "a-root--about",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 35.6,
+            "w": 116.0,
+            "h": 31.0
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "a-root--about-2",
+          "role": "link",
+          "rect": {
+            "x": 700.0,
+            "y": 33.5,
+            "w": 40.0,
+            "h": 35.3
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "nav-root-company-blog-at-protocol-app",
+          "role": "nav",
+          "rect": {
+            "x": 834.7,
+            "y": 31.6,
+            "w": 573.3,
+            "h": 39.0
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "animated": true
+        },
+        {
+          "id": "div-nav-company-blog-at-protocol-app",
+          "role": "container",
+          "rect": {
+            "x": 1028.9,
+            "y": 31.6,
+            "w": 379.1,
+            "h": 39.0
+          },
+          "parent_id": "nav-root-company-blog-at-protocol-app",
+          "animated": true
+        },
+        {
+          "id": "a-nav-company",
+          "role": "link",
+          "rect": {
+            "x": 1036.9,
+            "y": 31.6,
+            "w": 97.1,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.98)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 1134.0,
+            "y": 31.6,
+            "w": 62.1,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.98)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-at-protocol",
+          "role": "link",
+          "rect": {
+            "x": 1196.1,
+            "y": 31.6,
+            "w": 108.8,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.98)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-app",
+          "role": "link",
+          "rect": {
+            "x": 1305.0,
+            "y": 31.6,
+            "w": 59.0,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.98)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-https-github.com-blues",
+          "role": "link",
+          "rect": {
+            "x": 1372.0,
+            "y": 41.1,
+            "w": 20.0,
+            "h": 20.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "main-root-welcome-to-the-social-internet.-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 7422.8
+          },
+          "parent_id": "next"
+        },
+        {
+          "id": "section-main-welcome-to-the-social-interne",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 1038.0
+          },
+          "parent_id": "main-root-welcome-to-the-social-internet.-"
+        },
+        {
+          "id": "div-section-welcome-to-the-social-internet",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 40.0,
+            "w": 1440.0,
+            "h": 854.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-welcome-to-the-social-interne"
+        },
+        {
+          "id": "h1-section-welcome-to-the-social-internet",
+          "role": "heading",
+          "rect": {
+            "x": 390.0,
+            "y": 210.0,
+            "w": 660.0,
+            "h": 180.0
+          },
+          "level": 1,
+          "parent_id": "div-section-welcome-to-the-social-internet",
+          "fg": "rgba(255,255,255,0.98)",
+          "bg_kind": "gradient",
+          "font_size_px": 76.0,
+          "line_height_px": 90.0
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it-",
+          "role": "container",
+          "rect": {
+            "x": 345.0,
+            "y": 478.0,
+            "w": 750.0,
+            "h": 400.0
+          },
+          "parent_id": "div-section-welcome-to-the-social-internet"
+        },
+        {
+          "id": "img-section-image-of-a-post-by-user-mnates",
+          "role": "media",
+          "rect": {
+            "x": 105.0,
+            "y": 408.0,
+            "w": 345.0,
+            "h": 238.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "natural_aspect": 1.4498,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it--2",
+          "role": "container",
+          "rect": {
+            "x": 510.0,
+            "y": 596.5,
+            "w": 420.0,
+            "h": 163.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-"
+        },
+        {
+          "id": "p-section-bluesky-is-social-media-as-it-sh",
+          "role": "text",
+          "rect": {
+            "x": 510.0,
+            "y": 596.5,
+            "w": 420.0,
+            "h": 104.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.34)",
+          "bg_kind": "gradient",
+          "font_size_px": 22.0,
+          "line_height_px": 26.0
+        },
+        {
+          "id": "a-section-log-in-or-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 635.5,
+            "y": 724.5,
+            "w": 169.0,
+            "h": 35.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(255,255,255,0.34)",
+          "bg": "#1c2228",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-or-find-us-on-the-app-store-and-",
+          "role": "text",
+          "rect": {
+            "x": 345.0,
+            "y": 836.0,
+            "w": 750.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "fg": "rgba(28,34,40,0.34)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0
+        },
+        {
+          "id": "a-section-app-store",
+          "role": "link",
+          "rect": {
+            "x": 662.4,
+            "y": 836.0,
+            "w": 68.8,
+            "h": 18.0
+          },
+          "parent_id": "p-section-or-find-us-on-the-app-store-and-",
+          "fg": "rgba(28,34,40,0.34)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "animated": true,
+          "inline_prose": true
+        },
+        {
+          "id": "a-section-google-play-store",
+          "role": "link",
+          "rect": {
+            "x": 763.5,
+            "y": 836.0,
+            "w": 125.6,
+            "h": 18.0
+          },
+          "parent_id": "p-section-or-find-us-on-the-app-store-and-",
+          "fg": "rgba(28,34,40,0.34)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "animated": true,
+          "inline_prose": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "next",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 7871.6
+          }
+        },
+        {
+          "id": "div-root-company-blog-at-protocol-app",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": -1.5,
+            "w": 1920.0,
+            "h": 104.0
+          },
+          "z_index": 20,
+          "parent_id": "next",
+          "animated": true
+        },
+        {
+          "id": "a-root--about",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 34.5,
+            "w": 116.0,
+            "h": 31.0
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "a-root--about-2",
+          "role": "link",
+          "rect": {
+            "x": 940.0,
+            "y": 32.4,
+            "w": 40.0,
+            "h": 35.3
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "nav-root-company-blog-at-protocol-app",
+          "role": "nav",
+          "rect": {
+            "x": 1114.7,
+            "y": 30.5,
+            "w": 773.3,
+            "h": 39.0
+          },
+          "parent_id": "div-root-company-blog-at-protocol-app",
+          "animated": true
+        },
+        {
+          "id": "div-nav-company-blog-at-protocol-app",
+          "role": "container",
+          "rect": {
+            "x": 1508.9,
+            "y": 30.5,
+            "w": 379.1,
+            "h": 39.0
+          },
+          "parent_id": "nav-root-company-blog-at-protocol-app",
+          "animated": true
+        },
+        {
+          "id": "a-nav-company",
+          "role": "link",
+          "rect": {
+            "x": 1516.9,
+            "y": 30.5,
+            "w": 97.1,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.96)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 1614.0,
+            "y": 30.5,
+            "w": 62.1,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.96)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-at-protocol",
+          "role": "link",
+          "rect": {
+            "x": 1676.1,
+            "y": 30.5,
+            "w": 108.8,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.96)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-app",
+          "role": "link",
+          "rect": {
+            "x": 1785.0,
+            "y": 30.5,
+            "w": 59.0,
+            "h": 39.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "fg": "rgba(37,43,55,0.96)",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "a-nav-https-github.com-blues",
+          "role": "link",
+          "rect": {
+            "x": 1852.0,
+            "y": 40.0,
+            "w": 20.0,
+            "h": 20.0
+          },
+          "parent_id": "div-nav-company-blog-at-protocol-app",
+          "interactive": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "main-root-welcome-to-the-social-internet.-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 7414.5
+          },
+          "parent_id": "next"
+        },
+        {
+          "id": "section-main-welcome-to-the-social-interne",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1038.0
+          },
+          "parent_id": "main-root-welcome-to-the-social-internet.-"
+        },
+        {
+          "id": "div-section-welcome-to-the-social-internet",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 40.0,
+            "w": 1920.0,
+            "h": 854.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-welcome-to-the-social-interne"
+        },
+        {
+          "id": "h1-section-welcome-to-the-social-internet",
+          "role": "heading",
+          "rect": {
+            "x": 630.0,
+            "y": 210.0,
+            "w": 660.0,
+            "h": 180.0
+          },
+          "level": 1,
+          "parent_id": "div-section-welcome-to-the-social-internet",
+          "fg": "rgba(255,255,255,0.96)",
+          "bg_kind": "gradient",
+          "font_size_px": 76.0,
+          "line_height_px": 90.0
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it-",
+          "role": "container",
+          "rect": {
+            "x": 585.0,
+            "y": 479.7,
+            "w": 750.0,
+            "h": 400.0
+          },
+          "parent_id": "div-section-welcome-to-the-social-internet"
+        },
+        {
+          "id": "img-section-image-of-a-post-by-user-mnates",
+          "role": "media",
+          "rect": {
+            "x": 345.0,
+            "y": 411.4,
+            "w": 345.0,
+            "h": 238.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "natural_aspect": 1.4498,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-section-bluesky-is-social-media-as-it--2",
+          "role": "container",
+          "rect": {
+            "x": 750.0,
+            "y": 598.2,
+            "w": 420.0,
+            "h": 163.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-"
+        },
+        {
+          "id": "p-section-bluesky-is-social-media-as-it-sh",
+          "role": "text",
+          "rect": {
+            "x": 750.0,
+            "y": 598.2,
+            "w": 420.0,
+            "h": 104.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 22.0,
+          "line_height_px": 26.0
+        },
+        {
+          "id": "a-section-log-in-or-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 875.5,
+            "y": 726.2,
+            "w": 169.0,
+            "h": 35.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it--2",
+          "fg": "rgba(255,255,255,0.26)",
+          "bg": "#1c2228",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-or-find-us-on-the-app-store-and-",
+          "role": "text",
+          "rect": {
+            "x": 585.0,
+            "y": 837.7,
+            "w": 750.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-bluesky-is-social-media-as-it-",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0
+        },
+        {
+          "id": "a-section-app-store",
+          "role": "link",
+          "rect": {
+            "x": 902.4,
+            "y": 837.7,
+            "w": 68.8,
+            "h": 18.0
+          },
+          "parent_id": "p-section-or-find-us-on-the-app-store-and-",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "animated": true,
+          "inline_prose": true
+        },
+        {
+          "id": "a-section-google-play-store",
+          "role": "link",
+          "rect": {
+            "x": 1003.5,
+            "y": 837.7,
+            "w": 125.6,
+            "h": 18.0
+          },
+          "parent_id": "p-section-or-find-us-on-the-app-store-and-",
+          "fg": "rgba(28,34,40,0.26)",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 18.0,
+          "interactive": true,
+          "animated": true,
+          "inline_prose": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
+        "truncated": false
+      }
+    }
+  ]
+}

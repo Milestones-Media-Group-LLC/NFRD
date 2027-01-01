@@ -7,7 +7,7 @@
     "swiss-grid",
     "website"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -200,7 +200,7 @@
   "min_hard": -1.0,
   "min_soft": -0.531,
   "min_cell": -1.0,
-  "findings_count": 11,
+  "findings_count": 7,
   "matrix": [
     {
       "rule": "DSN-015",
@@ -217,8 +217,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -0.333,
-        "tablet": -0.333,
+        "phone": 0.5,
+        "tablet": 0.5,
         "desktop": null,
         "ultrawide": null,
         "cross": null
@@ -274,8 +274,8 @@
       "cells": {
         "phone": 0.255,
         "tablet": 0.255,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "desktop": 0.255,
+        "ultrawide": 0.255,
         "cross": null
       }
     },

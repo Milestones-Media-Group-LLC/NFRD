@@ -1,9 +1,9 @@
 {
   "baseline_version": 1,
-  "source_url": "https://news.ycombinator.com",
+  "source_url": "https://bsky.social",
   "captured_at": "2027-01-01",
   "tags": [
-    "high-density",
+    "minimalist-showcase",
     "social"
   ],
   "profile": "universal-accessible",
@@ -30,10 +30,10 @@
   },
   "scope": "viewport",
   "collected_scope": "viewport",
-  "coverage_status": "partial",
-  "dom_coverage_status": "partial",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
   "pixel_coverage_status": "none",
-  "truncated": true,
+  "truncated": false,
   "viewport_evidence": {
     "desktop": "dom",
     "phone": "dom",
@@ -43,54 +43,54 @@
   "coverage": [
     {
       "viewport": "phone",
-      "eligible_nodes": 224,
-      "collected_nodes": 89,
-      "analyzed_nodes": 89,
-      "truncated": true,
+      "eligible_nodes": 16,
+      "collected_nodes": 16,
+      "analyzed_nodes": 16,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 392,
-      "collected_nodes": 89,
-      "analyzed_nodes": 89,
-      "truncated": true,
+      "eligible_nodes": 15,
+      "collected_nodes": 15,
+      "analyzed_nodes": 15,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 347,
-      "collected_nodes": 90,
-      "analyzed_nodes": 90,
-      "truncated": true,
+      "eligible_nodes": 23,
+      "collected_nodes": 23,
+      "analyzed_nodes": 23,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 409,
-      "collected_nodes": 90,
-      "analyzed_nodes": 90,
-      "truncated": true,
+      "eligible_nodes": 23,
+      "collected_nodes": 23,
+      "analyzed_nodes": 23,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     }
   ],
-  "verdict": "High",
+  "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": -1.0,
+  "min_hard": 1.0,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 13,
+  "findings_count": 5,
   "matrix": [
     {
       "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
         "phone": 1.0,
-        "tablet": -1.0,
+        "tablet": 1.0,
         "desktop": 1.0,
         "ultrawide": 1.0,
         "cross": null
@@ -100,8 +100,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
+        "phone": 0.667,
+        "tablet": 0.838,
         "desktop": null,
         "ultrawide": null,
         "cross": null
@@ -133,10 +133,10 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": 0.027,
-        "tablet": 0.172,
-        "desktop": 0.166,
-        "ultrawide": 0.178,
+        "phone": 0.185,
+        "tablet": 0.0,
+        "desktop": 0.111,
+        "ultrawide": 0.111,
         "cross": null
       }
     },
@@ -144,10 +144,10 @@
       "rule": "DSN-023",
       "category": "whitespace_balance",
       "cells": {
-        "phone": -0.61,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": 0.309,
+        "tablet": 0.26,
+        "desktop": -0.108,
+        "ultrawide": -0.684,
         "cross": null
       }
     },
@@ -155,10 +155,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": -0.32,
-        "tablet": -0.32,
-        "desktop": -0.32,
-        "ultrawide": -0.32,
+        "phone": null,
+        "tablet": null,
+        "desktop": -0.472,
+        "ultrawide": -0.499,
         "cross": null
       }
     },
@@ -170,7 +170,7 @@
         "tablet": null,
         "desktop": null,
         "ultrawide": null,
-        "cross": 1.0
+        "cross": -1.0
       }
     }
   ]

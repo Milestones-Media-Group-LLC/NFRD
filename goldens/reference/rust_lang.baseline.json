@@ -7,7 +7,7 @@
     "docs",
     "editorial-typography"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -217,8 +217,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -0.5,
-        "tablet": -0.167,
+        "phone": -0.3,
+        "tablet": -0.058,
         "desktop": null,
         "ultrawide": null,
         "cross": null

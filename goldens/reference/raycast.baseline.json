@@ -7,7 +7,7 @@
     "minimalist-showcase",
     "website"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -62,18 +62,18 @@
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 17,
-      "collected_nodes": 17,
-      "analyzed_nodes": 17,
+      "eligible_nodes": 20,
+      "collected_nodes": 20,
+      "analyzed_nodes": 20,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 13,
-      "collected_nodes": 13,
-      "analyzed_nodes": 13,
+      "eligible_nodes": 17,
+      "collected_nodes": 17,
+      "analyzed_nodes": 17,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
@@ -89,20 +89,20 @@
       1440.0,
       1920.0
     ],
-    "distance": 1.25,
-    "score": 0.324,
+    "distance": 1.247,
+    "score": 0.326,
     "hard_gate_passed": true,
     "normative_status": "pass",
     "conformity_status": "drifting",
     "max_viewport_distance": 1.466,
     "worst_viewport": "phone",
     "residuals": {
-      "align_complexity": 1.58,
-      "centroid_drift": -0.05,
+      "align_complexity": 1.75,
+      "centroid_drift": -0.06,
       "ergonomic_margin": -0.33,
-      "rhythm_residual": -0.56,
+      "rhythm_residual": -0.52,
       "type_clusters": 0.0,
-      "whitespace": 1.15
+      "whitespace": 1.1
     },
     "viewports": [
       {
@@ -152,8 +152,8 @@
       {
         "viewport": "desktop",
         "width": 1440.0,
-        "distance": 0.477,
-        "score": 0.742,
+        "distance": 0.433,
+        "score": 0.766,
         "target": [
           0.69,
           0.593,
@@ -163,10 +163,10 @@
           0.833
         ],
         "residuals": [
-          0.94,
-          0.57,
-          -0.74,
-          -0.46,
+          0.91,
+          0.69,
+          -0.52,
+          -0.32,
           0.0,
           0.0
         ]
@@ -174,8 +174,8 @@
       {
         "viewport": "ultrawide",
         "width": 1920.0,
-        "distance": 0.405,
-        "score": 0.781,
+        "distance": 0.394,
+        "score": 0.787,
         "target": [
           0.782,
           0.596,
@@ -185,10 +185,10 @@
           0.833
         ],
         "residuals": [
-          0.83,
-          -0.05,
-          -0.67,
-          -0.1,
+          0.68,
+          0.54,
+          -0.7,
+          -0.3,
           0.0,
           0.0
         ]
@@ -197,10 +197,10 @@
   },
   "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": 0.97,
-  "min_soft": -0.941,
-  "min_cell": -0.941,
-  "findings_count": 9,
+  "min_hard": 1.0,
+  "min_soft": -0.84,
+  "min_cell": -0.84,
+  "findings_count": 10,
   "matrix": [
     {
       "rule": "DSN-015",
@@ -252,8 +252,8 @@
       "cells": {
         "phone": -0.84,
         "tablet": -0.84,
-        "desktop": 0.466,
-        "ultrawide": 0.631,
+        "desktop": 0.433,
+        "ultrawide": 0.466,
         "cross": null
       }
     },
@@ -263,8 +263,8 @@
       "cells": {
         "phone": -0.072,
         "tablet": 0.108,
-        "desktop": -0.122,
-        "ultrawide": -0.941,
+        "desktop": -0.056,
+        "ultrawide": -0.507,
         "cross": null
       }
     },
@@ -274,8 +274,8 @@
       "cells": {
         "phone": 1.0,
         "tablet": -0.499,
-        "desktop": -0.039,
-        "ultrawide": null,
+        "desktop": -0.499,
+        "ultrawide": -0.499,
         "cross": null
       }
     },
@@ -287,7 +287,7 @@
         "tablet": null,
         "desktop": null,
         "ultrawide": null,
-        "cross": null
+        "cross": 1.0
       }
     }
   ]

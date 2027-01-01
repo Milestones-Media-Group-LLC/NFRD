@@ -12,7 +12,7 @@ use crate::security::MAX_SCAN_BYTES;
 use serde::{Deserialize, Serialize};
 
 pub const MATRIX_SPEC_VERSION: u32 = 1;
-pub const MAX_CALIBRATE_BUNDLES: usize = 32;
+pub const MAX_CALIBRATE_BUNDLES: usize = 64;
 
 const DEFAULT_WS: [f64; 6] = [0.10, 0.20, 0.26, 0.52, 0.68, 0.84];
 
@@ -417,6 +417,7 @@ pub fn calibrate_matrix_spec(id: &str, scene_jsons: &[&str]) -> Result<MatrixSpe
         let validated = parse_scene_bundle(raw)
             .and_then(validate_bundle)
             .map_err(|e| e.reason)?;
+        super::golden::validate_complete_calibration_scene(&validated)?;
         for vp in &validated.viewports {
             push_viewport_samples(&mut samples, vp);
         }

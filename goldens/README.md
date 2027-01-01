@@ -11,12 +11,19 @@ NFRD separates UX measurement into four distinct domains so a statistically unus
 - **Conformity (Manifold):** 6D linear-algebra distance from a tagged design-theory reference manifold (`--curve` / `--curve-file`).
 - **Advisory (`Review`):** Subjective layout heuristics (`DSN-020`, `DSN-021`, `DSN-023`, `DSN-026`), flush full-size target spacing, and uncertain measurements (gradients, media, animated elements).
 
-## Directory Layout
+## Directory Layout & Strict Dataset Separation
 
-- `MANIFEST.tsv` — canonical SHA-256 index (`slug`, `split`, `surface`, `tags`, `url`, `captured_at`, `preset`, `scene_file`, `baseline_file`, `scene_sha256`, `baseline_sha256`).
-- `reference/` — external reference websites, web apps, media, news, and social surfaces eligible for tagged calibration (`nfrd ux-calibrate --goldens-dir goldens --tag <tag>`).
-- `heldout/` — independently held-out websites (`split=heldout`); **automatically excluded from `ux-calibrate` manifold fitting and threshold tuning**.
-- `controlled/` — independently authored HTML ground-truth fixtures (`html/*.html`), captured scenes/baselines, and `ground_truth.json` (independent `axe-core 4.14.1` + manual WCAG 2.2 AA labels). **Never auto-regenerate `ground_truth.json` merely to make CI pass.**
+- `MANIFEST.tsv` — canonical SHA-256 index (`slug`, `split`, `surface`, `tags`, `url`, `captured_at`, `preset`, `scene_file`, `baseline_file`, `scene_sha256`, `baseline_sha256`). Split-to-path and split-to-URL invariants are enforced fail-closed (`reference/` + `http(s)://`, `heldout/` + `http(s)://`, `controlled/` + `controlled:<slug>` + `surface=controlled`).
+- `reference/` (42 complete 4-viewport entries) — external reference websites, web apps, media, news, and social surfaces. **Only `split=reference`** is eligible for `nfrd ux-calibrate --goldens-dir`; every entry's `scene_sha256` and `baseline_sha256` are cryptographically verified during calibration and every viewport must have complete, non-truncated evidence (`truncated == false`, `collected_nodes == eligible_nodes`).
+- `heldout/` (10 complete 4-viewport entries) — independently held-out websites (`split=heldout`); **unconditionally excluded from `ux-calibrate` manifold fitting and threshold tuning**.
+- `controlled/` (14 complete 2-viewport entries) — independently authored HTML ground-truth fixtures (`html/*.html`), captured scenes/baselines, and `ground_truth.json` (independent `axe-core 4.14.1` + manual WCAG 2.2 AA labels). **Unconditionally excluded from `ux-calibrate` reference fitting.** **Never auto-regenerate `ground_truth.json` merely to make CI pass.**
+
+## Baseline Reproducibility vs. Defect-Detection Accuracy
+
+NFRD separates these two questions into distinct commands and report headers:
+
+- **Baseline reproducibility (`nfrd ux-golden verify --dir goldens`):** Emits `check_kind: baseline_reproducibility` with per-split counts (`reference`, `heldout`, `controlled`). Verifies SHA-256 integrity and deterministic engine replay against recorded baselines; **does not measure defect-detection accuracy**.
+- **Defect-detection accuracy (`nfrd ux-golden eval-accuracy --dir goldens`):** Emits `check_kind: defect_detection_accuracy`. Verifies `controlled/` scene SHA-256 digests and computes TP/FP/FN/TN, precision, and recall against independent `controlled/ground_truth.json` across `contrast` (`DSN-024`), `target` (`DSN-017`), and `collision` (`DSN-015`), explicitly noting unsupported semantic ARIA dimensions.
 
 ## Surface & Design-Theory Tags
 
@@ -27,7 +34,7 @@ Each golden carries both a **surface** archetype and one or more **design-theory
 
 ## Team & Org Governance Workflow
 
-1. Record your org's own goldens into a repo folder (e.g. `.nfrd/goldens/`):
+1. Record your org's own complete goldens into a repo folder (e.g. `.nfrd/goldens/`; `ux-golden record` fails closed on truncated or incomplete captures):
 
 ```sh
 nfrd ux-golden record \
@@ -40,7 +47,7 @@ nfrd ux-golden record \
   --viewports phone,tablet,desktop,ultrawide
 ```
 
-2. Distill a custom org curve from your tagged reference goldens (excluding `heldout`):
+2. Distill a custom org curve from your tagged `reference` goldens (cryptographically verifying `scene_sha256` + `baseline_sha256`, requiring complete evidence, and strictly excluding `heldout` and `controlled`):
 
 ```sh
 nfrd ux-calibrate \
@@ -63,23 +70,23 @@ default_scope = "viewport"
 default_tags = ["web-app", "swiss-grid"]
 ```
 
-4. Gate CI on all committed goldens:
+4. Gate CI separately on baseline reproducibility and controlled accuracy:
 
 ```sh
 nfrd --config nfrd.toml ux-golden verify
+nfrd --config nfrd.toml ux-golden eval-accuracy
 ```
 
 ## Contributing a Public Golden (PR Checklist)
 
-1. Pick a public, non-login-gated URL (website, web app, media, news, or social surface).
+1. Pick a public, non-login-gated URL (website, web app, media, news, or social surface) that captures with complete, non-truncated coverage across all requested viewports.
 2. Run `nfrd ux-golden record --dir goldens --slug <slug> --url <url> --surface <surface> --tag <theory> ...`.
-3. Verify the entire corpus passes with zero regressions: `nfrd ux-golden verify --dir goldens`.
-4. Explain any baseline or scene diff explicitly in the PR description (e.g. upstream site redesign vs NFRD evaluator change).
+3. Verify both gates pass: `nfrd ux-golden verify --dir goldens` and `nfrd ux-golden eval-accuracy --dir goldens`.
+4. Explain any baseline or scene diff explicitly in the PR description (e.g. upstream site redesign vs collector update vs NFRD evaluator change).
 
-## Independent Benchmark Summary (`v0.2.7` vs `axe-core 4.14.1` vs Agentic Skills)
+## Independent Benchmark & Golden-vs-Live Investigation (`v0.2.8`)
 
-Measured on 14 controlled ground-truth HTML fixtures (`controlled/html/`) and 10 live websites (`phone` + `desktop`, `--preset wcag-2.2-aa`), separating deterministic engines from static rubrics and LLM workflows:
-
-- **Controlled ground truth (14 cases):** NFRD `v0.2.7` achieved **1.000 precision / 1.000 recall** on Contrast (`DSN-024`, tying `axe-core 4.14.1` and outperforming Chrome DevTools `a11y-debugging`'s transparent-background contrast snippet at `0.250` precision), **1.000 / 1.000** on SC 2.5.8 Target Size (`DSN-017`, tying `axe-core`), and **1.000 / 1.000** on visual overlap & mobile overflow (`DSN-015`, which `axe-core` and DevTools missed at `0.000` recall).
-- **Explicitly out of NFRD's visual-geometry scope:** Semantic ARIA / missing `alt` / orphaned form `<label>` / `<html lang>` (`gt_14`) — covered by `axe-core`, Chrome DevTools `a11y-debugging`, and static code review skills like Vercel `web-design-guidelines`.
-- **Live zero-violation reference sites (`w3.org`, `gov.uk`, `designsystem.digital.gov`, `example.com`):** All four returned `0` WCAG 2.2 AA violations on `axe-core 4.14.1` and `0` normative `High` verdicts on NFRD `v0.2.7`.
+- **Fresh native Chromium + live `axe-core 4.14.1` (14 controlled HTML fixtures, `phone` + `desktop`, `--preset wcag-2.2-aa`):** **14/14** matched independent ground truth (`1.000` precision / `1.000` recall on Contrast `DSN-024`, SC 2.5.8 Target Size `DSN-017`, and Collision/Overflow `DSN-015`). Semantic ARIA (`gt_14`) remains explicitly out of NFRD's visual-geometry scope and deferred to `axe-core` / DOM a11y checks.
+- **Golden-vs-live investigation before `v0.2.8` refresh:** Live 4-viewport native Chromium comparison against `v0.2.7` committed goldens identified two root causes:
+  1. The 40 original `golden-30` reference/held-out scenes had been captured with the pre-`v0.2.7` collector (missing `elementsFromPoint`, `isTextHidden`, and `inline_prose`), causing committed `gov_uk`, `w3_org`, and `uswds` baselines to report `High` while fresh live captures accurately reported `Review` (`0` Highs, matching `axe-core`). All 40 were re-captured with the current collector under complete-coverage gating.
+  2. Five dense news/media/social sites (`guardian_news`, `npr_news`, `vimeo`, `hacker_news`, `lobsters`) exceeded the 64 KiB 4-viewport scene budget and truncated (`collected_nodes < eligible_nodes`), violating complete-evidence reference fitting. They were replaced with five verified 0-truncation 4-viewport public sites (`propublica`, `the_verge`, `spotify_about`, `bsky`, `mastodon`) so 100% of `reference/` (42/42), `heldout/` (10/10), and `controlled/` (14/14) carry complete evidence.
