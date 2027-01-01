@@ -4,6 +4,8 @@
 #![forbid(unsafe_code)]
 
 mod llm_routes;
+mod ux_matrix_spec;
+mod ux_scene;
 
 use crate::economy::{
     MAX_FACT_CMD_LEN, MAX_FACT_ID_LEN, MAX_FACT_PATH_LEN, MAX_FACT_SUMMARY_LEN,
@@ -44,6 +46,8 @@ pub enum SchemaKind {
     WorkspaceConfig,
     Memory,
     LlmRoutes,
+    UxScene,
+    UxMatrixSpec,
 }
 
 impl SchemaKind {
@@ -59,6 +63,8 @@ impl SchemaKind {
             Self::WorkspaceConfig => "workspace-config",
             Self::Memory => "memory",
             Self::LlmRoutes => "llm-routes",
+            Self::UxScene => "ux-scene",
+            Self::UxMatrixSpec => "ux-matrix-spec",
         }
     }
 
@@ -74,6 +80,8 @@ impl SchemaKind {
             Self::WorkspaceConfig,
             Self::Memory,
             Self::LlmRoutes,
+            Self::UxScene,
+            Self::UxMatrixSpec,
         ]
     }
 }
@@ -673,6 +681,8 @@ pub fn schema_value(kind: SchemaKind) -> Value {
         }),
         SchemaKind::Memory => memory_schema(schema_id),
         SchemaKind::LlmRoutes => llm_routes::llm_routes_schema(schema_id),
+        SchemaKind::UxScene => ux_scene::ux_scene_schema(schema_id),
+        SchemaKind::UxMatrixSpec => ux_matrix_spec::ux_matrix_spec_schema(schema_id),
     }
 }
 

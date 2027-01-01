@@ -11,8 +11,15 @@ mod dtcg;
 mod html;
 mod profiles;
 mod props;
+mod ux_matrix;
+#[cfg(feature = "design-vision")]
+pub mod vision;
 
 pub use profiles::recommend_ui_ux;
+pub use ux_matrix::{
+    MATRIX_SPEC_VERSION, MatrixSpec, audit_ux_matrix, builtin_matrix_preset, calibrate_matrix_spec,
+    parse_matrix_spec,
+};
 
 use super::normalize_newlines;
 use crate::Error;

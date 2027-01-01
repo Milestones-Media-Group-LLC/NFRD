@@ -1902,7 +1902,7 @@ mod f2_registry_ux_tests {
         assert!(all.status.success());
         let all_json: serde_json::Value = serde_json::from_slice(&all.stdout).unwrap();
         let obj = all_json.as_object().unwrap();
-        assert_eq!(obj.len(), 10);
+        assert_eq!(obj.len(), 12);
         for key in [
             "manifest",
             "lockfile",
@@ -1913,6 +1913,8 @@ mod f2_registry_ux_tests {
             "registries",
             "workspace-config",
             "memory",
+            "ux-scene",
+            "ux-matrix-spec",
         ] {
             assert!(obj.contains_key(key), "all missing {key}");
         }
@@ -4020,6 +4022,306 @@ summary = "Keep domain logic independent of CLI and MCP transports"
         assert!(
             !adv_dtcg_txt.contains("CANARY_DESIGN_CLI"),
             "{adv_dtcg_txt}"
+        );
+    }
+
+    #[cfg(feature = "design")]
+    #[test]
+    fn cli_runs_design_ux_matrix_stdin_file_tone_and_json() {
+        let tmp = TempDirGuard::new("f32-ux-matrix");
+        let root = tmp.path();
+
+        let clean_scene = concat!(
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":["#,
+            r##"{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c1","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":328,"w":520,"h":240}},"##,
+            r##"{"id":"c3","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":328,"w":520,"h":240}},"##,
+            r##"{"id":"c4","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":608,"w":520,"h":240}},"##,
+            r##"{"id":"c5","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":608,"w":520,"h":240}}"##,
+            r#"],"flows":[{"from":"h","to":"c1","kind":"primary"}]}]}"#,
+        );
+
+        let stdin_out = run_stdin(
+            &["--enable", "design", "run", "design.ux-matrix", "--stdin"],
+            clean_scene.as_bytes(),
+        );
+        assert!(stdin_out.status.success(), "{stdin_out:?}");
+        let stdin_txt = String::from_utf8(stdin_out.stdout).unwrap();
+        assert!(stdin_txt.contains("skill: design.ux-matrix"), "{stdin_txt}");
+        assert!(stdin_txt.contains("verdict: Clean"), "{stdin_txt}");
+        assert!(stdin_txt.contains("findings: 0"), "{stdin_txt}");
+
+        // Temp `.json` file must NOT inject `lang:dtcg` for `design.ux-matrix`.
+        let scene_path = root.join("scene.json");
+        fs::write(&scene_path, clean_scene).unwrap();
+        let file_out = run_cli(
+            root,
+            &[
+                "--enable",
+                "design",
+                "run",
+                "design.ux-matrix",
+                "--file",
+                scene_path.to_str().unwrap(),
+            ],
+        );
+        assert!(file_out.status.success(), "{file_out:?}");
+        assert_eq!(String::from_utf8(file_out.stdout).unwrap(), stdin_txt);
+
+        let adv_scene = concat!(
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":["#,
+            r#"{"id":"CANARY_UX_CLI_1","role":"heading","level":1,"font_size_px":32,"rendered_contrast":2.1,"rect":{"x":200,"y":100,"w":800,"h":120}},"#,
+            r##"{"id":"CANARY_UX_CLI_2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":200,"y":150,"w":800,"h":120}}"##,
+            r#"]}]}"#,
+        );
+        let adv_path = root.join("adv-scene.json");
+        fs::write(&adv_path, adv_scene).unwrap();
+        let barb_out = run_cli(
+            root,
+            &[
+                "--enable",
+                "design",
+                "run",
+                "design.ux-matrix",
+                "--tone",
+                "barbaric",
+                "--file",
+                adv_path.to_str().unwrap(),
+            ],
+        );
+        assert!(barb_out.status.success(), "{barb_out:?}");
+        let barb_txt = String::from_utf8(barb_out.stdout).unwrap();
+        assert!(barb_txt.contains("verdict: High"), "{barb_txt}");
+        assert!(barb_txt.contains("tone: barbaric"), "{barb_txt}");
+        assert!(barb_txt.contains("verdict_note:"), "{barb_txt}");
+        assert!(barb_txt.contains("DSN-015"), "{barb_txt}");
+        assert!(barb_txt.contains("DSN-024"), "{barb_txt}");
+        assert!(!barb_txt.contains("CANARY_UX_CLI"), "{barb_txt}");
+
+        let json_input = format!("format:json\n{adv_scene}");
+        let json_out = run_stdin(
+            &[
+                "--enable",
+                "design",
+                "run",
+                "design.ux-matrix",
+                "--tone",
+                "barbaric",
+                "--stdin",
+            ],
+            json_input.as_bytes(),
+        );
+        assert!(json_out.status.success(), "{json_out:?}");
+        let json_txt = String::from_utf8(json_out.stdout).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&json_txt).unwrap();
+        assert_eq!(parsed["skill"], "design.ux-matrix");
+        assert_eq!(parsed["verdict"], "High");
+        assert_eq!(parsed["tone"], "barbaric");
+        assert!(parsed["verdict_note"].is_string());
+        assert!(!json_txt.contains("CANARY_UX_CLI"), "{json_txt}");
+    }
+
+    #[cfg(feature = "package")]
+    #[test]
+    fn cli_emits_ux_scene_schema() {
+        let tmp = TempDirGuard::new("f32-ux-scene-schema");
+        let root = tmp.path();
+        let out = run_cli(root, &["pkg", "schema", "ux-scene"]);
+        assert!(out.status.success(), "{out:?}");
+        let txt = String::from_utf8(out.stdout).unwrap();
+        let schema: serde_json::Value = serde_json::from_str(&txt).unwrap();
+        assert_eq!(schema["$id"], "urn:nfrd:schema:v1:ux-scene");
+        assert_eq!(schema["additionalProperties"], false);
+    }
+
+    #[cfg(feature = "design-vision")]
+    #[test]
+    fn cli_runs_ux_visual_screenshot_hybrid_tone_format_and_guards() {
+        use nfrd_core::skills::design::vision::{RgbaImage, encode_png_rgba};
+
+        let tmp = TempDirGuard::new("f32-ux-visual");
+        let root = tmp.path();
+
+        let (w, h) = (480u32, 320u32);
+        let mut pixels = Vec::with_capacity((w * h * 4) as usize);
+        for _ in 0..(w * h) {
+            pixels.extend_from_slice(&[244, 246, 248, 255]);
+        }
+        let mut paint = |x0: u32, y0: u32, bw: u32, bh: u32, c: [u8; 4]| {
+            for y in y0..(y0 + bh) {
+                for x in x0..(x0 + bw) {
+                    let off = ((y * w + x) * 4) as usize;
+                    pixels[off..off + 4].copy_from_slice(&c);
+                }
+            }
+        };
+        for (bx, by) in [
+            (64, 16),
+            (244, 16),
+            (64, 120),
+            (244, 120),
+            (64, 224),
+            (244, 224),
+        ] {
+            paint(bx + 8, by + 8, 156, 34, [31, 36, 48, 255]);
+        }
+        let png_bytes = encode_png_rgba(&RgbaImage {
+            width: w,
+            height: h,
+            pixels,
+        })
+        .unwrap();
+        let png_path = root.join("desktop.png");
+        fs::write(&png_path, &png_bytes).unwrap();
+        let vp_arg = format!("desktop={}", png_path.display());
+
+        let tsv_out = run_cli(
+            root,
+            &[
+                "ux-visual",
+                "--viewport",
+                &vp_arg,
+                "--profile",
+                "saas-dashboard",
+            ],
+        );
+        assert!(tsv_out.status.success(), "{tsv_out:?}");
+        let tsv_txt = String::from_utf8(tsv_out.stdout).unwrap();
+        assert!(tsv_txt.contains("skill: design.ux-matrix"), "{tsv_txt}");
+        assert!(tsv_txt.contains("profile: saas-dashboard"), "{tsv_txt}");
+
+        let scene = concat!(
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":480,"height":320,"nodes":["#,
+            r#"{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"rect":{"x":64,"y":16,"w":172,"h":84}},"#,
+            r#"{"id":"c1","role":"text","font_size_px":16,"rect":{"x":244,"y":16,"w":172,"h":84}},"#,
+            r#"{"id":"c2","role":"text","font_size_px":16,"rect":{"x":64,"y":120,"w":172,"h":84}},"#,
+            r#"{"id":"c3","role":"text","font_size_px":16,"rect":{"x":244,"y":120,"w":172,"h":84}},"#,
+            r#"{"id":"c4","role":"text","font_size_px":16,"rect":{"x":64,"y":224,"w":172,"h":84}},"#,
+            r#"{"id":"c5","role":"text","font_size_px":16,"rect":{"x":244,"y":224,"w":172,"h":84}}"#,
+            r#"],"flows":[{"from":"h","to":"c1","kind":"primary"}]}]}"#,
+        );
+        let scene_path = root.join("scene.json");
+        fs::write(&scene_path, scene).unwrap();
+
+        let hybrid_out = run_cli(
+            root,
+            &[
+                "ux-visual",
+                "--viewport",
+                &vp_arg,
+                "--scene",
+                scene_path.to_str().unwrap(),
+                "--tone",
+                "barbaric",
+                "--format",
+                "json",
+            ],
+        );
+        assert!(hybrid_out.status.success(), "{hybrid_out:?}");
+        let hybrid_txt = String::from_utf8(hybrid_out.stdout).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&hybrid_txt).unwrap();
+        assert_eq!(parsed["skill"], "design.ux-matrix", "{hybrid_txt}");
+        assert_eq!(parsed["tone"], "barbaric", "{hybrid_txt}");
+        assert_eq!(parsed["verdict"], "Clean", "{hybrid_txt}");
+        assert!(parsed["verdict_note"].is_string(), "{hybrid_txt}");
+
+        // `--format sarif` must fail closed (UxVisualFormat only accepts tsv|json).
+        let bad_fmt = run_cli(
+            root,
+            &["ux-visual", "--viewport", &vp_arg, "--format", "sarif"],
+        );
+        assert!(!bad_fmt.status.success(), "{bad_fmt:?}");
+
+        // Symlink PNG path must be rejected fail-closed.
+        #[cfg(unix)]
+        {
+            let link_path = root.join("link.png");
+            std::os::unix::fs::symlink(&png_path, &link_path).unwrap();
+            let link_arg = format!("desktop={}", link_path.display());
+            let link_out = run_cli(root, &["ux-visual", "--viewport", &link_arg]);
+            assert!(!link_out.status.success(), "{link_out:?}");
+        }
+    }
+
+    #[cfg(feature = "package")]
+    #[test]
+    fn cli_emits_ux_matrix_spec_schema() {
+        let tmp = TempDirGuard::new("f32-ux-matrix-spec-schema");
+        let root = tmp.path();
+        let out = run_cli(root, &["pkg", "schema", "ux-matrix-spec"]);
+        assert!(out.status.success(), "{out:?}");
+        let txt = String::from_utf8(out.stdout).unwrap();
+        let schema: serde_json::Value = serde_json::from_str(&txt).unwrap();
+        assert_eq!(schema["$id"], "urn:nfrd:schema:v1:ux-matrix-spec");
+        assert_eq!(schema["additionalProperties"], false);
+    }
+
+    #[cfg(feature = "design")]
+    #[test]
+    fn cli_runs_ux_calibrate_and_matrix_preset() {
+        let tmp = TempDirGuard::new("f32-ux-calibrate");
+        let root = tmp.path();
+
+        let scene = concat!(
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":["#,
+            r##"{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c1","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":48,"w":520,"h":240}},"##,
+            r##"{"id":"c2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":328,"w":520,"h":240}},"##,
+            r##"{"id":"c3","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":328,"w":520,"h":240}}"##,
+            r#"],"flows":[{"from":"h","to":"c1","kind":"primary"}]}]}"#,
+        );
+        let scene_path = root.join("golden.json");
+        fs::write(&scene_path, scene).unwrap();
+
+        let cal_out = run_cli(
+            root,
+            &[
+                "ux-calibrate",
+                "--id",
+                "my-brand",
+                "--scene",
+                scene_path.to_str().unwrap(),
+            ],
+        );
+        assert!(cal_out.status.success(), "{cal_out:?}");
+        let cal_txt = String::from_utf8(cal_out.stdout).unwrap();
+        let cal_json: serde_json::Value = serde_json::from_str(&cal_txt).unwrap();
+        assert_eq!(cal_json["spec_version"], 1, "{cal_txt}");
+        assert_eq!(cal_json["id"], "my-brand", "{cal_txt}");
+        assert_eq!(
+            cal_json["whitespace"].as_array().unwrap().len(),
+            6,
+            "{cal_txt}"
+        );
+
+        #[cfg(unix)]
+        {
+            let link_path = root.join("golden-link.json");
+            std::os::unix::fs::symlink(&scene_path, &link_path).unwrap();
+            let bad_link = run_cli(
+                root,
+                &[
+                    "ux-calibrate",
+                    "--id",
+                    "my-brand",
+                    "--scene",
+                    link_path.to_str().unwrap(),
+                ],
+            );
+            assert!(!bad_link.status.success(), "{bad_link:?}");
+        }
+
+        let preset_in = format!("matrix:material-3\n{scene}");
+        let preset_out = run_stdin(
+            &["--enable", "design", "run", "design.ux-matrix", "--stdin"],
+            preset_in.as_bytes(),
+        );
+        assert!(preset_out.status.success(), "{preset_out:?}");
+        let preset_txt = String::from_utf8(preset_out.stdout).unwrap();
+        assert!(
+            preset_txt.contains("matrix_preset: material-3"),
+            "{preset_txt}"
         );
     }
 

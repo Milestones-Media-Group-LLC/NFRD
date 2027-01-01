@@ -182,6 +182,8 @@ pub(crate) enum SchemaTarget {
     WorkspaceConfig,
     Memory,
     LlmRoutes,
+    UxScene,
+    UxMatrixSpec,
     All,
 }
 
@@ -200,6 +202,8 @@ impl SchemaTarget {
             (SchemaTarget::WorkspaceConfig, SchemaKind::WorkspaceConfig),
             (SchemaTarget::Memory, SchemaKind::Memory),
             (SchemaTarget::LlmRoutes, SchemaKind::LlmRoutes),
+            (SchemaTarget::UxScene, SchemaKind::UxScene),
+            (SchemaTarget::UxMatrixSpec, SchemaKind::UxMatrixSpec),
         ];
         MAP.iter().find(|(t, _)| *t == self).map(|(_, k)| *k)
     }

@@ -6,6 +6,8 @@ use crate::cli_types::{
     DEFAULT_BUDGET, Encoding, GraphKind, LinkDirection, ProjectionLevel, RunEncoding, ScanEncoding,
     ScanKind,
 };
+#[cfg(feature = "design-vision")]
+use crate::vision_cli::UxVisualFormat;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
@@ -264,6 +266,35 @@ pub(crate) enum Command {
     Memory {
         #[command(subcommand)]
         action: MemoryCmd,
+    },
+    /// Analyze PNG screenshots (and optional hybrid UxSceneBundle JSON) into the UX fit matrix (CLI-only).
+    #[cfg(feature = "design-vision")]
+    UxVisual {
+        /// Screenshot input `<tier>=<path.png>` (`phone`, `tablet`, `desktop`, or `ultrawide`; repeatable, up to 4).
+        #[arg(long = "viewport", required = true)]
+        viewports: Vec<String>,
+        /// Optional hybrid UxSceneBundle JSON file (regular non-symlink, <= 64 KiB) enriched with rendered pixels.
+        #[arg(long)]
+        scene: Option<PathBuf>,
+        /// Optional NFRD design profile ID (defaults to `universal-accessible` or the scene's profile).
+        #[arg(long)]
+        profile: Option<String>,
+        /// Optional output tone (`standard` or `barbaric`).
+        #[arg(long, value_enum)]
+        tone: Option<crate::cli_types::ToneArg>,
+        /// Output encoding (`tsv` or `json`).
+        #[arg(long, value_enum, default_value = "tsv")]
+        format: UxVisualFormat,
+    },
+    /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
+    #[cfg(feature = "design")]
+    UxCalibrate {
+        /// Identifier slug for the calibrated MatrixSpec (`^[a-z0-9][a-z0-9._-]{1,63}$`).
+        #[arg(long)]
+        id: String,
+        /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
+        #[arg(long = "scene", required = true)]
+        scenes: Vec<PathBuf>,
     },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]
