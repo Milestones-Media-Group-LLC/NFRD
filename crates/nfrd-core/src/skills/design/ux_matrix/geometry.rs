@@ -144,7 +144,7 @@ fn rhythm_residual_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
     ))
 }
 
-pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
+pub(super) fn alignment_complexity(vp: &ViewportSnapshot) -> Option<f64> {
     let leaves: Vec<&SceneNode> = vp
         .nodes
         .iter()
@@ -161,8 +161,14 @@ pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         .iter()
         .flat_map(|n| [n.rect.y, n.rect.y + n.rect.h])
         .collect();
-    let c_align = (cluster_count(&mut xs, 2.0) + cluster_count(&mut ys, 2.0)) as f64
-        / (4 * leaves.len()) as f64;
+    Some(
+        (cluster_count(&mut xs, 2.0) + cluster_count(&mut ys, 2.0)) as f64
+            / (4 * leaves.len()) as f64,
+    )
+}
+
+pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
+    let c_align = alignment_complexity(vp)?;
     let track = cell(
         score_ramp_down(c_align, 0.45, bands.align_pass, bands.align_fail),
         c_align,
@@ -183,6 +189,11 @@ fn optical_centroid_x(vp: &ViewportSnapshot, rects: &[ClippedRect]) -> Option<f6
         moment_x += a * (r.x0 + r.x1) * 0.5;
     }
     (weight_sum > 0.0).then_some((moment_x / weight_sum) / vp.width)
+}
+
+pub(super) fn centroid_drift_x(vp: &ViewportSnapshot) -> Option<f64> {
+    let rects = clipped_leaf_rects(vp);
+    optical_centroid_x(vp, &rects).map(|cx| (cx - 0.5).abs())
 }
 
 pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {

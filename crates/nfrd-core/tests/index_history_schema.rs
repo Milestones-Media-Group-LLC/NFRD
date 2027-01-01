@@ -972,7 +972,7 @@ fn validate_against_schema(schema: &Value, instance: &Value, path: &str) -> Resu
 fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     let all: Value = serde_json::from_str(&all_schemas_json().unwrap()).unwrap();
     let all_obj = all.as_object().unwrap();
-    assert_eq!(SchemaKind::all().len(), 11);
+    assert_eq!(SchemaKind::all().len(), 12);
     assert_eq!(all_obj.len(), SchemaKind::all().len());
 
     for &kind in SchemaKind::all() {
@@ -1753,5 +1753,74 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     assert_eq!(
         vp_item["properties"]["pixel_stats"]["additionalProperties"],
         Value::Bool(false)
+    );
+
+    // 12. UxMatrixSpec schema closure and key constraints:
+    let ux_spec = schema_value(SchemaKind::UxMatrixSpec);
+    assert_eq!(
+        ux_spec["$id"],
+        Value::String("urn:nfrd:schema:v1:ux-matrix-spec".into())
+    );
+    assert_eq!(ux_spec["additionalProperties"], Value::Bool(false));
+    assert_eq!(
+        ux_spec["required"],
+        serde_json::json!([
+            "spec_version",
+            "id",
+            "whitespace",
+            "align_pass",
+            "align_fail",
+            "contrast_floor",
+            "touch_floor",
+            "balance_pass"
+        ])
+    );
+    assert_eq!(
+        ux_spec["properties"]["spec_version"]["const"],
+        serde_json::json!(1)
+    );
+    assert_eq!(
+        ux_spec["properties"]["id"]["pattern"],
+        Value::String("^[a-z0-9][a-z0-9._-]{1,63}$".into())
+    );
+    assert_eq!(
+        ux_spec["properties"]["whitespace"]["minItems"],
+        serde_json::json!(6)
+    );
+    assert_eq!(
+        ux_spec["properties"]["whitespace"]["maxItems"],
+        serde_json::json!(6)
+    );
+    assert_eq!(
+        ux_spec["properties"]["align_pass"]["exclusiveMinimum"],
+        serde_json::json!(0.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["align_pass"]["maximum"],
+        serde_json::json!(1.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["align_fail"]["maximum"],
+        serde_json::json!(1.5)
+    );
+    assert_eq!(
+        ux_spec["properties"]["contrast_floor"]["minimum"],
+        serde_json::json!(1.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["contrast_floor"]["maximum"],
+        serde_json::json!(21.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["touch_floor"]["minimum"],
+        serde_json::json!(16.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["touch_floor"]["maximum"],
+        serde_json::json!(96.0)
+    );
+    assert_eq!(
+        ux_spec["properties"]["balance_pass"]["maximum"],
+        serde_json::json!(0.5)
     );
 }

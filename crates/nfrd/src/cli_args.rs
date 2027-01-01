@@ -286,6 +286,16 @@ pub(crate) enum Command {
         #[arg(long, value_enum, default_value = "tsv")]
         format: UxVisualFormat,
     },
+    /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
+    #[cfg(feature = "design")]
+    UxCalibrate {
+        /// Identifier slug for the calibrated MatrixSpec (`^[a-z0-9][a-z0-9._-]{1,63}$`).
+        #[arg(long)]
+        id: String,
+        /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
+        #[arg(long = "scene", required = true)]
+        scenes: Vec<PathBuf>,
+    },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]
     Serve {

@@ -8,6 +8,12 @@ mod fit;
 mod geometry;
 mod render;
 pub(super) mod scene;
+mod spec;
+
+pub use spec::{
+    MATRIX_SPEC_VERSION, MatrixSpec, builtin_matrix_preset, calibrate_matrix_spec,
+    parse_matrix_spec,
+};
 
 use super::super::normalize_newlines;
 use crate::Error;
@@ -15,6 +21,7 @@ use crate::security::MAX_SCAN_BYTES;
 use fit::{CellOutcome, RULES, barbaric_action, profile_bands};
 use render::{render_json, render_tsv};
 use scene::{SceneError, UxSceneBundle, ValidatedScene, validate_bundle};
+use spec::canonical_preset_id;
 
 const MAX_FINDINGS: usize = 128;
 
@@ -62,6 +69,7 @@ pub(super) struct FindingEntry {
 
 pub(super) struct UxReport {
     pub profile: &'static str,
+    pub matrix_preset: Option<&'static str>,
     pub verdict: UxVerdict,
     pub tone: UxTone,
     pub incomplete_reason: Option<&'static str>,
@@ -73,9 +81,15 @@ pub(super) struct UxReport {
     pub findings: Vec<FindingEntry>,
 }
 
-fn incomplete_report(profile: &'static str, reason: &'static str, tone: UxTone) -> UxReport {
+fn incomplete_report(
+    profile: &'static str,
+    matrix_preset: Option<&'static str>,
+    reason: &'static str,
+    tone: UxTone,
+) -> UxReport {
     UxReport {
         profile,
+        matrix_preset,
         verdict: UxVerdict::Incomplete,
         tone,
         incomplete_reason: Some(reason),
@@ -86,6 +100,13 @@ fn incomplete_report(profile: &'static str, reason: &'static str, tone: UxTone) 
         cells: [[None; 5]; 8],
         findings: Vec::new(),
     }
+}
+
+#[derive(Default)]
+struct Directives {
+    tone: Option<UxTone>,
+    format: Option<UxFormat>,
+    matrix_preset: Option<&'static str>,
 }
 
 fn parse_tone(raw: &str) -> Result<UxTone, Error> {
@@ -104,40 +125,65 @@ fn parse_format(raw: &str) -> Result<UxFormat, Error> {
     }
 }
 
-fn parse_directive(
-    trimmed: &str,
-    tone: &mut Option<UxTone>,
-    format: &mut Option<UxFormat>,
-) -> Result<bool, Error> {
-    if trimmed.len() >= 5 && trimmed[..5].eq_ignore_ascii_case("tone:") {
-        if tone.is_some() {
-            return Err(Error::NotFound("duplicate tone directive".into()));
-        }
-        *tone = Some(parse_tone(&trimmed[5..])?);
-        return Ok(true);
+fn set_directive<T>(slot: &mut Option<T>, val: T, dup_msg: &str) -> Result<bool, Error> {
+    if slot.is_some() {
+        return Err(Error::NotFound(dup_msg.into()));
     }
-    if trimmed.len() >= 7 && trimmed[..7].eq_ignore_ascii_case("format:") {
-        if format.is_some() {
-            return Err(Error::NotFound("duplicate format directive".into()));
-        }
-        *format = Some(parse_format(&trimmed[7..])?);
-        return Ok(true);
+    *slot = Some(val);
+    Ok(true)
+}
+
+fn parse_directive(trimmed: &str, dirs: &mut Directives) -> Result<bool, Error> {
+    if let Some(rest) = trimmed
+        .get(..5)
+        .filter(|p| p.eq_ignore_ascii_case("tone:"))
+        .map(|_| &trimmed[5..])
+    {
+        return set_directive(
+            &mut dirs.tone,
+            parse_tone(rest)?,
+            "duplicate tone directive",
+        );
+    }
+    if let Some(rest) = trimmed
+        .get(..7)
+        .filter(|p| p.eq_ignore_ascii_case("format:"))
+        .map(|_| &trimmed[7..])
+    {
+        return set_directive(
+            &mut dirs.format,
+            parse_format(rest)?,
+            "duplicate format directive",
+        );
+    }
+    if let Some(rest) = trimmed
+        .get(..7)
+        .filter(|p| p.eq_ignore_ascii_case("matrix:"))
+        .map(|_| &trimmed[7..])
+    {
+        let id = canonical_preset_id(rest)
+            .ok_or_else(|| Error::NotFound("unsupported matrix directive".into()))?;
+        return set_directive(&mut dirs.matrix_preset, id, "unsupported matrix directive");
     }
     Ok(false)
 }
 
-fn strip_directives(normalized: &str) -> Result<(UxTone, UxFormat, &str), Error> {
-    let (mut tone, mut format, mut rest) = (None, None, normalized);
-    for _ in 0..2 {
+fn strip_directives(
+    normalized: &str,
+) -> Result<(UxTone, UxFormat, Option<&'static str>, &str), Error> {
+    let mut dirs = Directives::default();
+    let mut rest = normalized;
+    for _ in 0..3 {
         let (line, tail) = rest.split_once('\n').unwrap_or((rest, ""));
-        if !parse_directive(line.trim(), &mut tone, &mut format)? {
+        if !parse_directive(line.trim(), &mut dirs)? {
             break;
         }
         rest = tail;
     }
     Ok((
-        tone.unwrap_or(UxTone::Standard),
-        format.unwrap_or(UxFormat::Tsv),
+        dirs.tone.unwrap_or(UxTone::Standard),
+        dirs.format.unwrap_or(UxFormat::Tsv),
+        dirs.matrix_preset,
         rest,
     ))
 }
@@ -239,8 +285,14 @@ fn summarize_cells(cells: &[[Option<i16>; 5]; 8]) -> Summary {
     }
 }
 
-fn evaluate_scene(scene: &ValidatedScene, tone: UxTone) -> UxReport {
-    let bands = profile_bands(scene.profile);
+fn evaluate_scene(
+    scene: &ValidatedScene,
+    tone: UxTone,
+    matrix_preset: Option<&'static str>,
+) -> UxReport {
+    let bands = matrix_preset
+        .and_then(builtin_matrix_preset)
+        .map_or_else(|| profile_bands(scene.profile), |p| p.to_profile_bands());
     let mut st = EvalState {
         tone,
         cells: [[None; 5]; 8],
@@ -268,6 +320,7 @@ fn evaluate_scene(scene: &ValidatedScene, tone: UxTone) -> UxReport {
     st.findings.truncate(MAX_FINDINGS);
     UxReport {
         profile: scene.profile,
+        matrix_preset,
         verdict: sum.verdict,
         tone: st.tone,
         incomplete_reason: sum.reason,
@@ -299,8 +352,8 @@ pub(super) fn evaluate_ux_bundle(
         UxTone::Standard
     };
     let report = match validate_bundle(bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone),
-        Err(err) => incomplete_report(err.profile, err.reason, tone),
+        Ok(scene) => evaluate_scene(&scene, tone, None),
+        Err(err) => incomplete_report(err.profile, None, err.reason, tone),
     };
     if json_output {
         render_json(&report)
@@ -317,10 +370,10 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
-    let (tone, format, body) = strip_directives(&normalized)?;
+    let (tone, format, matrix_preset, body) = strip_directives(&normalized)?;
     let report = match parse_scene_bundle(body).and_then(validate_bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone),
-        Err(err) => incomplete_report(err.profile, err.reason, tone),
+        Ok(scene) => evaluate_scene(&scene, tone, matrix_preset),
+        Err(err) => incomplete_report(err.profile, matrix_preset, err.reason, tone),
     };
     match format {
         UxFormat::Tsv => Ok(render_tsv(&report)),
