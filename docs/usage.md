@@ -175,12 +175,31 @@ findings: 0
 rule	severity	category	viewport	score	value	threshold	relation	refs	action
 ```
 
-Starting in `v0.2.4`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform` and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` in JSON).
+Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform`, prints `profile_override: preset editorial-craft overrides profile editorial-longform` whenever a preset overrides a profile's default bands, and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` with `profile_overridden_by_preset` in JSON).
 
-For offline CI regression testing without launching a browser, replay the committed `milestones.media` golden fixture at [`crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json`](../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json) (verified by `crates/nfrd-core/tests/ux_golden_v023.rs`: `Clean`/`healthy_bell` under `editorial-craft`, `High` under `strict-wcag`):
+For offline CI regression testing without launching a browser, replay the committed `milestones.media` golden fixture against its locked baseline ([`milestones_viewport.baseline.json`](../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json)):
 
 ```sh
-nfrd --enable design run design.ux-matrix --preset editorial-craft --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json --fail-on high --require-complete
+nfrd --enable design run design.ux-matrix \
+  --preset editorial-craft \
+  --require-complete \
+  --baseline crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json \
+  --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
+```
+
+Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, truncated/mismatched coverage, and any cell crossing from `>= 0` to `< 0` even inside tolerance):
+
+```sh
+nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --require-complete --write-baseline .nfrd/ux-baseline.json
+nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
+```
+
+Project any scene onto the built-in 30-site linear-algebra UX curve (`golden-30`, or a custom manifold generated via `nfrd ux-calibrate --manifold`):
+
+```sh
+nfrd ux-collect --url https://milestones.media --viewports phone,tablet,desktop,ultrawide --scope viewport --preset editorial-craft --curve golden-30 --require-complete
+nfrd ux-calibrate --id team-curve --manifold --scene s1.json --scene s2.json > .nfrd/team-manifold.json
+nfrd --enable design run design.ux-matrix --preset editorial-craft --curve-file .nfrd/team-manifold.json --file scene.json
 ```
 
 Run an opt-in strict WCAG 2.2 AAA accessibility check (`7.0:1` contrast, `44px` touch floor, `type_scale_max: 6`, `anti_halation: false`):
@@ -189,7 +208,15 @@ Run an opt-in strict WCAG 2.2 AAA accessibility check (`7.0:1` contrast, `44px` 
 nfrd ux-collect --url https://milestones.media --scope viewport --preset strict-wcag --fail-on high --require-complete
 ```
 
-Add a GitHub Actions gate to CI:
+Expected exit codes for `ux-collect`, `ux-visual`, `ux-baseline`, and `run --fail-on` / `--require-complete` / `--baseline`:
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Passed all configured thresholds, coverage checks, and baseline comparisons. |
+| `2` | Gate breach: verdict breached `--fail-on`, incomplete/mismatched/truncated coverage under `--require-complete`, or baseline regression / incompatibility. |
+| `1` | Runtime or input error (missing browser, malformed JSON/spec/baseline, symlink rejected, or size limit exceeded). |
+
+Add a copy-paste-safe GitHub Actions gate to CI:
 
 ```yaml
 name: UX Audit
@@ -208,11 +235,14 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.3/nfrd-v0.2.3-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.3-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.5/nfrd-v0.2.5-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.5-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.5-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \
+            --baseline .nfrd/ux-baseline.json \
+            --baseline-tolerance 0.05 \
             --fail-on high \
             --require-complete
 ```
