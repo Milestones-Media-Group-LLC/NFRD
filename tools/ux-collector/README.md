@@ -56,20 +56,20 @@ nfrd --enable design run design.ux-matrix \
   --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
 ```
 
-## UX Regression Baselines (`#162` + `v0.2.5` Integrity)
+## UX Regression Baselines (`#162`, `v0.2.5`, `v0.2.6` Integrity)
 
 Record a frozen baseline JSON from a live capture or an existing audit JSON report, then fail CI (`exit 2`) on regressions or incompatible comparisons:
 
 ```sh
-# Record / intentionally update a locked baseline (2-line workflow)
-nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
+# Record / intentionally update a locked baseline (2-line workflow; --curve locks the manifold contract)
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft --curve golden-30 \
   --require-complete --write-baseline .nfrd/ux-baseline.json
 
 # Or record from an existing design.ux-matrix JSON report
 nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
 
 # Enforce no regressions in CI (default tolerance: 0.05)
-nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft --curve golden-30 \
   --baseline .nfrd/ux-baseline.json --baseline-tolerance 0.05 --require-complete
 
 # Offline diff between two saved baseline/report files
@@ -79,14 +79,14 @@ nfrd ux-baseline diff --baseline .nfrd/ux-baseline.json --current /tmp/curr.json
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Audit passed configured `--fail-on`, `--require-complete`, and `--baseline` checks. |
-| `2` | Gate breach: verdict exceeded `--fail-on`, incomplete/mismatched/truncated coverage under `--require-complete`, or baseline regression / incompatibility (verdict drop, crossing `< 0` even within tolerance, cell drop `> tolerance`, changed `profile`/`matrix_preset`/`effective_bands`/`scope`/`collected_scope`, missing `effective_bands`, or `hybrid`-to-`dom` / pixel coverage downgrade). |
+| `2` | Gate breach: verdict exceeded `--fail-on`, incomplete/mismatched/truncated/unverified coverage under `--require-complete`, or baseline regression / incompatibility (verdict drop, crossing `< 0` even within tolerance, cell drop `> tolerance`, changed `profile`/`matrix_preset`/`effective_bands`/`scope`/`collected_scope`, missing `effective_bands`, coverage invariant violation, removed or incompatible manifold `id`/`config_digest`/`viewport_knots_px`/trajectory targets, or `hybrid`-to-`dom` / pixel coverage downgrade). |
 | `1` | Runtime or input error (missing browser, invalid JSON/spec/baseline, symlink rejected, or size limit exceeded). |
 
-Diagnostic integrity invariants (`#158`–`#161` + `v0.2.5`):
+Diagnostic integrity invariants (`#158`–`#161`, `v0.2.5`, `v0.2.6`):
 
 - **No scope escalation (`#158`):** `collected_scope` stays immutable; requesting `full_document` on a `viewport`-collected scene reports `coverage_status: "insufficient_scope"` and `SCOPE ESCALATION`, exiting `2` under `--require-complete`.
-- **Separate DOM & pixel coverage (`#159` + `v0.2.5`):** JSON exposes `dom_coverage_status`, `pixel_coverage_status` (`complete`, `partial`, `mismatched`, `viewport_only`, `none`), and per-viewport `evidence_mode` / `has_pixels`. Screenshot dimensions, aspect ratio, DPR (`[1.0, 1.25, 1.5, 2.0, 2.5, 3.0]`), and capture scope (`pixel_capture`) are validated; mismatched or viewport-only PNGs never qualify as full-document complete evidence.
-- **Media collisions & measurement confidence (`#160`–`#161` + `v0.2.5`):** same-`z_index` undecorated `Media`-on-`Media` overlaps require `>= 3x` backdrop containment; structural `nav` is excluded from contrast sampling; collector emits `bg_kind` (`solid`/`gradient`/`translucent`/`media`), `animated`, `effOpacity`, and `pixel_capture`; gamma-encoded sRGB alpha compositing runs before relative luminance (`rgba(0,0,0,0.8)` over `#ffffff` ≈ `12.63:1`); and uncertain failures (gradient, ambiguous translucent, animated, pixel-only) are capped at `Review` (`score >= -0.499`, `confidence <= 0.60`, `*_uncertain`).
+- **Separate DOM & decoder-verified pixel coverage (`#159`, `v0.2.5`, `v0.2.6`):** JSON exposes `dom_coverage_status`, `pixel_coverage_status` (`complete`, `partial`, `mismatched`, `unverified`, `viewport_only`, `none`), and per-viewport `evidence_mode` / `has_pixels`. Pixel provenance is granted strictly after PNG decoding and coordinate validation; forging `"source": "hybrid"` or stuffing pixel claims on DOM/screenshot JSON fails closed (`Incomplete`), and mismatched/unverified/viewport-only PNGs never qualify as full-document complete evidence.
+- **Media collisions, independent hard/soft channels & measurement confidence (`#160`–`#161`, `v0.2.5`, `v0.2.6`):** same-`z_index` undecorated `Media`-on-`Media` overlaps require `>= 3x` backdrop containment; structural `nav` is excluded from contrast sampling; collector emits `bg_kind` (`solid`/`gradient`/`translucent`/`media`), `animated`, `effOpacity`, and `pixel_capture`; gamma-encoded sRGB alpha compositing runs before relative luminance (`rgba(0,0,0,0.8)` over `#ffffff` ≈ `12.63:1`); uncertain failures (gradient, ambiguous translucent, animated, pixel-only) are capped at `Review` (`score >= -0.499`, `confidence <= 0.60`, `*_uncertain`) in an independent advisory channel and never suppress confirmed `High` violations (strictly monotone and permutation-invariant).
 
 ## Direct Collector CLI Flags
 

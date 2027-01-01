@@ -1,31 +1,31 @@
-index	file	category	url	sha256	nodes_total	hybrid_verdict
-01	01_milestones_media.json	editorial	https://milestones.media	c9e38a3b6789869e7db4f9e57efbd13f252a782e20c66b42942a5500d7013347	90	Clean
-02	02_stripe.json	fintech	https://stripe.com	340db0b3f1b62799c9c257398649e966133669d3fe5b83230661fd1b864a833e	148	High
-03	03_linear.json	saas	https://linear.app	eba02875ed162edcd8001a7dfa3453a1757f8cd4bbaa0bba12d2eeb24d781f4c	106	High
-04	04_vercel.json	devtools	https://vercel.com	3612b4b15c3889d4930e51df32d5925f3999a60300d7b37b78729504fafa16bc	103	High
-05	05_raycast.json	productivity	https://raycast.com	e36277c798c076c8e316d1cd59c518138254cc80d4187152039721f381f0de4b	44	High
-06	06_supabase.json	devtools	https://supabase.com	9e52a5dfc51ad2d9d4ddfbb877ba71d809ffaefe7c79b18e82a5b9f2e98f0f24	187	High
-07	07_astro.json	framework	https://astro.build	9f9f4f9f42c94093ac421bc0444d0aff5feb4a3001b3cd3e0f6dbd31c46c3feb	146	High
-08	08_svelte.json	framework	https://svelte.dev	7a52523863056f8c33054d545eced29c73f4981996ed2b788b7c8c8521df5455	124	High
-09	09_rust_lang.json	docs	https://www.rust-lang.org	856946d561d36ac459cf6cfac2d426004e27f42e293f01d4c19c46d1c83a1b42	168	High
-10	10_docs_rs.json	docs	https://docs.rs	f500ccdc97385464b61eeb61e79e87e6c60550a02e46112329c116185d33bb39	169	High
-11	11_dart_dev.json	docs	https://dart.dev	a9b95fef07207c1b2a1f0feeec6bb9f8a50bf0f3842b5e144443843e3e8c20a1	127	High
-12	12_flutter_dev.json	framework	https://flutter.dev	2b71cb289834bbea4bfe07a1496e883a4292621a89fb7dc3335052f339d947e4	86	High
-13	13_ghostty.json	devtools	https://ghostty.org	4a2a6eed9da64174d636714578a594aa598af5f83dfcd8e2e80aeb1db2becb33	20	High
-14	14_planetscale.json	database	https://planetscale.com	ce24079f9bbe03df220140afcce633e5fc4c6444c531c2bf53c9cc5060c7bc1b	234	High
-15	15_neon.json	database	https://neon.tech	50a252007761954858d58760b443a95130b98d94fe59550b9b0f245c087df04c	154	High
-16	16_resend.json	saas	https://resend.com	4993fd1d709146f1712e390eba4fa6a1f2ea2c1710c9a8f1d3b791c79fd913fc	113	High
-17	17_dub.json	saas	https://dub.co	6d9b25fae14c163b07067653760d7bb10d981d230f28ed3c7da6da4c2b3290b4	73	High
-18	18_cal_com.json	saas	https://cal.com	1d1826f324ffacf063ee0c1fadcd3f0c017c2480eb10fec916d6617090168c59	158	High
-19	19_fly_io.json	infra	https://fly.io	9bcdf2c5355468c7271a769421909d002ac5b64c6fcdcb713ccf11868a11019e	70	High
-20	20_railway.json	infra	https://railway.com	aaf0ab1a803ffcb7c595926896304a98bf5b4317ba9deba9d47461cac4ec8e0e	118	High
-21	21_turso.json	database	https://turso.tech	dd0fe42469fc866c427ab5db82bfd25ed2f7cfd37e957f37d678429876b06f85	105	High
-22	22_deno.json	runtime	https://deno.com	85c6107b9a87efcf3dc63d0f553131e0cfeab36aae8d70d6b3cfddc461b6c44f	66	High
-23	23_bun.json	runtime	https://bun.sh	ecf2da3db426dcbdadb3c691229d5242fcf6c590e22d501038e60418c36ff787	184	High
-24	24_vite.json	framework	https://vite.dev	0722a6d658ee768c1d92945191b1d3f59842d8cd9b6368d7abdac40143c96714	145	High
-25	25_nextjs.json	framework	https://nextjs.org	647e13fa080da38731a446933497e7e327c192990ae9b5bcdf500a8bb4558df8	102	High
-26	26_nuxt.json	framework	https://nuxt.com	57b43ada67ff7b3805119e6f4449fc56655c1c68e6369298b0882f7d57ee6b7b	218	High
-27	27_radix_ui.json	design_system	https://www.radix-ui.com	7817f0e07692649061c5c7ea5ce5f40689c4dd49db2be630b2df2e256d63b88f	150	High
-28	28_shadcn_ui.json	design_system	https://ui.shadcn.com	02e6291c64a1f5a0298fd24c2c5decf18671fdc3ea7525c0127c8c9998eda42e	292	High
-29	29_lucide.json	design_system	https://lucide.dev	b0bc11d8cd1fe147bd38180c74af8ba000855c589835af3e11e334ddbc0c5e84	201	High
-30	30_apple.json	consumer	https://www.apple.com	466089f0924f45e65f105f0e6b7481f81622a2b0233a7a0d8cf629f9b8889258	188	High
+index	file	category	url	sha256	nodes_total	golden30_verdict	normative_status	conformity_status	curve_distance	curve_score
+01	01_gov_uk.json	gov	https://www.gov.uk	b2538f715ddc8b4d749f9ed58a66ab583ffda44f406dab7bac20b1e4c7e19b87	132	High	fail	drifting	1.247	+0.326
+02	02_stripe.json	fintech	https://stripe.com	340db0b3f1b62799c9c257398649e966133669d3fe5b83230661fd1b864a833e	148	High	fail	on_curve	0.696	+0.624
+03	03_linear.json	saas	https://linear.app	eba02875ed162edcd8001a7dfa3453a1757f8cd4bbaa0bba12d2eeb24d781f4c	106	Review	pass	on_curve	0.543	+0.707
+04	04_vercel.json	devtools	https://vercel.com	3612b4b15c3889d4930e51df32d5925f3999a60300d7b37b78729504fafa16bc	103	Review	pass	on_curve	1.033	+0.441
+05	05_raycast.json	productivity	https://raycast.com	e36277c798c076c8e316d1cd59c518138254cc80d4187152039721f381f0de4b	44	Review	pass	drifting	1.250	+0.324
+06	06_supabase.json	devtools	https://supabase.com	9e52a5dfc51ad2d9d4ddfbb877ba71d809ffaefe7c79b18e82a5b9f2e98f0f24	187	Review	pass	on_curve	0.983	+0.469
+07	07_astro.json	framework	https://astro.build	9f9f4f9f42c94093ac421bc0444d0aff5feb4a3001b3cd3e0f6dbd31c46c3feb	146	High	fail	drifting	1.261	+0.318
+08	08_svelte.json	framework	https://svelte.dev	7a52523863056f8c33054d545eced29c73f4981996ed2b788b7c8c8521df5455	124	Review	pass	on_curve	0.973	+0.474
+09	09_rust_lang.json	docs	https://www.rust-lang.org	856946d561d36ac459cf6cfac2d426004e27f42e293f01d4c19c46d1c83a1b42	168	High	fail	drifting	1.213	+0.344
+10	10_docs_rs.json	docs	https://docs.rs	f500ccdc97385464b61eeb61e79e87e6c60550a02e46112329c116185d33bb39	169	High	fail	on_curve	1.089	+0.411
+11	11_dart_dev.json	docs	https://dart.dev	a9b95fef07207c1b2a1f0feeec6bb9f8a50bf0f3842b5e144443843e3e8c20a1	127	High	fail	on_curve	0.744	+0.598
+12	12_flutter_dev.json	framework	https://flutter.dev	2b71cb289834bbea4bfe07a1496e883a4292621a89fb7dc3335052f339d947e4	86	High	fail	drifting	1.263	+0.317
+13	13_ghostty.json	devtools	https://ghostty.org	4a2a6eed9da64174d636714578a594aa598af5f83dfcd8e2e80aeb1db2becb33	20	Review	pass	drifting	1.517	+0.180
+14	14_planetscale.json	database	https://planetscale.com	ce24079f9bbe03df220140afcce633e5fc4c6444c531c2bf53c9cc5060c7bc1b	234	High	fail	on_curve	0.707	+0.618
+15	15_neon.json	database	https://neon.tech	50a252007761954858d58760b443a95130b98d94fe59550b9b0f245c087df04c	154	High	fail	on_curve	0.924	+0.501
+16	16_resend.json	saas	https://resend.com	4993fd1d709146f1712e390eba4fa6a1f2ea2c1710c9a8f1d3b791c79fd913fc	113	High	fail	on_curve	1.130	+0.389
+17	17_dub.json	saas	https://dub.co	6d9b25fae14c163b07067653760d7bb10d981d230f28ed3c7da6da4c2b3290b4	73	Review	pass	on_curve	1.057	+0.429
+18	18_cal_com.json	saas	https://cal.com	1d1826f324ffacf063ee0c1fadcd3f0c017c2480eb10fec916d6617090168c59	158	Review	pass	on_curve	0.634	+0.657
+19	19_fly_io.json	infra	https://fly.io	9bcdf2c5355468c7271a769421909d002ac5b64c6fcdcb713ccf11868a11019e	70	High	fail	on_curve	1.156	+0.375
+20	20_railway.json	infra	https://railway.com	aaf0ab1a803ffcb7c595926896304a98bf5b4317ba9deba9d47461cac4ec8e0e	118	Review	pass	on_curve	1.120	+0.394
+21	21_turso.json	database	https://turso.tech	dd0fe42469fc866c427ab5db82bfd25ed2f7cfd37e957f37d678429876b06f85	105	Review	pass	drifting	1.436	+0.224
+22	22_deno.json	runtime	https://deno.com	85c6107b9a87efcf3dc63d0f553131e0cfeab36aae8d70d6b3cfddc461b6c44f	66	High	fail	on_curve	1.178	+0.363
+23	23_bun.json	runtime	https://bun.sh	ecf2da3db426dcbdadb3c691229d5242fcf6c590e22d501038e60418c36ff787	184	High	fail	on_curve	0.629	+0.660
+24	24_vite.json	framework	https://vite.dev	0722a6d658ee768c1d92945191b1d3f59842d8cd9b6368d7abdac40143c96714	145	Review	pass	on_curve	1.155	+0.376
+25	25_nextjs.json	framework	https://nextjs.org	647e13fa080da38731a446933497e7e327c192990ae9b5bcdf500a8bb4558df8	102	Review	pass	on_curve	1.184	+0.360
+26	26_nuxt.json	framework	https://nuxt.com	57b43ada67ff7b3805119e6f4449fc56655c1c68e6369298b0882f7d57ee6b7b	218	High	fail	on_curve	1.202	+0.350
+27	27_radix_ui.json	design_system	https://www.radix-ui.com	7817f0e07692649061c5c7ea5ce5f40689c4dd49db2be630b2df2e256d63b88f	150	High	fail	off_curve	3.420	-1.000
+28	28_shadcn_ui.json	design_system	https://ui.shadcn.com	02e6291c64a1f5a0298fd24c2c5decf18671fdc3ea7525c0127c8c9998eda42e	292	Review	pass	on_curve	0.892	+0.518
+29	29_lucide.json	design_system	https://lucide.dev	b0bc11d8cd1fe147bd38180c74af8ba000855c589835af3e11e334ddbc0c5e84	201	High	fail	drifting	1.207	+0.348
+30	30_apple.json	consumer	https://www.apple.com	466089f0924f45e65f105f0e6b7481f81622a2b0233a7a0d8cf629f9b8889258	188	High	fail	drifting	1.321	+0.286

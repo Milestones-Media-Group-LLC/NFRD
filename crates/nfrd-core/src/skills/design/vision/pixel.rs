@@ -326,7 +326,11 @@ fn sample_box_halo(img: &RgbaImage, b: [u32; 4], radius: u32) -> Option<f64> {
     .into_iter()
     .flatten()
     .collect();
-    (!sigmas.is_empty()).then(|| median(&mut sigmas).clamp(0.0, 1.0))
+    Some(if sigmas.is_empty() {
+        0.0
+    } else {
+        median(&mut sigmas).clamp(0.0, 1.0)
+    })
 }
 
 pub(super) fn sample_box_metrics(

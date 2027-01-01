@@ -5,7 +5,7 @@
 
 use super::fit::{
     CellOutcome, ClippedRect, ProfileBands, cell, cluster_count, edge_gap, intersection_area,
-    min_outcome, node_ref, score_binary, score_ramp_down, score_trapezoid, union_area,
+    node_ref, score_binary, score_ramp_down, score_trapezoid, union_area,
 };
 use super::scene::{NodeRole, SceneNode, ViewportSnapshot};
 use std::collections::BTreeMap;
@@ -204,6 +204,33 @@ pub(super) fn mean_rhythm_residual(vp: &ViewportSnapshot) -> Option<f64> {
     rhythm_residual_stats(vp).map(|(mean_res, _)| mean_res)
 }
 
+fn update_worst_rhythm(
+    worst: &mut Option<(f64, Vec<String>)>,
+    res: f64,
+    a: (usize, &SceneNode),
+    b: (usize, &SceneNode),
+) {
+    let (ra, rb) = (super::fit::id_ref(&a.1.id), super::fit::id_ref(&b.1.id));
+    let (da, db) = (super::fit::ref_digest(&ra), super::fit::ref_digest(&rb));
+    let pair = if da <= db { (da, db) } else { (db, da) };
+    let replace = worst.as_ref().is_none_or(|(cur, refs)| {
+        if res > *cur {
+            return true;
+        }
+        if (res - *cur).abs() > f64::EPSILON || refs.len() != 2 {
+            return false;
+        }
+        let (ca, cb) = (
+            super::fit::ref_digest(&refs[0]),
+            super::fit::ref_digest(&refs[1]),
+        );
+        pair < if ca <= cb { (ca, cb) } else { (cb, ca) }
+    });
+    if replace {
+        *worst = Some((res, vec![node_ref(a.0, &a.1.id), node_ref(b.0, &b.1.id)]));
+    }
+}
+
 fn rhythm_residual_stats(vp: &ViewportSnapshot) -> Option<(f64, Vec<String>)> {
     let visible: Vec<(usize, &SceneNode)> = vp
         .nodes
@@ -223,9 +250,7 @@ fn rhythm_residual_stats(vp: &ViewportSnapshot) -> Option<(f64, Vec<String>)> {
                 let res = (gap - (gap / 4.0).round() * 4.0).abs();
                 sum += res;
                 count += 1;
-                if worst.as_ref().is_none_or(|(cur, _)| res > *cur) {
-                    worst = Some((res, vec![node_ref(i, &a.id), node_ref(j, &b.id)]));
-                }
+                update_worst_rhythm(&mut worst, res, (i, a), (j, b));
             }
         }
     }
@@ -279,8 +304,11 @@ pub(super) fn alignment_complexity(vp: &ViewportSnapshot) -> Option<f64> {
     )
 }
 
-pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
-    let c_align = alignment_complexity(vp)?;
+pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
+    let mut out = super::fit::DualOutcome::default();
+    let Some(c_align) = alignment_complexity(vp) else {
+        return out;
+    };
     let track = cell(
         score_ramp_down(c_align, 0.45, bands.align_pass, bands.align_fail),
         c_align,
@@ -288,7 +316,16 @@ pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         "track_alignment",
         "Snap sibling edges onto fewer shared vertical and horizontal alignment tracks.",
     );
-    min_outcome(Some(track), rhythm_residual_outcome(vp))
+    let wrap = |o: CellOutcome| {
+        if bands.statistical_conformity {
+            o.mark_soft()
+        } else {
+            o
+        }
+    };
+    out.push(Some(wrap(track)));
+    out.push(rhythm_residual_outcome(vp).map(wrap));
+    out
 }
 
 fn optical_centroid_x(vp: &ViewportSnapshot, rects: &[ClippedRect]) -> Option<f64> {
@@ -309,12 +346,19 @@ pub(super) fn centroid_drift_x(vp: &ViewportSnapshot) -> Option<f64> {
     optical_centroid_x(vp, &rects).map(|cx| (cx - 0.5).abs())
 }
 
-pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
+pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
+    let mut out = super::fit::DualOutcome::default();
     let rects = clipped_leaf_rects(vp);
     if rects.is_empty() && vp.pixel_stats.is_none() {
-        return None;
+        return out;
     }
-    let mut acc = None;
+    let wrap = |o: CellOutcome| {
+        if bands.statistical_conformity {
+            o.mark_soft()
+        } else {
+            o
+        }
+    };
     if !rects.is_empty() {
         let ws = (1.0 - union_area(&rects) / (vp.width * vp.height)).clamp(0.0, 1.0);
         let thr = if ws < bands.whitespace.pass_lo {
@@ -322,41 +366,32 @@ pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         } else {
             bands.whitespace.pass_hi
         };
-        acc = min_outcome(
-            acc,
-            Some(cell(
-                score_trapezoid(ws, bands.whitespace),
-                ws,
-                thr,
-                "whitespace",
-                "Rebalance above-the-fold element density to match the target profile whitespace band.",
-            )),
-        );
+        out.push(Some(wrap(cell(
+            score_trapezoid(ws, bands.whitespace),
+            ws,
+            thr,
+            "whitespace",
+            "Rebalance above-the-fold element density to match the target profile whitespace band.",
+        ))));
     }
     if let Some(cx) = optical_centroid_x(vp, &rects) {
         let drift = (cx - 0.5).abs();
-        acc = min_outcome(
-            acc,
-            Some(cell(
-                score_ramp_down(drift, 0.08, bands.balance_pass, 0.35),
-                drift,
-                bands.balance_pass,
-                "centroid_drift",
-                "Rebalance left and right visual weight to keep the optical centroid centered.",
-            )),
-        );
+        out.push(Some(wrap(cell(
+            score_ramp_down(drift, 0.08, bands.balance_pass, 0.35),
+            drift,
+            bands.balance_pass,
+            "centroid_drift",
+            "Rebalance left and right visual weight to keep the optical centroid centered.",
+        ))));
     }
     if let Some(clutter) = vp.pixel_stats.and_then(|p| p.clutter_tile_ratio) {
-        acc = min_outcome(
-            acc,
-            Some(cell(
-                score_ramp_down(clutter, 0.45, 0.65, 0.85),
-                clutter,
-                0.65,
-                "pixel_clutter",
-                "Reduce visual clutter density across high-energy screen tiles.",
-            )),
-        );
+        out.push(Some(wrap(cell(
+            score_ramp_down(clutter, 0.45, 0.65, 0.85),
+            clutter,
+            0.65,
+            "pixel_clutter",
+            "Reduce visual clutter density across high-energy screen tiles.",
+        ))));
     }
-    acc
+    out
 }
