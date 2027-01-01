@@ -5,6 +5,8 @@ mod assist_cli;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod atomic_fs;
 mod batch_run;
+#[cfg(feature = "design")]
+mod calibrate_cli;
 mod cli_args;
 mod cli_io;
 #[cfg(any(feature = "package", feature = "ast"))]
@@ -22,6 +24,7 @@ mod pkg_dispatch;
 mod pkg_install;
 #[cfg(feature = "ast")]
 mod repo_health;
+mod runtime_dispatch;
 #[cfg(feature = "package")]
 mod session;
 #[cfg(feature = "package")]
@@ -32,6 +35,8 @@ mod trace_cli;
 mod upstream_http;
 #[cfg(feature = "proxy")]
 mod upstream_stdio;
+#[cfg(feature = "design-vision")]
+mod vision_cli;
 #[cfg(feature = "ast")]
 mod workspace_cli;
 #[cfg(feature = "ast")]
@@ -39,11 +44,7 @@ mod workspace_dispatch;
 
 use clap::Parser;
 use cli_args::{Cli, Command};
-use cli_io::{SkillRunRequest, run_extract_command, run_scan_command, run_skill_command};
-use cli_types::{resolve_projected, status};
-use nfrd_core::{
-    Query, Registry, TokenBudget, WorkspaceFact, bounded_index, get_projected, prime_projected,
-};
+use nfrd_core::{Registry, WorkspaceFact};
 #[cfg(feature = "package")]
 use session::{
     LoadedWorkspaceConfig, SessionContext, default_store_dir, handle_init_or_memory, merge_enable,
@@ -194,6 +195,56 @@ fn build_runtime_registry(
     Ok((registry, upstream_status))
 }
 
+fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>> {
+    #[cfg(feature = "design-vision")]
+    if let Some(out) = vision_cli::dispatch_ux_visual(&cli.command)? {
+        print!("{out}");
+        return Ok(true);
+    }
+
+    #[cfg(feature = "design")]
+    if let Some(out) = calibrate_cli::dispatch_ux_calibrate(&cli.command)? {
+        print!("{out}");
+        return Ok(true);
+    }
+
+    let _ = cli;
+    Ok(false)
+}
+
+#[cfg(feature = "package")]
+type RuntimeState = Option<(Registry, Vec<WorkspaceFact>, String)>;
+
+#[cfg(feature = "package")]
+fn load_runtime_state(
+    cli: &Cli,
+    session: SessionContext,
+) -> Result<RuntimeState, Box<dyn std::error::Error>> {
+    let SessionContext {
+        loaded_cfg,
+        resolved_store,
+        verified_memory_count,
+        facts,
+        ..
+    } = session;
+    if let Some(out) = pkg_dispatch::dispatch_package_command(
+        cli,
+        resolved_store.as_ref(),
+        loaded_cfg.as_ref(),
+        verified_memory_count,
+    )? {
+        print!("{out}");
+        return Ok(None);
+    }
+    let (registry, upstream_status) = build_runtime_registry(
+        &cli.command,
+        &cli.enable,
+        loaded_cfg.as_ref(),
+        resolved_store.as_ref(),
+    )?;
+    Ok(Some((registry, facts, upstream_status)))
+}
+
 fn run_main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Box::new(Cli::parse());
 
@@ -219,31 +270,13 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    if dispatch_early_command(&cli)? {
+        return Ok(());
+    }
+
     #[cfg(feature = "package")]
-    let (registry, facts, upstream_status) = {
-        let SessionContext {
-            loaded_cfg,
-            resolved_store,
-            verified_memory_count,
-            facts: session_facts,
-            ..
-        } = *session;
-        if let Some(out) = pkg_dispatch::dispatch_package_command(
-            &cli,
-            resolved_store.as_ref(),
-            loaded_cfg.as_ref(),
-            verified_memory_count,
-        )? {
-            print!("{out}");
-            return Ok(());
-        }
-        let (registry, upstream_status) = build_runtime_registry(
-            &cli.command,
-            &cli.enable,
-            loaded_cfg.as_ref(),
-            resolved_store.as_ref(),
-        )?;
-        (registry, session_facts, upstream_status)
+    let Some((registry, facts, upstream_status)) = load_runtime_state(&cli, *session)? else {
+        return Ok(());
     };
 
     #[cfg(not(feature = "package"))]
@@ -258,149 +291,5 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
         )
     };
 
-    dispatch_runtime_command(cli.command, registry, facts, upstream_status)
-}
-
-fn dispatch_projected_read(
-    command: &Command,
-    registry: &Registry,
-) -> Result<Option<String>, Box<dyn std::error::Error>> {
-    let output = match command {
-        Command::Get {
-            id,
-            section,
-            format,
-            budget,
-            max_tokens,
-            tier,
-        } => {
-            get_projected(
-                registry,
-                id,
-                section.as_deref(),
-                (*format).into(),
-                TokenBudget::new(*budget, *max_tokens),
-                (*tier).map(Into::into),
-            )?
-            .text
-        }
-        Command::Resolve {
-            ids,
-            format,
-            budget,
-            max_tokens,
-            tier,
-        } => {
-            resolve_projected(
-                registry,
-                ids,
-                *format,
-                TokenBudget::new(*budget, *max_tokens),
-                (*tier).map(Into::into),
-            )?
-            .text
-        }
-        _ => return Ok(None),
-    };
-    Ok(Some(output))
-}
-
-fn dispatch_query_command(
-    command: &Command,
-    registry: &Registry,
-    facts: &[WorkspaceFact],
-) -> Result<Option<String>, Box<dyn std::error::Error>> {
-    if let Some(output) = dispatch_projected_read(command, registry)? {
-        return Ok(Some(output));
-    }
-    let output = match command {
-        Command::Prime {
-            budget,
-            max_tokens,
-            tier,
-        } => {
-            prime_projected(
-                registry,
-                facts,
-                TokenBudget::new(*budget, *max_tokens),
-                (*tier).map(Into::into),
-            )?
-            .text
-        }
-        Command::Search {
-            query,
-            limit,
-            budget,
-        } => bounded_index(
-            registry.search(Query {
-                text: query,
-                limit: *limit,
-            })?,
-            *budget,
-        )?,
-        Command::Links { id, mode, budget } => registry.links_mode(id, (*mode).into(), *budget)?,
-        _ => return Ok(None),
-    };
-    Ok(Some(output))
-}
-
-fn dispatch_runtime_command(
-    command: Command,
-    registry: Registry,
-    facts: Vec<WorkspaceFact>,
-    upstream_status: String,
-) -> Result<(), Box<dyn std::error::Error>> {
-    if let Some(output) = dispatch_query_command(&command, &registry, &facts)? {
-        print!("{output}");
-        return Ok(());
-    }
-    let output = match command {
-        Command::Run {
-            id,
-            input,
-            stdin,
-            files,
-            dirs,
-            changed_since,
-            lang,
-            tone,
-            format,
-        } => run_skill_command(
-            &registry,
-            SkillRunRequest {
-                id: &id,
-                input,
-                stdin,
-                files: &files,
-                dirs: &dirs,
-                changed_since: changed_since.as_deref(),
-                lang: lang.as_deref(),
-                tone,
-                format,
-            },
-        )?,
-        Command::Scan {
-            target,
-            format,
-            file,
-        } => {
-            return run_scan_command(target, format, file.as_deref());
-        }
-        Command::Extract { kind, budget } => run_extract_command(kind, budget)?,
-        Command::Audit => format!(
-            "catalog: passed seed gate\nruleset: {}\ncoverage: lexical and graph checks; no safety guarantee\n",
-            nfrd_core::security::RULESET_VERSION
-        ),
-        Command::Status => format!("{}{upstream_status}", status(&registry)),
-        #[cfg(feature = "mcp")]
-        Command::Serve { stdio: _ } => {
-            return tokio::runtime::Builder::new_multi_thread()
-                .enable_all()
-                .build()?
-                .block_on(mcp::serve(registry, facts, upstream_status));
-        }
-        _ => unreachable!(),
-    };
-    print!("{output}");
-    Ok(())
+    runtime_dispatch::dispatch_runtime_command(cli.command, registry, facts, upstream_status)
 }

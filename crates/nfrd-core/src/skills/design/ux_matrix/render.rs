@@ -1,0 +1,149 @@
+//! Deterministic TSV and JSON renderers for `design.ux-matrix` reports.
+
+#![forbid(unsafe_code)]
+
+use super::fit::{RULES, bps_json, format_bps, format_metric, metric_json};
+use super::{UxReport, UxTone, UxVerdict};
+use crate::Error;
+use serde_json::{Map, Value, json};
+use std::fmt::Write as _;
+
+const COL_NAMES: [&str; 5] = ["phone", "tablet", "desktop", "ultrawide", "cross"];
+
+fn barbaric_note(verdict: UxVerdict) -> &'static str {
+    match verdict {
+        UxVerdict::Clean => "Metrics hold up. Keep the grid tight and do not regress.",
+        UxVerdict::Review => "Sloppy layout. Fix every negative cell before shipping.",
+        UxVerdict::High => {
+            "Broken layout. Collisions, contrast, or targets fail hard floors. Fix now."
+        }
+        UxVerdict::Incomplete => "Unusable scene payload. Fix the validation error and re-run.",
+    }
+}
+
+fn write_tsv_tables(out: &mut String, r: &UxReport) {
+    let _ = writeln!(
+        out,
+        "rule\tcategory\tphone\ttablet\tdesktop\tultrawide\tcross"
+    );
+    for (idx, row) in r.cells.iter().enumerate() {
+        let cells: Vec<String> = row.iter().copied().map(format_bps).collect();
+        let _ = writeln!(
+            out,
+            "{}\t{}\t{}",
+            RULES[idx].rule,
+            RULES[idx].category,
+            cells.join("\t")
+        );
+    }
+    let _ = writeln!(
+        out,
+        "findings: {}\nrule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\taction",
+        r.findings.len()
+    );
+    for f in &r.findings {
+        let sev = if f.is_high { "High" } else { "Review" };
+        let _ = writeln!(
+            out,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            f.rule,
+            sev,
+            f.category,
+            COL_NAMES[f.col_idx],
+            format_bps(Some(f.score_bps)),
+            format_metric(f.value),
+            format_metric(f.threshold),
+            f.action
+        );
+    }
+}
+
+pub(super) fn render_tsv(r: &UxReport) -> String {
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "skill: design.ux-matrix\nprofile: {}\nverdict: {}",
+        r.profile,
+        r.verdict.as_str()
+    );
+    if let Some(preset) = r.matrix_preset {
+        let _ = writeln!(out, "matrix_preset: {preset}");
+    }
+    if r.tone == UxTone::Barbaric {
+        let _ = writeln!(
+            out,
+            "tone: barbaric\nverdict_note: {}",
+            barbaric_note(r.verdict)
+        );
+    }
+    if let Some(reason) = r.incomplete_reason {
+        let _ = writeln!(out, "incomplete_reason: {reason}");
+    }
+    let _ = writeln!(
+        out,
+        "min_hard: {}\nmin_soft: {}\nmin_cell: {}\nbell_state: {}",
+        format_bps(r.min_hard),
+        format_bps(r.min_soft),
+        format_bps(r.min_cell),
+        r.bell_state
+    );
+    write_tsv_tables(&mut out, r);
+    out
+}
+
+pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
+    let mut obj = Map::new();
+    obj.insert("skill".into(), json!("design.ux-matrix"));
+    obj.insert("profile".into(), json!(r.profile));
+    if let Some(preset) = r.matrix_preset {
+        obj.insert("matrix_preset".into(), json!(preset));
+    }
+    obj.insert("verdict".into(), json!(r.verdict.as_str()));
+    if r.tone == UxTone::Barbaric {
+        obj.insert("tone".into(), json!("barbaric"));
+        obj.insert("verdict_note".into(), json!(barbaric_note(r.verdict)));
+    }
+    if let Some(reason) = r.incomplete_reason {
+        obj.insert("incomplete_reason".into(), json!(reason));
+    }
+    obj.insert("min_hard".into(), bps_json(r.min_hard));
+    obj.insert("min_soft".into(), bps_json(r.min_soft));
+    obj.insert("min_cell".into(), bps_json(r.min_cell));
+    obj.insert("bell_state".into(), json!(r.bell_state));
+    let matrix: Vec<Value> = r
+        .cells
+        .iter()
+        .enumerate()
+        .map(|(i, row)| {
+            json!({
+                "rule": RULES[i].rule,
+                "category": RULES[i].category,
+                "cells": {
+                    "phone": bps_json(row[0]), "tablet": bps_json(row[1]),
+                    "desktop": bps_json(row[2]), "ultrawide": bps_json(row[3]),
+                    "cross": bps_json(row[4]),
+                }
+            })
+        })
+        .collect();
+    let findings: Vec<Value> = r
+        .findings
+        .iter()
+        .map(|f| {
+            json!({
+                "rule": f.rule,
+                "severity": if f.is_high { "High" } else { "Review" },
+                "category": f.category,
+                "viewport": COL_NAMES[f.col_idx],
+                "score": bps_json(Some(f.score_bps)),
+                "value": metric_json(f.value),
+                "threshold": metric_json(f.threshold),
+                "action": f.action,
+            })
+        })
+        .collect();
+    obj.insert("matrix".into(), Value::Array(matrix));
+    obj.insert("findings".into(), Value::Array(findings));
+    serde_json::to_string_pretty(&Value::Object(obj))
+        .map_err(|_| Error::InvalidCatalog("ux matrix serialization failed".into()))
+}
