@@ -108,6 +108,7 @@ fn dispatch_run_command(
         format,
         matrix_spec,
         fail_on,
+        scope,
     } = command
     else {
         return Ok(Some(command));
@@ -125,6 +126,7 @@ fn dispatch_run_command(
             tone,
             format,
             matrix_spec: matrix_spec.as_deref(),
+            scope,
         },
     )?;
     print!("{out}");

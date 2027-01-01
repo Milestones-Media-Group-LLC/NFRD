@@ -10,6 +10,7 @@ mod geometry;
 mod perception;
 mod render;
 pub(super) mod scene;
+mod scope;
 mod spec;
 
 pub use spec::{
@@ -22,8 +23,11 @@ use crate::Error;
 use crate::security::MAX_SCAN_BYTES;
 use fit::{CellOutcome, RULES, barbaric_action, profile_bands};
 use render::{render_json, render_tsv};
-use scene::{SceneError, UxSceneBundle, ValidatedScene, validate_bundle};
-use spec::canonical_preset_id;
+use scene::{
+    AnalysisScope, SceneError, SceneSource, UxSceneBundle, ValidatedScene, ViewportCoverage,
+    ViewportTier, validate_bundle,
+};
+use scope::{apply_viewport_scope, classify_finding_diag, strip_directives};
 
 const MAX_FINDINGS: usize = 128;
 
@@ -34,7 +38,7 @@ pub(super) enum UxTone {
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-enum UxFormat {
+pub(super) enum UxFormat {
     Tsv,
     Json,
 }
@@ -68,12 +72,18 @@ pub(super) struct FindingEntry {
     pub threshold: f64,
     pub relation: &'static str,
     pub refs: Vec<String>,
+    pub scope: &'static str,
+    pub confidence: f64,
+    pub evidence: &'static str,
     pub action: &'static str,
 }
 
 pub(super) struct UxReport {
     pub profile: &'static str,
     pub matrix_preset: Option<String>,
+    pub scope: AnalysisScope,
+    pub truncated: bool,
+    pub coverage: Vec<(ViewportTier, ViewportCoverage)>,
     pub verdict: UxVerdict,
     pub tone: UxTone,
     pub incomplete_reason: Option<&'static str>,
@@ -88,12 +98,16 @@ pub(super) struct UxReport {
 fn incomplete_report(
     profile: &'static str,
     matrix_preset: Option<String>,
+    scope: AnalysisScope,
     reason: &'static str,
     tone: UxTone,
 ) -> UxReport {
     UxReport {
         profile,
         matrix_preset,
+        scope,
+        truncated: false,
+        coverage: Vec::new(),
         verdict: UxVerdict::Incomplete,
         tone,
         incomplete_reason: Some(reason),
@@ -106,98 +120,10 @@ fn incomplete_report(
     }
 }
 
-#[derive(Default)]
-struct Directives {
-    tone: Option<UxTone>,
-    format: Option<UxFormat>,
-    matrix_spec: Option<MatrixSpec>,
-}
-
-fn parse_tone(raw: &str) -> Result<UxTone, Error> {
-    match raw.trim().to_ascii_lowercase().as_str() {
-        "standard" => Ok(UxTone::Standard),
-        "barbaric" => Ok(UxTone::Barbaric),
-        _ => Err(Error::NotFound("unsupported tone directive".into())),
-    }
-}
-
-fn parse_format(raw: &str) -> Result<UxFormat, Error> {
-    match raw.trim().to_ascii_lowercase().as_str() {
-        "tsv" => Ok(UxFormat::Tsv),
-        "json" => Ok(UxFormat::Json),
-        _ => Err(Error::NotFound("unsupported format directive".into())),
-    }
-}
-
-fn set_directive<T>(slot: &mut Option<T>, val: T, dup_msg: &str) -> Result<bool, Error> {
-    if slot.is_some() {
-        return Err(Error::NotFound(dup_msg.into()));
-    }
-    *slot = Some(val);
-    Ok(true)
-}
-
-fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
-    s.get(..prefix.len())
-        .filter(|p| p.eq_ignore_ascii_case(prefix))
-        .map(|_| &s[prefix.len()..])
-}
-
-fn parse_directive(trimmed: &str, dirs: &mut Directives) -> Result<bool, Error> {
-    if let Some(rest) = strip_prefix_ci(trimmed, "tone:") {
-        return set_directive(
-            &mut dirs.tone,
-            parse_tone(rest)?,
-            "duplicate tone directive",
-        );
-    }
-    if let Some(rest) = strip_prefix_ci(trimmed, "format:") {
-        return set_directive(
-            &mut dirs.format,
-            parse_format(rest)?,
-            "duplicate format directive",
-        );
-    }
-    if let Some(rest) = strip_prefix_ci(trimmed, "matrix:") {
-        let spec = canonical_preset_id(rest)
-            .and_then(builtin_matrix_preset)
-            .ok_or_else(|| Error::NotFound("unsupported matrix directive".into()))?;
-        return set_directive(&mut dirs.matrix_spec, spec, "unsupported matrix directive");
-    }
-    if let Some(rest) = strip_prefix_ci(trimmed, "matrix-json:") {
-        let spec = parse_matrix_spec(rest.trim())
-            .map_err(|_| Error::NotFound("unsupported matrix directive".into()))?;
-        return set_directive(&mut dirs.matrix_spec, spec, "unsupported matrix directive");
-    }
-    Ok(false)
-}
-
-fn strip_directives(
-    normalized: &str,
-) -> Result<(UxTone, UxFormat, Option<MatrixSpec>, &str), Error> {
-    let mut dirs = Directives::default();
-    let mut rest = normalized;
-    for _ in 0..3 {
-        let (line, tail) = rest.split_once('\n').unwrap_or((rest, ""));
-        if !parse_directive(line.trim(), &mut dirs)? {
-            break;
-        }
-        rest = tail;
-    }
-    Ok((
-        dirs.tone.unwrap_or(UxTone::Standard),
-        dirs.format.unwrap_or(UxFormat::Tsv),
-        dirs.matrix_spec,
-        rest,
-    ))
-}
-
-fn min_opt(a: Option<i16>, b: i16) -> Option<i16> {
-    Some(a.map_or(b, |cur| cur.min(b)))
-}
-
 struct EvalState {
     tone: UxTone,
+    scope: AnalysisScope,
+    vp_sources: [Option<SceneSource>; 4],
     cells: [[Option<i16>; 5]; 8],
     soft_overrides: [[bool; 5]; 8],
     findings: Vec<FindingEntry>,
@@ -210,6 +136,9 @@ impl EvalState {
         self.soft_overrides[row_idx][col_idx] = o.soft_override;
         if o.score < 0 {
             let spec = RULES[row_idx];
+            let vp_src = self.vp_sources.get(col_idx).copied().flatten();
+            let (f_scope, confidence, evidence) =
+                classify_finding_diag(self.scope, col_idx, o.relation, vp_src);
             let action = if self.tone == UxTone::Barbaric {
                 barbaric_action(spec.rule)
             } else {
@@ -225,6 +154,9 @@ impl EvalState {
                 threshold: o.threshold,
                 relation: o.relation,
                 refs: o.refs,
+                scope: f_scope,
+                confidence,
+                evidence,
                 action,
             });
         }
@@ -273,11 +205,11 @@ fn summarize_cells(cells: &[[Option<i16>; 5]; 8], soft_overrides: &[[bool; 5]; 8
     for (idx, row) in cells.iter().enumerate() {
         for (col, cell) in row.iter().enumerate() {
             let Some(&val) = cell.as_ref() else { continue };
-            min_cell = min_opt(min_cell, val);
+            min_cell = Some(min_cell.map_or(val, |cur: i16| cur.min(val)));
             if RULES[idx].is_hard && !soft_overrides[idx][col] {
-                min_hard = min_opt(min_hard, val);
+                min_hard = Some(min_hard.map_or(val, |cur: i16| cur.min(val)));
             } else {
-                min_soft = min_opt(min_soft, val);
+                min_soft = Some(min_soft.map_or(val, |cur: i16| cur.min(val)));
                 soft_count += 1;
                 soft_high += usize::from(val >= 980);
             }
@@ -294,17 +226,45 @@ fn summarize_cells(cells: &[[Option<i16>; 5]; 8], soft_overrides: &[[bool; 5]; 8
     }
 }
 
-fn evaluate_scene(
+fn collect_meta(
     scene: &ValidatedScene,
+) -> (
+    Vec<(ViewportTier, ViewportCoverage)>,
+    bool,
+    [Option<SceneSource>; 4],
+) {
+    let coverage: Vec<(ViewportTier, ViewportCoverage)> = scene
+        .viewports
+        .iter()
+        .filter_map(|vp| vp.coverage.map(|c| (vp.tier, c)))
+        .collect();
+    let truncated = coverage.iter().any(|(_, c)| c.truncated);
+    let mut vp_sources = [None; 4];
+    for vp in &scene.viewports {
+        vp_sources[vp.tier.column_idx()] = Some(vp.source);
+    }
+    (coverage, truncated, vp_sources)
+}
+
+fn evaluate_scene(
+    scene: &mut ValidatedScene,
     tone: UxTone,
+    scope_override: Option<AnalysisScope>,
     custom_spec: Option<MatrixSpec>,
 ) -> UxReport {
+    let eff_scope = scope_override.unwrap_or(scene.scope);
+    let (coverage, truncated, vp_sources) = collect_meta(scene);
+    if eff_scope == AnalysisScope::Viewport {
+        apply_viewport_scope(&mut scene.viewports);
+    }
     let bands = custom_spec.as_ref().map_or_else(
         || profile_bands(scene.profile),
         MatrixSpec::to_profile_bands,
     );
     let mut st = EvalState {
         tone,
+        scope: eff_scope,
+        vp_sources,
         cells: [[None; 5]; 8],
         soft_overrides: [[false; 5]; 8],
         findings: Vec::new(),
@@ -332,6 +292,9 @@ fn evaluate_scene(
     UxReport {
         profile: scene.profile,
         matrix_preset: custom_spec.map(|s| s.id),
+        scope: eff_scope,
+        truncated,
+        coverage,
         verdict: sum.verdict,
         tone: st.tone,
         incomplete_reason: sum.reason,
@@ -363,9 +326,16 @@ pub(super) fn evaluate_ux_bundle(
     } else {
         UxTone::Standard
     };
+    let fallback_scope = bundle.scope.unwrap_or(AnalysisScope::FullDocument);
     let report = match validate_bundle(bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone, custom_spec),
-        Err(err) => incomplete_report(err.profile, custom_spec.map(|s| s.id), err.reason, tone),
+        Ok(mut scene) => evaluate_scene(&mut scene, tone, None, custom_spec),
+        Err(err) => incomplete_report(
+            err.profile,
+            custom_spec.map(|s| s.id),
+            fallback_scope,
+            err.reason,
+            tone,
+        ),
     };
     if json_output {
         render_json(&report)
@@ -382,10 +352,18 @@ pub fn audit_ux_matrix(input: &str) -> Result<String, Error> {
         return Err(Error::InputLimit);
     }
     let normalized = normalize_newlines(input);
-    let (tone, format, custom_spec, body) = strip_directives(&normalized)?;
+    let (dirs, body) = strip_directives(&normalized)?;
+    let tone = dirs.tone.unwrap_or(UxTone::Standard);
+    let format = dirs.format.unwrap_or(UxFormat::Tsv);
     let report = match parse_scene_bundle(body).and_then(validate_bundle) {
-        Ok(scene) => evaluate_scene(&scene, tone, custom_spec),
-        Err(err) => incomplete_report(err.profile, custom_spec.map(|s| s.id), err.reason, tone),
+        Ok(mut scene) => evaluate_scene(&mut scene, tone, dirs.scope, dirs.matrix_spec),
+        Err(err) => incomplete_report(
+            err.profile,
+            dirs.matrix_spec.map(|s| s.id),
+            dirs.scope.unwrap_or(AnalysisScope::FullDocument),
+            err.reason,
+            tone,
+        ),
     };
     match format {
         UxFormat::Tsv => Ok(render_tsv(&report)),

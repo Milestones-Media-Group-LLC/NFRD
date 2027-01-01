@@ -88,6 +88,9 @@ fn pair_media_drift(va: &ViewportSnapshot, vb: &ViewportSnapshot, out: &mut Opti
     let map_b: BTreeMap<&str, &SceneNode> = visible_media(vb).map(|n| (n.id.as_str(), n)).collect();
     for a in visible_media(va) {
         if let Some(b) = map_b.get(a.id.as_str()) {
+            if a.responsive_crop || b.responsive_crop {
+                continue;
+            }
             let drift = ((b.rect.w / b.rect.h) / (a.rect.w / a.rect.h)).ln().abs();
             push_drift(out, drift, &a.id);
         }

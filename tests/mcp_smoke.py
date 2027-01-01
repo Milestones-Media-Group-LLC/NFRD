@@ -701,6 +701,26 @@ try:
         for token in expected_tokens:
             assert token in ux_mcp, (token, ux_mcp)
         assert "CANARY_UX_MCP" not in ux_mcp, ux_mcp
+
+    ux_below = (
+        '{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":['
+        '{"id":"CANARY_UX_MCP_TOP","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":220,"y":150,"w":1000,"h":600}},'
+        '{"id":"CANARY_UX_MCP_BTM","role":"text","font_size_px":16,"rendered_contrast":2.0,"rect":{"x":220,"y":1100,"w":400,"h":80}}'
+        ']}]}'
+    )
+    sc_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": "scope:viewport\n" + ux_below}))
+    sc_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--scope", "viewport", "--stdin"],
+        input=ux_below,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert sc_cli.returncode == 0, sc_cli
+    assert sc_cli.stdout.strip() == sc_mcp.strip(), (sc_cli.stdout, sc_mcp)
+    assert "scope: viewport" in sc_mcp and "verdict: Clean" in sc_mcp, sc_mcp
+    assert "CANARY_UX_MCP" not in sc_mcp, sc_mcp
 finally:
     design_client.close()
 
