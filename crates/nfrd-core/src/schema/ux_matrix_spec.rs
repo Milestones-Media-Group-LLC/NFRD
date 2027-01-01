@@ -39,7 +39,8 @@ pub(super) fn ux_matrix_spec_schema(schema_id: String) -> Value {
             "contrast_floor": { "type": "number", "minimum": 1.0, "maximum": 21.0 },
             "touch_floor": { "type": "number", "minimum": 16.0, "maximum": 96.0 },
             "balance_pass": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 0.5 },
-            "anti_halation": { "type": "boolean" }
+            "anti_halation": { "type": "boolean" },
+            "type_scale_max": { "type": "integer", "minimum": 2, "maximum": 16 }
         }
     })
 }

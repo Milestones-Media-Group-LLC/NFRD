@@ -30,7 +30,7 @@ fn v022_binary_version_is_0_2_2_without_dev_suffix() -> Res {
         .output()?;
     assert!(out.status.success(), "{out:?}");
     let txt = String::from_utf8(out.stdout)?;
-    assert_eq!(txt.trim(), "nfrd 0.2.2");
+    assert_eq!(txt.trim(), format!("nfrd {}", env!("CARGO_PKG_VERSION")));
     assert!(!txt.contains("-dev"), "{txt}");
     Ok(())
 }

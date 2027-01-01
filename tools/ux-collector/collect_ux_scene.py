@@ -9,10 +9,15 @@ import json
 from pathlib import Path
 import sys
 from typing import Any
-from playwright.sync_api import Browser, sync_playwright
+
+try:
+    from playwright.sync_api import sync_playwright
+except ModuleNotFoundError:
+    sync_playwright = None  # type: ignore[assignment]
 
 SCENE_VERSION, MAX_VIEWPORTS, MAX_NODES_PER_VIEWPORT, MAX_ID_LEN, MAX_BUNDLE_BYTES = 1, 4, 256, 64, 64_000
 VIEWPORT_SPECS = {"phone": (390, 844), "tablet": (768, 1024), "desktop": (1440, 900), "ultrawide": (1920, 1080)}
+PLAYWRIGHT_MISSING_ERR = "playwright is not installed; run: pip install playwright && playwright install chromium"
 
 CAPTURE_DOM_JS = r"""(viewportOnly) => {
   const vw = window.innerWidth, vh = window.innerHeight, vpArea = Math.max(1, vw * vh), docNoHScroll = document.documentElement.scrollWidth <= vw + 1;
@@ -81,10 +86,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if (/^h[1-6]$/.test(tag)) return { role: 'heading', level: +tag[1] };
     if (tag === 'button' || tag === 'summary') return { role: 'button' };
     if (tag === 'a') return (el.hasAttribute('href') || el.hasAttribute('onclick') || el.tabIndex >= 0) ? { role: 'link' } : null;
-    if (tag === 'input') {
-      const tp = (el.getAttribute('type') || 'text').toLowerCase();
-      return tp === 'hidden' ? null : (['submit','button','reset'].includes(tp) ? { role: 'button' } : { role: 'input' });
-    }
+    if (tag === 'input') { const tp = (el.getAttribute('type') || 'text').toLowerCase(); return tp === 'hidden' ? null : (['submit','button','reset'].includes(tp) ? { role: 'button' } : { role: 'input' }); }
     if (tag === 'select' || tag === 'textarea') return { role: 'input' };
     if (tag === 'label' || tag === 'dt') return { role: 'label' };
     if (tag === 'nav') return { role: 'nav' };
@@ -163,7 +165,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     const ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
     const inlineFlow = cs.display === 'inline';
     const lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
-    cands.push({ idx, el, tag, cs, box, visText, noPtr, ownSx, ownSy, inlineFlow, lineRects, ...info });
+    cands.push({ idx, el, tag, cs, rawW: raw.width, rawH: raw.height, box, visText, noPtr, ownSx, ownSy, inlineFlow, lineRects, ...info });
   }
   const candMap = new Map(cands.map((c) => [c.el, c])), branches = new Map(), keepSet = new Set();
   for (let i = cands.length - 1; i >= 0; i--) {
@@ -172,11 +174,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     keepSet.add(c.el);
     let child = c.el;
     for (let p = c.el.parentElement; p; p = p.parentElement) {
-      if (candMap.has(p)) {
-        if (!branches.has(p)) branches.set(p, new Set());
-        branches.get(p).add(child);
-        if (keepSet.has(p)) break;
-      }
+      if (candMap.has(p)) { if (!branches.has(p)) branches.set(p, new Set()); branches.get(p).add(child); if (keepSet.has(p)) break; }
       child = p;
     }
   }
@@ -210,6 +208,10 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if (a.inlineFlow && kept.slice(i + 1).some((b) => b.inlineFlow && a.pid === b.pid && boxOv(a.box, b.box) > 1 && !a.lineRects.some((ra) => b.lineRects.some((rb) => boxOv(ra, rb) > 2)))) decoSet.add(a);
     if (a.role === 'media' && kept.some((o) => o !== a && ((o.role === 'media' && o.pid === a.pid && boxOv(a.box, o.box) > 1) || (TEXT_ROLES.has(o.role) && o.box.w * o.box.h > 0 && a.box.w * a.box.h >= 3 * o.box.w * o.box.h && boxOv(a.box, o.box) >= 0.8 * o.box.w * o.box.h)))) decoSet.add(a);
   }
+  const hasCropAttr = (el) => el.hasAttribute('data-nfrd-crop') || el.hasAttribute('data-ux-crop');
+  const isIntCrop = (c) => c.role === 'media' && (hasCropAttr(c.el) || ['cover','contain','scale-down','none'].includes(c.cs.objectFit)
+    || Boolean(c.tag === 'img' && c.el.closest('picture')?.querySelector('source[media],source[srcset]'))
+    || Boolean(c.box.clipped) || (['video','canvas'].includes(c.tag) && c.box.w >= 0.75 * vw));
   const isDestr = (c) => !c.noPtr && ['button','link'].includes(c.role) && (/\b(btn-danger|btn-destructive|destructive|danger)\b/i.test(typeof c.el.className === 'string' ? c.el.className : '')
     || /^(delete|remove|destroy|revoke|terminate|erase|purge|cancel subscription|close account)\b/i.test(`${c.visText} ${c.el.getAttribute('aria-label') || ''}`.trim()));
   const isCta = (c) => {
@@ -243,14 +245,14 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     }
     const fsz = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.fontSize) || 0) : 0, lhv = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.lineHeight) || 0) : 0;
     const zi = c.cs.zIndex !== 'auto' ? Math.max(-100000, Math.min(100000, parseInt(c.cs.zIndex, 10) || 0)) : 0;
-    const nat = (c.tag === 'img' && c.cs.objectFit === 'fill' && c.el.naturalWidth > 0 && c.el.naturalHeight > 0) ? +(c.el.naturalWidth / c.el.naturalHeight).toFixed(4) : 0;
+    const rawNat = (c.tag === 'img' && c.cs.objectFit === 'fill' && !hasCropAttr(c.el) && c.el.naturalWidth > 0 && c.el.naturalHeight > 0) ? (c.el.naturalWidth / c.el.naturalHeight) : 0;
+    const nat = (rawNat > 0 && !(c.box.clipped && c.rawH > 0 && Math.abs(Math.log((c.rawW / c.rawH) / rawNat)) <= 0.02)) ? +rawNat.toFixed(4) : 0;
     return {
       id: c.nodeId, role: c.role, level: c.level || null, z_index: zi, parent_id: c.pid, label_for: labelFor, fg, bg,
       rect: { x: +c.box.x.toFixed(1), y: +c.box.y.toFixed(1), w: +Math.max(0, c.box.w).toFixed(1), h: +Math.max(0, c.box.h).toFixed(1) },
       font_size_px: fsz > 0 ? +fsz.toFixed(1) : null, line_height_px: lhv > 0 ? +lhv.toFixed(1) : null, natural_aspect: nat > 0 ? nat : null,
       interactive: !c.noPtr && (['button','link','input'].includes(c.role) || Boolean(c.clickable_div)),
-      primary_cta: ctaSet.has(c), destructive: isDestr(c), decorative_overlap: decoSet.has(c), non_text: nonText,
-      responsive_crop: c.role === 'media' && (c.cs.objectFit === 'cover' || c.cs.objectFit === 'contain'),
+      primary_cta: ctaSet.has(c), destructive: isDestr(c), decorative_overlap: decoSet.has(c), non_text: nonText, responsive_crop: isIntCrop(c),
       clipped_by_ancestor: Boolean(c.box.clipped), scrollable_x: Boolean(c.ownSx || c.box.sx), scrollable_y: Boolean(c.ownSy || c.box.sy),
       overflow_x: (c.cs.overflowX === 'hidden' || c.cs.overflowX === 'clip') && c.el.clientWidth > 0 && c.el.scrollWidth > c.el.clientWidth + 2,
       overflow_y: (c.cs.overflowY === 'hidden' || c.cs.overflowY === 'clip') && c.el.clientHeight > 0 && c.el.scrollHeight > c.el.clientHeight + 2,
@@ -266,14 +268,7 @@ BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", 
 
 @dataclass(frozen=True)
 class CollectorConfig:
-    url: str
-    out_scene: Path
-    screenshot_dir: Path | None
-    prefix: str
-    profile: str
-    scope: str
-    ignore_https_errors: bool
-    viewports: list[tuple[str, int, int]]
+    url: str; out_scene: Path; screenshot_dir: Path | None; prefix: str; profile: str; scope: str; ignore_https_errors: bool; viewports: list[tuple[str, int, int]]
 
 
 def parse_scope(raw_scope: str) -> str:
@@ -287,8 +282,7 @@ def parse_viewports(raw_csv: str) -> list[tuple[str, int, int]]:
     items = [tok.strip().lower() for tok in raw_csv.split(",") if tok.strip()]
     if not items or len(items) > MAX_VIEWPORTS:
         raise ValueError(f"expected 1..={MAX_VIEWPORTS} viewports, got {len(items)}")
-    seen: set[str] = set()
-    specs: list[tuple[str, int, int]] = []
+    seen, specs = set(), []
     for tier in items:
         if tier not in VIEWPORT_SPECS or tier in seen:
             raise ValueError(f"invalid or duplicate viewport tier '{tier}'")
@@ -344,10 +338,9 @@ def trim_widest_viewport(viewports: list[dict[str, Any]]) -> None:
     widest["coverage"].update(collected_nodes=len(widest["nodes"]), truncated=True)
     valid_ids = {n["id"] for n in widest["nodes"]}
     for node in widest["nodes"]:
-        if node.get("parent_id") not in valid_ids:
-            node.pop("parent_id", None)
-        if node.get("label_for") not in valid_ids:
-            node.pop("label_for", None)
+        for ref_key in ("parent_id", "label_for"):
+            if node.get(ref_key) not in valid_ids:
+                node.pop(ref_key, None)
 
 
 def serialize_within_budget(bundle: dict[str, Any], max_bytes: int) -> bytes:
@@ -361,7 +354,7 @@ def serialize_within_budget(bundle: dict[str, Any], max_bytes: int) -> bytes:
     return compact
 
 
-def capture_viewport(browser: Browser, cfg: CollectorConfig, spec: tuple[str, int, int], shot_path: Path | None) -> dict[str, Any]:
+def capture_viewport(browser: Any, cfg: CollectorConfig, spec: tuple[str, int, int], shot_path: Path | None) -> dict[str, Any]:
     tier, width, height = spec
     ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1, ignore_https_errors=cfg.ignore_https_errors)
     try:
@@ -381,6 +374,8 @@ def capture_viewport(browser: Browser, cfg: CollectorConfig, spec: tuple[str, in
 
 
 def collect_bundle(cfg: CollectorConfig) -> bytes:
+    if sync_playwright is None:
+        raise RuntimeError(PLAYWRIGHT_MISSING_ERR)
     viewports: list[dict[str, Any]] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)

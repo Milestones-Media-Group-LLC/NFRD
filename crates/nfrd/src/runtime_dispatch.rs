@@ -107,7 +107,9 @@ fn dispatch_run_command(
         tone,
         format,
         matrix_spec,
+        preset,
         fail_on,
+        require_complete,
         scope,
     } = command
     else {
@@ -126,11 +128,12 @@ fn dispatch_run_command(
             tone,
             format,
             matrix_spec: matrix_spec.as_deref(),
+            preset: preset.as_deref(),
             scope,
         },
     )?;
     print!("{out}");
-    if fail_on.is_some_and(|gate| crate::cli_types::output_breaches_fail_on(&out, gate)) {
+    if crate::cli_types::check_output_gates(&out, fail_on, require_complete) {
         std::process::exit(2);
     }
     Ok(None)

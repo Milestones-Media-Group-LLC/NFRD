@@ -86,7 +86,7 @@ fn overlap_eligible(n: &SceneNode, vp: &ViewportSnapshot) -> bool {
     !n.is_sr_only() && !n.decorative_overlap && !n.role.is_container() && !is_overlay_link(n, vp)
 }
 
-fn backdrop_contains(media: &SceneNode, fg: &SceneNode) -> bool {
+pub(super) fn backdrop_contains(media: &SceneNode, fg: &SceneNode) -> bool {
     let m_area = media.rect.w * media.rect.h;
     let fg_area = fg.rect.w * fg.rect.h;
     fg_area > 0.0
@@ -96,7 +96,10 @@ fn backdrop_contains(media: &SceneNode, fg: &SceneNode) -> bool {
 
 fn is_intentional_media_layer(a: &SceneNode, b: &SceneNode) -> bool {
     match (a.role == NodeRole::Media, b.role == NodeRole::Media) {
-        (true, true) => true,
+        (true, true) => {
+            let min_a = (a.rect.w * a.rect.h).min(b.rect.w * b.rect.h);
+            min_a > 0.0 && intersection_area(a.rect, b.rect) >= 0.80 * min_a
+        }
         (true, false) => backdrop_contains(a, b),
         (false, true) => backdrop_contains(b, a),
         (false, false) => false,

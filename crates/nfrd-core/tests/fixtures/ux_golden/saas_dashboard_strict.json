@@ -1,0 +1,121 @@
+{
+  "scene_version": 1,
+  "profile": "saas-dashboard",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 5,
+        "collected_nodes": 5,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "nav",
+          "role": "nav",
+          "font_size_px": 14.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 39.0, "y": 64.0, "w": 312.0, "h": 64.0 }
+        },
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "label_for": "copy",
+          "font_size_px": 32.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 39.0, "y": 156.0, "w": 312.0, "h": 96.0 }
+        },
+        {
+          "id": "copy",
+          "role": "text",
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 39.0, "y": 260.0, "w": 312.0, "h": 180.0 }
+        },
+        {
+          "id": "metric-media",
+          "role": "media",
+          "responsive_crop": false,
+          "natural_aspect": 2.0,
+          "rect": { "x": 39.0, "y": 464.0, "w": 312.0, "h": 156.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 39.0, "y": 644.0, "w": 312.0, "h": 48.0 }
+        }
+      ],
+      "flows": [{ "from": "copy", "to": "cta", "kind": "primary" }]
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "coverage": {
+        "eligible_nodes": 5,
+        "collected_nodes": 5,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "nav",
+          "role": "nav",
+          "font_size_px": 14.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 280.0, "y": 48.0, "w": 880.0, "h": 64.0 }
+        },
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "label_for": "copy",
+          "font_size_px": 32.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 280.0, "y": 132.0, "w": 880.0, "h": 80.0 }
+        },
+        {
+          "id": "copy",
+          "role": "text",
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 280.0, "y": 220.0, "w": 880.0, "h": 120.0 }
+        },
+        {
+          "id": "metric-media",
+          "role": "media",
+          "responsive_crop": false,
+          "natural_aspect": 2.0,
+          "rect": { "x": 280.0, "y": 364.0, "w": 880.0, "h": 440.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 280.0, "y": 824.0, "w": 880.0, "h": 48.0 }
+        }
+      ],
+      "flows": [{ "from": "copy", "to": "cta", "kind": "primary" }]
+    }
+  ]
+}

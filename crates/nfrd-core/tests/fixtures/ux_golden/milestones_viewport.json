@@ -1,0 +1,613 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "header-root-milestones-media-group",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 66.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "div-header-milestones-media-group",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 5.0,
+            "w": 390.0,
+            "h": 60.0
+          },
+          "parent_id": "header-root-milestones-media-group"
+        },
+        {
+          "id": "a-milestones-media-group-home",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 21.0,
+            "w": 186.2,
+            "h": 28.0
+          },
+          "parent_id": "div-header-milestones-media-group",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 16.0,
+          "line_height_px": 26.4,
+          "interactive": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 256.0,
+            "y": 13.0,
+            "w": 118.0,
+            "h": 44.0
+          },
+          "parent_id": "div-header-milestones-media-group"
+        },
+        {
+          "id": "button-switch-to-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 256.0,
+            "y": 17.0,
+            "w": 66.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "details-header-container",
+          "role": "container",
+          "rect": {
+            "x": 330.0,
+            "y": 13.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "summary-toggle-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 330.0,
+            "y": 13.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "details-header-container",
+          "fg": "#0f172a",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 390.0,
+            "h": 5851.6
+          }
+        },
+        {
+          "id": "section-main-milestones-media-group-llc-mi",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 390.0,
+            "h": 1255.1
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-milestones-media-group-llc-mil",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 106.0,
+            "w": 358.0,
+            "h": 1174.1
+          },
+          "parent_id": "section-main-milestones-media-group-llc-mi"
+        },
+        {
+          "id": "div-section-milestones-media-group-llc-mil-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 106.0,
+            "w": 358.0,
+            "h": 661.5
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil"
+        },
+        {
+          "id": "h1-section-developing-people-ideas-and-the",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 144.6,
+            "w": 358.0,
+            "h": 154.1
+          },
+          "level": 1,
+          "parent_id": "div-section-milestones-media-group-llc-mil-2",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 36.0,
+          "line_height_px": 38.5
+        },
+        {
+          "id": "p-section-most-growing-teams-end-up-stitch",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 318.7,
+            "w": 358.0,
+            "h": 163.1
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil-2",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 16.5,
+          "line_height_px": 27.2
+        },
+        {
+          "id": "div-section-start-a-conversation-see-how-t",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 509.8,
+            "w": 358.0,
+            "h": 116.5
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil-2"
+        },
+        {
+          "id": "a-section-start-a-conversation",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 509.8,
+            "w": 358.0,
+            "h": 51.1
+          },
+          "parent_id": "div-section-start-a-conversation-see-how-t",
+          "fg": "#ffffff",
+          "bg": "#cc4b04",
+          "font_size_px": 15.2,
+          "line_height_px": 25.1,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-see-how-this-site-works",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 575.3,
+            "w": 358.0,
+            "h": 51.1
+          },
+          "parent_id": "div-section-start-a-conversation-see-how-t",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 15.2,
+          "line_height_px": 25.1,
+          "interactive": true
+        },
+        {
+          "id": "figure-section-josh-lambright-founder-arch",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 799.5,
+            "w": 358.0,
+            "h": 480.5
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil"
+        },
+        {
+          "id": "img-section-josh-lambright-founder-of-mile",
+          "role": "media",
+          "rect": {
+            "x": 29.0,
+            "y": 815.5,
+            "w": 332.0,
+            "h": 420.0
+          },
+          "parent_id": "figure-section-josh-lambright-founder-arch",
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 18,
+        "collected_nodes": 18,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "header-root-milestones-media-group-milan-m",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 78.0
+          },
+          "z_index": 40
+        },
+        {
+          "id": "div-header-milestones-media-group-milan-mi",
+          "role": "container",
+          "rect": {
+            "x": 130.0,
+            "y": 5.0,
+            "w": 1180.0,
+            "h": 72.0
+          },
+          "parent_id": "header-root-milestones-media-group-milan-m"
+        },
+        {
+          "id": "a-milestones-media-group-home",
+          "role": "link",
+          "rect": {
+            "x": 170.0,
+            "y": 21.0,
+            "w": 253.6,
+            "h": 40.0
+          },
+          "parent_id": "div-header-milestones-media-group-milan-mi",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 16.0,
+          "line_height_px": 26.4,
+          "interactive": true
+        },
+        {
+          "id": "nav-primary-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 617.2,
+            "y": 22.3,
+            "w": 393.3,
+            "h": 37.5
+          },
+          "parent_id": "div-header-milestones-media-group-milan-mi"
+        },
+        {
+          "id": "a-nav-studio",
+          "role": "link",
+          "rect": {
+            "x": 617.2,
+            "y": 22.3,
+            "w": 46.6,
+            "h": 37.5
+          },
+          "parent_id": "nav-primary-navigation",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 14.7,
+          "line_height_px": 24.3,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-about",
+          "role": "link",
+          "rect": {
+            "x": 690.1,
+            "y": 22.3,
+            "w": 42.9,
+            "h": 37.5
+          },
+          "parent_id": "nav-primary-navigation",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 14.7,
+          "line_height_px": 24.3,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-faq",
+          "role": "link",
+          "rect": {
+            "x": 759.4,
+            "y": 22.3,
+            "w": 27.8,
+            "h": 37.5
+          },
+          "parent_id": "nav-primary-navigation",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 14.7,
+          "line_height_px": 24.3,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-engineering-lab",
+          "role": "link",
+          "rect": {
+            "x": 813.6,
+            "y": 22.3,
+            "w": 112.5,
+            "h": 37.5
+          },
+          "parent_id": "nav-primary-navigation",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 14.7,
+          "line_height_px": 24.3,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-contact",
+          "role": "link",
+          "rect": {
+            "x": 952.5,
+            "y": 22.3,
+            "w": 58.0,
+            "h": 37.5
+          },
+          "parent_id": "nav-primary-navigation",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 14.7,
+          "line_height_px": 24.3,
+          "interactive": true
+        },
+        {
+          "id": "button-switch-to-dark-mode",
+          "role": "button",
+          "rect": {
+            "x": 1204.0,
+            "y": 23.0,
+            "w": 66.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-milestones-media-group-milan-mi",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 78.0,
+            "w": 1440.0,
+            "h": 3369.5
+          }
+        },
+        {
+          "id": "section-main-milestones-media-group-llc-mi",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 78.0,
+            "w": 1440.0,
+            "h": 640.4
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-milestones-media-group-llc-mil",
+          "role": "container",
+          "rect": {
+            "x": 170.0,
+            "y": 146.0,
+            "w": 1100.0,
+            "h": 503.4
+          },
+          "parent_id": "section-main-milestones-media-group-llc-mi"
+        },
+        {
+          "id": "div-section-milestones-media-group-llc-mil-2",
+          "role": "container",
+          "rect": {
+            "x": 170.0,
+            "y": 146.0,
+            "w": 633.3,
+            "h": 503.4
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil"
+        },
+        {
+          "id": "h1-section-developing-people-ideas-and-the",
+          "role": "heading",
+          "rect": {
+            "x": 170.0,
+            "y": 184.6,
+            "w": 633.3,
+            "h": 172.0
+          },
+          "level": 1,
+          "parent_id": "div-section-milestones-media-group-llc-mil-2",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 53.6,
+          "line_height_px": 57.4
+        },
+        {
+          "id": "p-section-most-growing-teams-end-up-stitch",
+          "role": "text",
+          "rect": {
+            "x": 170.0,
+            "y": 376.7,
+            "w": 610.9,
+            "h": 122.5
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil-2",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 18.6,
+          "line_height_px": 30.6
+        },
+        {
+          "id": "div-section-start-a-conversation-see-how-t",
+          "role": "container",
+          "rect": {
+            "x": 170.0,
+            "y": 527.2,
+            "w": 633.3,
+            "h": 51.1
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil-2"
+        },
+        {
+          "id": "a-section-start-a-conversation",
+          "role": "link",
+          "rect": {
+            "x": 170.0,
+            "y": 527.2,
+            "w": 195.5,
+            "h": 51.1
+          },
+          "parent_id": "div-section-start-a-conversation-see-how-t",
+          "fg": "#ffffff",
+          "bg": "#cc4b04",
+          "font_size_px": 15.2,
+          "line_height_px": 25.1,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-see-how-this-site-works",
+          "role": "link",
+          "rect": {
+            "x": 379.9,
+            "y": 527.2,
+            "w": 216.7,
+            "h": 51.1
+          },
+          "parent_id": "div-section-start-a-conversation-see-how-t",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 15.2,
+          "line_height_px": 25.1,
+          "interactive": true
+        },
+        {
+          "id": "figure-section-josh-lambright-founder-arch",
+          "role": "container",
+          "rect": {
+            "x": 871.3,
+            "y": 157.5,
+            "w": 398.7,
+            "h": 480.5
+          },
+          "parent_id": "div-section-milestones-media-group-llc-mil"
+        },
+        {
+          "id": "img-section-josh-lambright-founder-of-mile",
+          "role": "media",
+          "rect": {
+            "x": 884.3,
+            "y": 173.5,
+            "w": 372.7,
+            "h": 420.0
+          },
+          "parent_id": "figure-section-josh-lambright-founder-arch",
+          "responsive_crop": true
+        },
+        {
+          "id": "figcaption-section-josh-lambright-founder-",
+          "role": "text",
+          "rect": {
+            "x": 884.3,
+            "y": 593.5,
+            "w": 372.7,
+            "h": 31.5
+          },
+          "parent_id": "figure-section-josh-lambright-founder-arch",
+          "fg": "#55657a",
+          "bg": "#ffffff",
+          "font_size_px": 11.8,
+          "line_height_px": 19.5
+        },
+        {
+          "id": "section-main-what-we-do-six-disciplines.-o",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 718.4,
+            "w": 1440.0,
+            "h": 1216.2
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-what-we-do-six-disciplines.-on",
+          "role": "container",
+          "rect": {
+            "x": 170.0,
+            "y": 806.4,
+            "w": 1100.0,
+            "h": 137.1
+          },
+          "parent_id": "section-main-what-we-do-six-disciplines.-o"
+        },
+        {
+          "id": "h2-section-six-disciplines.-one-accountabl",
+          "role": "heading",
+          "rect": {
+            "x": 170.0,
+            "y": 845.1,
+            "w": 534.0,
+            "h": 98.5
+          },
+          "level": 2,
+          "parent_id": "div-section-what-we-do-six-disciplines.-on",
+          "fg": "#0f172a",
+          "bg": "#f7f8fa",
+          "font_size_px": 45.6,
+          "line_height_px": 49.2
+        },
+        {
+          "id": "p-section-every-engagement-starts-with-the",
+          "role": "text",
+          "rect": {
+            "x": 736.0,
+            "y": 864.4,
+            "w": 534.0,
+            "h": 79.2
+          },
+          "parent_id": "div-section-what-we-do-six-disciplines.-on",
+          "fg": "#475569",
+          "bg": "#f7f8fa",
+          "font_size_px": 16.0,
+          "line_height_px": 26.4
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 26,
+        "collected_nodes": 26,
+        "truncated": false
+      }
+    }
+  ]
+}

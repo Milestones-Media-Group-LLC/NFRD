@@ -1866,4 +1866,16 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         ux_spec["properties"]["anti_halation"]["type"],
         Value::String("boolean".into())
     );
+    assert_eq!(
+        ux_spec["properties"]["type_scale_max"]["type"],
+        Value::String("integer".into())
+    );
+    assert_eq!(
+        ux_spec["properties"]["type_scale_max"]["minimum"],
+        serde_json::json!(2)
+    );
+    assert_eq!(
+        ux_spec["properties"]["type_scale_max"]["maximum"],
+        serde_json::json!(16)
+    );
 }
