@@ -14,7 +14,14 @@ use serde::{Deserialize, Serialize};
 pub const MATRIX_SPEC_VERSION: u32 = 1;
 pub const MAX_CALIBRATE_BUNDLES: usize = 32;
 
-const PRESET_IDS: [&str; 4] = ["material-3", "apple-hig", "wcag-2.2-aa", "wcag-2.2-aaa"];
+const PRESET_IDS: [&str; 6] = [
+    "material-3",
+    "apple-hig",
+    "wcag-2.2-aa",
+    "wcag-2.2-aaa",
+    "editorial-craft",
+    "strict-wcag",
+];
 const DEFAULT_WS: [f64; 6] = [0.10, 0.20, 0.26, 0.52, 0.68, 0.84];
 
 const fn default_true() -> bool {
@@ -37,6 +44,8 @@ pub struct MatrixSpec {
     pub balance_pass: f64,
     #[serde(default = "default_true")]
     pub anti_halation: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub type_scale_max: Option<u8>,
 }
 
 impl MatrixSpec {
@@ -49,69 +58,113 @@ impl MatrixSpec {
             touch_floor: self.touch_floor,
             balance_pass: self.balance_pass,
             anti_halation: self.anti_halation,
+            type_scale_max: self.type_scale_max.unwrap_or(6),
         }
     }
 }
 
-pub(super) fn canonical_preset_id(raw: &str) -> Option<&'static str> {
+pub(in crate::skills::design) fn canonical_preset_id(raw: &str) -> Option<&'static str> {
     let lower = raw.trim().to_ascii_lowercase();
     PRESET_IDS.into_iter().find(|id| *id == lower)
 }
 
+struct PresetRow {
+    id: &'static str,
+    prefix: &'static str,
+    ws: [f64; 6],
+    align: (f64, f64),
+    contrast: f64,
+    touch: f64,
+    balance: f64,
+    anti_halation: bool,
+    type_scale_max: Option<u8>,
+}
+
+const PRESETS: [PresetRow; 6] = [
+    PresetRow {
+        id: "material-3",
+        prefix: "M3",
+        ws: [0.10, 0.20, 0.26, 0.52, 0.68, 0.84],
+        align: (0.60, 0.88),
+        contrast: 4.5,
+        touch: 48.0,
+        balance: 0.18,
+        anti_halation: true,
+        type_scale_max: None,
+    },
+    PresetRow {
+        id: "apple-hig",
+        prefix: "HIG",
+        ws: [0.14, 0.24, 0.30, 0.58, 0.74, 0.88],
+        align: (0.68, 0.92),
+        contrast: 4.5,
+        touch: 44.0,
+        balance: 0.18,
+        anti_halation: true,
+        type_scale_max: None,
+    },
+    PresetRow {
+        id: "wcag-2.2-aa",
+        prefix: "WCAG-AA",
+        ws: [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
+        align: (0.75, 0.95),
+        contrast: 4.5,
+        touch: 24.0,
+        balance: 0.25,
+        anti_halation: false,
+        type_scale_max: None,
+    },
+    PresetRow {
+        id: "wcag-2.2-aaa",
+        prefix: "WCAG-AAA",
+        ws: [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
+        align: (0.70, 0.92),
+        contrast: 7.0,
+        touch: 44.0,
+        balance: 0.20,
+        anti_halation: false,
+        type_scale_max: None,
+    },
+    PresetRow {
+        id: "editorial-craft",
+        prefix: "CRAFT",
+        ws: [0.14, 0.24, 0.32, 0.64, 0.80, 0.92],
+        align: (0.78, 0.96),
+        contrast: 4.5,
+        touch: 24.0,
+        balance: 0.22,
+        anti_halation: true,
+        type_scale_max: Some(7),
+    },
+    PresetRow {
+        id: "strict-wcag",
+        prefix: "STRICT-WCAG",
+        ws: [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
+        align: (0.70, 0.92),
+        contrast: 7.0,
+        touch: 44.0,
+        balance: 0.20,
+        anti_halation: false,
+        type_scale_max: Some(6),
+    },
+];
+
 /// Return one of the compiled design-system / accessibility `MatrixSpec` presets.
 pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
-    let spec = match id {
-        "material-3" => MatrixSpec {
-            spec_version: MATRIX_SPEC_VERSION,
-            id: "material-3".into(),
-            clause_prefix: "M3".into(),
-            whitespace: [0.10, 0.20, 0.26, 0.52, 0.68, 0.84],
-            align_pass: 0.60,
-            align_fail: 0.88,
-            contrast_floor: 4.5,
-            touch_floor: 48.0,
-            balance_pass: 0.18,
-            anti_halation: true,
-        },
-        "apple-hig" => MatrixSpec {
-            spec_version: MATRIX_SPEC_VERSION,
-            id: "apple-hig".into(),
-            clause_prefix: "HIG".into(),
-            whitespace: [0.14, 0.24, 0.30, 0.58, 0.74, 0.88],
-            align_pass: 0.68,
-            align_fail: 0.92,
-            contrast_floor: 4.5,
-            touch_floor: 44.0,
-            balance_pass: 0.18,
-            anti_halation: true,
-        },
-        "wcag-2.2-aa" => MatrixSpec {
-            spec_version: MATRIX_SPEC_VERSION,
-            id: "wcag-2.2-aa".into(),
-            clause_prefix: "WCAG-AA".into(),
-            whitespace: [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
-            align_pass: 0.75,
-            align_fail: 0.95,
-            contrast_floor: 4.5,
-            touch_floor: 24.0,
-            balance_pass: 0.25,
-            anti_halation: false,
-        },
-        "wcag-2.2-aaa" => MatrixSpec {
-            spec_version: MATRIX_SPEC_VERSION,
-            id: "wcag-2.2-aaa".into(),
-            clause_prefix: "WCAG-AAA".into(),
-            whitespace: [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
-            align_pass: 0.70,
-            align_fail: 0.92,
-            contrast_floor: 7.0,
-            touch_floor: 44.0,
-            balance_pass: 0.20,
-            anti_halation: false,
-        },
-        _ => return None,
-    };
-    Some(spec)
+    let row = PRESETS.iter().find(|r| r.id == id)?;
+    Some(MatrixSpec {
+        spec_version: MATRIX_SPEC_VERSION,
+        id: row.id.into(),
+        clause_prefix: row.prefix.into(),
+        whitespace: row.ws,
+        align_pass: row.align.0,
+        align_fail: row.align.1,
+        contrast_floor: row.contrast,
+        touch_floor: row.touch,
+        balance_pass: row.balance,
+        anti_halation: row.anti_halation,
+        type_scale_max: row.type_scale_max,
+    })
 }
 
 fn valid_spec_id(id: &str) -> bool {
@@ -172,6 +225,10 @@ fn validate_spec(spec: &MatrixSpec) -> Result<(), &'static str> {
         (
             finite_between(spec.balance_pass, 0.0, 0.5) && spec.balance_pass > 0.0,
             "invalid_balance_pass",
+        ),
+        (
+            spec.type_scale_max.is_none_or(|n| (2..=16).contains(&n)),
+            "invalid_type_scale_max",
         ),
     ];
     match checks.into_iter().find(|(ok, _)| !ok) {
@@ -291,6 +348,7 @@ fn derive_spec(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
         touch_floor,
         balance_pass,
         anti_halation: true,
+        type_scale_max: None,
     }
 }
 

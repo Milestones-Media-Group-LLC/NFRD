@@ -152,11 +152,18 @@ fn verdict_rank(val: &str) -> Option<u8> {
     }
 }
 
-fn parse_verdict_after_key(tail: &str) -> Option<u8> {
-    let after_colon = tail.trim_start().strip_prefix(':')?.trim_start();
-    let quoted = after_colon.strip_prefix('"')?;
+fn parse_json_str_after_key(tail: &str) -> Option<&str> {
+    let quoted = tail
+        .trim_start()
+        .strip_prefix(':')?
+        .trim_start()
+        .strip_prefix('"')?;
     let end = quoted.find('"')?;
-    verdict_rank(&quoted[..end])
+    Some(&quoted[..end])
+}
+
+fn parse_verdict_after_key(tail: &str) -> Option<u8> {
+    verdict_rank(parse_json_str_after_key(tail)?)
 }
 
 fn worst_verdict_rank(output: &str) -> Option<u8> {
@@ -181,6 +188,57 @@ pub(crate) fn output_breaches_fail_on(output: &str, fail_on: FailOnArg) -> bool 
         FailOnArg::High => rank >= 2,
         FailOnArg::Review => rank >= 1,
     }
+}
+
+pub(crate) fn emit_coverage_warning_stderr(output: &str) {
+    let tsv = output
+        .lines()
+        .find_map(|line| line.trim_start().strip_prefix("coverage_warning:"))
+        .map(str::trim);
+    let msg = tsv.or_else(|| {
+        output
+            .match_indices("\"coverage_warning\"")
+            .find_map(|(idx, key)| parse_json_str_after_key(&output[idx + key.len()..]))
+    });
+    if let Some(warning) = msg.filter(|w| !w.is_empty()) {
+        eprintln!("WARNING: {warning}");
+    }
+}
+
+pub(crate) fn output_is_incomplete_coverage(output: &str) -> bool {
+    let tsv_truncated = output
+        .lines()
+        .any(|line| line.trim_start().starts_with("truncated: true"));
+    let json_truncated = output.match_indices("\"truncated\"").any(|(idx, key)| {
+        output[idx + key.len()..]
+            .trim_start()
+            .strip_prefix(':')
+            .is_some_and(|v| v.trim_start().starts_with("true"))
+    });
+    if tsv_truncated || json_truncated {
+        return true;
+    }
+    let tsv_complete = output
+        .lines()
+        .any(|line| line.trim_start().starts_with("coverage: complete"));
+    let json_complete = output
+        .match_indices("\"coverage_status\"")
+        .any(|(idx, key)| parse_json_str_after_key(&output[idx + key.len()..]) == Some("complete"));
+    !(tsv_complete || json_complete)
+}
+
+pub(crate) fn check_output_gates(
+    output: &str,
+    fail_on: Option<FailOnArg>,
+    require_complete: bool,
+) -> bool {
+    emit_coverage_warning_stderr(output);
+    let failed = fail_on.is_some_and(|gate| output_breaches_fail_on(output, gate));
+    let incomplete = require_complete && output_is_incomplete_coverage(output);
+    if incomplete {
+        eprintln!("error: --require-complete failed: coverage is partial or unverified");
+    }
+    failed || incomplete
 }
 
 #[derive(Clone, Copy, Debug, Default, ValueEnum)]

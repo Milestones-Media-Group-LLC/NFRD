@@ -78,7 +78,13 @@ nfrd --enable writing run writing.humanizer.analyze --stdin < docs/adr.md
 nfrd scan < SKILL.md
 nfrd scan --target mcp-tools --format sarif < tools.json
 nfrd audit
+
+# Verify local toolchain (runtime, cellar, git, Playwright/Chromium), then run rendered UX audit
+nfrd doctor
+nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft --fail-on high --require-complete
 ```
+
+See [How to dogfood your own site](docs/usage.md#how-to-dogfood-your-own-site) for `--preset strict-wcag`, CI workflow setup, and coverage flags.
 
 A clean scan is not a safety certificate. A valid signature attributes an artifact to its signer; it does not establish that the artifact is safe.
 

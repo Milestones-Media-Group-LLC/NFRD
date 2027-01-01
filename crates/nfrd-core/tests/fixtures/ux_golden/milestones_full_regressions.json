@@ -1,0 +1,142 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "full_document",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 104,
+        "collected_nodes": 4,
+        "truncated": true
+      },
+      "nodes": [
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "label_for": "lead",
+          "font_size_px": 32.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 36.0, "y": 80.0, "w": 318.0, "h": 96.0 }
+        },
+        {
+          "id": "lead",
+          "role": "text",
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 36.0, "y": 192.0, "w": 318.0, "h": 260.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 36.0, "y": 640.0, "w": 318.0, "h": 48.0 }
+        },
+        {
+          "id": "footer-tiny-link",
+          "role": "link",
+          "interactive": true,
+          "font_size_px": 14.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 36.0, "y": 920.0, "w": 200.0, "h": 21.7 }
+        }
+      ],
+      "flows": [{ "from": "lead", "to": "cta", "kind": "primary" }]
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "coverage": {
+        "eligible_nodes": 101,
+        "collected_nodes": 3,
+        "truncated": true
+      },
+      "nodes": [
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "label_for": "ledger-row",
+          "font_size_px": 36.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 84.0, "y": 80.0, "w": 600.0, "h": 120.0 }
+        },
+        {
+          "id": "ledger-row",
+          "role": "text",
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 84.0, "y": 240.0, "w": 52.0, "h": 320.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 84.0, "y": 640.0, "w": 260.0, "h": 48.0 }
+        }
+      ],
+      "flows": [{ "from": "ledger-row", "to": "cta", "kind": "primary" }]
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "coverage": {
+        "eligible_nodes": 104,
+        "collected_nodes": 3,
+        "truncated": true
+      },
+      "nodes": [
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "label_for": "lead",
+          "font_size_px": 40.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 220.0, "y": 80.0, "w": 1000.0, "h": 120.0 }
+        },
+        {
+          "id": "lead",
+          "role": "text",
+          "font_size_px": 18.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 220.0, "y": 224.0, "w": 1000.0, "h": 320.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 220.0, "y": 600.0, "w": 320.0, "h": 52.0 }
+        }
+      ],
+      "flows": [{ "from": "lead", "to": "cta", "kind": "primary" }]
+    }
+  ]
+}

@@ -220,6 +220,39 @@ fn dispatch_upgrade_cmd(
     )?))
 }
 
+fn dispatch_doctor_cmd(
+    cli: &Cli,
+    resolved_store: Option<&PathBuf>,
+    loaded_cfg: Option<&LoadedWorkspaceConfig>,
+    verified_memory_count: Option<usize>,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    let Command::Doctor {
+        verbose,
+        format,
+        strict,
+        collector,
+        python,
+    } = &cli.command
+    else {
+        return Ok(None);
+    };
+    let legacy = run_doctor(cli, resolved_store, loaded_cfg, verified_memory_count)?;
+    let (out, issues) = crate::doctor_cli::build_doctor_report(
+        &legacy,
+        crate::doctor_cli::DoctorOpts {
+            verbose: *verbose,
+            json: matches!(format, crate::cli_types::RunEncoding::Json),
+            collector: collector.as_deref(),
+            python: python.as_deref(),
+        },
+    )?;
+    if *strict && issues > 0 {
+        print!("{out}");
+        std::process::exit(2);
+    }
+    Ok(Some(out))
+}
+
 pub(crate) fn dispatch_package_command(
     cli: &Cli,
     resolved_store: Option<&PathBuf>,
@@ -232,6 +265,10 @@ pub(crate) fn dispatch_package_command(
     if let Some(out) = dispatch_upgrade_cmd(&cli.command, resolved_store, loaded_cfg)? {
         return Ok(Some(out));
     }
+    if let Some(out) = dispatch_doctor_cmd(cli, resolved_store, loaded_cfg, verified_memory_count)?
+    {
+        return Ok(Some(out));
+    }
     let out = match &cli.command {
         Command::Uninstall { id } => store::uninstall(id, &default_store_dir(resolved_store)?)?,
         Command::List => {
@@ -242,7 +279,6 @@ pub(crate) fn dispatch_package_command(
             };
             store::list(list_store.as_deref())?
         }
-        Command::Doctor => run_doctor(cli, resolved_store, loaded_cfg, verified_memory_count)?,
         Command::Rollback {
             revision,
             package,

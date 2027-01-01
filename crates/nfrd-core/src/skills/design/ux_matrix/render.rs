@@ -82,6 +82,17 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     if r.truncated {
         let _ = writeln!(out, "truncated: true");
     }
+    if let Some(warn) = r.coverage_warning.as_deref() {
+        let _ = writeln!(out, "coverage_warning: {warn}");
+    } else if !r.coverage.is_empty() {
+        let col: u32 = r.coverage.iter().map(|c| c.collected_nodes).sum();
+        let elig: u32 = r.coverage.iter().map(|c| c.eligible_nodes).sum();
+        let _ = writeln!(
+            out,
+            "coverage: complete ({col}/{elig} nodes across {} viewports)",
+            r.coverage.len()
+        );
+    }
     if r.tone == UxTone::Barbaric {
         let _ = writeln!(
             out,
@@ -158,15 +169,20 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     }
     obj.insert("scope".into(), json!(r.scope.as_str()));
     obj.insert("truncated".into(), json!(r.truncated));
+    obj.insert("coverage_status".into(), json!(r.coverage_status));
+    if let Some(warn) = r.coverage_warning.as_deref() {
+        obj.insert("coverage_warning".into(), json!(warn));
+    }
     if !r.coverage.is_empty() {
         let cov: Vec<Value> = r
             .coverage
             .iter()
-            .map(|(tier, c)| {
+            .map(|c| {
                 json!({
-                    "viewport": COL_NAMES[tier.column_idx()],
+                    "viewport": COL_NAMES[c.tier.column_idx()],
                     "eligible_nodes": c.eligible_nodes,
                     "collected_nodes": c.collected_nodes,
+                    "analyzed_nodes": c.analyzed_nodes,
                     "truncated": c.truncated,
                 })
             })
