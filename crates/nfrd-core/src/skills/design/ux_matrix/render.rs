@@ -65,30 +65,37 @@ fn write_tsv_tables(out: &mut String, r: &UxReport) {
     }
 }
 
-fn band_scalars(b: super::fit::ProfileBands) -> [f64; 11] {
-    [
-        b.contrast_floor,
-        b.touch_floor,
-        f64::from(b.type_scale_max),
-        f64::from(u8::from(b.anti_halation)),
-        b.align_pass,
-        b.align_fail,
-        b.balance_pass,
-        b.whitespace.fail_lo,
-        b.whitespace.pass_lo,
-        b.whitespace.sweet_lo,
-        b.whitespace.sweet_hi,
-    ]
+fn bands_differ(a: super::fit::ProfileBands, b: super::fit::ProfileBands) -> bool {
+    let vals = |x: super::fit::ProfileBands| {
+        let w = x.whitespace;
+        [
+            x.contrast_floor,
+            x.touch_floor,
+            f64::from(x.type_scale_max),
+            f64::from(u8::from(x.anti_halation)),
+            f64::from(u8::from(x.statistical_conformity)),
+            x.align_pass,
+            x.align_fail,
+            x.balance_pass,
+            w.fail_lo,
+            w.pass_lo,
+            w.sweet_lo,
+            w.sweet_hi,
+            w.pass_hi,
+            w.fail_hi,
+        ]
+    };
+    vals(a)
+        .iter()
+        .zip(vals(b))
+        .any(|(p, q)| (p - q).abs() > 1e-6)
 }
 
-fn bands_differ(a: super::fit::ProfileBands, b: super::fit::ProfileBands) -> bool {
-    let tail_diff = (a.whitespace.pass_hi - b.whitespace.pass_hi).abs() > 1e-6
-        || (a.whitespace.fail_hi - b.whitespace.fail_hi).abs() > 1e-6;
-    tail_diff
-        || band_scalars(a)
-            .iter()
-            .zip(band_scalars(b))
-            .any(|(x, y)| (x - y).abs() > 1e-6)
+pub(super) struct CellChannels {
+    pub cells: [[Option<i16>; 5]; 8],
+    pub hard_cells: [[Option<i16>; 5]; 8],
+    pub confirmed_soft_cells: [[Option<i16>; 5]; 8],
+    pub soft_cells: [[Option<i16>; 5]; 8],
 }
 
 pub(super) struct Summary {
@@ -102,6 +109,7 @@ pub(super) struct Summary {
 
 fn verdict_and_bell(
     min_hard: Option<i16>,
+    min_confirmed_soft: Option<i16>,
     min_cell: Option<i16>,
     soft_count: usize,
     soft_high: usize,
@@ -113,7 +121,7 @@ fn verdict_and_bell(
             "incomplete",
         );
     };
-    if min_hard.is_some_and(|h| h < 0) || c <= -500 {
+    if min_hard.is_some_and(|h| h < 0) || min_confirmed_soft.is_some_and(|s| s <= -500) {
         return (UxVerdict::High, None, "skew_negative");
     }
     if c < 0 {
@@ -127,26 +135,16 @@ fn verdict_and_bell(
     (UxVerdict::Clean, None, bell)
 }
 
-pub(super) fn summarize_cells(
-    cells: &[[Option<i16>; 5]; 8],
-    soft_overrides: &[[bool; 5]; 8],
-) -> Summary {
-    let (mut min_hard, mut min_soft, mut min_cell) = (None, None, None);
-    let (mut soft_count, mut soft_high) = (0usize, 0usize);
-    for (idx, row) in cells.iter().enumerate() {
-        for (col, cell) in row.iter().enumerate() {
-            let Some(&val) = cell.as_ref() else { continue };
-            min_cell = Some(min_cell.map_or(val, |cur: i16| cur.min(val)));
-            if RULES[idx].is_hard && !soft_overrides[idx][col] {
-                min_hard = Some(min_hard.map_or(val, |cur: i16| cur.min(val)));
-            } else {
-                min_soft = Some(min_soft.map_or(val, |cur: i16| cur.min(val)));
-                soft_count += 1;
-                soft_high += usize::from(val >= 980);
-            }
-        }
-    }
-    let (verdict, reason, bell_state) = verdict_and_bell(min_hard, min_cell, soft_count, soft_high);
+pub(super) fn summarize_cells(ch: &CellChannels) -> Summary {
+    let flat_min = |m: &[[Option<i16>; 5]; 8]| m.iter().flatten().flatten().copied().min();
+    let softs: Vec<i16> = ch.soft_cells.iter().flatten().flatten().copied().collect();
+    let soft_high = softs.iter().filter(|&&v| v >= 980).count();
+    let min_hard = flat_min(&ch.hard_cells);
+    let min_csoft = flat_min(&ch.confirmed_soft_cells);
+    let min_cell = flat_min(&ch.cells);
+    let min_soft = softs.iter().copied().min();
+    let (verdict, reason, bell_state) =
+        verdict_and_bell(min_hard, min_csoft, min_cell, softs.len(), soft_high);
     Summary {
         min_hard,
         min_soft,
@@ -319,13 +317,10 @@ fn insert_header_json(obj: &mut Map<String, Value>, r: &UxReport) {
         obj.insert("matrix_preset".into(), json!(preset));
     }
     if let Some(b) = r.effective_bands {
-        let source = if r.matrix_preset.is_some() {
-            "preset"
-        } else {
-            "profile"
-        };
-        let overridden =
-            r.matrix_preset.is_some() && bands_differ(b, super::fit::profile_bands(r.profile));
+        let has_p = r.matrix_preset.is_some();
+        let source = if has_p { "preset" } else { "profile" };
+        let overridden = has_p && bands_differ(b, super::fit::profile_bands(r.profile));
+        let w = b.whitespace;
         obj.insert(
             "effective_bands".into(),
             json!({
@@ -335,14 +330,8 @@ fn insert_header_json(obj: &mut Map<String, Value>, r: &UxReport) {
                 "touch_floor": b.touch_floor,
                 "type_scale_max": b.type_scale_max,
                 "anti_halation": b.anti_halation,
-                "whitespace": [
-                    b.whitespace.fail_lo,
-                    b.whitespace.pass_lo,
-                    b.whitespace.sweet_lo,
-                    b.whitespace.sweet_hi,
-                    b.whitespace.pass_hi,
-                    b.whitespace.fail_hi,
-                ],
+                "statistical_conformity": b.statistical_conformity,
+                "whitespace": [w.fail_lo, w.pass_lo, w.sweet_lo, w.sweet_hi, w.pass_hi, w.fail_hi],
                 "align_pass": b.align_pass,
                 "align_fail": b.align_fail,
                 "balance_pass": b.balance_pass,
@@ -388,4 +377,36 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     obj.insert("findings".into(), json_findings(r));
     serde_json::to_string_pretty(&Value::Object(obj))
         .map_err(|_| Error::InvalidCatalog("ux matrix serialization failed".into()))
+}
+
+pub(super) fn incomplete_report(
+    profile: &'static str,
+    matrix_preset: Option<String>,
+    scope: super::scene::AnalysisScope,
+    reason: &'static str,
+    tone: UxTone,
+) -> UxReport {
+    UxReport {
+        profile,
+        matrix_preset,
+        effective_bands: None,
+        scope,
+        collected_scope: scope,
+        truncated: false,
+        coverage_status: "unknown",
+        dom_coverage_status: "unknown",
+        pixel_coverage_status: "unknown",
+        coverage_warning: None,
+        coverage: Vec::new(),
+        verdict: UxVerdict::Incomplete,
+        tone,
+        incomplete_reason: Some(reason),
+        min_hard: None,
+        min_soft: None,
+        min_cell: None,
+        bell_state: "incomplete",
+        curve: None,
+        cells: [[None; 5]; 8],
+        findings: Vec::new(),
+    }
 }

@@ -1,0 +1,11 @@
+index	file	category	url	sha256	nodes_total	golden30_verdict	normative_status	conformity_status	curve_distance	curve_score
+01	01_w3_org.json	standards	https://www.w3.org	50cb392b6c1a6bb7838f32815e112018dbc2b8524a00e35fa340dcb4b027b3fd	160	High	fail	on_curve	1.070	+0.421
+02	02_tailwindcss.json	framework	https://tailwindcss.com	a760cc1a353276af8c200433eb06d9d0c1ded8a46838a06daf13d036536255a9	83	High	fail	on_curve	0.844	+0.544
+03	03_cloudflare.json	infra	https://www.cloudflare.com	009a503e578247f3cd9fe9962259a60b49b10902a6aff463ba9f59a96b0b924d	213	High	fail	on_curve	0.905	+0.511
+04	04_ziglang.json	lang	https://ziglang.org	a6271b03d325eab19ed3563b526a783ec520488093891f237344d28b009f41af	133	High	fail	off_curve	3.033	-1.000
+05	05_typescriptlang.json	docs	https://www.typescriptlang.org	bf81f58697ed51a10c90b4086f509348194124bf6b46783a6315c1f3caaa2fcb	163	High	fail	drifting	1.389	+0.249
+06	06_python_org.json	lang	https://www.python.org	f6a32577ebc7fa1cebdda1421e18f28718a413b8eacc7fefb197686dc161a3f8	308	High	fail	on_curve	0.908	+0.509
+07	07_webaim.json	a11y	https://webaim.org	9ff25dd49434f7b15b6d4538f102db8405b2a525d5dcfefc2a70464f20e93c80	238	High	fail	off_curve	1.860	-0.129
+08	08_uswds.json	design_system	https://designsystem.digital.gov	800356839b488d0b0f88b7ec7eacec96b6ca20a42d06353997f13c2057f102ed	219	High	fail	drifting	1.251	+0.324
+09	09_developer_mozilla.json	docs	https://developer.mozilla.org/en-US/	c710f1851a36f1200e93ccea1c061b442902baaa6949a62c29b0230abdf2bfd6	172	High	fail	drifting	1.312	+0.291
+10	10_npmjs.json	devtools	https://www.npmjs.com	eef17ca4866250519f6e6989656fef91f5900c2184d1670a914164bf92997f9e	28	Review	pass	on_curve	1.143	+0.382

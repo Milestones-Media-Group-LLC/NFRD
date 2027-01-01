@@ -19,7 +19,8 @@
     ],
     "align_pass": 0.78,
     "align_fail": 0.96,
-    "balance_pass": 0.22
+    "balance_pass": 0.22,
+    "statistical_conformity": false
   },
   "scope": "viewport",
   "collected_scope": "viewport",
@@ -31,6 +32,26 @@
     "desktop": "dom",
     "phone": "dom"
   },
+  "coverage": [
+    {
+      "viewport": "phone",
+      "eligible_nodes": 18,
+      "collected_nodes": 18,
+      "analyzed_nodes": 18,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "desktop",
+      "eligible_nodes": 26,
+      "collected_nodes": 26,
+      "analyzed_nodes": 26,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    }
+  ],
   "verdict": "Clean",
   "bell_state": "healthy_bell",
   "min_hard": 0.036,
