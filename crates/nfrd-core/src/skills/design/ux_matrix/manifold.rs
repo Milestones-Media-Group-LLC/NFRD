@@ -207,6 +207,7 @@ pub fn distill_ux_manifold(id: &str, scene_jsons: &[&str]) -> Result<UxManifold,
         let sc = parse_scene_bundle(raw)
             .and_then(validate_bundle)
             .map_err(|e| e.reason)?;
+        super::golden::validate_complete_calibration_scene(&sc)?;
         let tf = super::fit::profile_bands(sc.profile).touch_floor;
         for vp in &sc.viewports {
             samples.push((vp.width, vp.tier.column_idx(), extract_craft_raw(vp, tf)));

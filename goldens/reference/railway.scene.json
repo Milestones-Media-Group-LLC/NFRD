@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -259,7 +259,8 @@
           "bg": "#0c1837",
           "font_size_px": 18.0,
           "line_height_px": 25.2,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-section-connect-your-agent",
@@ -589,7 +590,8 @@
           "bg": "#0c1837",
           "font_size_px": 24.0,
           "line_height_px": 33.6,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-section-connect-your-agent",
@@ -928,7 +930,8 @@
           "bg": "#13111c",
           "font_size_px": 14.0,
           "line_height_px": 20.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "svg-root-media",
@@ -1053,7 +1056,8 @@
           "bg": "#0c1837",
           "font_size_px": 24.0,
           "line_height_px": 33.6,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-section-connect-your-agent",
@@ -1392,7 +1396,8 @@
           "bg": "#13111c",
           "font_size_px": 14.0,
           "line_height_px": 20.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "svg-root-media",
@@ -1517,7 +1522,8 @@
           "bg": "#0c1837",
           "font_size_px": 24.0,
           "line_height_px": 33.6,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-section-connect-your-agent",

@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -935,20 +935,9 @@
             "x": 0.0,
             "y": 0.0,
             "w": 1440.0,
-            "h": 900.0
-          },
-          "parent_id": "div-root-themes-primitives-icons-colors-do"
-        },
-        {
-          "id": "div-root-themes-primitives-icons-colors-do-3",
-          "role": "container",
-          "rect": {
-            "x": 0.0,
-            "y": 0.0,
-            "w": 1440.0,
             "h": 48.0
           },
-          "parent_id": "div-root-themes-primitives-icons-colors-do-2"
+          "parent_id": "div-root-themes-primitives-icons-colors-do"
         },
         {
           "id": "div-root-container",
@@ -959,7 +948,7 @@
             "w": 186.0,
             "h": 24.0
           },
-          "parent_id": "div-root-themes-primitives-icons-colors-do-3"
+          "parent_id": "div-root-themes-primitives-icons-colors-do-2"
         },
         {
           "id": "a-root",
@@ -996,7 +985,7 @@
             "w": 250.0,
             "h": 48.0
           },
-          "parent_id": "div-root-themes-primitives-icons-colors-do-3"
+          "parent_id": "div-root-themes-primitives-icons-colors-do-2"
         },
         {
           "id": "a-root-themes",
@@ -1071,7 +1060,7 @@
             "w": 351.0,
             "h": 48.0
           },
-          "parent_id": "div-root-themes-primitives-icons-colors-do-3"
+          "parent_id": "div-root-themes-primitives-icons-colors-do-2"
         },
         {
           "id": "a-root-documentation",
@@ -1156,7 +1145,7 @@
             "w": 500.0,
             "h": 676.4
           },
-          "parent_id": "div-root-themes-primitives-icons-colors-do-2"
+          "parent_id": "div-root-themes-primitives-icons-colors-do"
         },
         {
           "id": "div-section-read-about-radix-themes-3.0-st",
@@ -1270,179 +1259,11 @@
           "font_size_px": 18.0,
           "line_height_px": 26.0,
           "interactive": true
-        },
-        {
-          "id": "nav-main",
-          "role": "nav",
-          "rect": {
-            "x": 38.5,
-            "y": 841.5,
-            "w": 384.0,
-            "h": 32.0
-          },
-          "z_index": 1,
-          "parent_id": "div-root-themes-primitives-icons-colors-do"
-        },
-        {
-          "id": "ul-radix-themes-examples",
-          "role": "container",
-          "rect": {
-            "x": 38.5,
-            "y": 841.5,
-            "w": 384.0,
-            "h": 32.0
-          },
-          "z_index": 1,
-          "parent_id": "nav-main"
-        },
-        {
-          "id": "li-nav-container",
-          "role": "container",
-          "rect": {
-            "x": 38.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-0",
-          "role": "button",
-          "rect": {
-            "x": 38.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container",
-          "interactive": true,
-          "non_text": true
-        },
-        {
-          "id": "li-nav-container-2",
-          "role": "container",
-          "rect": {
-            "x": 102.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-1",
-          "role": "button",
-          "rect": {
-            "x": 102.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container-2",
-          "interactive": true,
-          "non_text": true
-        },
-        {
-          "id": "li-nav-container-3",
-          "role": "container",
-          "rect": {
-            "x": 166.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-2",
-          "role": "button",
-          "rect": {
-            "x": 166.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container-3",
-          "interactive": true,
-          "non_text": true
-        },
-        {
-          "id": "li-nav-container-4",
-          "role": "container",
-          "rect": {
-            "x": 230.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-3",
-          "role": "button",
-          "rect": {
-            "x": 230.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container-4",
-          "interactive": true,
-          "non_text": true
-        },
-        {
-          "id": "li-nav-container-5",
-          "role": "container",
-          "rect": {
-            "x": 294.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-4",
-          "role": "button",
-          "rect": {
-            "x": 294.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container-5",
-          "interactive": true,
-          "non_text": true
-        },
-        {
-          "id": "li-nav-container-6",
-          "role": "container",
-          "rect": {
-            "x": 358.5,
-            "y": 841.5,
-            "w": 64.0,
-            "h": 32.0
-          },
-          "parent_id": "ul-radix-themes-examples"
-        },
-        {
-          "id": "radix-_r_3pbt5udb_-trigger-5",
-          "role": "button",
-          "rect": {
-            "x": 358.5,
-            "y": 825.5,
-            "w": 64.0,
-            "h": 64.0
-          },
-          "parent_id": "li-nav-container-6",
-          "interactive": true,
-          "non_text": true
         }
       ],
       "coverage": {
-        "eligible_nodes": 40,
-        "collected_nodes": 40,
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
         "truncated": false
       }
     },

@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -36,7 +36,7 @@
           "line_height_px": 50.0
         },
         {
-          "id": "240d3289a389a36d73ef0fe9",
+          "id": "b88e4bc6ebdddd0c4c03cacd",
           "role": "heading",
           "rect": {
             "x": 16.0,
@@ -52,7 +52,7 @@
           "line_height_px": 30.0
         },
         {
-          "id": "9378f68859327bb9efaa464e",
+          "id": "b1e94d5cdbda860c9e503d83",
           "role": "text",
           "rect": {
             "x": 16.0,
@@ -113,12 +113,6 @@
         "eligible_nodes": 7,
         "collected_nodes": 7,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -154,7 +148,7 @@
           "line_height_px": 50.0
         },
         {
-          "id": "7bc41c6e7a40da470c570432",
+          "id": "78b86f573936b43553c6e9e5",
           "role": "heading",
           "rect": {
             "x": 24.0,
@@ -170,7 +164,7 @@
           "line_height_px": 30.0
         },
         {
-          "id": "2c2092c54e129dd79904741c",
+          "id": "b959fd577313c2d1e0a993fb",
           "role": "text",
           "rect": {
             "x": 24.0,
@@ -231,12 +225,6 @@
         "eligible_nodes": 7,
         "collected_nodes": 7,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 768,
-        "height": 1024,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -272,7 +260,7 @@
           "line_height_px": 50.0
         },
         {
-          "id": "44b53be62f9441f7d69428a6",
+          "id": "86d2319f05605dc5729598e5",
           "role": "heading",
           "rect": {
             "x": 272.0,
@@ -288,7 +276,7 @@
           "line_height_px": 30.0
         },
         {
-          "id": "b3f99ad39d076aa506bd55c1",
+          "id": "508362c5fd2ce5c7eb3615f6",
           "role": "text",
           "rect": {
             "x": 272.0,
@@ -349,12 +337,6 @@
         "eligible_nodes": 7,
         "collected_nodes": 7,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -390,7 +372,7 @@
           "line_height_px": 50.0
         },
         {
-          "id": "c43d76736d0dd29ada0279ec",
+          "id": "05db2e725e059ca3f44714f0",
           "role": "heading",
           "rect": {
             "x": 512.0,
@@ -406,7 +388,7 @@
           "line_height_px": 30.0
         },
         {
-          "id": "02777ea38543b4fcd3abfb97",
+          "id": "fd8dc7f3a282383b24cbc35e",
           "role": "text",
           "rect": {
             "x": 512.0,
@@ -467,12 +449,6 @@
         "eligible_nodes": 7,
         "collected_nodes": 7,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1920,
-        "height": 1080,
-        "dpr": 1.0,
-        "full_page": false
       }
     }
   ]

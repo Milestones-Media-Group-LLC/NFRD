@@ -1,10 +1,10 @@
 {
   "baseline_version": 1,
-  "source_url": "https://vimeo.com",
+  "source_url": "https://joinmastodon.org",
   "captured_at": "2027-01-01",
   "tags": [
-    "dark-studio",
-    "media"
+    "civic-accessible",
+    "social"
   ],
   "profile": "universal-accessible",
   "matrix_preset": "wcag-2.2-aa",
@@ -30,10 +30,10 @@
   },
   "scope": "viewport",
   "collected_scope": "viewport",
-  "coverage_status": "partial",
-  "dom_coverage_status": "partial",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
   "pixel_coverage_status": "none",
-  "truncated": true,
+  "truncated": false,
   "viewport_evidence": {
     "desktop": "dom",
     "phone": "dom",
@@ -43,37 +43,37 @@
   "coverage": [
     {
       "viewport": "phone",
-      "eligible_nodes": 58,
-      "collected_nodes": 58,
-      "analyzed_nodes": 58,
+      "eligible_nodes": 15,
+      "collected_nodes": 15,
+      "analyzed_nodes": 15,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 85,
-      "collected_nodes": 85,
-      "analyzed_nodes": 85,
+      "eligible_nodes": 27,
+      "collected_nodes": 27,
+      "analyzed_nodes": 27,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 88,
-      "collected_nodes": 88,
-      "analyzed_nodes": 88,
+      "eligible_nodes": 25,
+      "collected_nodes": 25,
+      "analyzed_nodes": 25,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 112,
-      "collected_nodes": 96,
-      "analyzed_nodes": 96,
-      "truncated": true,
+      "eligible_nodes": 25,
+      "collected_nodes": 25,
+      "analyzed_nodes": 25,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     }
@@ -83,16 +83,16 @@
   "min_hard": -1.0,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 9,
+  "findings_count": 12,
   "matrix": [
     {
       "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -100,8 +100,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
+        "phone": -0.417,
+        "tablet": 1.0,
         "desktop": null,
         "ultrawide": null,
         "cross": null
@@ -111,10 +111,10 @@
       "rule": "DSN-018",
       "category": "fitts_flow",
       "cells": {
-        "phone": 1.0,
-        "tablet": 1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
         "cross": null
       }
     },
@@ -122,10 +122,10 @@
       "rule": "DSN-020",
       "category": "gestalt_proximity",
       "cells": {
-        "phone": 0.733,
-        "tablet": -1.0,
-        "desktop": 0.733,
-        "ultrawide": 0.733,
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -133,10 +133,10 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": 0.667,
-        "tablet": 1.0,
-        "desktop": 0.964,
-        "ultrawide": 1.0,
+        "phone": -0.156,
+        "tablet": 0.256,
+        "desktop": -0.104,
+        "ultrawide": -0.104,
         "cross": null
       }
     },
@@ -144,10 +144,10 @@
       "rule": "DSN-023",
       "category": "whitespace_balance",
       "cells": {
-        "phone": 1.0,
-        "tablet": 1.0,
-        "desktop": 1.0,
-        "ultrawide": 1.0,
+        "phone": -1.0,
+        "tablet": -0.672,
+        "desktop": -1.0,
+        "ultrawide": -1.0,
         "cross": null
       }
     },
@@ -155,10 +155,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": 1.0,
-        "tablet": 1.0,
-        "desktop": 1.0,
-        "ultrawide": 1.0,
+        "phone": -1.0,
+        "tablet": -1.0,
+        "desktop": -1.0,
+        "ultrawide": -1.0,
         "cross": null
       }
     },
@@ -170,7 +170,7 @@
         "tablet": null,
         "desktop": null,
         "ultrawide": null,
-        "cross": 0.361
+        "cross": 1.0
       }
     }
   ]

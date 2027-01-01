@@ -7,7 +7,7 @@
     "dark-studio",
     "docs"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -62,9 +62,9 @@
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 40,
-      "collected_nodes": 40,
-      "analyzed_nodes": 40,
+      "eligible_nodes": 25,
+      "collected_nodes": 25,
+      "analyzed_nodes": 25,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
@@ -89,7 +89,7 @@
       1440.0,
       1920.0
     ],
-    "distance": 3.42,
+    "distance": 3.388,
     "score": -1.0,
     "hard_gate_passed": false,
     "normative_status": "fail",
@@ -97,12 +97,12 @@
     "max_viewport_distance": 4.071,
     "worst_viewport": "ultrawide",
     "residuals": {
-      "align_complexity": -1.28,
-      "centroid_drift": 5.28,
+      "align_complexity": -1.16,
+      "centroid_drift": 5.13,
       "ergonomic_margin": 0.5,
-      "rhythm_residual": -0.46,
+      "rhythm_residual": -0.41,
       "type_clusters": -0.67,
-      "whitespace": 0.54
+      "whitespace": 0.56
     },
     "viewports": [
       {
@@ -152,8 +152,8 @@
       {
         "viewport": "desktop",
         "width": 1440.0,
-        "distance": 3.36,
-        "score": -0.915,
+        "distance": 3.144,
+        "score": -0.784,
         "target": [
           0.69,
           0.593,
@@ -163,10 +163,10 @@
           0.833
         ],
         "residuals": [
-          0.68,
-          -0.77,
-          -0.3,
-          8.05,
+          0.76,
+          -0.28,
+          -0.09,
+          7.46,
           -1.33,
           0.0
         ]
@@ -252,7 +252,7 @@
       "cells": {
         "phone": 0.828,
         "tablet": 0.902,
-        "desktop": 0.841,
+        "desktop": 0.705,
         "ultrawide": 0.841,
         "cross": null
       }
@@ -263,7 +263,7 @@
       "cells": {
         "phone": 1.0,
         "tablet": 0.718,
-        "desktop": -0.624,
+        "desktop": -0.548,
         "ultrawide": -0.816,
         "cross": null
       }

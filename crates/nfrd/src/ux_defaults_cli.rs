@@ -83,7 +83,7 @@ pub(crate) struct GoldenRecordArgs {
 pub(crate) enum UxGoldenCmd {
     /// Record a golden scene + baseline pair and update `MANIFEST.tsv` with SHA-256 digests.
     Record(Box<GoldenRecordArgs>),
-    /// Replay every matching golden scene in a folder against its committed baseline and SHA-256.
+    /// Replay every matching golden scene against its committed baseline and SHA-256 (baseline reproducibility only).
     Verify {
         #[arg(long)]
         dir: Option<PathBuf>,
@@ -93,6 +93,14 @@ pub(crate) enum UxGoldenCmd {
         split: Option<GoldenSplitArg>,
         #[arg(long, default_value_t = DEFAULT_BASELINE_TOLERANCE)]
         tolerance: f64,
+    },
+    /// Evaluate controlled scenes against independent ground_truth.json labels (defect-detection accuracy).
+    EvalAccuracy {
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Path to independent ground_truth.json (defaults to `<dir>/controlled/ground_truth.json`).
+        #[arg(long)]
+        ground_truth: Option<PathBuf>,
     },
     /// List committed golden baselines in a folder, optionally filtered by design-theory/surface tags.
     List {
@@ -245,4 +253,46 @@ pub(crate) fn capture_dom_scene_for_golden(
     let raw = crate::collect_cli::read_utf8_bounded(&work_dir.join("scene.json"))?;
     drop(guard);
     Ok(raw)
+}
+
+pub(crate) fn run_eval_accuracy(
+    dir: &Path,
+    gt_override: Option<&Path>,
+) -> Result<(String, bool), Box<dyn std::error::Error>> {
+    use nfrd_core::hash::sha256_hex;
+    use nfrd_core::skills::design::{
+        audit_ux_matrix, evaluate_ground_truth_accuracy, filter_golden_entries,
+        parse_golden_manifest, parse_ground_truth_suite, render_ground_truth_accuracy_tsv,
+    };
+    let manifest =
+        parse_golden_manifest(&crate::golden_cli::read_bounded(&dir.join("MANIFEST.tsv"))?)?;
+    let controlled = filter_golden_entries(&manifest, &[], Some(GoldenSplit::Controlled), false);
+    if controlled.is_empty() {
+        return Err("no controlled entries found in MANIFEST.tsv".into());
+    }
+    let gt_path = gt_override
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| dir.join("controlled/ground_truth.json"));
+    let suite = parse_ground_truth_suite(&crate::golden_cli::read_bounded(&gt_path)?)?;
+    let mut reports = std::collections::BTreeMap::new();
+    for entry in controlled {
+        let scene_raw = crate::golden_cli::read_bounded(&dir.join(&entry.scene_file))?;
+        if sha256_hex(scene_raw.as_bytes()) != entry.scene_sha256 {
+            return Err(format!("controlled scene sha256 mismatch for {}", entry.slug).into());
+        }
+        let input = format!(
+            "format:json\nscope:viewport\nmatrix:{}\n{scene_raw}",
+            entry.preset
+        );
+        reports.insert(entry.slug.clone(), audit_ux_matrix(&input)?);
+    }
+    let rep = evaluate_ground_truth_accuracy(&suite, &reports)?;
+    let label = gt_override.map_or_else(
+        || "controlled/ground_truth.json".to_string(),
+        |p| p.display().to_string(),
+    );
+    Ok((
+        render_ground_truth_accuracy_tsv(&rep, &label),
+        !rep.all_matched(),
+    ))
 }

@@ -7,7 +7,7 @@
     "swiss-grid",
     "website"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -53,27 +53,27 @@
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 17,
-      "collected_nodes": 17,
-      "analyzed_nodes": 17,
+      "eligible_nodes": 19,
+      "collected_nodes": 19,
+      "analyzed_nodes": 19,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 19,
-      "collected_nodes": 19,
-      "analyzed_nodes": 19,
+      "eligible_nodes": 16,
+      "collected_nodes": 16,
+      "analyzed_nodes": 16,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 19,
-      "collected_nodes": 19,
-      "analyzed_nodes": 19,
+      "eligible_nodes": 23,
+      "collected_nodes": 23,
+      "analyzed_nodes": 23,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
@@ -89,20 +89,20 @@
       1440.0,
       1920.0
     ],
-    "distance": 1.178,
-    "score": 0.363,
+    "distance": 1.363,
+    "score": 0.263,
     "hard_gate_passed": false,
     "normative_status": "fail",
-    "conformity_status": "on_curve",
-    "max_viewport_distance": 1.341,
-    "worst_viewport": "desktop",
+    "conformity_status": "drifting",
+    "max_viewport_distance": 1.637,
+    "worst_viewport": "tablet",
     "residuals": {
-      "align_complexity": 0.66,
-      "centroid_drift": 1.43,
+      "align_complexity": 0.6,
+      "centroid_drift": 1.55,
       "ergonomic_margin": -0.04,
-      "rhythm_residual": 0.15,
-      "type_clusters": 0.0,
-      "whitespace": 0.98
+      "rhythm_residual": 0.06,
+      "type_clusters": 0.33,
+      "whitespace": 0.97
     },
     "viewports": [
       {
@@ -130,8 +130,8 @@
       {
         "viewport": "tablet",
         "width": 768.0,
-        "distance": 1.113,
-        "score": 0.399,
+        "distance": 1.637,
+        "score": 0.115,
         "target": [
           0.636,
           0.692,
@@ -141,19 +141,19 @@
           0.833
         ],
         "residuals": [
-          1.09,
+          0.94,
           0.54,
-          1.47,
-          1.28,
-          0.0,
+          1.24,
+          2.92,
+          1.33,
           -0.83
         ]
       },
       {
         "viewport": "desktop",
         "width": 1440.0,
-        "distance": 1.341,
-        "score": 0.275,
+        "distance": 0.559,
+        "score": 0.698,
         "target": [
           0.69,
           0.593,
@@ -163,10 +163,10 @@
           0.833
         ],
         "residuals": [
-          0.74,
-          0.69,
-          -0.62,
-          2.94,
+          1.08,
+          0.54,
+          -0.97,
+          -0.46,
           0.0,
           0.0
         ]
@@ -174,8 +174,8 @@
       {
         "viewport": "ultrawide",
         "width": 1920.0,
-        "distance": 0.421,
-        "score": 0.773,
+        "distance": 0.925,
+        "score": 0.5,
         "target": [
           0.782,
           0.596,
@@ -185,10 +185,10 @@
           0.833
         ],
         "residuals": [
-          0.71,
-          0.85,
-          -0.37,
-          -0.35,
+          0.5,
+          0.77,
+          -0.13,
+          1.89,
           0.0,
           0.0
         ]
@@ -230,8 +230,8 @@
       "cells": {
         "phone": null,
         "tablet": null,
-        "desktop": 0.106,
-        "ultrawide": null,
+        "desktop": null,
+        "ultrawide": 0.106,
         "cross": null
       }
     },
@@ -252,8 +252,8 @@
       "cells": {
         "phone": 0.215,
         "tablet": 0.215,
-        "desktop": 0.433,
-        "ultrawide": 0.378,
+        "desktop": 0.476,
+        "ultrawide": 0.402,
         "cross": null
       }
     },
@@ -262,9 +262,9 @@
       "category": "whitespace_balance",
       "cells": {
         "phone": 0.842,
-        "tablet": 0.069,
-        "desktop": 0.19,
-        "ultrawide": -0.596,
+        "tablet": 0.412,
+        "desktop": -0.56,
+        "ultrawide": 0.035,
         "cross": null
       }
     },
@@ -274,8 +274,8 @@
       "cells": {
         "phone": -0.499,
         "tablet": -0.7,
-        "desktop": -0.499,
-        "ultrawide": 1.0,
+        "desktop": 1.0,
+        "ultrawide": -0.499,
         "cross": null
       }
     },

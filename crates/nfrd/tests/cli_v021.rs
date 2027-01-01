@@ -11,7 +11,7 @@ use std::process::{Output, Stdio};
 
 type Res = Result<(), Box<dyn Error>>;
 #[cfg(feature = "design")]
-const GOLDEN_SCENE: &str = r##"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":[{"id":"g","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":220,"y":150,"w":1000,"h":600}}]}]}"##;
+const GOLDEN_SCENE: &str = r##"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"coverage":{"eligible_nodes":1,"collected_nodes":1,"truncated":false},"nodes":[{"id":"g","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":220,"y":150,"w":1000,"h":600}}]}]}"##;
 
 #[cfg(feature = "design")]
 struct TempDir(PathBuf);

@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -246,12 +246,6 @@
         "eligible_nodes": 17,
         "collected_nodes": 17,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -707,12 +701,6 @@
         "eligible_nodes": 32,
         "collected_nodes": 32,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 768,
-        "height": 1024,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1272,12 +1260,6 @@
         "eligible_nodes": 39,
         "collected_nodes": 39,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1923,12 +1905,6 @@
         "eligible_nodes": 45,
         "collected_nodes": 45,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1920,
-        "height": 1080,
-        "dpr": 1.0,
-        "full_page": false
       }
     }
   ]

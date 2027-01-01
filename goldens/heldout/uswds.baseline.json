@@ -7,7 +7,7 @@
     "civic-accessible",
     "component-system"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -91,8 +91,8 @@
     ],
     "distance": 1.251,
     "score": 0.324,
-    "hard_gate_passed": false,
-    "normative_status": "fail",
+    "hard_gate_passed": true,
+    "normative_status": "pass",
     "conformity_status": "drifting",
     "max_viewport_distance": 1.463,
     "worst_viewport": "tablet",
@@ -195,12 +195,12 @@
       }
     ]
   },
-  "verdict": "High",
+  "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": -1.0,
+  "min_hard": 0.045,
   "min_soft": -0.8,
-  "min_cell": -1.0,
-  "findings_count": 4,
+  "min_cell": -0.8,
+  "findings_count": 2,
   "matrix": [
     {
       "rule": "DSN-015",
@@ -274,8 +274,8 @@
       "cells": {
         "phone": 0.045,
         "tablet": 0.045,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "desktop": 0.045,
+        "ultrawide": 0.045,
         "cross": null
       }
     },

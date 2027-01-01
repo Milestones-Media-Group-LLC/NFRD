@@ -50,8 +50,10 @@ jobs:
       - run: cargo +stable build --locked --release -p nfrd
       - run: cargo +stable run --locked -p nfrd -- audit
       - run: cargo +stable run --locked -p nfrd -- doctor
-      - name: Verify transparent UX golden baselines corpus
+      - name: Verify UX golden baseline reproducibility
         run: cargo +stable run --locked -p nfrd -- ux-golden verify --dir goldens
+      - name: Evaluate controlled ground-truth defect-detection accuracy
+        run: cargo +stable run --locked -p nfrd -- ux-golden eval-accuracy --dir goldens
       - run: python tests/mcp_smoke.py target/release/nfrd${{ runner.os == 'Windows' && '.exe' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

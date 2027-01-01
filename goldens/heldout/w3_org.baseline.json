@@ -7,7 +7,7 @@
     "civic-accessible",
     "editorial-typography"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -89,20 +89,20 @@
       1440.0,
       1920.0
     ],
-    "distance": 1.07,
-    "score": 0.421,
-    "hard_gate_passed": false,
-    "normative_status": "fail",
+    "distance": 1.069,
+    "score": 0.422,
+    "hard_gate_passed": true,
+    "normative_status": "pass",
     "conformity_status": "on_curve",
     "max_viewport_distance": 1.28,
     "worst_viewport": "tablet",
     "residuals": {
       "align_complexity": -0.51,
-      "centroid_drift": 0.61,
+      "centroid_drift": 0.59,
       "ergonomic_margin": 0.71,
       "rhythm_residual": 0.9,
       "type_clusters": 0.67,
-      "whitespace": -0.83
+      "whitespace": -0.82
     },
     "viewports": [
       {
@@ -174,8 +174,8 @@
       {
         "viewport": "ultrawide",
         "width": 1920.0,
-        "distance": 0.349,
-        "score": 0.811,
+        "distance": 0.319,
+        "score": 0.828,
         "target": [
           0.782,
           0.596,
@@ -185,31 +185,31 @@
           0.833
         ],
         "residuals": [
-          -0.78,
+          -0.76,
           0.1,
           0.19,
-          0.32,
+          0.21,
           0.0,
           0.0
         ]
       }
     ]
   },
-  "verdict": "High",
+  "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": -1.0,
+  "min_hard": 0.893,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 11,
+  "findings_count": 5,
   "matrix": [
     {
       "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -217,8 +217,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
+        "phone": 0.833,
+        "tablet": 0.671,
         "desktop": null,
         "ultrawide": null,
         "cross": null
