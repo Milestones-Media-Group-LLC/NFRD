@@ -462,21 +462,22 @@ fn screenshot_only_detects_clutter_lopsided_harsh_bw_and_low_contrast() {
         "{p_lop}"
     );
 
-    // Stark pure #000000 / #ffffff high-ratio triggers harsh_bw_ratio anti-gaming cap (-0.25).
-    let mut harsh = solid_image(200, 200, [255, 255, 255, 255]);
-    fill_rect(&mut harsh, 0, 0, 100, 200, [0, 0, 0, 255]);
+    // Stark pure #000000 / #ffffff stacked blocks (60% total on #e5e7eb margin) keep centroid_x=0.50 and isolate Review.
+    let mut harsh = solid_image(200, 200, [229, 231, 235, 255]);
+    fill_rect(&mut harsh, 20, 25, 160, 75, [0, 0, 0, 255]);
+    fill_rect(&mut harsh, 20, 100, 160, 75, [255, 255, 255, 255]);
     let p_harsh = run(&encode_png_rgba(&harsh).unwrap());
     assert_eq!(
         cell_of(&p_harsh, "DSN-024", "desktop"),
         json!(-0.25),
         "{p_harsh}"
     );
-    assert_eq!(p_harsh["verdict"], "High", "{p_harsh}");
+    assert_eq!(p_harsh["verdict"], "Review", "{p_harsh}");
 
-    // Low-contrast mid-gray-on-gray band (both grays inside segmented box) triggers negative DSN-024.
+    // Low-contrast mid-gray-on-gray text band (h=80, aspect=4.5 -> Text, not Media) triggers negative DSN-024.
     let mut low_c = solid_image(480, 320, [176, 176, 176, 255]);
-    fill_rect(&mut low_c, 60, 48, 360, 224, [132, 132, 132, 255]);
-    fill_rect(&mut low_c, 84, 72, 312, 176, [176, 176, 176, 255]);
+    fill_rect(&mut low_c, 60, 120, 360, 80, [132, 132, 132, 255]);
+    fill_rect(&mut low_c, 84, 136, 312, 48, [176, 176, 176, 255]);
     let p_low = run(&encode_png_rgba(&low_c).unwrap());
     assert!(
         cell_of(&p_low, "DSN-024", "desktop").as_f64().unwrap() < 0.0,

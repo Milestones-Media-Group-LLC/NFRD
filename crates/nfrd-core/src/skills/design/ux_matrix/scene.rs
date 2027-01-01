@@ -165,6 +165,18 @@ pub(in crate::skills::design) struct SceneNode {
     pub natural_aspect: Option<f64>,
     #[serde(default)]
     pub clickable_div: bool,
+    #[serde(default)]
+    pub sr_only: bool,
+    #[serde(default)]
+    pub clipped_by_ancestor: bool,
+    #[serde(default)]
+    pub non_text: bool,
+}
+
+impl SceneNode {
+    pub(in crate::skills::design) fn is_sr_only(&self) -> bool {
+        self.sr_only || (self.rect.w <= 1.5 && self.rect.h <= 1.5)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]

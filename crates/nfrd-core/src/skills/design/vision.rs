@@ -9,7 +9,7 @@ mod png;
 mod xycut;
 
 use super::ux_matrix::scene::{SceneSource, UxSceneBundle, ViewportSnapshot, ViewportTier};
-use super::ux_matrix::{evaluate_ux_bundle, parse_scene_bundle};
+use super::ux_matrix::{evaluate_ux_bundle, parse_matrix_spec, parse_scene_bundle};
 use crate::security::MAX_SCAN_BYTES;
 use std::collections::BTreeSet;
 
@@ -25,6 +25,7 @@ const MAX_VIEWPORTS: usize = 4;
 pub struct VisualAuditOptions<'a> {
     pub profile: Option<&'a str>,
     pub hybrid_scene_json: Option<&'a str>,
+    pub matrix_spec_json: Option<&'a str>,
     pub barbaric: bool,
     pub json_output: bool,
 }
@@ -122,10 +123,14 @@ pub fn audit_ux_visual(
     opts: VisualAuditOptions<'_>,
 ) -> Result<String, VisionError> {
     let shots = validate_shots(screenshots)?;
+    let custom_spec = opts
+        .matrix_spec_json
+        .map(|raw| parse_matrix_spec(raw).map_err(|_| VisionError::ProfileInvalid))
+        .transpose()?;
     let bundle = match opts.hybrid_scene_json {
         Some(scene_json) => build_hybrid_bundle(&shots, scene_json, opts.profile)?,
         None => build_screenshot_bundle(&shots, opts.profile)?,
     };
-    evaluate_ux_bundle(bundle, opts.barbaric, opts.json_output)
+    evaluate_ux_bundle(bundle, custom_spec, opts.barbaric, opts.json_output)
         .map_err(|_| VisionError::SerializeFailed)
 }

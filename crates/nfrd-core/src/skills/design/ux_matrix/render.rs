@@ -38,14 +38,19 @@ fn write_tsv_tables(out: &mut String, r: &UxReport) {
     }
     let _ = writeln!(
         out,
-        "findings: {}\nrule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\taction",
+        "findings: {}\nrule\tseverity\tcategory\tviewport\tscore\tvalue\tthreshold\trelation\trefs\taction",
         r.findings.len()
     );
     for f in &r.findings {
         let sev = if f.is_high { "High" } else { "Review" };
+        let refs = if f.refs.is_empty() {
+            "-".to_string()
+        } else {
+            f.refs.join(",")
+        };
         let _ = writeln!(
             out,
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             f.rule,
             sev,
             f.category,
@@ -53,6 +58,8 @@ fn write_tsv_tables(out: &mut String, r: &UxReport) {
             format_bps(Some(f.score_bps)),
             format_metric(f.value),
             format_metric(f.threshold),
+            f.relation,
+            refs,
             f.action
         );
     }
@@ -66,7 +73,7 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
         r.profile,
         r.verdict.as_str()
     );
-    if let Some(preset) = r.matrix_preset {
+    if let Some(preset) = r.matrix_preset.as_deref() {
         let _ = writeln!(out, "matrix_preset: {preset}");
     }
     if r.tone == UxTone::Barbaric {
@@ -95,7 +102,7 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     let mut obj = Map::new();
     obj.insert("skill".into(), json!("design.ux-matrix"));
     obj.insert("profile".into(), json!(r.profile));
-    if let Some(preset) = r.matrix_preset {
+    if let Some(preset) = r.matrix_preset.as_deref() {
         obj.insert("matrix_preset".into(), json!(preset));
     }
     obj.insert("verdict".into(), json!(r.verdict.as_str()));
@@ -138,6 +145,8 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
                 "score": bps_json(Some(f.score_bps)),
                 "value": metric_json(f.value),
                 "threshold": metric_json(f.threshold),
+                "relation": f.relation,
+                "refs": f.refs,
                 "action": f.action,
             })
         })

@@ -118,6 +118,54 @@ impl ToneArg {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub(crate) enum FailOnArg {
+    Review,
+    High,
+    Incomplete,
+}
+
+fn verdict_rank(val: &str) -> Option<u8> {
+    match val {
+        "Clean" | "Trim" | "NoFindings" => Some(0),
+        "Review" => Some(1),
+        "High" | "Bloated" | "Block" => Some(2),
+        "Incomplete" => Some(3),
+        _ => None,
+    }
+}
+
+fn parse_verdict_after_key(tail: &str) -> Option<u8> {
+    let after_colon = tail.trim_start().strip_prefix(':')?.trim_start();
+    let quoted = after_colon.strip_prefix('"')?;
+    let end = quoted.find('"')?;
+    verdict_rank(&quoted[..end])
+}
+
+fn worst_verdict_rank(output: &str) -> Option<u8> {
+    let line_max = output
+        .lines()
+        .filter_map(|line| line.trim_start().strip_prefix("verdict:"))
+        .filter_map(|val| verdict_rank(val.split_whitespace().next()?))
+        .max();
+    let json_max = output
+        .match_indices("\"verdict\"")
+        .filter_map(|(idx, key)| parse_verdict_after_key(&output[idx + key.len()..]))
+        .max();
+    line_max.into_iter().chain(json_max).max()
+}
+
+pub(crate) fn output_breaches_fail_on(output: &str, fail_on: FailOnArg) -> bool {
+    let Some(rank) = worst_verdict_rank(output) else {
+        return false;
+    };
+    match fail_on {
+        FailOnArg::Incomplete => rank == 3,
+        FailOnArg::High => rank >= 2,
+        FailOnArg::Review => rank >= 1,
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, ValueEnum)]
 #[cfg_attr(feature = "mcp", derive(serde::Deserialize, schemars::JsonSchema))]
 #[cfg_attr(feature = "mcp", serde(rename_all = "lowercase"))]
