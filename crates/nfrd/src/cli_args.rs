@@ -137,9 +137,15 @@ pub(crate) enum Command {
         /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB; CLI-only).
         #[arg(long)]
         matrix_spec: Option<PathBuf>,
+        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`).
+        #[arg(long, conflicts_with = "matrix_spec")]
+        preset: Option<String>,
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
         #[arg(long, value_enum)]
         fail_on: Option<crate::cli_types::FailOnArg>,
+        /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
+        #[arg(long)]
+        require_complete: bool,
         /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`).
         #[arg(long, value_enum)]
         scope: Option<crate::cli_types::ScopeArg>,
@@ -236,9 +242,25 @@ pub(crate) enum Command {
     /// List compiled features and verified local cellar packages (CLI-only).
     #[cfg(feature = "package")]
     List,
-    /// Verify builtin catalog, cellar lockfile digests, security ruleset and dependency closure (CLI-only).
+    /// Verify builtin catalog, cellar lockfile digests, security ruleset, and local UX toolchain (CLI-only).
     #[cfg(feature = "package")]
-    Doctor,
+    Doctor {
+        /// Expand full details for passing checks as well as warnings.
+        #[arg(short = 'v', long)]
+        verbose: bool,
+        /// Output format (`text` or `json`).
+        #[arg(long, value_enum, default_value = "text")]
+        format: RunEncoding,
+        /// Exit 2 if any optional doctor check reports a warning.
+        #[arg(long)]
+        strict: bool,
+        /// Explicit path to `collect_ux_scene.py` (overrides `NFRD_UX_COLLECTOR`).
+        #[arg(long)]
+        collector: Option<PathBuf>,
+        /// Explicit Python 3.10+ interpreter path for UX collector probing.
+        #[arg(long)]
+        python: Option<PathBuf>,
+    },
     /// Roll back the local cellar to a previous revision or a package's previous version (CLI-only).
     #[cfg(feature = "package")]
     Rollback {
@@ -297,12 +319,64 @@ pub(crate) enum Command {
         /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB).
         #[arg(long)]
         matrix_spec: Option<PathBuf>,
+        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`).
+        #[arg(long, conflicts_with = "matrix_spec")]
+        preset: Option<String>,
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
         #[arg(long, value_enum)]
         fail_on: Option<crate::cli_types::FailOnArg>,
+        /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
+        #[arg(long)]
+        require_complete: bool,
         /// Analysis scope (`full-document` / `full_document` or `viewport`).
         #[arg(long, value_enum)]
         scope: Option<crate::cli_types::ScopeArg>,
+    },
+    /// Capture live URL/HTML via bundled Playwright collector and run hybrid UX audit (CLI-only).
+    #[cfg(feature = "design-vision")]
+    UxCollect {
+        /// Target URL (`http://`, `https://`, `file://`, `data:text/html,`) or local HTML file.
+        #[arg(long)]
+        url: String,
+        /// Comma-separated viewport tiers (`phone,tablet,desktop,ultrawide`; 1..=4 unique).
+        #[arg(long, default_value = "phone,desktop")]
+        viewports: String,
+        /// Analysis scope (`viewport` default, or `full-document` / `full_document`).
+        #[arg(long, value_enum, default_value = "viewport")]
+        scope: crate::cli_types::ScopeArg,
+        /// Built-in UX matrix preset (defaults to `editorial-craft` when no preset/spec/profile is given).
+        #[arg(long, conflicts_with = "matrix_spec")]
+        preset: Option<String>,
+        /// Optional NFRD design profile ID (defaults to `editorial-longform` with default preset, else `universal-accessible`).
+        #[arg(long)]
+        profile: Option<String>,
+        /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB).
+        #[arg(long, conflicts_with = "preset")]
+        matrix_spec: Option<PathBuf>,
+        /// Optional output tone (`standard` or `barbaric`).
+        #[arg(long, value_enum)]
+        tone: Option<crate::cli_types::ToneArg>,
+        /// Output encoding (`tsv` or `json`).
+        #[arg(long, value_enum, default_value = "tsv")]
+        format: UxVisualFormat,
+        /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
+        #[arg(long, value_enum)]
+        fail_on: Option<crate::cli_types::FailOnArg>,
+        /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
+        #[arg(long)]
+        require_complete: bool,
+        /// Forward `--ignore-https-errors` to Playwright for isolated/proxy TLS environments.
+        #[arg(long)]
+        ignore_https_errors: bool,
+        /// Persist `scene.json` and captured PNGs in this directory instead of a temp dir.
+        #[arg(long)]
+        save_dir: Option<PathBuf>,
+        /// Explicit path to `collect_ux_scene.py` (overrides `NFRD_UX_COLLECTOR`).
+        #[arg(long)]
+        collector: Option<PathBuf>,
+        /// Explicit Python 3.10+ interpreter path.
+        #[arg(long)]
+        python: Option<PathBuf>,
     },
     /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]

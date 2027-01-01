@@ -9,7 +9,7 @@ use super::fit::{
     CellOutcome, ProfileBands, cell, center_distance, edge_gap, median_sorted, min_outcome,
     node_ref, score_ramp_down, score_ramp_up,
 };
-use super::geometry::is_overlay_link;
+use super::geometry::{backdrop_contains, is_overlay_link};
 use super::scene::{NodeRole, SceneNode, ViewportSnapshot};
 use std::collections::BTreeMap;
 
@@ -107,7 +107,7 @@ fn collect_type_buckets(nodes: &[SceneNode]) -> TypeBuckets {
     b
 }
 
-fn typography_scale_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
+fn typography_scale_outcome(nodes: &[SceneNode], type_scale_max: u8) -> Option<CellOutcome> {
     let mut b = collect_type_buckets(nodes);
     if b.sized_ht < 2 {
         return None;
@@ -144,18 +144,47 @@ fn typography_scale_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
     } else {
         (t_cnt, t_refs)
     };
-    let raw = score_ramp_down(worst_clusters as f64, 4.0, 6.0, 9.0);
+    let cap = type_scale_max.max(2);
+    let max_steps = f64::from(cap);
+    let ideal = (max_steps - 2.0).max(2.0);
+    let raw = score_ramp_down(worst_clusters as f64, ideal, max_steps, max_steps + 3.0);
     Some(
         cell(
-            if worst_clusters >= 7 { raw } else { raw.max(0) },
+            if worst_clusters > usize::from(cap) {
+                raw
+            } else {
+                raw.max(0)
+            },
             worst_clusters as f64,
-            6.0,
+            max_steps,
             "type_scale",
             "Consolidate typography sizes within each role onto a restrained type scale.",
         )
         .with_refs(worst_refs)
         .mark_soft(),
     )
+}
+
+fn is_external_candidate(ext: &SceneNode, anchor: &SceneNode, target: &SceneNode) -> bool {
+    ext.id != anchor.id
+        && ext.id != target.id
+        && !ext.is_sr_only()
+        && !ext.decorative_overlap
+        && !ext.role.is_container()
+        && ext.rect.is_visible()
+}
+
+fn is_local_external(
+    anchor: &SceneNode,
+    target: &SceneNode,
+    ext: &SceneNode,
+    vp: &ViewportSnapshot,
+) -> bool {
+    is_external_candidate(ext, anchor, target)
+        && !is_overlay_link(ext, vp)
+        && !(ext.role == NodeRole::Media && backdrop_contains(ext, anchor))
+        && ext.parent_id.as_deref() != Some(target.id.as_str())
+        && (ext.rect.cy() - anchor.rect.cy()).abs() <= vp.height
 }
 
 fn nearest_external(
@@ -166,28 +195,19 @@ fn nearest_external(
     vp.nodes
         .iter()
         .enumerate()
-        .filter(|(_, ext)| {
-            ext.id != anchor.id
-                && ext.id != target.id
-                && !ext.is_sr_only()
-                && !is_overlay_link(ext, vp)
-                && ext.parent_id.as_deref() != Some(target.id.as_str())
-                && ext.rect.is_visible()
-                && !ext.role.is_container()
-                && (ext.rect.cy() - anchor.rect.cy()).abs() <= vp.height
-        })
+        .filter(|(_, ext)| is_local_external(anchor, target, ext, vp))
         .map(|(i, ext)| (i, node_ref(i, &ext.id), edge_gap(anchor.rect, ext.rect)))
         .min_by(|a, b| a.2.total_cmp(&b.2))
 }
 
-pub(super) fn eval_dsn020(vp: &ViewportSnapshot) -> Option<CellOutcome> {
+pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
     let by_id: BTreeMap<&str, (usize, &SceneNode)> = vp
         .nodes
         .iter()
         .enumerate()
         .map(|(i, n)| (n.id.as_str(), (i, n)))
         .collect();
-    let mut acc = typography_scale_outcome(&vp.nodes);
+    let mut acc = typography_scale_outcome(&vp.nodes, bands.type_scale_max);
     for (a_idx, anchor) in vp.nodes.iter().enumerate().filter(|(_, n)| !n.is_sr_only()) {
         let Some((t_idx, target)) = find_anchor_target(anchor, vp, &by_id) else {
             continue;

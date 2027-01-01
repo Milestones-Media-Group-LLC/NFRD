@@ -198,3 +198,66 @@ pub(super) fn classify_finding_diag(
     };
     (f_scope, confidence, evidence)
 }
+
+#[derive(Clone, Copy, Debug)]
+pub(in crate::skills::design) struct CoverageEntry {
+    pub tier: super::scene::ViewportTier,
+    pub eligible_nodes: u32,
+    pub collected_nodes: u32,
+    pub analyzed_nodes: u32,
+    pub truncated: bool,
+}
+
+const TIER_NAMES: [&str; 4] = ["phone", "tablet", "desktop", "ultrawide"];
+
+pub(super) fn validate_viewport_coverage(vp: &ViewportSnapshot) -> Result<(), &'static str> {
+    let Some(cov) = vp.coverage else {
+        return Ok(());
+    };
+    let max_nodes = super::scene::MAX_NODES_PER_VIEWPORT as u32;
+    let invalid = cov.collected_nodes > max_nodes
+        || cov.collected_nodes as usize != vp.nodes.len()
+        || cov.eligible_nodes < cov.collected_nodes
+        || (cov.collected_nodes < cov.eligible_nodes && !cov.truncated);
+    if invalid {
+        return Err("invalid_coverage");
+    }
+    Ok(())
+}
+
+pub(super) fn summarize_coverage(
+    coverage: &[CoverageEntry],
+    vp_count: usize,
+    pre_total: usize,
+    ana_total: usize,
+    scope_dropped: usize,
+) -> (bool, &'static str, Option<String>) {
+    let truncated = coverage.iter().any(|c| c.truncated);
+    let status = if truncated || scope_dropped > 0 {
+        "partial"
+    } else if coverage.len() == vp_count && vp_count > 0 {
+        "complete"
+    } else {
+        "unknown"
+    };
+    let warning = if truncated {
+        let col: u32 = coverage.iter().map(|c| c.collected_nodes).sum();
+        let elig: u32 = coverage.iter().map(|c| c.eligible_nodes).sum();
+        let tiers: Vec<&str> = coverage
+            .iter()
+            .filter(|c| c.truncated)
+            .map(|c| TIER_NAMES[c.tier.column_idx()])
+            .collect();
+        Some(format!(
+            "PARTIAL AUDIT: captured {col}/{elig} eligible nodes ({}); re-run with --scope viewport or pass --require-complete to gate.",
+            tiers.join(",")
+        ))
+    } else if scope_dropped > 0 {
+        Some(format!(
+            "SCOPED AUDIT: viewport filter analyzed {ana_total}/{pre_total} collected nodes ({scope_dropped} below-fold dropped); capture directly with --scope viewport for complete above-the-fold coverage."
+        ))
+    } else {
+        None
+    };
+    (truncated, status, warning)
+}

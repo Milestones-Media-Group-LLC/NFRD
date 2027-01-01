@@ -721,6 +721,28 @@ try:
     assert sc_cli.stdout.strip() == sc_mcp.strip(), (sc_cli.stdout, sc_mcp)
     assert "scope: viewport" in sc_mcp and "verdict: Clean" in sc_mcp, sc_mcp
     assert "CANARY_UX_MCP" not in sc_mcp, sc_mcp
+
+    ux_ed = (
+        '{"scene_version":1,"profile":"editorial-longform","viewports":[{"tier":"phone","width":390,"height":844,"nodes":['
+        '{"id":"CANARY_UX_MCP_ED_M","role":"media","rect":{"x":40,"y":120,"w":310,"h":480}},'
+        '{"id":"CANARY_UX_MCP_ED","role":"button","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":40,"y":650,"w":310,"h":28}}'
+        ']}]}'
+    )
+    for preset, exp_verdict in [("editorial-craft", "verdict: Clean"), ("strict-wcag", "verdict: High")]:
+        p_in = f"matrix:{preset}\n" + ux_ed
+        p_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": p_in}))
+        p_cli = subprocess.run(
+            [BIN, "--enable", "design", "run", "design.ux-matrix", "--preset", preset, "--stdin"],
+            input=ux_ed,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=15,
+        )
+        assert p_cli.returncode == 0, p_cli
+        assert p_cli.stdout.strip() == p_mcp.strip(), (p_cli.stdout, p_mcp)
+        assert f"matrix_preset: {preset}" in p_mcp and exp_verdict in p_mcp, p_mcp
+        assert "CANARY_UX_MCP" not in p_mcp, p_mcp
 finally:
     design_client.close()
 

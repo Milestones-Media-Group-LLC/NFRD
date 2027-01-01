@@ -13,6 +13,8 @@ pub(super) mod scene;
 mod scope;
 mod spec;
 
+#[cfg(feature = "design-vision")]
+pub(super) use spec::canonical_preset_id;
 pub use spec::{
     MATRIX_SPEC_VERSION, MatrixSpec, builtin_matrix_preset, calibrate_matrix_spec,
     parse_matrix_spec,
@@ -24,10 +26,12 @@ use crate::security::MAX_SCAN_BYTES;
 use fit::{CellOutcome, RULES, barbaric_action, profile_bands};
 use render::{render_json, render_tsv};
 use scene::{
-    AnalysisScope, SceneError, SceneSource, UxSceneBundle, ValidatedScene, ViewportCoverage,
-    ViewportTier, validate_bundle,
+    AnalysisScope, SceneError, SceneSource, UxSceneBundle, ValidatedScene, validate_bundle,
 };
-use scope::{apply_viewport_scope, classify_finding_diag, strip_directives};
+use scope::{
+    CoverageEntry, apply_viewport_scope, classify_finding_diag, strip_directives,
+    summarize_coverage,
+};
 
 const MAX_FINDINGS: usize = 128;
 
@@ -83,7 +87,9 @@ pub(super) struct UxReport {
     pub matrix_preset: Option<String>,
     pub scope: AnalysisScope,
     pub truncated: bool,
-    pub coverage: Vec<(ViewportTier, ViewportCoverage)>,
+    pub coverage_status: &'static str,
+    pub coverage_warning: Option<String>,
+    pub coverage: Vec<CoverageEntry>,
     pub verdict: UxVerdict,
     pub tone: UxTone,
     pub incomplete_reason: Option<&'static str>,
@@ -107,6 +113,8 @@ fn incomplete_report(
         matrix_preset,
         scope,
         truncated: false,
+        coverage_status: "unknown",
+        coverage_warning: None,
         coverage: Vec::new(),
         verdict: UxVerdict::Incomplete,
         tone,
@@ -226,24 +234,70 @@ fn summarize_cells(cells: &[[Option<i16>; 5]; 8], soft_overrides: &[[bool; 5]; 8
     }
 }
 
-fn collect_meta(
-    scene: &ValidatedScene,
-) -> (
-    Vec<(ViewportTier, ViewportCoverage)>,
-    bool,
-    [Option<SceneSource>; 4],
-) {
-    let coverage: Vec<(ViewportTier, ViewportCoverage)> = scene
-        .viewports
-        .iter()
-        .filter_map(|vp| vp.coverage.map(|c| (vp.tier, c)))
-        .collect();
-    let truncated = coverage.iter().any(|(_, c)| c.truncated);
+fn collect_sources(scene: &ValidatedScene) -> ([Option<SceneSource>; 4], Vec<usize>) {
     let mut vp_sources = [None; 4];
+    let mut pre_counts = Vec::with_capacity(scene.viewports.len());
     for vp in &scene.viewports {
         vp_sources[vp.tier.column_idx()] = Some(vp.source);
+        pre_counts.push(vp.nodes.len());
     }
-    (coverage, truncated, vp_sources)
+    (vp_sources, pre_counts)
+}
+
+fn build_coverage_report(
+    scene: &ValidatedScene,
+    pre_counts: &[usize],
+    eff_scope: AnalysisScope,
+) -> (Vec<CoverageEntry>, bool, &'static str, Option<String>) {
+    let mut coverage = Vec::new();
+    let (mut pre_total, mut ana_total, mut dropped) = (0usize, 0usize, 0usize);
+    for (vp, &pre) in scene.viewports.iter().zip(pre_counts) {
+        let ana = vp.nodes.len();
+        pre_total += pre;
+        ana_total += ana;
+        if eff_scope == AnalysisScope::Viewport {
+            dropped += pre.saturating_sub(ana);
+        }
+        if let Some(c) = vp.coverage {
+            coverage.push(CoverageEntry {
+                tier: vp.tier,
+                eligible_nodes: c.eligible_nodes,
+                collected_nodes: c.collected_nodes,
+                analyzed_nodes: ana as u32,
+                truncated: c.truncated,
+            });
+        }
+    }
+    let (truncated, status, warning) = summarize_coverage(
+        &coverage,
+        scene.viewports.len(),
+        pre_total,
+        ana_total,
+        dropped,
+    );
+    (coverage, truncated, status, warning)
+}
+
+fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut EvalState) {
+    for vp in &scene.viewports {
+        let col = vp.tier.column_idx();
+        st.record(0, col, geometry::eval_dsn015(vp));
+        st.record(1, col, ergonomics::eval_dsn017(vp, bands));
+        st.record(2, col, ergonomics::eval_dsn018(vp));
+        st.record(3, col, perception::eval_dsn020(vp, bands));
+        st.record(4, col, geometry::eval_dsn021(vp, bands));
+        st.record(5, col, geometry::eval_dsn023(vp, bands));
+        st.record(6, col, perception::eval_dsn024(vp, bands));
+    }
+    st.record(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
+    st.findings.sort_by(|a, b| {
+        b.is_high
+            .cmp(&a.is_high)
+            .then_with(|| a.score_bps.cmp(&b.score_bps))
+            .then_with(|| a.rule.cmp(b.rule))
+            .then_with(|| a.col_idx.cmp(&b.col_idx))
+    });
+    st.findings.truncate(MAX_FINDINGS);
 }
 
 fn evaluate_scene(
@@ -253,10 +307,12 @@ fn evaluate_scene(
     custom_spec: Option<MatrixSpec>,
 ) -> UxReport {
     let eff_scope = scope_override.unwrap_or(scene.scope);
-    let (coverage, truncated, vp_sources) = collect_meta(scene);
+    let (vp_sources, pre_counts) = collect_sources(scene);
     if eff_scope == AnalysisScope::Viewport {
         apply_viewport_scope(&mut scene.viewports);
     }
+    let (coverage, truncated, coverage_status, coverage_warning) =
+        build_coverage_report(scene, &pre_counts, eff_scope);
     let bands = custom_spec.as_ref().map_or_else(
         || profile_bands(scene.profile),
         MatrixSpec::to_profile_bands,
@@ -269,31 +325,15 @@ fn evaluate_scene(
         soft_overrides: [[false; 5]; 8],
         findings: Vec::new(),
     };
-    for vp in &scene.viewports {
-        let col = vp.tier.column_idx();
-        st.record(0, col, geometry::eval_dsn015(vp));
-        st.record(1, col, ergonomics::eval_dsn017(vp, bands));
-        st.record(2, col, ergonomics::eval_dsn018(vp));
-        st.record(3, col, perception::eval_dsn020(vp));
-        st.record(4, col, geometry::eval_dsn021(vp, bands));
-        st.record(5, col, geometry::eval_dsn023(vp, bands));
-        st.record(6, col, perception::eval_dsn024(vp, bands));
-    }
-    st.record(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
+    run_eval_rules(scene, bands, &mut st);
     let sum = summarize_cells(&st.cells, &st.soft_overrides);
-    st.findings.sort_by(|a, b| {
-        b.is_high
-            .cmp(&a.is_high)
-            .then_with(|| a.score_bps.cmp(&b.score_bps))
-            .then_with(|| a.rule.cmp(b.rule))
-            .then_with(|| a.col_idx.cmp(&b.col_idx))
-    });
-    st.findings.truncate(MAX_FINDINGS);
     UxReport {
         profile: scene.profile,
         matrix_preset: custom_spec.map(|s| s.id),
         scope: eff_scope,
         truncated,
+        coverage_status,
+        coverage_warning,
         coverage,
         verdict: sum.verdict,
         tone: st.tone,

@@ -265,12 +265,12 @@ fn issue_144_coverage_metadata_and_finding_diagnostics() -> Res {
     bad_node["rendered_contrast"] = json!(2.0);
     let mut scene = desk_scene(json!([bad_node]));
     scene["viewports"][0]["coverage"] =
-        json!({ "eligible_nodes": 320, "collected_nodes": 256, "truncated": true });
+        json!({ "eligible_nodes": 320, "collected_nodes": 1, "truncated": true });
     let (tsv, j) = run_pair("", &scene)?;
     assert!(tsv.contains("truncated: true"), "{tsv}");
     assert_eq!(j["truncated"], json!(true));
     assert_eq!(j["coverage"][0]["eligible_nodes"], json!(320));
-    assert_eq!(j["coverage"][0]["collected_nodes"], json!(256));
+    assert_eq!(j["coverage"][0]["collected_nodes"], json!(1));
     assert_eq!(j["coverage"][0]["truncated"], json!(true));
 
     let f = finding(&j, "DSN-024").ok_or("missing DSN-024")?;

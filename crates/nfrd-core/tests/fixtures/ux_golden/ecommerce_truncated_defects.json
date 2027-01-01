@@ -1,0 +1,85 @@
+{
+  "scene_version": 1,
+  "profile": "ecommerce-storefront",
+  "scope": "full_document",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 320,
+        "collected_nodes": 3,
+        "truncated": true
+      },
+      "nodes": [
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "font_size_px": 28.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 24.0, "y": 48.0, "w": 342.0, "h": 64.0 }
+        },
+        {
+          "id": "prod-img",
+          "role": "media",
+          "responsive_crop": false,
+          "natural_aspect": 2.0,
+          "rect": { "x": 24.0, "y": 140.0, "w": 100.0, "h": 200.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 24.0, "y": 640.0, "w": 342.0, "h": 48.0 }
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "coverage": {
+        "eligible_nodes": 320,
+        "collected_nodes": 3,
+        "truncated": true
+      },
+      "nodes": [
+        {
+          "id": "hdr",
+          "role": "heading",
+          "level": 1,
+          "font_size_px": 32.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 1200.0, "y": 48.0, "w": 400.0, "h": 64.0 }
+        },
+        {
+          "id": "prod-img",
+          "role": "media",
+          "responsive_crop": false,
+          "natural_aspect": 2.0,
+          "rect": { "x": 240.0, "y": 160.0, "w": 100.0, "h": 200.0 }
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "interactive": true,
+          "primary_cta": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 240.0, "y": 640.0, "w": 280.0, "h": 48.0 }
+        }
+      ]
+    }
+  ]
+}

@@ -72,7 +72,10 @@ fn target_bounds_outcome(
     bands: ProfileBands,
     vp_area: f64,
 ) -> Option<CellOutcome> {
-    let hit_band = band([24.0, bands.touch_floor, 48.0, 72.0, 120.0, 220.0]);
+    let fail_lo = (bands.touch_floor - 20.0).clamp(12.0, 24.0);
+    let sweet_lo = bands.touch_floor.max(48.0);
+    let sweet_hi = sweet_lo.max(72.0);
+    let hit_band = band([fail_lo, bands.touch_floor, sweet_lo, sweet_hi, 120.0, 220.0]);
     let dim = n.rect.w.min(n.rect.h);
     let thr = if dim < bands.touch_floor {
         bands.touch_floor
