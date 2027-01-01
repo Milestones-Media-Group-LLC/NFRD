@@ -92,6 +92,48 @@ fn dispatch_query_command(
     Ok(Some(output))
 }
 
+fn dispatch_run_command(
+    command: Command,
+    registry: &Registry,
+) -> Result<Option<Command>, Box<dyn std::error::Error>> {
+    let Command::Run {
+        id,
+        input,
+        stdin,
+        files,
+        dirs,
+        changed_since,
+        lang,
+        tone,
+        format,
+        matrix_spec,
+        fail_on,
+    } = command
+    else {
+        return Ok(Some(command));
+    };
+    let out = run_skill_command(
+        registry,
+        SkillRunRequest {
+            id: &id,
+            input,
+            stdin,
+            files: &files,
+            dirs: &dirs,
+            changed_since: changed_since.as_deref(),
+            lang: lang.as_deref(),
+            tone,
+            format,
+            matrix_spec: matrix_spec.as_deref(),
+        },
+    )?;
+    print!("{out}");
+    if fail_on.is_some_and(|gate| crate::cli_types::output_breaches_fail_on(&out, gate)) {
+        std::process::exit(2);
+    }
+    Ok(None)
+}
+
 pub(crate) fn dispatch_runtime_command(
     command: Command,
     registry: Registry,
@@ -102,31 +144,10 @@ pub(crate) fn dispatch_runtime_command(
         print!("{output}");
         return Ok(());
     }
+    let Some(command) = dispatch_run_command(command, &registry)? else {
+        return Ok(());
+    };
     let output = match command {
-        Command::Run {
-            id,
-            input,
-            stdin,
-            files,
-            dirs,
-            changed_since,
-            lang,
-            tone,
-            format,
-        } => run_skill_command(
-            &registry,
-            SkillRunRequest {
-                id: &id,
-                input,
-                stdin,
-                files: &files,
-                dirs: &dirs,
-                changed_since: changed_since.as_deref(),
-                lang: lang.as_deref(),
-                tone,
-                format,
-            },
-        )?,
         Command::Scan {
             target,
             format,

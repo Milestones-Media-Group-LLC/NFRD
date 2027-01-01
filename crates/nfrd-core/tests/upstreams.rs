@@ -5,9 +5,10 @@ use nfrd_core::upstream_catalog::{
     QuarantineReason, UpstreamAdmissionAccumulator, UpstreamSessionReport,
 };
 use nfrd_core::{
-    Error, Feature, Format, HydrationLedger, Query, Registry, Request, TokenBudget, builtin,
-    estimate_tokens, get_projected, prime_projected, render_projected,
+    Error, Feature, Format, Query, Registry, TokenBudget, builtin, get_projected, prime_projected,
 };
+#[cfg(feature = "engineering")]
+use nfrd_core::{HydrationLedger, Request, estimate_tokens, render_projected};
 use serde_json::json;
 
 #[test]

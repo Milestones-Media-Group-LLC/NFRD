@@ -706,20 +706,20 @@ fn anti_gaming_adversarial_fixtures_fail_expected_rules() {
         "{p}"
     );
 
-    // Pure #000000 / #ffffff contrast hack -> capped at -0.25
+    // Pure #000000 / #ffffff contrast hack -> capped at -0.25 (soft Review override)
     let mut pure_bw = clean_desktop_base("saas-dashboard");
     pure_bw["viewports"][0]["nodes"][2]["fg"] = json!("#000000");
     pure_bw["viewports"][0]["nodes"][2]["bg"] = json!("#ffffff");
     let (_, p) = run_json(&pure_bw);
     assert_eq!(cell_of(&p, "DSN-024", "desktop"), json!(-0.25), "{p}");
-    assert_eq!(p["verdict"], "High", "{p}");
+    assert_eq!(p["verdict"], "Review", "{p}");
 
-    // harsh_bw_ratio > 0.35 -> capped at -0.25
+    // harsh_bw_ratio > 0.35 -> capped at -0.25 (soft Review override)
     let mut harsh_ratio = clean_desktop_base("saas-dashboard");
     harsh_ratio["viewports"][0]["pixel_stats"] = json!({ "harsh_bw_ratio": 0.50 });
     let (_, p) = run_json(&harsh_ratio);
     assert_eq!(cell_of(&p, "DSN-024", "desktop"), json!(-0.25), "{p}");
-    assert_eq!(p["verdict"], "High", "{p}");
+    assert_eq!(p["verdict"], "Review", "{p}");
 
     // clickable_div: true null-evasion hack -> DSN-017 -1.00
     let clickable = json!({

@@ -1,19 +1,47 @@
-//! Geometry and cross-viewport rules: DSN-015 (layout collision), DSN-021 (grid alignment),
-//! DSN-023 (whitespace balance via X sweep-line), and DSN-026 (viewport continuity).
+//! Geometry rules: DSN-015 (layout collision), DSN-021 (grid alignment),
+//! DSN-023 (whitespace balance via X sweep-line), plus shared overlay-link helper.
 
 #![forbid(unsafe_code)]
 
 use super::fit::{
     CellOutcome, ClippedRect, ProfileBands, cell, cluster_count, edge_gap, intersection_area,
-    min_outcome, score_binary, score_ramp_down, score_ramp_up, score_trapezoid, union_area,
+    min_outcome, node_ref, score_binary, score_ramp_down, score_trapezoid, union_area,
 };
-use super::scene::{NodeRole, SceneNode, ViewportSnapshot, ViewportTier};
+use super::scene::{NodeRole, SceneNode, ViewportSnapshot};
 use std::collections::BTreeMap;
+
+pub(super) fn is_overlay_link(node: &SceneNode, vp: &ViewportSnapshot) -> bool {
+    if node.role != NodeRole::Link || node.is_sr_only() {
+        return false;
+    }
+    if node.rect.w * node.rect.h <= 0.25 * (vp.width * vp.height) {
+        return false;
+    }
+    let (nx0, ny0) = (node.rect.x - 1.0, node.rect.y - 1.0);
+    let (nx1, ny1) = (
+        node.rect.x + node.rect.w + 1.0,
+        node.rect.y + node.rect.h + 1.0,
+    );
+    vp.nodes.iter().any(|o| {
+        o.id != node.id
+            && !o.is_sr_only()
+            && !o.role.is_container()
+            && o.rect.x >= nx0
+            && o.rect.y >= ny0
+            && o.rect.x + o.rect.w <= nx1
+            && o.rect.y + o.rect.h <= ny1
+    })
+}
 
 fn clipped_leaf_rects(vp: &ViewportSnapshot) -> Vec<ClippedRect> {
     vp.nodes
         .iter()
-        .filter(|n| n.rect.is_visible() && !n.role.is_container())
+        .filter(|n| {
+            !n.is_sr_only()
+                && !is_overlay_link(n, vp)
+                && n.rect.is_visible()
+                && !n.role.is_container()
+        })
         .filter_map(|n| {
             let x0 = n.rect.x.clamp(0.0, vp.width);
             let x1 = (n.rect.x + n.rect.w).clamp(0.0, vp.width);
@@ -48,24 +76,35 @@ fn has_scrollable_x_ancestor(
     false
 }
 
-fn count_sibling_overlaps(nodes: &[SceneNode]) -> usize {
-    let mut overlaps = 0usize;
-    for (i, a) in nodes.iter().enumerate() {
-        if a.decorative_overlap || a.role.is_container() {
+fn push_ref(refs: &mut Vec<String>, r: String) {
+    if refs.len() < 4 && !refs.contains(&r) {
+        refs.push(r);
+    }
+}
+
+fn overlap_eligible(n: &SceneNode, vp: &ViewportSnapshot) -> bool {
+    !n.is_sr_only() && !n.decorative_overlap && !n.role.is_container() && !is_overlay_link(n, vp)
+}
+
+fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
+    let (mut count, mut refs) = (0usize, Vec::new());
+    for (i, a) in vp.nodes.iter().enumerate() {
+        if !overlap_eligible(a, vp) {
             continue;
         }
-        for b in &nodes[i + 1..] {
-            let valid = !b.decorative_overlap && !b.role.is_container();
-            if valid
+        for (j, b) in vp.nodes.iter().enumerate().skip(i + 1) {
+            if overlap_eligible(b, vp)
                 && a.parent_id == b.parent_id
                 && a.z_index == b.z_index
                 && intersection_area(a.rect, b.rect) > 1.0
             {
-                overlaps += 1;
+                count += 1;
+                push_ref(&mut refs, node_ref(i, &a.id));
+                push_ref(&mut refs, node_ref(j, &b.id));
             }
         }
     }
-    overlaps
+    (count, refs)
 }
 
 fn is_clipped(n: &SceneNode) -> bool {
@@ -73,62 +112,98 @@ fn is_clipped(n: &SceneNode) -> bool {
         && ((n.overflow_x && !n.scrollable_x) || (n.overflow_y && !n.scrollable_y))
 }
 
-fn dsn015_action(overlaps: usize, overflows: usize, clips: usize) -> &'static str {
-    match (overlaps > 0, overflows > 0, clips > 0) {
-        (true, _, _) => {
-            "Eliminate unintended sibling overlap or adjust container layout and z-index layering."
+fn collect_refs(nodes: &[SceneNode], pred: impl Fn(&SceneNode) -> bool) -> (usize, Vec<String>) {
+    let (mut count, mut refs) = (0usize, Vec::new());
+    for (idx, n) in nodes.iter().enumerate() {
+        if !n.is_sr_only() && pred(n) {
+            count += 1;
+            push_ref(&mut refs, node_ref(idx, &n.id));
         }
-        (_, true, _) => {
-            "Constrain horizontally overflowing elements within viewport width or wrap in a scrollable container."
-        }
-        (_, _, true) => {
-            "Allow text and button content to wrap or expand bounds to remove non-scrollable clipping."
-        }
-        _ => "Move the primary H1 heading and primary CTA above the initial viewport fold.",
     }
+    (count, refs)
+}
+
+fn dsn015_summary(
+    ov: (usize, Vec<String>),
+    of: (usize, Vec<String>),
+    cl: (usize, Vec<String>),
+    fl: (usize, Vec<String>),
+) -> (&'static str, Vec<String>, &'static str) {
+    if ov.0 > 0 {
+        return (
+            "overlap",
+            ov.1,
+            "Eliminate unintended sibling overlap or adjust container layout and z-index layering.",
+        );
+    }
+    if of.0 > 0 {
+        return (
+            "overflow",
+            of.1,
+            "Constrain horizontally overflowing elements within viewport width or wrap in a scrollable container.",
+        );
+    }
+    if cl.0 > 0 {
+        return (
+            "clip",
+            cl.1,
+            "Allow text and button content to wrap or expand bounds to remove non-scrollable clipping.",
+        );
+    }
+    if fl.0 > 0 {
+        return (
+            "below_fold",
+            fl.1,
+            "Move the primary H1 heading and primary CTA above the initial viewport fold.",
+        );
+    }
+    ("layout_collision", Vec::new(), "Keep layout bounds clean.")
 }
 
 pub(super) fn eval_dsn015(vp: &ViewportSnapshot) -> Option<CellOutcome> {
-    if vp.nodes.is_empty() {
+    if !vp.nodes.iter().any(|n| !n.is_sr_only()) {
         return None;
     }
     let by_id: BTreeMap<&str, &SceneNode> = vp.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
-    let overlaps = count_sibling_overlaps(&vp.nodes);
-    let overflows = vp
-        .nodes
-        .iter()
-        .filter(|n| {
-            n.rect.is_visible()
-                && !has_scrollable_x_ancestor(n, &by_id, vp.nodes.len())
-                && (n.rect.x < -1.0 || n.rect.x + n.rect.w > vp.width + 1.0)
-        })
-        .count();
-    let clips = vp.nodes.iter().filter(|n| is_clipped(n)).count();
-    let fold = vp
-        .nodes
-        .iter()
-        .filter(|n| {
-            ((n.role == NodeRole::Heading && n.level == Some(1)) || n.primary_cta)
-                && n.rect.y >= vp.height
-        })
-        .count();
-    let defects = overlaps + overflows + clips + fold;
-    let action = dsn015_action(overlaps, overflows, clips);
-    Some(cell(score_binary(defects), defects as f64, 0.0, action))
+    let ov = find_sibling_overlaps(vp);
+    let of = collect_refs(&vp.nodes, |n| {
+        n.rect.is_visible()
+            && !n.clipped_by_ancestor
+            && !has_scrollable_x_ancestor(n, &by_id, vp.nodes.len())
+            && (n.rect.x < -1.0 || n.rect.x + n.rect.w > vp.width + 1.0)
+    });
+    let cl = collect_refs(&vp.nodes, is_clipped);
+    let fl = collect_refs(&vp.nodes, |n| {
+        ((n.role == NodeRole::Heading && n.level == Some(1)) || n.primary_cta)
+            && n.rect.y >= vp.height
+    });
+    let defects = ov.0 + of.0 + cl.0 + fl.0;
+    let (relation, refs, action) = dsn015_summary(ov, of, cl, fl);
+    Some(cell(score_binary(defects), defects as f64, 0.0, relation, action).with_refs(refs))
 }
 
-fn rhythm_residual_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
-    let visible: Vec<&SceneNode> = nodes.iter().filter(|n| n.rect.is_visible()).collect();
+fn rhythm_residual_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
+    let visible: Vec<(usize, &SceneNode)> = vp
+        .nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| !n.is_sr_only() && !is_overlay_link(n, vp) && n.rect.is_visible())
+        .collect();
     let (mut sum, mut count) = (0.0, 0usize);
-    for (i, a) in visible.iter().enumerate() {
-        for b in &visible[i + 1..] {
+    let mut worst: Option<(f64, Vec<String>)> = None;
+    for (pos, &(i, a)) in visible.iter().enumerate() {
+        for &(j, b) in &visible[pos + 1..] {
             if a.parent_id != b.parent_id {
                 continue;
             }
             let gap = edge_gap(a.rect, b.rect);
             if (1.0..=96.0).contains(&gap) {
-                sum += (gap - (gap / 4.0).round() * 4.0).abs();
+                let res = (gap - (gap / 4.0).round() * 4.0).abs();
+                sum += res;
                 count += 1;
+                if worst.as_ref().is_none_or(|(cur, _)| res > *cur) {
+                    worst = Some((res, vec![node_ref(i, &a.id), node_ref(j, &b.id)]));
+                }
             }
         }
     }
@@ -136,19 +211,29 @@ fn rhythm_residual_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
         return None;
     }
     let mean_res = sum / count as f64;
-    Some(cell(
-        score_ramp_down(mean_res, 0.4, 1.2, 2.0),
-        mean_res,
-        1.2,
-        "Quantize sibling gaps to a consistent 4px spatial rhythm.",
-    ))
+    let refs = worst.map(|(_, r)| r).unwrap_or_default();
+    Some(
+        cell(
+            score_ramp_down(mean_res, 0.4, 1.2, 2.0),
+            mean_res,
+            1.2,
+            "grid_rhythm",
+            "Quantize sibling gaps to a consistent 4px spatial rhythm.",
+        )
+        .with_refs(refs),
+    )
 }
 
 pub(super) fn alignment_complexity(vp: &ViewportSnapshot) -> Option<f64> {
     let leaves: Vec<&SceneNode> = vp
         .nodes
         .iter()
-        .filter(|n| n.rect.is_visible() && !n.role.is_container())
+        .filter(|n| {
+            !n.is_sr_only()
+                && !is_overlay_link(n, vp)
+                && n.rect.is_visible()
+                && !n.role.is_container()
+        })
         .collect();
     if leaves.len() < 3 {
         return None;
@@ -173,9 +258,10 @@ pub(super) fn eval_dsn021(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         score_ramp_down(c_align, 0.45, bands.align_pass, bands.align_fail),
         c_align,
         bands.align_pass,
+        "track_alignment",
         "Snap sibling edges onto fewer shared vertical and horizontal alignment tracks.",
     );
-    min_outcome(Some(track), rhythm_residual_outcome(&vp.nodes))
+    min_outcome(Some(track), rhythm_residual_outcome(vp))
 }
 
 fn optical_centroid_x(vp: &ViewportSnapshot, rects: &[ClippedRect]) -> Option<f64> {
@@ -215,6 +301,7 @@ pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
                 score_trapezoid(ws, bands.whitespace),
                 ws,
                 thr,
+                "whitespace",
                 "Rebalance above-the-fold element density to match the target profile whitespace band.",
             )),
         );
@@ -227,6 +314,7 @@ pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
                 score_ramp_down(drift, 0.08, bands.balance_pass, 0.35),
                 drift,
                 bands.balance_pass,
+                "centroid_drift",
                 "Rebalance left and right visual weight to keep the optical centroid centered.",
             )),
         );
@@ -238,173 +326,10 @@ pub(super) fn eval_dsn023(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
                 score_ramp_down(clutter, 0.45, 0.65, 0.85),
                 clutter,
                 0.65,
+                "pixel_clutter",
                 "Reduce visual clutter density across high-energy screen tiles.",
             )),
         );
     }
     acc
-}
-
-fn node_order_cmp(a: &SceneNode, b: &SceneNode) -> std::cmp::Ordering {
-    let (ry_a, ry_b) = (
-        (a.rect.y / 8.0).round() as i64,
-        (b.rect.y / 8.0).round() as i64,
-    );
-    ry_a.cmp(&ry_b)
-        .then_with(|| a.rect.x.total_cmp(&b.rect.x))
-        .then_with(|| a.id.cmp(&b.id))
-}
-
-fn kendall_tau_pair(va: &ViewportSnapshot, vb: &ViewportSnapshot) -> Option<f64> {
-    let map_b: BTreeMap<&str, &SceneNode> = vb
-        .nodes
-        .iter()
-        .filter(|n| n.role.is_flow_order_role())
-        .map(|n| (n.id.as_str(), n))
-        .collect();
-    let mut matched: Vec<(&SceneNode, &SceneNode)> = va
-        .nodes
-        .iter()
-        .filter(|n| n.role.is_flow_order_role())
-        .filter_map(|a| map_b.get(a.id.as_str()).map(|b| (a, *b)))
-        .collect();
-    if matched.len() < 3 {
-        return None;
-    }
-    matched.sort_by(|(a1, _), (a2, _)| node_order_cmp(a1, a2));
-    let mut ranked: Vec<(usize, &SceneNode)> = matched
-        .iter()
-        .enumerate()
-        .map(|(r, (_, b))| (r, *b))
-        .collect();
-    ranked.sort_by(|(_, b1), (_, b2)| node_order_cmp(b1, b2));
-    let (mut conc, mut disc) = (0i64, 0i64);
-    for (i, (ra, _)) in ranked.iter().enumerate() {
-        for (rb, _) in &ranked[i + 1..] {
-            if ra < rb {
-                conc += 1;
-            } else if ra > rb {
-                disc += 1;
-            }
-        }
-    }
-    Some((conc - disc) as f64 / (ranked.len() * (ranked.len() - 1) / 2) as f64)
-}
-
-fn visible_media(vp: &ViewportSnapshot) -> impl Iterator<Item = &SceneNode> {
-    vp.nodes
-        .iter()
-        .filter(|n| n.role == NodeRole::Media && n.rect.is_visible())
-}
-
-fn push_drift(max_drift: &mut Option<f64>, d: f64) {
-    if d.is_finite() {
-        *max_drift = Some(max_drift.map_or(d, |cur| cur.max(d)));
-    }
-}
-
-fn pair_media_drift(va: &ViewportSnapshot, vb: &ViewportSnapshot, out: &mut Option<f64>) {
-    let map_b: BTreeMap<&str, &SceneNode> = visible_media(vb).map(|n| (n.id.as_str(), n)).collect();
-    for a in visible_media(va) {
-        if let Some(b) = map_b.get(a.id.as_str()) {
-            push_drift(
-                out,
-                ((b.rect.w / b.rect.h) / (a.rect.w / a.rect.h)).ln().abs(),
-            );
-        }
-    }
-}
-
-fn max_media_aspect_drift(viewports: &[ViewportSnapshot]) -> Option<f64> {
-    let mut max_drift = None;
-    for vp in viewports {
-        for n in visible_media(vp) {
-            if let Some(nat) = n.natural_aspect {
-                push_drift(&mut max_drift, ((n.rect.w / n.rect.h) / nat).ln().abs());
-            }
-        }
-    }
-    for pair in viewports.windows(2) {
-        pair_media_drift(&pair[0], &pair[1], &mut max_drift);
-    }
-    max_drift
-}
-
-fn eval_cta_and_tablet(viewports: &[ViewportSnapshot], bands: ProfileBands) -> Option<CellOutcome> {
-    let mut acc = None;
-    let widest_has_cta = viewports
-        .last()
-        .is_some_and(|v| v.nodes.iter().any(|n| n.primary_cta));
-    if widest_has_cta && let Some(phone) = viewports.iter().find(|v| v.tier == ViewportTier::Phone)
-    {
-        let ok = phone
-            .nodes
-            .iter()
-            .any(|n| n.primary_cta || n.role == NodeRole::Nav);
-        acc = min_outcome(
-            acc,
-            Some(cell(
-                if ok { 1000 } else { -1000 },
-                f64::from(u8::from(ok)),
-                1.0,
-                "Preserve a primary CTA or navigation affordance on the phone viewport.",
-            )),
-        );
-    }
-    if let (Some(tab), Some(desk)) = (
-        viewports.iter().find(|v| v.tier == ViewportTier::Tablet),
-        viewports.iter().find(|v| v.tier == ViewportTier::Desktop),
-    ) && let (Some(ws_tab), Some(ws_desk)) = (
-        above_the_fold_whitespace(tab),
-        above_the_fold_whitespace(desk),
-    ) {
-        let diff = ws_desk - ws_tab;
-        if diff > 0.18 && ws_tab < bands.whitespace.pass_lo {
-            acc = min_outcome(
-                acc,
-                Some(cell(
-                    score_ramp_down(diff, 0.10, 0.18, 0.35),
-                    diff,
-                    0.18,
-                    "Add an intermediate tablet reflow breakpoint to prevent crowding relative to desktop.",
-                )),
-            );
-        }
-    }
-    acc
-}
-
-pub(super) fn eval_dsn026(
-    viewports: &[ViewportSnapshot],
-    bands: ProfileBands,
-) -> Option<CellOutcome> {
-    if viewports.len() < 2 {
-        return None;
-    }
-    let mut acc = None;
-    for pair in viewports.windows(2) {
-        if let Some(tau) = kendall_tau_pair(&pair[0], &pair[1]) {
-            acc = min_outcome(
-                acc,
-                Some(cell(
-                    score_ramp_up(tau, 0.40, 0.75, 0.95),
-                    tau,
-                    0.75,
-                    "Keep reading and DOM flow order consistent across adjacent viewport breakpoints.",
-                )),
-            );
-        }
-    }
-    if let Some(drift) = max_media_aspect_drift(viewports) {
-        acc = min_outcome(
-            acc,
-            Some(cell(
-                score_ramp_down(drift, 0.02, 0.06, 0.25),
-                drift,
-                0.06,
-                "Preserve intrinsic media aspect ratio across viewports to prevent distortion.",
-            )),
-        );
-    }
-    min_outcome(acc, eval_cta_and_tablet(viewports, bands))
 }
