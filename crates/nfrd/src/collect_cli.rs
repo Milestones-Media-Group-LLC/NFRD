@@ -1,11 +1,12 @@
 #![forbid(unsafe_code)]
 
+use crate::baseline_cli::BaselineHooks;
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
-use crate::cli_types::{FailOnArg, ScopeArg, ToneArg, check_output_gates};
-use crate::vision_cli::UxVisualFormat;
+use crate::cli_types::{FailOnArg, ScopeArg, ToneArg};
+use crate::vision_cli::{UxVisualFormat, run_visual_with_baselines};
 use nfrd_core::security::MAX_SCAN_BYTES;
-use nfrd_core::skills::design::vision::{MAX_PNG_BYTES, VisualAuditOptions, audit_ux_visual};
+use nfrd_core::skills::design::vision::{MAX_PNG_BYTES, VisualAuditOptions};
 use std::path::{Path, PathBuf};
 use std::process::{Command as ProcessCommand, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -14,8 +15,7 @@ const MAX_VIEWPORTS: usize = 4;
 const VALID_TIERS: &[&str] = &["phone", "tablet", "desktop", "ultrawide"];
 const COLLECTOR_REL: &str = "tools/ux-collector/collect_ux_scene.py";
 const PW_HINT: &str = "Playwright is not installed for this Python interpreter. Install with: pip install playwright && playwright install chromium";
-const CR_HINT: &str =
-    "Playwright Chromium browser is missing. Install with: playwright install chromium";
+const CR_HINT: &str = "Playwright Chromium browser is missing. Run: playwright install chromium (or install Chromium/Chrome and set NFRD_CHROMIUM_PATH or pass --browser-executable <path>)";
 const PY_HINT: &str = "Python 3.10+ not found on PATH. Install Python 3 and Playwright (pip install playwright && playwright install chromium), or pass --python <path>.";
 
 struct CollectArgs<'a> {
@@ -33,6 +33,10 @@ struct CollectArgs<'a> {
     save_dir: Option<&'a Path>,
     collector: Option<&'a Path>,
     python: Option<&'a Path>,
+    browser_executable: Option<&'a Path>,
+    write_baseline: Option<&'a Path>,
+    baseline: Option<&'a Path>,
+    baseline_tolerance: f64,
 }
 
 struct TempDirGuard(Option<PathBuf>);
@@ -46,6 +50,14 @@ impl Drop for TempDirGuard {
 
 fn is_regular_non_symlink(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|m| !m.file_type().is_symlink() && m.is_file())
+}
+
+fn default_profile_for_preset(preset: Option<&str>) -> &'static str {
+    match preset {
+        Some("editorial-craft") => "editorial-longform",
+        Some("material-3" | "apple-hig") => "mobile-first-utility",
+        _ => "universal-accessible",
+    }
 }
 
 fn validate_url(raw: &str) -> Result<(), Box<dyn std::error::Error>> {
@@ -205,6 +217,9 @@ fn run_collector(
         .arg("--screenshot-dir")
         .arg(work_dir)
         .stdin(Stdio::null());
+    if let Some(browser) = args.browser_executable {
+        cmd.arg("--browser-executable").arg(browser);
+    }
     if args.ignore_https_errors {
         cmd.arg("--ignore-https-errors");
     }
@@ -231,10 +246,8 @@ fn load_tier_pngs(
 ) -> Result<Vec<LoadedTier>, Box<dyn std::error::Error>> {
     let mut loaded = Vec::with_capacity(tiers.len());
     for &tier in tiers {
-        let bytes = read_bounded_cli_bytes(
-            Some(&work_dir.join(format!("capture_{tier}.png"))),
-            MAX_PNG_BYTES,
-        )?;
+        let path = work_dir.join(format!("capture_{tier}.png"));
+        let bytes = read_bounded_cli_bytes(Some(&path), MAX_PNG_BYTES)?;
         if bytes.len() > MAX_PNG_BYTES {
             return Err("PNG input exceeds 16 MiB limit".into());
         }
@@ -245,6 +258,9 @@ fn load_tier_pngs(
 
 fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::Error>> {
     validate_url(args.url)?;
+    if args.browser_executable.is_some_and(|p| !p.is_file()) {
+        return Err("explicit --browser-executable must point to an existing file".into());
+    }
     let tiers = parse_viewports_csv(args.viewports)?;
     let (collector, python) = (
         resolve_collector(args.collector)?,
@@ -255,7 +271,11 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
         if args.preset.is_none() && args.matrix_spec.is_none() && args.profile.is_none() {
             (Some("editorial-craft"), "editorial-longform")
         } else {
-            (args.preset, args.profile.unwrap_or("universal-accessible"))
+            (
+                args.preset,
+                args.profile
+                    .unwrap_or_else(|| default_profile_for_preset(args.preset)),
+            )
         };
     let (work_dir, guard) = prepare_work_dir(args.save_dir)?;
     let tiers_csv = tiers.join(",");
@@ -267,6 +287,7 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
     let scene_json = read_utf8_bounded(&work_dir.join("scene.json"))?;
     let loaded = load_tier_pngs(&work_dir, &tiers)?;
     let shots: Vec<(&str, &[u8])> = loaded.iter().map(|(t, b)| (*t, b.as_slice())).collect();
+    let json_output = args.format == UxVisualFormat::Json;
     let opts = VisualAuditOptions {
         profile: Some(eff_profile),
         hybrid_scene_json: Some(&scene_json),
@@ -274,13 +295,19 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
         matrix_preset: eff_preset,
         scope: Some(args.scope.as_str()),
         barbaric: matches!(args.tone, Some(ToneArg::Barbaric)),
-        json_output: args.format == UxVisualFormat::Json,
+        json_output,
     };
-    let out = audit_ux_visual(&shots, opts)?;
+    let hooks = BaselineHooks {
+        write_baseline: args.write_baseline,
+        baseline: args.baseline,
+        tolerance: args.baseline_tolerance,
+        json_output,
+    };
+    let (out, should_fail) =
+        run_visual_with_baselines(&shots, opts, hooks, args.fail_on, args.require_complete)?;
     print!("{out}");
-    let breached = check_output_gates(&out, args.fail_on, args.require_complete);
     drop(guard);
-    if breached {
+    if should_fail {
         std::process::exit(2);
     }
     Ok(())
@@ -304,6 +331,10 @@ pub(crate) fn dispatch_ux_collect(
         save_dir,
         collector,
         python,
+        browser_executable,
+        write_baseline,
+        baseline,
+        baseline_tolerance,
     } = command
     else {
         return Ok(None);
@@ -323,6 +354,10 @@ pub(crate) fn dispatch_ux_collect(
         save_dir: save_dir.as_deref(),
         collector: collector.as_deref(),
         python: python.as_deref(),
+        browser_executable: browser_executable.as_deref(),
+        write_baseline: write_baseline.as_deref(),
+        baseline: baseline.as_deref(),
+        baseline_tolerance: *baseline_tolerance,
     })?;
     Ok(Some(()))
 }

@@ -5,9 +5,8 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-import json
+import json, os, shutil, sys
 from pathlib import Path
-import sys
 from typing import Any
 
 try:
@@ -18,12 +17,14 @@ except ModuleNotFoundError:
 SCENE_VERSION, MAX_VIEWPORTS, MAX_NODES_PER_VIEWPORT, MAX_ID_LEN, MAX_BUNDLE_BYTES = 1, 4, 256, 64, 64_000
 VIEWPORT_SPECS = {"phone": (390, 844), "tablet": (768, 1024), "desktop": (1440, 900), "ultrawide": (1920, 1080)}
 PLAYWRIGHT_MISSING_ERR = "playwright is not installed; run: pip install playwright && playwright install chromium"
+CHROMIUM_ENV_KEYS = ("NFRD_CHROMIUM_PATH", "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+SYSTEM_BROWSER_CMDS = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "msedge")
+MACOS_BROWSER_PATHS = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge")
 
 CAPTURE_DOM_JS = r"""(viewportOnly) => {
   const vw = window.innerWidth, vh = window.innerHeight, vpArea = Math.max(1, vw * vh), docNoHScroll = document.documentElement.scrollWidth <= vw + 1;
   const IGNORE = new Set(['html','head','meta','link','script','style','noscript','template','title','base','br','hr','wbr','source','track','colgroup','col','defs','clippath','mask','pattern','symbol','lineargradient','radialgradient','stop','path','circle','rect','line','polyline','polygon','g','use','text','tspan']);
-  const PRES = new Set(['span','strong','em','b','i','small','code','abbr','mark','sub','sup','u','s','time','svg']);
-  const TEXT_ROLES = new Set(['heading','text','label','button','link','input','badge']);
+  const PRES = new Set(['span','strong','em','b','i','small','code','abbr','mark','sub','sup','u','s','time','svg']), TEXT_ROLES = new Set(['heading','text','label','button','link','input','badge']);
   const CONTAINERS = new Set(['header','main','section','article','aside','footer','form','fieldset','dialog','figure','details','ul','ol','dl','table','tr']);
   const parseRgba = (s) => {
     const m = s && s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.%]+))?\s*\)/i);
@@ -36,15 +37,12 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   const ovArea = (a, b) => Math.max(0, Math.min(a.right, b.x + b.w) - Math.max(a.left, b.x)) * Math.max(0, Math.min(a.bottom, b.y + b.h) - Math.max(a.top, b.y));
   const boxOv = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const isSrOnly = (el, r, cs) => {
-    const cls = typeof el.className === 'string' ? el.className : '';
-    const clip0 = cs.clip && cs.clip.replace(/\s+/g, '') === 'rect(0px,0px,0px,0px)';
-    const inset = cs.clipPath && (cs.clipPath.includes('inset(50%') || cs.clipPath.includes('inset(100%'));
-    const off = (cs.position === 'absolute' || cs.position === 'fixed') && (r.right <= 0 || r.bottom <= 0 || r.left <= -999 || r.top <= -999);
+    const cls = typeof el.className === 'string' ? el.className : '', clip0 = cs.clip && cs.clip.replace(/\s+/g, '') === 'rect(0px,0px,0px,0px)';
+    const inset = cs.clipPath && (cs.clipPath.includes('inset(50%') || cs.clipPath.includes('inset(100%')), off = (cs.position === 'absolute' || cs.position === 'fixed') && (r.right <= 0 || r.bottom <= 0 || r.left <= -999 || r.top <= -999);
     return Boolean((r.width <= 1.5 && r.height <= 1.5) || clip0 || inset || off || (/\b(sr-only|visually-hidden|screen-reader-text)\b/i.test(cls) && (r.width <= 2 || r.height <= 2 || r.right <= 0)));
   };
   const getVisText = (root) => {
-    const parts = [];
-    const walk = (n) => {
+    const parts = [], walk = (n) => {
       if (parts.length >= 48) return;
       if (n.nodeType === 3) { const t = n.nodeValue.trim(); if (t) parts.push(t); return; }
       if (n.nodeType !== 1) return;
@@ -59,8 +57,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   };
   const cardLinks = new Set();
   for (const a of document.querySelectorAll('a,[role="link"]')) {
-    const r = a.getBoundingClientRect(), cs = getComputedStyle(a), bg = parseRgba(cs.backgroundColor);
-    const clearBg = (!bg || bg.a <= 0.05) && cs.backgroundImage === 'none';
+    const r = a.getBoundingClientRect(), cs = getComputedStyle(a), bg = parseRgba(cs.backgroundColor), clearBg = (!bg || bg.a <= 0.05) && cs.backgroundImage === 'none';
     const directTxt = [...a.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim().length > 0);
     const absOv = clearBg && (cs.position === 'absolute' || cs.position === 'fixed') && !getVisText(a) && a.parentElement && [...a.parentElement.querySelectorAll('h1,h2,h3,h4,h5,h6,p,img,article')].some((s) => s !== a && !a.contains(s) && ovArea(s.getBoundingClientRect(), { x: r.left, y: r.top, w: r.width, h: r.height }) > 1);
     if (r.width * r.height > 0.25 * vpArea || absOv || (clearBg && !directTxt && a.querySelector('h1,h2,h3,h4,h5,h6,article,p'))) cardLinks.add(a);
@@ -69,8 +66,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     for (let p = el.parentElement; p; p = p.parentElement) {
       const pt = p.tagName.toLowerCase(), pr = (p.getAttribute('role') || '').toLowerCase();
       if (['button','summary','select','textarea'].includes(pt) || ['button','switch','tab','menuitem'].includes(pr)) return true;
-      if ((pt === 'a' || pr === 'link') && (!cardLinks.has(p) || PRES.has(tag))) return true;
-      if (pt === 'label' && (PRES.has(tag) || tag === 'img')) return true;
+      if (((pt === 'a' || pr === 'link') && (!cardLinks.has(p) || PRES.has(tag))) || (pt === 'label' && (PRES.has(tag) || tag === 'img'))) return true;
       if (['p','h1','h2','h3','h4','h5','h6','figcaption','blockquote','pre','dt','dd'].includes(pt) && PRES.has(tag)) return true;
     }
     return false;
@@ -78,19 +74,15 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   const classify = (el, tag, r) => {
     const ar = (el.getAttribute('role') || '').toLowerCase();
     if (ar === 'heading') return { role: 'heading', level: Math.max(1, Math.min(6, parseInt(el.getAttribute('aria-level') || '2', 10) || 2)) };
-    if (['button','switch','tab','menuitem'].includes(ar)) return { role: 'button' };
+    if (['button','switch','tab','menuitem'].includes(ar) || tag === 'button' || tag === 'summary') return { role: 'button' };
     if (ar === 'link') return { role: 'link' };
-    if (['textbox','searchbox','combobox','checkbox','radio','slider','spinbutton'].includes(ar)) return { role: 'input' };
-    if (ar === 'navigation') return { role: 'nav' };
-    if (ar === 'img') return { role: 'media' };
+    if (['textbox','searchbox','combobox','checkbox','radio','slider','spinbutton'].includes(ar) || tag === 'select' || tag === 'textarea') return { role: 'input' };
+    if (ar === 'navigation' || tag === 'nav') return { role: 'nav' };
+    if (ar === 'img' || ['img','video','canvas'].includes(tag) || (tag === 'svg' && el.getAttribute('aria-label') && r.width >= 16 && r.height >= 16)) return { role: 'media' };
     if (/^h[1-6]$/.test(tag)) return { role: 'heading', level: +tag[1] };
-    if (tag === 'button' || tag === 'summary') return { role: 'button' };
     if (tag === 'a') return (el.hasAttribute('href') || el.hasAttribute('onclick') || el.tabIndex >= 0) ? { role: 'link' } : null;
     if (tag === 'input') { const tp = (el.getAttribute('type') || 'text').toLowerCase(); return tp === 'hidden' ? null : (['submit','button','reset'].includes(tp) ? { role: 'button' } : { role: 'input' }); }
-    if (tag === 'select' || tag === 'textarea') return { role: 'input' };
     if (tag === 'label' || tag === 'dt') return { role: 'label' };
-    if (tag === 'nav') return { role: 'nav' };
-    if (['img','video','canvas'].includes(tag) || (tag === 'svg' && el.getAttribute('aria-label') && r.width >= 16 && r.height >= 16)) return { role: 'media' };
     if (['p','blockquote','pre','figcaption','dd'].includes(tag)) return { role: 'text' };
     if (['li','td','th'].includes(tag)) return el.querySelector('p,h1,h2,h3,h4,h5,h6,a,button,ul,ol,div') ? { role: 'container' } : { role: 'text' };
     if (CONTAINERS.has(tag)) return { role: 'container' };
@@ -135,9 +127,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     for (let cur = startEl; cur && cur.nodeType === 1; cur = cur.parentElement) {
       const ccs = getComputedStyle(cur);
       if (ccs.backgroundImage && ccs.backgroundImage !== 'none') return null;
-      for (const ch of cur.children) {
-        if (['VIDEO','CANVAS','IMG','PICTURE'].includes(ch.tagName) && ch !== startEl && !ch.contains(startEl) && ovArea(ch.getBoundingClientRect(), box) > 0.25 * box.w * box.h) return null;
-      }
+      for (const ch of cur.children) { if (['VIDEO','CANVAS','IMG','PICTURE'].includes(ch.tagName) && ch !== startEl && !ch.contains(startEl) && ovArea(ch.getBoundingClientRect(), box) > 0.25 * box.w * box.h) return null; }
       const bg = parseRgba(ccs.backgroundColor), ea = bg ? bg.a * Math.max(0, Math.min(1, parseFloat(ccs.opacity) || 1)) : 0;
       if (ea > 0.001) {
         const w = rem * ea; r += bg.r * w; g += bg.g * w; b += bg.b * w; rem *= (1 - ea);
@@ -161,10 +151,8 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if ((['text','heading','label','badge'].includes(info.role) && !visText) || (noPtr && ['button','link'].includes(info.role) && !visText)) continue;
     const box = clipBox(el, raw, cs);
     if (!box || (viewportOnly && (box.y >= vh || box.y + box.h <= 0))) continue;
-    const ownSx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
-    const ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
-    const inlineFlow = cs.display === 'inline';
-    const lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
+    const ownSx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1, ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
+    const inlineFlow = cs.display === 'inline', lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
     cands.push({ idx, el, tag, cs, rawW: raw.width, rawH: raw.height, box, visText, noPtr, ownSx, ownSy, inlineFlow, lineRects, ...info });
   }
   const candMap = new Map(cands.map((c) => [c.el, c])), branches = new Map(), keepSet = new Set();
@@ -184,17 +172,13 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     const prio = (c) => (c.ownSx || c.ownSy ? 0 : (c.box.y < vh ? (c.role === 'container' ? 2 : 1) : (c.role === 'container' ? 4 : 3)));
     kept = [...kept].sort((a, b) => prio(a) - prio(b) || a.idx - b.idx).slice(0, 256).sort((a, b) => a.idx - b.idx);
   }
-  const slug = (s, n) => {
-    const v = (s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[._-]+|[._-]+$/g, '');
-    return ((!v || !/^[a-z0-9]/.test(v)) ? 'n' + (v ? '-' + v : '') : v).slice(0, n);
-  };
+  const slug = (s, n) => { const v = (s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[._-]+|[._-]+$/g, ''); return ((!v || !/^[a-z0-9]/.test(v)) ? 'n' + (v ? '-' + v : '') : v).slice(0, n); };
   const counts = new Map(), elToId = new Map(), domToId = new Map();
   for (const c of kept) {
     const lm = c.el.parentElement?.closest('header,nav,main,section,article,aside,footer,form')?.tagName.toLowerCase() || 'root';
     const href = c.tag === 'a' ? (c.el.getAttribute('href') || '').split('?')[0].slice(0, 24) : '';
     const hint = c.visText || c.el.getAttribute('alt') || c.el.getAttribute('placeholder') || c.el.getAttribute('name') || href || c.role;
-    const base = c.el.id ? slug(c.el.id, 42) : c.el.getAttribute('data-testid') ? slug(c.el.getAttribute('data-testid'), 42)
-      : c.el.getAttribute('aria-label') ? slug(`${c.tag}-${c.el.getAttribute('aria-label')}`, 42) : slug(`${c.tag}-${lm}-${hint}`, 42);
+    const base = c.el.id ? slug(c.el.id, 42) : c.el.getAttribute('data-testid') ? slug(c.el.getAttribute('data-testid'), 42) : c.el.getAttribute('aria-label') ? slug(`${c.tag}-${c.el.getAttribute('aria-label')}`, 42) : slug(`${c.tag}-${lm}-${hint}`, 42);
     const n = (counts.get(base) || 0) + 1; counts.set(base, n);
     c.nodeId = n === 1 ? base : `${base.slice(0, 64 - String(n).length - 1)}-${n}`;
     elToId.set(c.el, c.nodeId);
@@ -209,11 +193,8 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if (a.role === 'media' && kept.some((o) => o !== a && ((o.role === 'media' && o.pid === a.pid && boxOv(a.box, o.box) > 1) || (TEXT_ROLES.has(o.role) && o.box.w * o.box.h > 0 && a.box.w * a.box.h >= 3 * o.box.w * o.box.h && boxOv(a.box, o.box) >= 0.8 * o.box.w * o.box.h)))) decoSet.add(a);
   }
   const hasCropAttr = (el) => el.hasAttribute('data-nfrd-crop') || el.hasAttribute('data-ux-crop');
-  const isIntCrop = (c) => c.role === 'media' && (hasCropAttr(c.el) || ['cover','contain','scale-down','none'].includes(c.cs.objectFit)
-    || Boolean(c.tag === 'img' && c.el.closest('picture')?.querySelector('source[media],source[srcset]'))
-    || Boolean(c.box.clipped) || (['video','canvas'].includes(c.tag) && c.box.w >= 0.75 * vw));
-  const isDestr = (c) => !c.noPtr && ['button','link'].includes(c.role) && (/\b(btn-danger|btn-destructive|destructive|danger)\b/i.test(typeof c.el.className === 'string' ? c.el.className : '')
-    || /^(delete|remove|destroy|revoke|terminate|erase|purge|cancel subscription|close account)\b/i.test(`${c.visText} ${c.el.getAttribute('aria-label') || ''}`.trim()));
+  const isIntCrop = (c) => c.role === 'media' && (hasCropAttr(c.el) || ['cover','contain','scale-down','none'].includes(c.cs.objectFit) || Boolean(c.tag === 'img' && c.el.closest('picture')?.querySelector('source[media],source[srcset]')) || Boolean(c.box.clipped) || (['video','canvas'].includes(c.tag) && c.box.w >= 0.75 * vw));
+  const isDestr = (c) => !c.noPtr && ['button','link'].includes(c.role) && (/\b(btn-danger|btn-destructive|destructive|danger)\b/i.test(typeof c.el.className === 'string' ? c.el.className : '') || /^(delete|remove|destroy|revoke|terminate|erase|purge|cancel subscription|close account)\b/i.test(`${c.visText} ${c.el.getAttribute('aria-label') || ''}`.trim()));
   const isCta = (c) => {
     if (c.noPtr || !['button','link'].includes(c.role) || cardLinks.has(c.el) || !c.visText || isDestr(c)) return false;
     const cls = typeof c.el.className === 'string' ? c.el.className : '', tp = (c.el.getAttribute('type') || '').toLowerCase();
@@ -233,10 +214,8 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
         const ownBg = parseRgba(c.cs.backgroundColor);
         if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
           const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
-          if (svg) {
-            const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null;
-            bg = resolveBg(svg, c.box); fg = bg ? fmtCol(sc) : null;
-          } else { bg = resolveBg(c.el, c.box); }
+          if (svg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null; bg = resolveBg(svg, c.box); fg = bg ? fmtCol(sc) : null; }
+          else { bg = resolveBg(c.el, c.box); }
         }
       } else {
         const wtf = c.cs.webkitTextFillColor ? parseRgba(c.cs.webkitTextFillColor) : null;
@@ -268,7 +247,41 @@ BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", 
 
 @dataclass(frozen=True)
 class CollectorConfig:
-    url: str; out_scene: Path; screenshot_dir: Path | None; prefix: str; profile: str; scope: str; ignore_https_errors: bool; viewports: list[tuple[str, int, int]]
+    url: str; out_scene: Path; screenshot_dir: Path | None; prefix: str; profile: str; scope: str
+    ignore_https_errors: bool; viewports: list[tuple[str, int, int]]; browser_executable: str | None = None
+
+
+def system_browser_candidates() -> list[str]:
+    env_paths = [os.environ.get(k, "").strip() for k in CHROMIUM_ENV_KEYS]
+    path_bins = [shutil.which(cmd) or "" for cmd in SYSTEM_BROWSER_CMDS]
+    win_roots = [os.environ.get(k, "").strip() for k in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")]
+    win_paths = [os.path.join(r, "Google", "Chrome", "Application", "chrome.exe") for r in win_roots if r]
+    return [p for p in (*env_paths, *path_bins, *MACOS_BROWSER_PATHS, *win_paths) if p]
+
+
+def find_system_chromium(explicit: str | None = None) -> str | None:
+    if explicit is not None and explicit.strip():
+        target = explicit.strip()
+        if not os.path.isfile(target):
+            raise FileNotFoundError(f"browser executable not found: {target}")
+        return target
+    return next((cand for cand in system_browser_candidates() if os.path.isfile(cand)), None)
+
+
+def launch_chromium(pw: Any, explicit: str | None = None) -> Any:
+    if explicit is not None and explicit.strip():
+        return pw.chromium.launch(headless=True, executable_path=find_system_chromium(explicit))
+    env_bin = next((v for k in CHROMIUM_ENV_KEYS if (v := os.environ.get(k, "").strip()) and os.path.isfile(v)), None)
+    if env_bin is not None:
+        return pw.chromium.launch(headless=True, executable_path=env_bin)
+    try:
+        return pw.chromium.launch(headless=True)
+    except Exception as exc:
+        msg = str(exc)
+        fb = find_system_chromium(None) if ("Please run the following command" in msg or "executable" in msg.lower()) else None
+        if fb is not None:
+            return pw.chromium.launch(headless=True, executable_path=fb)
+        raise
 
 
 def parse_scope(raw_scope: str) -> str:
@@ -286,8 +299,7 @@ def parse_viewports(raw_csv: str) -> list[tuple[str, int, int]]:
     for tier in items:
         if tier not in VIEWPORT_SPECS or tier in seen:
             raise ValueError(f"invalid or duplicate viewport tier '{tier}'")
-        seen.add(tier)
-        specs.append((tier, *VIEWPORT_SPECS[tier]))
+        seen.add(tier); specs.append((tier, *VIEWPORT_SPECS[tier]))
     return specs
 
 
@@ -359,12 +371,10 @@ def capture_viewport(browser: Any, cfg: CollectorConfig, spec: tuple[str, int, i
     ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1, ignore_https_errors=cfg.ignore_https_errors)
     try:
         page = ctx.new_page()
-        page.goto(cfg.url, wait_until="load", timeout=45_000)
-        page.wait_for_timeout(150)
+        page.goto(cfg.url, wait_until="load", timeout=45_000); page.wait_for_timeout(150)
         res: dict[str, Any] = page.evaluate(CAPTURE_DOM_JS, cfg.scope == "viewport")
         if shot_path is not None:
-            shot_path.parent.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(shot_path), full_page=False, type="png")
+            shot_path.parent.mkdir(parents=True, exist_ok=True); page.screenshot(path=str(shot_path), full_page=False, type="png")
     finally:
         ctx.close()
     nodes = [compact_node(item) for item in res["nodes"][:MAX_NODES_PER_VIEWPORT]]
@@ -378,7 +388,7 @@ def collect_bundle(cfg: CollectorConfig) -> bytes:
         raise RuntimeError(PLAYWRIGHT_MISSING_ERR)
     viewports: list[dict[str, Any]] = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = launch_chromium(pw, cfg.browser_executable)
         try:
             for spec in cfg.viewports:
                 shot = cfg.screenshot_dir / f"{cfg.prefix}_{spec[0]}.png" if cfg.screenshot_dir else None
@@ -397,6 +407,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--profile", default="universal-accessible", help="NFRD design profile ID.")
     parser.add_argument("--scope", default="full-document", choices=("full-document", "full_document", "viewport"), help="Analysis scope.")
     parser.add_argument("--ignore-https-errors", action="store_true", help="Ignore HTTPS certificate errors.")
+    parser.add_argument("--browser-executable", default=None, help="Explicit Chromium/Chrome executable path.")
     parser.add_argument("--viewports", default="phone,tablet,desktop,ultrawide", help="Comma-separated viewport tiers.")
     return parser
 
@@ -408,10 +419,9 @@ def main(argv: list[str] | None = None) -> int:
         if not profile or len(profile.encode("utf-8")) > MAX_ID_LEN:
             raise ValueError("--profile must be 1..=64 UTF-8 bytes")
         shot_dir = Path(args.screenshot_dir) if args.screenshot_dir else None
-        cfg = CollectorConfig(resolve_target_url(args.url), Path(args.out_scene), shot_dir, args.prefix.strip() or "capture", profile, parse_scope(args.scope), bool(args.ignore_https_errors), parse_viewports(args.viewports))
+        cfg = CollectorConfig(resolve_target_url(args.url), Path(args.out_scene), shot_dir, args.prefix.strip() or "capture", profile, parse_scope(args.scope), bool(args.ignore_https_errors), parse_viewports(args.viewports), args.browser_executable)
         payload = collect_bundle(cfg)
-        cfg.out_scene.parent.mkdir(parents=True, exist_ok=True)
-        cfg.out_scene.write_bytes(payload)
+        cfg.out_scene.parent.mkdir(parents=True, exist_ok=True); cfg.out_scene.write_bytes(payload)
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

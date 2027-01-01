@@ -118,6 +118,11 @@ pub(super) struct CellOutcome {
     pub relation: &'static str,
     pub refs: Vec<String>,
     pub soft_override: bool,
+    pub declared_value: Option<f64>,
+    pub measured_value: Option<f64>,
+    pub confidence_override: Option<f64>,
+    pub evidence_override: Option<&'static str>,
+    pub conflicting_evidence: bool,
     pub action: &'static str,
 }
 
@@ -148,6 +153,11 @@ pub(super) const fn cell(
         relation,
         refs: Vec::new(),
         soft_override: false,
+        declared_value: None,
+        measured_value: None,
+        confidence_override: None,
+        evidence_override: None,
+        conflicting_evidence: false,
         action,
     }
 }

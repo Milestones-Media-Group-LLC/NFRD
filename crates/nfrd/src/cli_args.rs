@@ -1,3 +1,5 @@
+#[cfg(feature = "design")]
+use crate::baseline_cli::UxBaselineCmd;
 #[cfg(feature = "ast")]
 use crate::cli_subcommands::WorkspaceCmd;
 #[cfg(feature = "package")]
@@ -245,21 +247,19 @@ pub(crate) enum Command {
     /// Verify builtin catalog, cellar lockfile digests, security ruleset, and local UX toolchain (CLI-only).
     #[cfg(feature = "package")]
     Doctor {
-        /// Expand full details for passing checks as well as warnings.
         #[arg(short = 'v', long)]
         verbose: bool,
-        /// Output format (`text` or `json`).
         #[arg(long, value_enum, default_value = "text")]
         format: RunEncoding,
-        /// Exit 2 if any optional doctor check reports a warning.
         #[arg(long)]
         strict: bool,
-        /// Explicit path to `collect_ux_scene.py` (overrides `NFRD_UX_COLLECTOR`).
         #[arg(long)]
         collector: Option<PathBuf>,
-        /// Explicit Python 3.10+ interpreter path for UX collector probing.
         #[arg(long)]
         python: Option<PathBuf>,
+        /// Explicit Chromium/Chrome executable path (overrides NFRD_CHROMIUM_PATH).
+        #[arg(long)]
+        browser_executable: Option<PathBuf>,
     },
     /// Roll back the local cellar to a previous revision or a package's previous version (CLI-only).
     #[cfg(feature = "package")]
@@ -331,6 +331,12 @@ pub(crate) enum Command {
         /// Analysis scope (`full-document` / `full_document` or `viewport`).
         #[arg(long, value_enum)]
         scope: Option<crate::cli_types::ScopeArg>,
+        #[arg(long)]
+        write_baseline: Option<PathBuf>,
+        #[arg(long)]
+        baseline: Option<PathBuf>,
+        #[arg(long, default_value_t = 0.05)]
+        baseline_tolerance: f64,
     },
     /// Capture live URL/HTML via bundled Playwright collector and run hybrid UX audit (CLI-only).
     #[cfg(feature = "design-vision")]
@@ -377,6 +383,15 @@ pub(crate) enum Command {
         /// Explicit Python 3.10+ interpreter path.
         #[arg(long)]
         python: Option<PathBuf>,
+        /// Explicit Chromium/Chrome executable path (overrides NFRD_CHROMIUM_PATH).
+        #[arg(long)]
+        browser_executable: Option<PathBuf>,
+        #[arg(long)]
+        write_baseline: Option<PathBuf>,
+        #[arg(long)]
+        baseline: Option<PathBuf>,
+        #[arg(long, default_value_t = 0.05)]
+        baseline_tolerance: f64,
     },
     /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]
@@ -387,6 +402,11 @@ pub(crate) enum Command {
         /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
         #[arg(long = "scene", required = true)]
         scenes: Vec<PathBuf>,
+    },
+    #[cfg(feature = "design")]
+    UxBaseline {
+        #[command(subcommand)]
+        action: UxBaselineCmd,
     },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]
