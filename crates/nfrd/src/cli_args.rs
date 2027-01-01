@@ -91,67 +91,7 @@ pub(crate) enum Command {
     },
     /// Execute a native skill; input is literal text, never a command.
     /// Explicitly targeted compiled skills auto-enable their feature unless excluded by workspace policy.
-    Run {
-        id: String,
-        #[arg(
-            long,
-            conflicts_with_all = ["stdin", "files", "dirs", "changed_since"],
-            required_unless_present_any = ["stdin", "files", "dirs", "changed_since"]
-        )]
-        input: Option<String>,
-        /// Read literal UTF-8 skill input from stdin.
-        #[arg(
-            long,
-            conflicts_with_all = ["input", "files", "dirs", "changed_since"],
-            required_unless_present_any = ["input", "files", "dirs", "changed_since"]
-        )]
-        stdin: bool,
-        /// Read literal UTF-8 skill input from one or more regular non-symlink local files (repeatable; CLI-only).
-        #[arg(
-            long = "file",
-            conflicts_with_all = ["input", "stdin"],
-            required_unless_present_any = ["input", "stdin", "dirs", "changed_since"]
-        )]
-        files: Vec<PathBuf>,
-        /// Audit all supported regular non-symlink source files under one or more directories (repeatable; CLI-only).
-        #[arg(
-            long = "dir",
-            conflicts_with_all = ["input", "stdin"],
-            required_unless_present_any = ["input", "stdin", "files", "changed_since"]
-        )]
-        dirs: Vec<PathBuf>,
-        /// Audit supported regular non-symlink files changed since a git ref (e.g. origin/integration; CLI-only).
-        #[arg(
-            long = "changed-since",
-            conflicts_with_all = ["input", "stdin"],
-            required_unless_present_any = ["input", "stdin", "files", "dirs"]
-        )]
-        changed_since: Option<String>,
-        /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
-        #[arg(long)]
-        lang: Option<String>,
-        /// Optional Barberism output tone (`standard` or `barbaric`); prepended as `tone:<TONE>` if absent.
-        #[arg(long, value_enum)]
-        tone: Option<crate::cli_types::ToneArg>,
-        /// Output format for batch runs (`text` or `json`).
-        #[arg(long, value_enum, default_value = "text")]
-        format: RunEncoding,
-        /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB; CLI-only).
-        #[arg(long)]
-        matrix_spec: Option<PathBuf>,
-        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`).
-        #[arg(long, conflicts_with = "matrix_spec")]
-        preset: Option<String>,
-        /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
-        #[arg(long, value_enum)]
-        fail_on: Option<crate::cli_types::FailOnArg>,
-        /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
-        #[arg(long)]
-        require_complete: bool,
-        /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`).
-        #[arg(long, value_enum)]
-        scope: Option<crate::cli_types::ScopeArg>,
-    },
+    Run(Box<RunArgs>),
     /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
         #[arg(long, value_enum, default_value = "skill-text")]
@@ -319,7 +259,7 @@ pub(crate) enum Command {
         /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB).
         #[arg(long)]
         matrix_spec: Option<PathBuf>,
-        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`).
+        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`).
         #[arg(long, conflicts_with = "matrix_spec")]
         preset: Option<String>,
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
@@ -337,9 +277,16 @@ pub(crate) enum Command {
         baseline: Option<PathBuf>,
         #[arg(long, default_value_t = 0.05)]
         baseline_tolerance: f64,
+        /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+        #[arg(long, conflicts_with = "curve_file")]
+        curve: Option<String>,
+        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+        #[arg(long, conflicts_with = "curve")]
+        curve_file: Option<PathBuf>,
     },
     /// Capture live URL/HTML via bundled Playwright collector and run hybrid UX audit (CLI-only).
     #[cfg(feature = "design-vision")]
+    #[command(after_help = crate::cli_help::UX_COLLECT_HELP)]
     UxCollect {
         /// Target URL (`http://`, `https://`, `file://`, `data:text/html,`) or local HTML file.
         #[arg(long)]
@@ -350,7 +297,7 @@ pub(crate) enum Command {
         /// Analysis scope (`viewport` default, or `full-document` / `full_document`).
         #[arg(long, value_enum, default_value = "viewport")]
         scope: crate::cli_types::ScopeArg,
-        /// Built-in UX matrix preset (defaults to `editorial-craft` when no preset/spec/profile is given).
+        /// Built-in UX matrix preset (defaults to `editorial-craft` when no preset/spec/profile is given; includes `golden-30`).
         #[arg(long, conflicts_with = "matrix_spec")]
         preset: Option<String>,
         /// Optional NFRD design profile ID (defaults to `editorial-longform` with default preset, else `universal-accessible`).
@@ -392,8 +339,14 @@ pub(crate) enum Command {
         baseline: Option<PathBuf>,
         #[arg(long, default_value_t = 0.05)]
         baseline_tolerance: f64,
+        /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+        #[arg(long, conflicts_with = "curve_file")]
+        curve: Option<String>,
+        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+        #[arg(long, conflicts_with = "curve")]
+        curve_file: Option<PathBuf>,
     },
-    /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
+    /// Calibrate a declarative MatrixSpec JSON preset (or `--manifold` curve) from golden UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]
     UxCalibrate {
         /// Identifier slug for the calibrated MatrixSpec (`^[a-z0-9][a-z0-9._-]{1,63}$`).
@@ -402,8 +355,12 @@ pub(crate) enum Command {
         /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
         #[arg(long = "scene", required = true)]
         scenes: Vec<PathBuf>,
+        /// Distill a 6D linear-algebra UxManifold JSON curve instead of a MatrixSpec.
+        #[arg(long)]
+        manifold: bool,
     },
     #[cfg(feature = "design")]
+    #[command(after_help = crate::cli_help::UX_BASELINE_HELP)]
     UxBaseline {
         #[command(subcommand)]
         action: UxBaselineCmd,
@@ -414,4 +371,82 @@ pub(crate) enum Command {
         #[arg(long, required = true)]
         stdio: bool,
     },
+}
+
+#[derive(clap::Args)]
+pub(crate) struct RunArgs {
+    pub(crate) id: String,
+    #[arg(
+        long,
+        conflicts_with_all = ["stdin", "files", "dirs", "changed_since"],
+        required_unless_present_any = ["stdin", "files", "dirs", "changed_since"]
+    )]
+    pub(crate) input: Option<String>,
+    /// Read literal UTF-8 skill input from stdin.
+    #[arg(
+        long,
+        conflicts_with_all = ["input", "files", "dirs", "changed_since"],
+        required_unless_present_any = ["input", "files", "dirs", "changed_since"]
+    )]
+    pub(crate) stdin: bool,
+    /// Read literal UTF-8 skill input from one or more regular non-symlink local files (repeatable; CLI-only).
+    #[arg(
+        long = "file",
+        conflicts_with_all = ["input", "stdin"],
+        required_unless_present_any = ["input", "stdin", "dirs", "changed_since"]
+    )]
+    pub(crate) files: Vec<PathBuf>,
+    /// Audit all supported regular non-symlink source files under one or more directories (repeatable; CLI-only).
+    #[arg(
+        long = "dir",
+        conflicts_with_all = ["input", "stdin"],
+        required_unless_present_any = ["input", "stdin", "files", "changed_since"]
+    )]
+    pub(crate) dirs: Vec<PathBuf>,
+    /// Audit supported regular non-symlink files changed since a git ref (e.g. origin/integration; CLI-only).
+    #[arg(
+        long = "changed-since",
+        conflicts_with_all = ["input", "stdin"],
+        required_unless_present_any = ["input", "stdin", "files", "dirs"]
+    )]
+    pub(crate) changed_since: Option<String>,
+    /// Optional language hint (e.g. rust, dart, go, python, ts, html, css, svg, dtcg); prepended as `lang:<LANG>` if absent.
+    #[arg(long)]
+    pub(crate) lang: Option<String>,
+    /// Optional Barberism output tone (`standard` or `barbaric`); prepended as `tone:<TONE>` if absent.
+    #[arg(long, value_enum)]
+    pub(crate) tone: Option<crate::cli_types::ToneArg>,
+    /// Output format for batch runs (`text` or `json`).
+    #[arg(long, value_enum, default_value = "text")]
+    pub(crate) format: RunEncoding,
+    /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB; CLI-only).
+    #[arg(long)]
+    pub(crate) matrix_spec: Option<PathBuf>,
+    /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`).
+    #[arg(long, conflicts_with = "matrix_spec")]
+    pub(crate) preset: Option<String>,
+    /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
+    #[arg(long, value_enum)]
+    pub(crate) fail_on: Option<crate::cli_types::FailOnArg>,
+    /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
+    #[arg(long)]
+    pub(crate) require_complete: bool,
+    /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`).
+    #[arg(long, value_enum)]
+    pub(crate) scope: Option<crate::cli_types::ScopeArg>,
+    /// Write a UX regression baseline JSON for `design.ux-matrix` (CLI-only).
+    #[arg(long)]
+    pub(crate) write_baseline: Option<PathBuf>,
+    /// Compare `design.ux-matrix` output against a baseline JSON; exits 2 on regression or mismatch.
+    #[arg(long)]
+    pub(crate) baseline: Option<PathBuf>,
+    /// Allowed score drift tolerance (`0.0..=1.0`, default `0.05`) for `--baseline`.
+    #[arg(long, default_value_t = 0.05)]
+    pub(crate) baseline_tolerance: f64,
+    /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+    #[arg(long, conflicts_with = "curve_file")]
+    pub(crate) curve: Option<String>,
+    /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+    #[arg(long, conflicts_with = "curve")]
+    pub(crate) curve_file: Option<PathBuf>,
 }

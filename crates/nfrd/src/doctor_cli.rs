@@ -1,13 +1,11 @@
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
-use std::ffi::OsStr;
+use serde::Serialize;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command as ProcessCommand, Stdio};
 
 const COLLECTOR_REL: &str = "tools/ux-collector/collect_ux_scene.py";
-const PW_PROBE: &str = "import importlib.metadata,importlib.util,json,os,pathlib,shutil,sys\ns=importlib.util.find_spec('playwright.sync_api')\nex=sys.argv[1] if len(sys.argv)>1 else ''\ndef hc(r):\n try: return r.is_dir() and any(d.is_dir() and d.name.startswith(('chromium-','chromium_headless_shell-')) for d in r.iterdir())\n except OSError: return False\ndef fs():\n for k in ('NFRD_CHROMIUM_PATH','PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH'):\n  v=os.environ.get(k)\n  if v and os.path.isfile(v): return v\n for n in ('chromium','chromium-browser','google-chrome','google-chrome-stable','msedge'):\n  w=shutil.which(n)\n  if w and os.path.isfile(w): return w\n c=['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']\n for k in ('PROGRAMFILES','PROGRAMFILES(X86)','LOCALAPPDATA'):\n  b=os.environ.get(k)\n  if b: c.append(os.path.join(b,'Google','Chrome','Application','chrome.exe'))\n return next((p for p in c if os.path.isfile(p)),None)\nif s is None: print(json.dumps({'playwright':None,'chromium':False,'source':None,'path':None}))\nelse:\n v=importlib.metadata.version('playwright'); src=None; bp=None\n if ex:\n  if os.path.isfile(ex): src='explicit'; bp=ex\n else:\n  h=pathlib.Path.home()\n  rs=[pathlib.Path(os.environ['PLAYWRIGHT_BROWSERS_PATH'])] if os.environ.get('PLAYWRIGHT_BROWSERS_PATH') not in (None,'','0') else []\n  rs+=[h/'.cache/ms-playwright',h/'Library/Caches/ms-playwright']\n  if os.environ.get('LOCALAPPDATA'): rs.append(pathlib.Path(os.environ['LOCALAPPDATA'])/'ms-playwright')\n  if s.origin: rs.append(pathlib.Path(s.origin).resolve().parent.parent/'driver/package/.local-browsers')\n  f=next((str(r) for r in rs if hc(r)),None)\n  if f: src='playwright'; bp=f\n  else:\n   sb=fs()\n   if sb: src='system'; bp=sb\n print(json.dumps({'playwright':v,'chromium':bp is not None,'source':src,'path':bp}))";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -47,17 +45,10 @@ struct DoctorReport {
 pub(crate) struct DoctorOpts<'a> {
     pub(crate) verbose: bool,
     pub(crate) json: bool,
+    pub(crate) strict: bool,
     pub(crate) collector: Option<&'a Path>,
     pub(crate) python: Option<&'a Path>,
     pub(crate) browser_executable: Option<&'a Path>,
-}
-
-#[derive(Deserialize)]
-struct PwProbe {
-    playwright: Option<String>,
-    chromium: bool,
-    source: Option<String>,
-    path: Option<String>,
 }
 
 fn kv<'a>(legacy: &'a str, key: &str) -> Option<&'a str> {
@@ -213,7 +204,7 @@ fn check_catalog(r: &DoctorReport) -> DoctorCheck {
 fn check_design_vision() -> DoctorCheck {
     let m = ("design_vision", "Design & UX vision engine");
     #[cfg(feature = "design-vision")]
-    return mk(m, "6 presets, ux-visual & ux-collect ready".into(), vec!["Presets: editorial-craft, strict-wcag, material-3, apple-hig, wcag-2.2-aa, wcag-2.2-aaa".into(), "Subcommands: ux-visual, ux-collect".into()]);
+    return mk(m, "7 presets, ux-visual & ux-collect ready".into(), vec!["Presets: editorial-craft, strict-wcag, material-3, apple-hig, wcag-2.2-aa, wcag-2.2-aaa, golden-30".into(), "Subcommands: ux-visual, ux-collect".into()]);
     #[cfg(not(feature = "design-vision"))]
     mk_w(
         m,
@@ -236,56 +227,11 @@ fn check_git() -> DoctorCheck {
     }
 }
 
-fn probe_pw_into(
-    bin: &Path,
-    ver: &str,
-    browser: Option<&Path>,
-    out_bufs: (&mut Vec<String>, &mut Vec<String>, &mut Vec<String>),
-) -> Option<String> {
-    let (details, issues, fixes) = out_bufs;
-    let out = ProcessCommand::new(bin)
-        .args(["-c", PW_PROBE])
-        .arg(browser.map_or(OsStr::new(""), Path::as_os_str))
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-        .ok()?;
-    let probe: PwProbe = out
-        .status
-        .success()
-        .then(|| serde_json::from_slice(&out.stdout).ok())
-        .flatten()?;
-    let Some(pw_ver) = probe.playwright else {
-        issues.push("Playwright is not installed for this Python interpreter".into());
-        fixes.push("pip install playwright && playwright install chromium".into());
-        return None;
-    };
-    details.push(format!("Playwright: {pw_ver}"));
-    if !probe.chromium {
-        issues.push("No Playwright Chromium cache or system Chrome/Chromium found".into());
-        fixes.push(
-            "playwright install chromium (or install Chromium/Chrome and set NFRD_CHROMIUM_PATH)"
-                .into(),
-        );
-        return None;
-    }
-    let src = probe.source.as_deref().unwrap_or("system");
-    let path = probe.path.as_deref().unwrap_or("unknown");
-    if src == "playwright" {
-        details.push(format!("Chromium cache: {path}"));
-        Some(format!("{ver}, Playwright {pw_ver}, Chromium ready"))
-    } else {
-        details.push(format!("Chromium ({src}): {path}"));
-        Some(format!(
-            "{ver}, Playwright {pw_ver}, Chromium ready ({src})"
-        ))
-    }
-}
-
 fn check_ux_collector(
     collector_opt: Option<&Path>,
     python_opt: Option<&Path>,
     browser_opt: Option<&Path>,
+    strict: bool,
 ) -> DoctorCheck {
     let (mut issues, mut fixes, mut details) = (Vec::new(), Vec::new(), Vec::new());
     match find_collector(collector_opt) {
@@ -298,10 +244,11 @@ fn check_ux_collector(
     let summary = match find_python(python_opt) {
         Some((bin, ver)) => {
             details.push(format!("Python: {ver} ({})", bin.display()));
-            probe_pw_into(
+            crate::doctor_probe::probe_pw_into(
                 &bin,
                 &ver,
                 browser_opt,
+                strict,
                 (&mut details, &mut issues, &mut fixes),
             )
         }
@@ -315,7 +262,10 @@ fn check_ux_collector(
         (CheckState::Ok, summary.unwrap_or_else(|| "ready".into()))
     } else {
         details.extend(issues);
-        (CheckState::Warn, "incomplete setup".into())
+        (
+            CheckState::Warn,
+            summary.unwrap_or_else(|| "incomplete setup".into()),
+        )
     };
     DoctorCheck {
         id: "ux_collector",
@@ -389,7 +339,12 @@ pub(crate) fn build_doctor_report(
         checks: Vec::new(),
     };
     let catalog = check_catalog(&report);
-    let ux = check_ux_collector(opts.collector, opts.python, opts.browser_executable);
+    let ux = check_ux_collector(
+        opts.collector,
+        opts.python,
+        opts.browser_executable,
+        opts.strict,
+    );
     report.checks = vec![
         check_runtime(&ruleset, &feats),
         catalog,

@@ -743,6 +743,24 @@ try:
         assert p_cli.stdout.strip() == p_mcp.strip(), (p_cli.stdout, p_mcp)
         assert f"matrix_preset: {preset}" in p_mcp and exp_verdict in p_mcp, p_mcp
         assert "CANARY_UX_MCP" not in p_mcp, p_mcp
+
+    ms_scene = open("crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json", encoding="utf-8").read()
+    ms_base_obj = json.load(open("crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json", encoding="utf-8"))
+    ms_base_compact = json.dumps(ms_base_obj, separators=(",", ":"))
+    ms_in = f"matrix:editorial-craft\nscope:viewport\ncurve:golden-30\nbaseline-json:{ms_base_compact}\n" + ms_scene
+    ms_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": ms_in}))
+    ms_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+        input=ms_in,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert ms_cli.returncode == 0, ms_cli
+    assert ms_cli.stdout.strip() == ms_mcp.strip(), (ms_cli.stdout, ms_mcp)
+    assert "profile_override: preset editorial-craft overrides profile editorial-longform" in ms_mcp
+    assert "curve_id: golden-30" in ms_mcp and "regressed: false" in ms_mcp
 finally:
     design_client.close()
 

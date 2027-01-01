@@ -93,6 +93,11 @@ fn setup_fake_pw(
     }
     std::fs::write(&col, "# stub\n")?;
     std::fs::write(&cr, "#!/bin/sh\n")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&cr, std::fs::Permissions::from_mode(0o755))?;
+    }
     std::fs::write(pp.join("playwright/__init__.py"), "")?;
     std::fs::write(pp.join("playwright/sync_api.py"), "")?;
     std::fs::write(
@@ -117,7 +122,6 @@ fn issue_155_doctor_accepts_explicit_and_env_chromium() -> Res {
             "doctor",
             "--format",
             "json",
-            "--strict",
             "--collector",
             col.to_str().ok_or("c")?,
         ]);
@@ -131,12 +135,8 @@ fn issue_155_doctor_accepts_explicit_and_env_chromium() -> Res {
             .env("HOME", &home)
             .env("PYTHONPATH", &pp)
             .output()?;
-        let (exp_code, exp_issues) = if cfg!(feature = "design-vision") {
-            (0, 0)
-        } else {
-            (2, 1)
-        };
-        assert_eq!(out.status.code(), Some(exp_code), "{out:?}");
+        let exp_issues = usize::from(!cfg!(feature = "design-vision"));
+        assert_eq!(out.status.code(), Some(0), "{out:?}");
         let doc: serde_json::Value = serde_json::from_slice(&out.stdout)?;
         assert_eq!(doc["issues_found"], serde_json::json!(exp_issues), "{doc}");
         assert_eq!(doc["checks"][4]["state"], "ok", "{doc}");
@@ -147,6 +147,28 @@ fn issue_155_doctor_accepts_explicit_and_env_chromium() -> Res {
             "{doc}"
         );
     }
+    let strict_out = Command::new(env!("CARGO_BIN_EXE_nfrd"))
+        .args([
+            "doctor",
+            "--format",
+            "json",
+            "--strict",
+            "--collector",
+            col.to_str().ok_or("c")?,
+            "--browser-executable",
+            cr.to_str().ok_or("cr")?,
+        ])
+        .env("PLAYWRIGHT_BROWSERS_PATH", &empty_pw)
+        .env("HOME", &home)
+        .env("PYTHONPATH", &pp)
+        .output()?;
+    assert_eq!(strict_out.status.code(), Some(2), "{strict_out:?}");
+    let sdoc: serde_json::Value = serde_json::from_slice(&strict_out.stdout)?;
+    assert_eq!(sdoc["checks"][4]["state"], "warn", "{sdoc}");
+    assert_eq!(
+        sdoc["checks"][4]["summary"], "Chromium launch failed",
+        "{sdoc}"
+    );
     Ok(())
 }
 

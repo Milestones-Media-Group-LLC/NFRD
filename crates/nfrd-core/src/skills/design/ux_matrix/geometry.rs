@@ -200,7 +200,11 @@ pub(super) fn eval_dsn015(vp: &ViewportSnapshot) -> Option<CellOutcome> {
     Some(cell(score_binary(defects), defects as f64, 0.0, relation, action).with_refs(refs))
 }
 
-fn rhythm_residual_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
+pub(super) fn mean_rhythm_residual(vp: &ViewportSnapshot) -> Option<f64> {
+    rhythm_residual_stats(vp).map(|(mean_res, _)| mean_res)
+}
+
+fn rhythm_residual_stats(vp: &ViewportSnapshot) -> Option<(f64, Vec<String>)> {
     let visible: Vec<(usize, &SceneNode)> = vp
         .nodes
         .iter()
@@ -225,11 +229,16 @@ fn rhythm_residual_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
             }
         }
     }
-    if count == 0 {
-        return None;
-    }
-    let mean_res = sum / count as f64;
-    let refs = worst.map(|(_, r)| r).unwrap_or_default();
+    (count > 0).then(|| {
+        (
+            sum / count as f64,
+            worst.map(|(_, r)| r).unwrap_or_default(),
+        )
+    })
+}
+
+fn rhythm_residual_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
+    let (mean_res, refs) = rhythm_residual_stats(vp)?;
     Some(
         cell(
             score_ramp_down(mean_res, 0.4, 1.2, 2.0),

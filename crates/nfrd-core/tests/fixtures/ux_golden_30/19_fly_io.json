@@ -1,0 +1,1004 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 96.0
+          },
+          "z_index": 500
+        },
+        {
+          "id": "nav-logo-menu",
+          "role": "nav",
+          "rect": {
+            "x": 16.0,
+            "y": 32.0,
+            "w": 98.7,
+            "h": 32.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-fly.io-home",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 32.0,
+            "w": 98.7,
+            "h": 32.0
+          },
+          "parent_id": "nav-logo-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-header-button",
+          "role": "button",
+          "rect": {
+            "x": 350.0,
+            "y": 36.0,
+            "w": 24.0,
+            "h": 24.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-computers-for-agents-from-sandbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 9403.0
+          }
+        },
+        {
+          "id": "header-main-computers-for-agents-from-sand",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          },
+          "parent_id": "main-root-computers-for-agents-from-sandbo",
+          "overflow_x": true
+        },
+        {
+          "id": "img-header-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 478.8,
+            "w": 390.0,
+            "h": 365.2
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-header-computers-for-agents-from-sandb",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 135.0,
+            "w": 350.0,
+            "h": 338.1
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand"
+        },
+        {
+          "id": "h1-header-computers-for-agents-from-sandbo",
+          "role": "heading",
+          "rect": {
+            "x": 20.0,
+            "y": 163.0,
+            "w": 345.1,
+            "h": 116.6
+          },
+          "level": 1,
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 35.4,
+          "line_height_px": 38.9
+        },
+        {
+          "id": "p-header-give-your-agent-its-own-hardware-",
+          "role": "text",
+          "rect": {
+            "x": 20.0,
+            "y": 307.7,
+            "w": 350.0,
+            "h": 85.5
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#42385f",
+          "bg_kind": "gradient",
+          "font_size_px": 19.0,
+          "line_height_px": 28.5
+        },
+        {
+          "id": "div-header-start-free-onboard-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 425.2,
+            "w": 300.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb"
+        },
+        {
+          "id": "hero-deploy",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 425.2,
+            "w": 111.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "hero-agent-prompt",
+          "role": "button",
+          "rect": {
+            "x": 139.8,
+            "y": 426.2,
+            "w": 181.0,
+            "h": 46.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 13,
+        "collected_nodes": 13,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 96.0
+          },
+          "z_index": 500
+        },
+        {
+          "id": "nav-logo-menu",
+          "role": "nav",
+          "rect": {
+            "x": 24.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-fly.io-home",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "parent_id": "nav-logo-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-header-button",
+          "role": "button",
+          "rect": {
+            "x": 720.0,
+            "y": 36.0,
+            "w": 24.0,
+            "h": 24.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-computers-for-agents-from-sandbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 7631.5
+          }
+        },
+        {
+          "id": "header-main-computers-for-agents-from-sand",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          },
+          "parent_id": "main-root-computers-for-agents-from-sandbo",
+          "overflow_x": true
+        },
+        {
+          "id": "img-header-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 499.2,
+            "w": 768.0,
+            "h": 524.8
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-header-computers-for-agents-from-sandb",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 163.8,
+            "w": 720.0,
+            "h": 419.5
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand"
+        },
+        {
+          "id": "h1-header-computers-for-agents-from-sandbo",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 191.8,
+            "w": 583.6,
+            "h": 198.0
+          },
+          "level": 1,
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 60.0,
+          "line_height_px": 66.0
+        },
+        {
+          "id": "p-header-give-your-agent-its-own-hardware-",
+          "role": "text",
+          "rect": {
+            "x": 24.0,
+            "y": 417.8,
+            "w": 464.0,
+            "h": 85.5
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#42385f",
+          "bg_kind": "gradient",
+          "font_size_px": 19.0,
+          "line_height_px": 28.5
+        },
+        {
+          "id": "div-header-start-free-onboard-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 535.3,
+            "w": 347.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb"
+        },
+        {
+          "id": "hero-deploy",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 535.3,
+            "w": 134.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 15.5,
+          "line_height_px": 23.3,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "hero-agent-prompt",
+          "role": "button",
+          "rect": {
+            "x": 170.8,
+            "y": 536.3,
+            "w": 201.0,
+            "h": 46.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 13,
+        "collected_nodes": 13,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "header-root-products-docs-customers-pricin",
+          "role": "container",
+          "rect": {
+            "x": 120.0,
+            "y": 0.0,
+            "w": 1200.0,
+            "h": 96.0
+          },
+          "z_index": 500
+        },
+        {
+          "id": "nav-logo-menu",
+          "role": "nav",
+          "rect": {
+            "x": 152.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-products-docs-customers-pricin"
+        },
+        {
+          "id": "a-fly.io-home",
+          "role": "link",
+          "rect": {
+            "x": 152.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "parent_id": "nav-logo-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main-menu",
+          "role": "nav",
+          "rect": {
+            "x": 275.3,
+            "y": 27.0,
+            "w": 1012.7,
+            "h": 42.0
+          },
+          "parent_id": "header-root-products-docs-customers-pricin"
+        },
+        {
+          "id": "div-nav-products-docs-customers-pricing-re",
+          "role": "container",
+          "rect": {
+            "x": 451.5,
+            "y": 26.1,
+            "w": 537.0,
+            "h": 43.8
+          },
+          "parent_id": "nav-main-menu"
+        },
+        {
+          "id": "nav-products",
+          "role": "button",
+          "rect": {
+            "x": 464.5,
+            "y": 27.1,
+            "w": 88.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 552.5,
+            "y": 27.1,
+            "w": 58.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 610.5,
+            "y": 27.1,
+            "w": 99.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 709.5,
+            "y": 27.1,
+            "w": 70.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 875.5,
+            "y": 27.1,
+            "w": 100.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "nav-auth-buttons",
+          "role": "container",
+          "rect": {
+            "x": 1139.0,
+            "y": 27.0,
+            "w": 149.0,
+            "h": 42.0
+          },
+          "parent_id": "nav-main-menu"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1144.0,
+            "y": 32.0,
+            "w": 63.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-auth-buttons",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1212.0,
+            "y": 32.0,
+            "w": 71.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-auth-buttons",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "main-root-computers-for-agents-from-sandbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 6393.0
+          }
+        },
+        {
+          "id": "header-main-computers-for-agents-from-sand",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "parent_id": "main-root-computers-for-agents-from-sandbo"
+        },
+        {
+          "id": "img-header-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-header-computers-for-agents-from-sandb",
+          "role": "container",
+          "rect": {
+            "x": 152.0,
+            "y": 241.8,
+            "w": 660.5,
+            "h": 416.4
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand"
+        },
+        {
+          "id": "h1-header-computers-for-agents-from-sandbo",
+          "role": "heading",
+          "rect": {
+            "x": 152.0,
+            "y": 269.8,
+            "w": 660.5,
+            "h": 223.4
+          },
+          "level": 1,
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 67.7,
+          "line_height_px": 74.4
+        },
+        {
+          "id": "p-header-give-your-agent-its-own-hardware-",
+          "role": "text",
+          "rect": {
+            "x": 152.0,
+            "y": 521.2,
+            "w": 544.0,
+            "h": 57.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#42385f",
+          "bg_kind": "gradient",
+          "font_size_px": 19.0,
+          "line_height_px": 28.5
+        },
+        {
+          "id": "div-header-start-free-onboard-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 152.0,
+            "y": 610.2,
+            "w": 347.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb"
+        },
+        {
+          "id": "hero-deploy",
+          "role": "link",
+          "rect": {
+            "x": 152.0,
+            "y": 610.2,
+            "w": 134.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 15.5,
+          "line_height_px": 23.3,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "hero-agent-prompt",
+          "role": "button",
+          "rect": {
+            "x": 298.8,
+            "y": 611.2,
+            "w": 201.0,
+            "h": 46.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 22,
+        "collected_nodes": 22,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "header-root-products-docs-customers-pricin",
+          "role": "container",
+          "rect": {
+            "x": 360.0,
+            "y": 0.0,
+            "w": 1200.0,
+            "h": 96.0
+          },
+          "z_index": 500
+        },
+        {
+          "id": "nav-logo-menu",
+          "role": "nav",
+          "rect": {
+            "x": 392.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "z_index": 60,
+          "parent_id": "header-root-products-docs-customers-pricin"
+        },
+        {
+          "id": "a-fly.io-home",
+          "role": "link",
+          "rect": {
+            "x": 392.0,
+            "y": 28.0,
+            "w": 123.3,
+            "h": 40.0
+          },
+          "parent_id": "nav-logo-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main-menu",
+          "role": "nav",
+          "rect": {
+            "x": 515.3,
+            "y": 27.0,
+            "w": 1012.7,
+            "h": 42.0
+          },
+          "parent_id": "header-root-products-docs-customers-pricin"
+        },
+        {
+          "id": "div-nav-products-docs-customers-pricing-re",
+          "role": "container",
+          "rect": {
+            "x": 691.5,
+            "y": 26.1,
+            "w": 537.0,
+            "h": 43.8
+          },
+          "parent_id": "nav-main-menu"
+        },
+        {
+          "id": "nav-products",
+          "role": "button",
+          "rect": {
+            "x": 704.5,
+            "y": 27.1,
+            "w": 88.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 792.5,
+            "y": 27.1,
+            "w": 58.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 850.5,
+            "y": 27.1,
+            "w": 99.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 949.5,
+            "y": 27.1,
+            "w": 70.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 1115.5,
+            "y": 27.1,
+            "w": 100.0,
+            "h": 41.8
+          },
+          "parent_id": "div-nav-products-docs-customers-pricing-re",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "nav-auth-buttons",
+          "role": "container",
+          "rect": {
+            "x": 1379.0,
+            "y": 27.0,
+            "w": 149.0,
+            "h": 42.0
+          },
+          "parent_id": "nav-main-menu"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1384.0,
+            "y": 32.0,
+            "w": 63.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-auth-buttons",
+          "fg": "#202237",
+          "bg_kind": "gradient",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1452.0,
+            "y": 32.0,
+            "w": 71.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-auth-buttons",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 14.5,
+          "line_height_px": 21.8,
+          "interactive": true
+        },
+        {
+          "id": "main-root-computers-for-agents-from-sandbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 6573.0
+          }
+        },
+        {
+          "id": "header-main-computers-for-agents-from-sand",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "parent_id": "main-root-computers-for-agents-from-sandbo"
+        },
+        {
+          "id": "img-header-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "div-header-computers-for-agents-from-sandb",
+          "role": "container",
+          "rect": {
+            "x": 392.0,
+            "y": 331.3,
+            "w": 662.3,
+            "h": 417.4
+          },
+          "parent_id": "header-main-computers-for-agents-from-sand"
+        },
+        {
+          "id": "h1-header-computers-for-agents-from-sandbo",
+          "role": "heading",
+          "rect": {
+            "x": 392.0,
+            "y": 359.3,
+            "w": 662.3,
+            "h": 224.4
+          },
+          "level": 1,
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 68.0,
+          "line_height_px": 74.8
+        },
+        {
+          "id": "p-header-give-your-agent-its-own-hardware-",
+          "role": "text",
+          "rect": {
+            "x": 392.0,
+            "y": 611.7,
+            "w": 544.0,
+            "h": 57.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb",
+          "fg": "#42385f",
+          "bg_kind": "gradient",
+          "font_size_px": 19.0,
+          "line_height_px": 28.5
+        },
+        {
+          "id": "div-header-start-free-onboard-your-agent",
+          "role": "container",
+          "rect": {
+            "x": 392.0,
+            "y": 700.7,
+            "w": 347.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-computers-for-agents-from-sandb"
+        },
+        {
+          "id": "hero-deploy",
+          "role": "link",
+          "rect": {
+            "x": 392.0,
+            "y": 700.7,
+            "w": 134.8,
+            "h": 48.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#ffffff",
+          "bg": "#f86d60",
+          "font_size_px": 15.5,
+          "line_height_px": 23.3,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "hero-agent-prompt",
+          "role": "button",
+          "rect": {
+            "x": 538.8,
+            "y": 701.7,
+            "w": 201.0,
+            "h": 46.0
+          },
+          "parent_id": "div-header-start-free-onboard-your-agent",
+          "fg": "#22183c",
+          "bg_kind": "gradient",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 22,
+        "collected_nodes": 22,
+        "truncated": false
+      }
+    }
+  ]
+}

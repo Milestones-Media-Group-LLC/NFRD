@@ -59,28 +59,70 @@ fn median(values: &mut [f64]) -> f64 {
     }
 }
 
-pub(super) fn border_bg_oklab(img: &RgbaImage, step: u32) -> (f64, f64, f64) {
-    let (mut ls, mut a_s, mut bs) = (Vec::new(), Vec::new(), Vec::new());
-    let mut push = |x: u32, y: u32| {
-        let (l, a, b) = srgb_u8_to_oklab(img.pixel(x, y));
-        ls.push(l);
-        a_s.push(a);
-        bs.push(b);
-    };
-    let s = step as usize;
-    for x in (0..img.width).step_by(s) {
-        push(x, 0);
-        if img.height > 1 {
-            push(x, img.height - 1);
+pub(super) fn luma_ratio(a: f64, b: f64) -> f64 {
+    let (hi, lo) = if a >= b { (a, b) } else { (b, a) };
+    (hi + 0.05) / (lo + 0.05)
+}
+
+fn flat_neighbor(img: &RgbaImage, x: u32, y: u32, step: u32, l0: f64) -> bool {
+    let offsets = [
+        (x.saturating_sub(step), y),
+        ((x + step).min(img.width - 1), y),
+        (x, y.saturating_sub(step)),
+        (x, (y + step).min(img.height - 1)),
+    ];
+    offsets
+        .into_iter()
+        .all(|(nx, ny)| (srgb_u8_to_oklab(img.pixel(nx, ny)).0 - l0).abs() <= 0.025)
+}
+
+type BgBinMap = std::collections::BTreeMap<(u8, u8, u8), (u32, f64, f64, f64, f64)>;
+
+fn push_bg_bin(bins: &mut BgBinMap, px: [u8; 4], oklab: (f64, f64, f64), wt: u32) {
+    let (l, a, b) = oklab;
+    let key = (
+        (l.clamp(0.0, 1.0) * 23.0).round() as u8,
+        ((a + 0.4).clamp(0.0, 0.8) / 0.8 * 15.0).round() as u8,
+        ((b + 0.4).clamp(0.0, 0.8) / 0.8 * 15.0).round() as u8,
+    );
+    let lum = srgb_u8_luminance(px);
+    let fw = f64::from(wt);
+    let e = bins.entry(key).or_insert((0, 0.0, 0.0, 0.0, 0.0));
+    e.0 += wt;
+    e.1 += l * fw;
+    e.2 += a * fw;
+    e.3 += b * fw;
+    e.4 += lum * fw;
+}
+
+pub(super) fn region_bg_oklab_and_luma(
+    img: &RgbaImage,
+    step: u32,
+    xr: (u32, u32),
+    yr: (u32, u32),
+) -> ((f64, f64, f64), f64) {
+    let mut bins = BgBinMap::new();
+    let st = step.max(1);
+    let mx = (xr.1.saturating_sub(xr.0) / 10).max(st);
+    let my = (yr.1.saturating_sub(yr.0) / 10).max(st);
+    for y in (yr.0..yr.1).step_by(st as usize) {
+        let by = y < yr.0 + my || y + my >= yr.1;
+        for x in (xr.0..xr.1).step_by(st as usize) {
+            let px = img.pixel(x, y);
+            let oklab = srgb_u8_to_oklab(px);
+            if !flat_neighbor(img, x, y, st, oklab.0) {
+                continue;
+            }
+            let border = by || x < xr.0 + mx || x + mx >= xr.1;
+            push_bg_bin(&mut bins, px, oklab, if border { 3 } else { 2 });
         }
     }
-    for y in (step..img.height.saturating_sub(1)).step_by(s) {
-        push(0, y);
-        if img.width > 1 {
-            push(img.width - 1, y);
-        }
+    if let Some((_, &(w, sl, sa, sb, sy))) = bins.iter().max_by_key(|&(_, v)| v.0) {
+        let d = f64::from(w.max(1));
+        return ((sl / d, sa / d, sb / d), sy / d);
     }
-    (median(&mut ls), median(&mut a_s), median(&mut bs))
+    let px = img.pixel(xr.0.min(img.width - 1), yr.0.min(img.height - 1));
+    (srgb_u8_to_oklab(px), srgb_u8_luminance(px))
 }
 
 fn sobel_clutter_ratio(luma: &[f64], sw: usize, sh: usize) -> f64 {
@@ -101,8 +143,7 @@ fn sobel_clutter_ratio(luma: &[f64], sw: usize, sh: usize) -> f64 {
                 + at(gx - 1, gy + 1)
                 + 2.0 * at(gx, gy + 1)
                 + at(gx + 1, gy + 1);
-            let tx = (gx * CLUTTER_GRID / sw).min(CLUTTER_GRID - 1);
-            let idx = ty * CLUTTER_GRID + tx;
+            let idx = ty * CLUTTER_GRID + (gx * CLUTTER_GRID / sw).min(CLUTTER_GRID - 1);
             sums[idx] += dx.hypot(dy) * 0.25;
             cnts[idx] += 1;
         }
@@ -121,17 +162,23 @@ fn sobel_clutter_ratio(luma: &[f64], sw: usize, sh: usize) -> f64 {
     }
 }
 
-fn is_near_black(rgb: [u8; 4]) -> bool {
-    rgb[0] <= 2 && rgb[1] <= 2 && rgb[2] <= 2
+fn is_harsh_pixel(px: [u8; 4]) -> (bool, bool) {
+    let b = px[0] <= 2 && px[1] <= 2 && px[2] <= 2;
+    let w = px[0] >= 253 && px[1] >= 253 && px[2] >= 253;
+    (b, w)
 }
 
-fn is_near_white(rgb: [u8; 4]) -> bool {
-    rgb[0] >= 253 && rgb[1] >= 253 && rgb[2] >= 253
+fn harsh_bw_ratio(black: usize, white: usize, total: usize) -> f64 {
+    if total > 0 && black * 50 >= total && white * 50 >= total {
+        ((black + white) as f64 / total as f64).clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
 }
 
 pub(super) fn analyze_pixel_field(img: &RgbaImage) -> PixelStats {
     let step = sample_step(img);
-    let bg = border_bg_oklab(img, step);
+    let (bg, bg_y) = region_bg_oklab_and_luma(img, step, (0, img.width), (0, img.height));
     let (sw, sh) = (
         img.width.div_ceil(step) as usize,
         img.height.div_ceil(step) as usize,
@@ -148,49 +195,46 @@ pub(super) fn analyze_pixel_field(img: &RgbaImage) -> PixelStats {
             let px = img.pixel(x, y);
             let (l, a, b) = srgb_u8_to_oklab(px);
             luma.push(l);
-            let wt = (l - bg.0).abs() + 0.5 * a.hypot(b);
+            let l_wt = (luma_ratio(srgb_u8_luminance(px), bg_y) - 1.0).min(1.5) * 0.5;
+            let wt = l_wt + 0.5 * (a - bg.1).hypot(b - bg.2);
             sum_w += wt;
             sum_wx += wt * ((f64::from(x) + 0.5) / w_f);
             sum_wy += wt * ny;
-            black += usize::from(is_near_black(px));
-            white += usize::from(is_near_white(px));
+            let (is_b, is_w) = is_harsh_pixel(px);
+            black += usize::from(is_b);
+            white += usize::from(is_w);
             total += 1;
         }
     }
-    let harsh = if total > 0 && black * 50 >= total && white * 50 >= total {
-        ((black + white) as f64 / total as f64).clamp(0.0, 1.0)
-    } else {
-        0.0
+    let norm = |acc: f64| {
+        if sum_w > 1e-9 {
+            (acc / sum_w).clamp(0.0, 1.0)
+        } else {
+            0.5
+        }
     };
     PixelStats {
         clutter_tile_ratio: Some(sobel_clutter_ratio(&luma, sw, sh)),
-        centroid_x: Some(if sum_w > 1e-9 {
-            (sum_wx / sum_w).clamp(0.0, 1.0)
-        } else {
-            0.5
-        }),
-        centroid_y: Some(if sum_w > 1e-9 {
-            (sum_wy / sum_w).clamp(0.0, 1.0)
-        } else {
-            0.5
-        }),
+        centroid_x: Some(norm(sum_wx)),
+        centroid_y: Some(norm(sum_wy)),
         halo_luma_sigma_max: None,
-        harsh_bw_ratio: Some(harsh),
+        harsh_bw_ratio: Some(harsh_bw_ratio(black, white, total)),
     }
 }
 
-fn map_rect_to_px(rect: &Rect, img: &RgbaImage, vp_w: f64, vp_h: f64) -> Option<[u32; 4]> {
-    if !rect.is_visible() || vp_w <= 0.0 || vp_h <= 0.0 {
+fn map_rect_to_px(rect: &Rect, img: &RgbaImage, vp_w: f64, css_h: f64) -> Option<[u32; 4]> {
+    if !rect.is_visible() || vp_w <= 0.0 || css_h <= 0.0 {
         return None;
     }
-    let (sx, sy) = (f64::from(img.width) / vp_w, f64::from(img.height) / vp_h);
+    let (sx, sy) = (f64::from(img.width) / vp_w, f64::from(img.height) / css_h);
     if (sx - sy).abs() / sx.max(sy) > 0.05 {
         return None;
     }
     let (fw, fh) = (f64::from(img.width), f64::from(img.height));
     let (fx0, fy0) = (rect.x * sx, rect.y * sy);
     let (fx1, fy1) = ((rect.x + rect.w) * sx, (rect.y + rect.h) * sy);
-    if fx0 < -1.5 || fy0 < -1.5 || fx1 > fw + 1.5 || fy1 > fh + 1.5 {
+    let tol = 1.5 * sx.max(sy);
+    if fx0 < -tol || fy0 < -tol || fx1 > fw + tol || fy1 > fh + tol {
         return None;
     }
     let x0 = fx0.floor().clamp(0.0, fw) as u32;
@@ -200,7 +244,30 @@ fn map_rect_to_px(rect: &Rect, img: &RgbaImage, vp_w: f64, vp_h: f64) -> Option<
     (x1.saturating_sub(x0) >= 2 && y1.saturating_sub(y0) >= 2).then_some([x0, y0, x1, y1])
 }
 
-fn sample_box_contrast(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
+pub(super) struct BoxSample {
+    pub contrast: Option<f64>,
+    pub halo: Option<f64>,
+    pub spread_uncertain: bool,
+}
+
+fn is_gradient_spread(lums: &[f64], lo: f64, hi: f64) -> bool {
+    let span = hi - lo;
+    if span <= 0.05 {
+        return false;
+    }
+    let mut mid_count = 0usize;
+    let mut mid_mask = 0u16;
+    for &y in lums {
+        let bin = (((y - lo) / span) * 16.0).floor().clamp(0.0, 15.0) as usize;
+        if (3..=12).contains(&bin) {
+            mid_count += 1;
+            mid_mask |= 1u16 << bin;
+        }
+    }
+    (mid_count as f64 / lums.len() as f64) >= 0.28 && mid_mask.count_ones() >= 6
+}
+
+fn sample_box_contrast(img: &RgbaImage, b: [u32; 4]) -> (Option<f64>, bool) {
     let area = f64::from(b[2] - b[0]) * f64::from(b[3] - b[1]);
     let stride = ((area / MAX_BOX_SAMPLES).sqrt().ceil() as usize).max(1);
     let mut lums = Vec::new();
@@ -210,26 +277,21 @@ fn sample_box_contrast(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
         }
     }
     if lums.len() < 8 {
-        return None;
+        return (None, false);
     }
     lums.sort_by(f64::total_cmp);
-    let bg_lum = lums[lums.len() / 2];
-    let lo = lums[lums.len() / 50];
-    let hi = lums[(lums.len() * 49 / 50).min(lums.len() - 1)];
+    let n = lums.len();
+    let (lo, bg_lum, hi) = (lums[n / 50], lums[n / 2], lums[(n * 49 / 50).min(n - 1)]);
     if hi - lo <= 0.015 {
-        return None;
+        return (None, false);
     }
+    let spread_uncertain = is_gradient_spread(&lums, lo, hi);
     let fg_lum = if (bg_lum - lo) >= (hi - bg_lum) {
         lo
     } else {
         hi
     };
-    let (bright, dark) = if bg_lum >= fg_lum {
-        (bg_lum, fg_lum)
-    } else {
-        (fg_lum, bg_lum)
-    };
-    Some((bright + 0.05) / (dark + 0.05))
+    (Some(luma_ratio(bg_lum, fg_lum)), spread_uncertain)
 }
 
 fn strip_sigma(img: &RgbaImage, xr: (u32, u32), yr: (u32, u32)) -> Option<f64> {
@@ -251,55 +313,65 @@ fn strip_sigma(img: &RgbaImage, xr: (u32, u32), yr: (u32, u32)) -> Option<f64> {
     Some(var.sqrt().clamp(0.0, 1.0))
 }
 
-fn sample_box_halo(img: &RgbaImage, b: [u32; 4]) -> Option<f64> {
-    let (ox0, oy0) = (
-        b[0].saturating_sub(HALO_RADIUS_PX),
-        b[1].saturating_sub(HALO_RADIUS_PX),
-    );
-    let ox1 = b[2].saturating_add(HALO_RADIUS_PX).min(img.width);
-    let oy1 = b[3].saturating_add(HALO_RADIUS_PX).min(img.height);
-    let strips = [
+fn sample_box_halo(img: &RgbaImage, b: [u32; 4], radius: u32) -> Option<f64> {
+    let (ox0, oy0) = (b[0].saturating_sub(radius), b[1].saturating_sub(radius));
+    let ox1 = b[2].saturating_add(radius).min(img.width);
+    let oy1 = b[3].saturating_add(radius).min(img.height);
+    let mut sigmas: Vec<f64> = [
         strip_sigma(img, (ox0, ox1), (oy0, b[1])),
         strip_sigma(img, (ox0, ox1), (b[3], oy1)),
         strip_sigma(img, (ox0, b[0]), (b[1], b[3])),
         strip_sigma(img, (b[2], ox1), (b[1], b[3])),
-    ];
-    let mut sigmas: Vec<f64> = strips.into_iter().flatten().collect();
-    if sigmas.is_empty() {
-        return None;
-    }
-    Some(median(&mut sigmas).clamp(0.0, 1.0))
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    (!sigmas.is_empty()).then(|| median(&mut sigmas).clamp(0.0, 1.0))
 }
 
-pub(super) fn sample_box_contrast_and_halo(
+pub(super) fn sample_box_metrics(
     img: &RgbaImage,
     rect: &Rect,
-    vp_w: f64,
-    vp_h: f64,
-) -> (Option<f64>, Option<f64>) {
-    let Some(b) = map_rect_to_px(rect, img, vp_w, vp_h) else {
-        return (None, None);
+    dims: (f64, f64),
+    dpr: f64,
+) -> BoxSample {
+    let Some(b) = map_rect_to_px(rect, img, dims.0, dims.1) else {
+        return BoxSample {
+            contrast: None,
+            halo: None,
+            spread_uncertain: false,
+        };
     };
-    (sample_box_contrast(img, b), sample_box_halo(img, b))
+    let radius = (f64::from(HALO_RADIUS_PX) * dpr).round().clamp(2.0, 16.0) as u32;
+    let (contrast, spread_uncertain) = sample_box_contrast(img, b);
+    BoxSample {
+        contrast,
+        halo: sample_box_halo(img, b, radius),
+        spread_uncertain,
+    }
 }
 
-fn is_enrichable(n: &SceneNode) -> bool {
-    !n.is_sr_only() && n.role.is_contrast_role() && !n.non_text && n.rect.is_visible()
+pub(super) fn box_has_contrast_detail(img: &RgbaImage, rect: &Rect, dims: (f64, f64)) -> bool {
+    map_rect_to_px(rect, img, dims.0, dims.1)
+        .is_some_and(|b| sample_box_contrast(img, b).0.is_some())
 }
 
 pub(super) fn enrich_nodes_from_pixels(
     nodes: &mut [SceneNode],
     img: &RgbaImage,
-    vp_w: f64,
-    vp_h: f64,
+    dims: (f64, f64),
+    dpr: f64,
 ) -> Option<f64> {
     let mut max_halo: Option<f64> = None;
-    for node in nodes.iter_mut().filter(|n| is_enrichable(n)) {
-        let (contrast, halo) = sample_box_contrast_and_halo(img, &node.rect, vp_w, vp_h);
-        if contrast.is_some() {
-            node.pixel_contrast = contrast;
+    for node in nodes.iter_mut().filter(|n| {
+        !n.is_sr_only() && n.role.is_contrast_role() && !n.non_text && n.rect.is_visible()
+    }) {
+        let s = sample_box_metrics(img, &node.rect, dims, dpr);
+        if s.contrast.is_some() {
+            node.pixel_contrast = s.contrast;
+            node.pixel_spread_uncertain = s.spread_uncertain;
         }
-        if let Some(h) = halo {
+        if let Some(h) = s.halo {
             node.halo_luma_sigma = Some(h);
             max_halo = Some(max_halo.map_or(h, |cur| cur.max(h)));
         }

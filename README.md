@@ -113,13 +113,13 @@ Workspace configuration is strictly opt-in via `--workspace` or `--config`. NFRD
 The current release covers four core subsystems:
 
 - Workspace and monorepo harness: `.nfrd/` layout, additive `.nfrd.ignore` with non-overridable sensitive-file protection, declarative `[[scopes]]` boundaries, `nfrd init --discover`, oversized-graph scope suggestions, and `workspace audit`.
-- Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar, rendered `design.ux-matrix` audits, pure-Rust `nfrd ux-visual` (zero-dependency `design-vision`, enabled by default in `nfrd`), and `engineering` policies.
+- Compiled capabilities: `barberism.audit` and `barberism.diff_audit` (Rust, Dart/Flutter, Go, Python, TypeScript/JS), `writing.humanizer.analyze`, `design.*` grammar, rendered `design.ux-matrix` audits (`7` presets including `golden-30`, locked `milestones.media` golden baseline CI gate, and pure-Rust `--curve golden-30` manifold projection), pure-Rust `nfrd ux-visual` (zero-dependency `design-vision`, enabled by default in `nfrd`), and `engineering` policies.
 - Persistent learning memory: split-trust `proposed.toml` to `memory.toml` promotion with closed Draft 2020-12 JSON Schema validation, scanner screening, and Lattice-backed staleness checks.
 - Declarative package cellar: local `.nfrd.tar` bundles, `Nfrd.lock`, SemVer dependency solver, rollback history, offline Ed25519 M-of-N signed indexes, and anti-rollback registry pins.
 
 Packages are zero-privilege declarative personas, policies, and knowledge (`permissions = []`). Remote HTTP registry fetching and untrusted binary/WASM execution are not supported.
 
-For full CLI commands, package authoring, signed indexes, JSON schemas, and MCP contracts, see the [complete technical usage guide](docs/usage.md).
+For full CLI commands, the copy-paste UX CI drift gate, `golden-30` linear-algebra curve docs, package authoring, signed indexes, JSON schemas, and MCP contracts, see the [complete technical usage guide](docs/usage.md) and [`design.ux-matrix` ADR](docs/adr-ux-matrix.md).
 
 ## Verified Language-Identification & AST Benchmarks
 

@@ -10,6 +10,7 @@ mod batch_run;
 #[cfg(feature = "design")]
 mod calibrate_cli;
 mod cli_args;
+mod cli_help;
 mod cli_io;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod cli_subcommands;
@@ -18,6 +19,8 @@ mod cli_types;
 mod collect_cli;
 #[cfg(feature = "package")]
 mod doctor_cli;
+#[cfg(feature = "package")]
+mod doctor_probe;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
@@ -139,10 +142,10 @@ fn maybe_auto_enable_run_target(
     effective_enable: &mut Vec<String>,
     #[cfg(feature = "package")] loaded_cfg: Option<&LoadedWorkspaceConfig>,
 ) {
-    let Command::Run { id, .. } = command else {
+    let Command::Run(run) = command else {
         return;
     };
-    let Some((resolved_id, needed)) = Registry::required_features_for(nodes, id) else {
+    let Some((resolved_id, needed)) = Registry::required_features_for(nodes, &run.id) else {
         return;
     };
     #[cfg(feature = "package")]

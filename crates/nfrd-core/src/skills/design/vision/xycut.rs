@@ -4,7 +4,10 @@
 #![forbid(unsafe_code)]
 
 use super::super::ux_matrix::scene::{MAX_NODES_PER_VIEWPORT, NodeRole, Rect, SceneNode};
-use super::pixel::{border_bg_oklab, sample_box_contrast_and_halo, sample_step, srgb_u8_to_oklab};
+use super::pixel::{
+    box_has_contrast_detail, luma_ratio, region_bg_oklab_and_luma, sample_box_metrics, sample_step,
+    srgb_u8_luminance, srgb_u8_to_oklab,
+};
 use super::png::RgbaImage;
 
 const MAX_DEPTH: usize = 6;
@@ -186,7 +189,10 @@ fn make_scene_node(id: String, role: NodeRole, rect: Rect) -> SceneNode {
         clipped_by_ancestor: false,
         non_text: false,
         responsive_crop: false,
+        bg_kind: None,
+        animated: false,
         pixel_contrast: None,
+        pixel_spread_uncertain: false,
     }
 }
 
@@ -243,53 +249,148 @@ fn promote_primary_cta(nodes: &mut [SceneNode], scored_btns: &[(usize, f64)], im
     }
 }
 
-pub(super) fn segment_screenshot(img: &RgbaImage) -> Vec<SceneNode> {
-    let step = sample_step(img);
-    let bg = border_bg_oklab(img, step);
-    let (sw, sh) = (
-        img.width.div_ceil(step) as usize,
-        img.height.div_ceil(step) as usize,
-    );
+fn build_fg_mask(
+    img: &RgbaImage,
+    step: u32,
+    b: GridBox,
+    bg: (f64, f64, f64),
+    bg_y: f64,
+) -> (Vec<bool>, usize, usize) {
+    let (sw, sh) = (b.x1 - b.x0, b.y1 - b.y0);
     let mut fg = Vec::with_capacity(sw * sh);
-    for sy in 0..sh {
+    for sy in b.y0..b.y1 {
         let y = (sy as u32 * step).min(img.height - 1);
-        for sx in 0..sw {
+        for sx in b.x0..b.x1 {
             let x = (sx as u32 * step).min(img.width - 1);
-            let (l, a, b) = srgb_u8_to_oklab(img.pixel(x, y));
-            fg.push((l - bg.0).abs() > 0.05 || (a - bg.1).hypot(b - bg.2) > 0.04);
+            let px = img.pixel(x, y);
+            let (_, a, bl) = srgb_u8_to_oklab(px);
+            let y_px = srgb_u8_luminance(px);
+            fg.push(luma_ratio(y_px, bg_y) > 1.22 || (a - bg.1).hypot(bl - bg.2) > 0.045);
         }
     }
-    let mask = Mask { fg: &fg, sw, step };
-    let mut boxes = Vec::new();
-    mask.split_recursive(
-        GridBox {
-            x0: 0,
-            y0: 0,
-            x1: sw,
-            y1: sh,
-        },
-        0,
-        &mut boxes,
+    (fg, sw, sh)
+}
+
+fn box_rect(b: GridBox, step: u32, img: &RgbaImage) -> Rect {
+    let rx = b.x0 as u32 * step;
+    let ry = b.y0 as u32 * step;
+    Rect {
+        x: f64::from(rx),
+        y: f64::from(ry),
+        w: f64::from(((b.x1 - b.x0) as u32 * step).min(img.width.saturating_sub(rx))),
+        h: f64::from(((b.y1 - b.y0) as u32 * step).min(img.height.saturating_sub(ry))),
+    }
+}
+
+fn try_resegment_surface(img: &RgbaImage, step: u32, b: GridBox) -> Option<Vec<GridBox>> {
+    let rect = box_rect(b, step, img);
+    let vp_area = f64::from(img.width) * f64::from(img.height);
+    if rect.w < 0.80 * f64::from(img.width) && rect.w * rect.h < 0.18 * vp_area {
+        return None;
+    }
+    let rx = rect.x as u32;
+    let ry = rect.y as u32;
+    let (local_bg, local_y) = region_bg_oklab_and_luma(
+        img,
+        step,
+        (rx, (rx + rect.w as u32).min(img.width)),
+        (ry, (ry + rect.h as u32).min(img.height)),
     );
+    let (mut flat, mut tot) = (0usize, 0usize);
+    for sy in b.y0..b.y1 {
+        let y = (sy as u32 * step).min(img.height - 1);
+        for sx in b.x0..b.x1 {
+            let x = (sx as u32 * step).min(img.width - 1);
+            flat += usize::from(luma_ratio(srgb_u8_luminance(img.pixel(x, y)), local_y) <= 1.18);
+            tot += 1;
+        }
+    }
+    if tot == 0 || (flat as f64 / tot as f64) < 0.60 {
+        return None;
+    }
+    let (sub_fg, sub_w, sub_h) = build_fg_mask(img, step, b, local_bg, local_y);
+    let sub_mask = Mask {
+        fg: &sub_fg,
+        sw: sub_w,
+        step,
+    };
+    let mut sub_boxes = Vec::new();
+    let local_root = GridBox {
+        x0: 0,
+        y0: 0,
+        x1: sub_w,
+        y1: sub_h,
+    };
+    sub_mask.split_recursive(local_root, 1, &mut sub_boxes);
+    let sub_area: usize = sub_boxes
+        .iter()
+        .map(|s| (s.x1 - s.x0) * (s.y1 - s.y0))
+        .sum();
+    let full_area = (b.x1 - b.x0) * (b.y1 - b.y0);
+    if sub_boxes.is_empty() || (sub_area as f64) >= 0.75 * (full_area as f64) {
+        return None;
+    }
+    Some(
+        sub_boxes
+            .into_iter()
+            .map(|s| GridBox {
+                x0: b.x0 + s.x0,
+                y0: b.y0 + s.y0,
+                x1: b.x0 + s.x1,
+                y1: b.y0 + s.y1,
+            })
+            .collect(),
+    )
+}
+
+fn refine_boxes(img: &RgbaImage, step: u32, raw: Vec<GridBox>) -> Vec<GridBox> {
+    let mut out = Vec::with_capacity(raw.len());
+    for b in raw {
+        if out.len() >= MAX_NODES_PER_VIEWPORT {
+            break;
+        }
+        match try_resegment_surface(img, step, b) {
+            Some(subs) => out.extend(subs.into_iter().take(MAX_NODES_PER_VIEWPORT - out.len())),
+            None => out.push(b),
+        }
+    }
+    out
+}
+
+pub(super) fn segment_screenshot(img: &RgbaImage) -> Vec<SceneNode> {
+    let step = sample_step(img);
+    let (bg, bg_y) = region_bg_oklab_and_luma(img, step, (0, img.width), (0, img.height));
+    let root = GridBox {
+        x0: 0,
+        y0: 0,
+        x1: img.width.div_ceil(step) as usize,
+        y1: img.height.div_ceil(step) as usize,
+    };
+    let (fg, sw, _) = build_fg_mask(img, step, root, bg, bg_y);
+    let mask = Mask { fg: &fg, sw, step };
+    let mut raw_boxes = Vec::new();
+    mask.split_recursive(root, 0, &mut raw_boxes);
+    let boxes = refine_boxes(img, step, raw_boxes);
     let (vp_w, vp_h) = (f64::from(img.width), f64::from(img.height));
     let (mut nodes, mut btns, mut seen_h1) = (Vec::with_capacity(boxes.len()), Vec::new(), false);
     for (idx, b) in boxes.into_iter().enumerate() {
-        let rx = b.x0 as u32 * step;
-        let ry = b.y0 as u32 * step;
-        let rect = Rect {
-            x: f64::from(rx),
-            y: f64::from(ry),
-            w: f64::from(((b.x1 - b.x0) as u32 * step).min(img.width.saturating_sub(rx))),
-            h: f64::from(((b.y1 - b.y0) as u32 * step).min(img.height.saturating_sub(ry))),
-        };
+        let rect = box_rect(b, step, img);
         let (chroma, density) = leaf_stats(img, &mask, b);
-        let (role, level, is_btn) = classify_leaf(img, rect, chroma, density, &mut seen_h1);
+        let is_bg_strip = rect.w >= 0.85 * vp_w
+            && rect.w * rect.h >= 0.25 * (vp_w * vp_h)
+            && !box_has_contrast_detail(img, &rect, (vp_w, vp_h));
+        let (role, level, is_btn) = if is_bg_strip {
+            (NodeRole::Surface, None, false)
+        } else {
+            classify_leaf(img, rect, chroma, density, &mut seen_h1)
+        };
         let mut node = make_scene_node(format!("seg_{idx}"), role, rect);
         node.level = level;
-        if role != NodeRole::Media {
-            let (contrast, halo) = sample_box_contrast_and_halo(img, &rect, vp_w, vp_h);
-            node.rendered_contrast = contrast;
-            node.halo_luma_sigma = halo;
+        if !matches!(role, NodeRole::Media | NodeRole::Surface) {
+            let s = sample_box_metrics(img, &rect, (vp_w, vp_h), 1.0);
+            node.rendered_contrast = s.contrast;
+            node.halo_luma_sigma = s.halo;
+            node.pixel_spread_uncertain = s.spread_uncertain;
         }
         if is_btn {
             btns.push((nodes.len(), (chroma + 0.01) * rect.w * rect.h));

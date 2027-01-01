@@ -1,9 +1,7 @@
 use crate::batch_run::run_batch_skill;
-use crate::cli_types::{
-    GraphKind, RunEncoding, ScanEncoding, ScanKind, ScopeArg, ToneArg, extract_context,
-};
+use crate::cli_types::{RunEncoding, ScopeArg, ToneArg};
 use nfrd_core::Registry;
-use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
+use nfrd_core::security::MAX_SCAN_BYTES;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -20,6 +18,8 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) matrix_spec: Option<&'a Path>,
     pub(crate) preset: Option<&'a str>,
     pub(crate) scope: Option<ScopeArg>,
+    pub(crate) curve: Option<&'a str>,
+    pub(crate) curve_file: Option<&'a Path>,
 }
 
 pub(crate) fn skill_max_input_bytes(skill_id: &str) -> usize {
@@ -334,7 +334,23 @@ fn read_single_skill_input(
     let with_tone = apply_cli_tone(with_lang, req.tone, max_bytes)?;
     let with_matrix = apply_cli_matrix_spec(with_tone, req.matrix_spec, max_bytes)?;
     let with_preset = apply_cli_preset(req.id, with_matrix, req.preset, max_bytes)?;
-    apply_cli_scope(req.id, with_preset, req.scope, max_bytes)
+    let with_scope = apply_cli_scope(req.id, with_preset, req.scope, max_bytes)?;
+    #[cfg(feature = "design")]
+    {
+        crate::calibrate_cli::apply_cli_curve(
+            req.id,
+            with_scope,
+            req.curve,
+            req.curve_file,
+            max_bytes,
+        )
+    }
+    #[cfg(not(feature = "design"))]
+    if req.curve.is_some() || req.curve_file.is_some() {
+        Err("--curve and --curve-file require rebuilding with --features design".into())
+    } else {
+        Ok(with_scope)
+    }
 }
 
 fn format_skill_err(registry: &Registry, err: nfrd_core::Error) -> Box<dyn std::error::Error> {
@@ -353,7 +369,7 @@ fn format_skill_err(registry: &Registry, err: nfrd_core::Error) -> Box<dyn std::
 pub(crate) fn run_skill_command(
     registry: &Registry,
     req: SkillRunRequest<'_>,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> Result<(String, Option<String>), Box<dyn std::error::Error>> {
     let is_batch = req.files.len() > 1
         || !req.dirs.is_empty()
         || req.changed_since.is_some()
@@ -362,53 +378,15 @@ pub(crate) fn run_skill_command(
         if req.files.is_empty() && req.dirs.is_empty() && req.changed_since.is_none() {
             return Err("--format json requires --file, --dir, or --changed-since".into());
         }
-        return run_batch_skill(registry, &req);
+        return Ok((run_batch_skill(registry, &req)?, None));
     }
 
     let id = req.id;
     let file = req.files.first().map(PathBuf::as_path);
     let max_bytes = skill_max_input_bytes(id);
     let prepared = read_single_skill_input(req, file, max_bytes)?;
-    registry
+    let out = registry
         .run(id, &prepared)
-        .map_err(|err| format_skill_err(registry, err))
-}
-
-pub(crate) fn run_scan_command(
-    target: ScanKind,
-    format: ScanEncoding,
-    file: Option<&Path>,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let bytes = read_bounded_cli_bytes(file, MAX_SCAN_BYTES)?;
-    let report = if bytes.len() > MAX_SCAN_BYTES {
-        Report {
-            verdict: Verdict::Incomplete,
-            coverage: "incomplete: input limit exceeded; no safety guarantee",
-            findings: vec![],
-        }
-    } else if let Ok(text) = std::str::from_utf8(&bytes) {
-        scan_target(target.into(), text)
-    } else {
-        Report {
-            verdict: Verdict::Incomplete,
-            coverage: "incomplete: invalid utf-8 input; no safety guarantee",
-            findings: vec![],
-        }
-    };
-    print!("{}", report.render(format.into()));
-    if !report.passes_seed_gate() {
-        std::process::exit(2);
-    }
-    Ok(())
-}
-
-pub(crate) fn run_extract_command(
-    kind: GraphKind,
-    budget: usize,
-) -> Result<String, Box<dyn std::error::Error>> {
-    let bytes = read_bounded_cli_bytes(None, MAX_SCAN_BYTES)?;
-    if bytes.len() > MAX_SCAN_BYTES {
-        return Err(nfrd_core::graph::extract::ExtractError::InputLimit.into());
-    }
-    Ok(extract_context(kind, std::str::from_utf8(&bytes)?, budget)?)
+        .map_err(|err| format_skill_err(registry, err))?;
+    Ok((out, Some(prepared)))
 }
