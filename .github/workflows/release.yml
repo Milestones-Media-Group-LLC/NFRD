@@ -44,6 +44,7 @@ jobs:
       - run: cargo +stable build --locked --release -p nfrd
       - run: ./target/release/${{ matrix.bin }} audit
       - run: ./target/release/${{ matrix.bin }} doctor
+      - run: ./target/release/${{ matrix.bin }} ux-visual --help
       - run: python tests/mcp_smoke.py target/release/${{ matrix.bin }}
       - name: "Package release archive"
         shell: bash
