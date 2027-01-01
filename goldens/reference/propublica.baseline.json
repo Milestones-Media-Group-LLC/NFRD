@@ -1,10 +1,11 @@
 {
   "baseline_version": 1,
-  "source_url": "https://lobste.rs",
+  "source_url": "https://www.propublica.org",
   "captured_at": "2027-01-01",
   "tags": [
-    "high-density",
-    "social"
+    "civic-accessible",
+    "editorial-typography",
+    "news"
   ],
   "profile": "universal-accessible",
   "matrix_preset": "wcag-2.2-aa",
@@ -30,10 +31,10 @@
   },
   "scope": "viewport",
   "collected_scope": "viewport",
-  "coverage_status": "partial",
-  "dom_coverage_status": "partial",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
   "pixel_coverage_status": "none",
-  "truncated": true,
+  "truncated": false,
   "viewport_evidence": {
     "desktop": "dom",
     "phone": "dom",
@@ -43,53 +44,53 @@
   "coverage": [
     {
       "viewport": "phone",
-      "eligible_nodes": 160,
-      "collected_nodes": 82,
-      "analyzed_nodes": 82,
-      "truncated": true,
+      "eligible_nodes": 21,
+      "collected_nodes": 21,
+      "analyzed_nodes": 21,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 345,
-      "collected_nodes": 83,
-      "analyzed_nodes": 83,
-      "truncated": true,
+      "eligible_nodes": 27,
+      "collected_nodes": 27,
+      "analyzed_nodes": 27,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 320,
-      "collected_nodes": 83,
-      "analyzed_nodes": 83,
-      "truncated": true,
+      "eligible_nodes": 35,
+      "collected_nodes": 35,
+      "analyzed_nodes": 35,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 388,
-      "collected_nodes": 83,
-      "analyzed_nodes": 83,
-      "truncated": true,
+      "eligible_nodes": 46,
+      "collected_nodes": 46,
+      "analyzed_nodes": 46,
+      "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     }
   ],
   "verdict": "High",
   "bell_state": "skew_negative",
-  "min_hard": -1.0,
+  "min_hard": -0.398,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 15,
+  "findings_count": 11,
   "matrix": [
     {
       "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
-        "phone": -1.0,
+        "phone": 1.0,
         "tablet": 1.0,
         "desktop": 1.0,
         "ultrawide": 1.0,
@@ -100,8 +101,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -0.767,
-        "tablet": -0.767,
+        "phone": -0.514,
+        "tablet": -0.178,
         "desktop": null,
         "ultrawide": null,
         "cross": null
@@ -133,10 +134,10 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": 0.621,
-        "tablet": 0.551,
-        "desktop": 0.551,
-        "ultrawide": 0.551,
+        "phone": 0.606,
+        "tablet": 0.577,
+        "desktop": 0.57,
+        "ultrawide": 0.801,
         "cross": null
       }
     },
@@ -144,10 +145,10 @@
       "rule": "DSN-023",
       "category": "whitespace_balance",
       "cells": {
-        "phone": -0.091,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": 1.0,
+        "tablet": 0.097,
+        "desktop": 0.487,
+        "ultrawide": 0.254,
         "cross": null
       }
     },
@@ -155,10 +156,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": -0.3,
-        "tablet": -0.3,
-        "desktop": -0.3,
-        "ultrawide": -0.3,
+        "phone": -0.398,
+        "tablet": -0.398,
+        "desktop": -0.398,
+        "ultrawide": -0.398,
         "cross": null
       }
     },
@@ -170,7 +171,7 @@
         "tablet": null,
         "desktop": null,
         "ultrawide": null,
-        "cross": 1.0
+        "cross": -0.81
       }
     }
   ]

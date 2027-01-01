@@ -177,14 +177,19 @@ rule	severity	category	viewport	score	value	threshold	relation	refs	action
 
 Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform`, prints `profile_override: preset editorial-craft overrides profile editorial-longform` whenever a preset overrides a profile's default bands, and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` with `profile_overridden_by_preset` in JSON).
 
-For offline CI regression testing without launching a browser, replay the entire committed multi-archetype `goldens/` corpus (66 entries across reference websites, web apps, news, media, social, held-out sites, and controlled ground-truth fixtures; see [`goldens/README.md`](../goldens/README.md)):
+For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`; see [`goldens/README.md`](../goldens/README.md)):
 
 ```sh
+# 1. Baseline reproducibility (SHA-256 + deterministic replay; does NOT measure accuracy)
 nfrd ux-golden verify --dir goldens
+
+# 2. Defect-detection accuracy (controlled scenes vs independent controlled/ground_truth.json)
+nfrd ux-golden eval-accuracy --dir goldens
+
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Record your own organization's golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from tagged non-heldout entries (`split=heldout` is always excluded from calibration):
+Record your own organization's complete golden baselines (`ux-golden record` fails closed on truncated/incomplete scenes), lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from tagged `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 
 ```toml
 # nfrd.toml (loaded only via explicit --config or --workspace)
@@ -252,9 +257,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.7/nfrd-v0.2.7-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.7-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.7-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.8/nfrd-v0.2.8-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.8-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.8-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

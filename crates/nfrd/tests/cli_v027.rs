@@ -40,6 +40,8 @@ fn cli_ux_golden_verify_committed_corpus_and_independent_ground_truth() -> Res {
     );
     let stdout = String::from_utf8(out.stdout)?;
     assert!(stdout.contains("skill: design.ux-golden"));
+    assert!(stdout.contains("check_kind: baseline_reproducibility"));
+    assert!(stdout.contains("checked: 66 (reference=42, heldout=10, controlled=14)"));
     assert!(stdout.contains("\tweb-app\t"));
     assert!(stdout.contains("\tnews\t"));
     assert!(stdout.contains("\tmedia\t"));
@@ -47,67 +49,43 @@ fn cli_ux_golden_verify_committed_corpus_and_independent_ground_truth() -> Res {
     assert!(stdout.contains("\theldout\t"));
     assert!(stdout.contains("\tcontrolled\t"));
 
-    // Independently validate all 14 controlled cases against ground_truth.json.
-    let gt_raw = std::fs::read_to_string(goldens.join("controlled/ground_truth.json"))?;
-    let gt: Value = serde_json::from_str(&gt_raw)?;
-    let cases = gt["cases"].as_array().expect("ground truth cases");
-    assert_eq!(cases.len(), 14);
-    for case in cases {
-        let slug = case["slug"].as_str().unwrap();
-        let scene_path = goldens.join(format!("controlled/{slug}.scene.json"));
-        let scene_raw = std::fs::read_to_string(&scene_path)?;
-        let mut child = Command::new(nfrd_bin())
-            .args([
-                "--enable",
-                "design",
-                "run",
-                "design.ux-matrix",
-                "--preset",
-                "wcag-2.2-aa",
-                "--scope",
-                "viewport",
-                "--stdin",
-            ])
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped())
-            .spawn()?;
-        {
-            use std::io::Write;
-            let mut stdin = child.stdin.take().unwrap();
-            stdin.write_all(b"format:json\n")?;
-            stdin.write_all(scene_raw.as_bytes())?;
-        }
-        let rep_out = child.wait_with_output()?;
-        assert!(
-            rep_out.status.success(),
-            "audit failed for {slug}: {}",
-            String::from_utf8_lossy(&rep_out.stderr)
-        );
-        let doc: Value = serde_json::from_slice(&rep_out.stdout)?;
-        let findings = doc["findings"].as_array().unwrap();
-        let has_high = |rule: &str| {
-            findings
-                .iter()
-                .any(|f| f["rule"] == rule && f["severity"] == "High")
-        };
-        let exp = &case["expected_ground_truth"];
-        assert_eq!(
-            has_high("DSN-024"),
-            exp["contrast"] == "fail",
-            "{slug} contrast mismatch"
-        );
-        assert_eq!(
-            has_high("DSN-017"),
-            exp["target"] == "fail",
-            "{slug} target mismatch"
-        );
-        assert_eq!(
-            has_high("DSN-015"),
-            exp["collision"] == "fail",
-            "{slug} collision mismatch"
-        );
-    }
+    // Dedicated defect-detection accuracy check against independent controlled/ground_truth.json.
+    let acc = Command::new(nfrd_bin())
+        .args(["ux-golden", "eval-accuracy", "--dir"])
+        .arg(&goldens)
+        .output()?;
+    assert!(
+        acc.status.success(),
+        "ux-golden eval-accuracy failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&acc.stdout),
+        String::from_utf8_lossy(&acc.stderr)
+    );
+    let acc_out = String::from_utf8(acc.stdout)?;
+    assert!(acc_out.contains("check_kind: defect_detection_accuracy"));
+    assert!(acc_out.contains("matched: 14/14"));
+    assert!(acc_out.contains("precision=1.000 recall=1.000"));
+
+    // Calibrating from committed goldens MUST verify SHA-256 and fit ONLY the 42 reference entries
+    // (excluding all 10 heldout and 14 controlled entries).
+    let cal_all = Command::new(nfrd_bin())
+        .args([
+            "ux-calibrate",
+            "--id",
+            "ref-corpus-check",
+            "--manifold",
+            "--goldens-dir",
+        ])
+        .arg(&goldens)
+        .output()?;
+    assert!(
+        cal_all.status.success(),
+        "ux-calibrate on committed goldens failed: {}",
+        String::from_utf8_lossy(&cal_all.stderr)
+    );
+    let cal_doc: Value = serde_json::from_slice(&cal_all.stdout)?;
+    assert_eq!(cal_doc["sample_bundles"], 42);
+    assert_eq!(cal_doc["sample_viewports"], 168);
+
     Ok(())
 }
 
@@ -172,6 +150,66 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
         String::from_utf8_lossy(&rec2.stderr)
     );
 
+    // Record a controlled golden with matching tags (must ALSO be excluded from calibration).
+    let sample_ctrl = repo_root().join("goldens/controlled/gt_01_clean_light.scene.json");
+    let rec3 = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args([
+            "ux-golden",
+            "record",
+            "--slug",
+            "acme_ctrl",
+            "--url",
+            "controlled:acme_ctrl",
+            "--surface",
+            "controlled",
+            "--split",
+            "controlled",
+            "--tag",
+            "web-app",
+            "--tag",
+            "dark-studio",
+            "--scene",
+        ])
+        .arg(&sample_ctrl)
+        .output()?;
+    assert!(
+        rec3.status.success(),
+        "record controlled failed: {}",
+        String::from_utf8_lossy(&rec3.stderr)
+    );
+
+    // Recording a truncated scene MUST fail closed.
+    let trunc_scene_path = tmp.join("trunc.scene.json");
+    let trunc_json = serde_json::json!({
+        "scene_version": 1, "profile": "editorial-longform", "scope": "viewport",
+        "viewports": [{
+            "tier": "desktop", "width": 1440.0, "height": 900.0,
+            "coverage": { "eligible_nodes": 12, "collected_nodes": 1, "truncated": true },
+            "nodes": [{ "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }]
+        }]
+    });
+    std::fs::write(&trunc_scene_path, trunc_json.to_string())?;
+    let rec_trunc = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args([
+            "ux-golden",
+            "record",
+            "--slug",
+            "acme_trunc",
+            "--url",
+            "https://trunc.acme.example",
+            "--surface",
+            "web-app",
+            "--scene",
+        ])
+        .arg(&trunc_scene_path)
+        .output()?;
+    assert!(!rec_trunc.status.success());
+    assert!(String::from_utf8_lossy(&rec_trunc.stderr).contains("incomplete coverage"));
+
     // Verify succeeds via --config defaults.
     let ver = Command::new(nfrd_bin())
         .arg("--config")
@@ -180,7 +218,7 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
         .output()?;
     assert!(ver.status.success());
 
-    // Calibrate manifold via --config defaults MUST exclude heldout (sample_bundles == 1).
+    // Calibrate manifold via --config defaults MUST exclude BOTH heldout and controlled (sample_bundles == 1).
     let cal = Command::new(nfrd_bin())
         .arg("--config")
         .arg(&cfg_path)
@@ -195,7 +233,7 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
     assert_eq!(m["id"], "acme-org");
     assert_eq!(m["sample_bundles"], 1);
 
-    // Windows core.autocrlf=true simulation: CRLF line endings must preserve SHA-256 verification.
+    // Windows core.autocrlf=true simulation: CRLF line endings must preserve SHA-256 verification & calibration.
     let sc_path = goldens.join("reference/acme_ref.scene.json");
     let bl_path = goldens.join("reference/acme_ref.baseline.json");
     let mf_path = goldens.join("MANIFEST.tsv");
@@ -213,8 +251,14 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
         "CRLF verify failed: {}",
         String::from_utf8_lossy(&crlf_ver.stdout)
     );
+    let crlf_cal = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args(["ux-calibrate", "--id", "acme-crlf", "--manifold"])
+        .output()?;
+    assert!(crlf_cal.status.success());
 
-    // Tampering a committed baseline fails verification with exit 2 (hash mismatch).
+    // Tampering a committed baseline fails BOTH verify (exit 2) AND ux-calibrate (cryptographic integrity).
     let mut bl_txt = std::fs::read_to_string(&bl_path)?;
     bl_txt.push(' ');
     std::fs::write(&bl_path, bl_txt)?;
@@ -225,6 +269,25 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
         .output()?;
     assert_eq!(bad.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&bad.stdout).contains("HashMismatch"));
+    let bad_cal_bl = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args(["ux-calibrate", "--id", "acme-bad-bl", "--manifold"])
+        .output()?;
+    assert!(!bad_cal_bl.status.success());
+    assert!(String::from_utf8_lossy(&bad_cal_bl.stderr).contains("sha256 mismatch"));
+
+    // Tampering the scene itself also fails ux-calibrate fail-closed.
+    let mut sc_txt = std::fs::read_to_string(&sc_path)?;
+    sc_txt.push(' ');
+    std::fs::write(&sc_path, sc_txt)?;
+    let bad_cal_sc = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args(["ux-calibrate", "--id", "acme-bad-sc", "--manifold"])
+        .output()?;
+    assert!(!bad_cal_sc.status.success());
+    assert!(String::from_utf8_lossy(&bad_cal_sc.stderr).contains("scene sha256 mismatch"));
 
     let _ = std::fs::remove_dir_all(&tmp);
     Ok(())

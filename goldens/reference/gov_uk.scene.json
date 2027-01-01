@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -305,7 +305,7 @@
             "h": 25.0
           },
           "parent_id": "div-form-search-search-gov.uk",
-          "label_for": "search-main-f979526e",
+          "label_for": "search-main-7baea822",
           "fg": "#ffffff",
           "bg": "#1d70b8",
           "font_size_px": 19.0,
@@ -323,7 +323,7 @@
           "parent_id": "div-form-search-search-gov.uk"
         },
         {
-          "id": "search-main-f979526e",
+          "id": "search-main-7baea822",
           "role": "input",
           "rect": {
             "x": 24.0,
@@ -339,7 +339,7 @@
           "interactive": true
         },
         {
-          "id": "button-form-search-gov.uk",
+          "id": "button-form-button",
           "role": "button",
           "rect": {
             "x": 316.0,
@@ -350,22 +350,14 @@
           "parent_id": "div-form-search-gov.uk",
           "fg": "#1d70b8",
           "bg": "#d2e2f1",
-          "font_size_px": 13.3,
           "interactive": true,
-          "primary_cta": true,
-          "overflow_x": true
+          "non_text": true
         }
       ],
       "coverage": {
         "eligible_nodes": 26,
         "collected_nodes": 26,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -670,7 +662,7 @@
             "h": 25.0
           },
           "parent_id": "div-form-search-search-gov.uk",
-          "label_for": "search-main-f979526e",
+          "label_for": "search-main-7baea822",
           "fg": "#ffffff",
           "bg": "#1d70b8",
           "font_size_px": 19.0,
@@ -688,7 +680,7 @@
           "parent_id": "div-form-search-search-gov.uk"
         },
         {
-          "id": "search-main-f979526e",
+          "id": "search-main-7baea822",
           "role": "input",
           "rect": {
             "x": 30.0,
@@ -704,7 +696,7 @@
           "interactive": true
         },
         {
-          "id": "button-form-search-gov.uk",
+          "id": "button-form-button",
           "role": "button",
           "rect": {
             "x": 442.0,
@@ -715,10 +707,8 @@
           "parent_id": "div-form-search-gov.uk",
           "fg": "#1d70b8",
           "bg": "#d2e2f1",
-          "font_size_px": 13.3,
           "interactive": true,
-          "primary_cta": true,
-          "overflow_x": true
+          "non_text": true
         },
         {
           "id": "section-main-popular-on-gov.uk-hmrc-accoun",
@@ -794,7 +784,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-evisas-access-and-use-your-onli",
@@ -821,7 +812,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-universal-credit-account-sign-i",
@@ -848,19 +840,14 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         }
       ],
       "coverage": {
         "eligible_nodes": 36,
         "collected_nodes": 36,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 768,
-        "height": 1024,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1165,7 +1152,7 @@
             "h": 25.0
           },
           "parent_id": "div-form-search-search-gov.uk",
-          "label_for": "search-main-f979526e",
+          "label_for": "search-main-7baea822",
           "fg": "#ffffff",
           "bg": "#1d70b8",
           "font_size_px": 19.0,
@@ -1183,7 +1170,7 @@
           "parent_id": "div-form-search-search-gov.uk"
         },
         {
-          "id": "search-main-f979526e",
+          "id": "search-main-7baea822",
           "role": "input",
           "rect": {
             "x": 240.0,
@@ -1199,7 +1186,7 @@
           "interactive": true
         },
         {
-          "id": "button-form-search-gov.uk",
+          "id": "button-form-button",
           "role": "button",
           "rect": {
             "x": 820.0,
@@ -1210,10 +1197,8 @@
           "parent_id": "div-form-search-gov.uk",
           "fg": "#1d70b8",
           "bg": "#d2e2f1",
-          "font_size_px": 13.3,
           "interactive": true,
-          "primary_cta": true,
-          "overflow_x": true
+          "non_text": true
         },
         {
           "id": "section-main-popular-on-gov.uk-hmrc-accoun",
@@ -1247,12 +1232,6 @@
         "eligible_nodes": 28,
         "collected_nodes": 28,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1557,7 +1536,7 @@
             "h": 25.0
           },
           "parent_id": "div-form-search-search-gov.uk",
-          "label_for": "search-main-f979526e",
+          "label_for": "search-main-7baea822",
           "fg": "#ffffff",
           "bg": "#1d70b8",
           "font_size_px": 19.0,
@@ -1575,7 +1554,7 @@
           "parent_id": "div-form-search-search-gov.uk"
         },
         {
-          "id": "search-main-f979526e",
+          "id": "search-main-7baea822",
           "role": "input",
           "rect": {
             "x": 480.0,
@@ -1591,7 +1570,7 @@
           "interactive": true
         },
         {
-          "id": "button-form-search-gov.uk",
+          "id": "button-form-button",
           "role": "button",
           "rect": {
             "x": 1060.0,
@@ -1602,10 +1581,8 @@
           "parent_id": "div-form-search-gov.uk",
           "fg": "#1d70b8",
           "bg": "#d2e2f1",
-          "font_size_px": 13.3,
           "interactive": true,
-          "primary_cta": true,
-          "overflow_x": true
+          "non_text": true
         },
         {
           "id": "section-main-popular-on-gov.uk-hmrc-accoun",
@@ -1681,7 +1658,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-evisas-access-and-use-your-onli",
@@ -1708,7 +1686,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-universal-credit-account-sign-i",
@@ -1735,7 +1714,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-personal-tax-account-sign-in-or",
@@ -1762,7 +1742,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-childcare-account-sign-in",
@@ -1789,7 +1770,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-section-self-assessment-tax-return-sign",
@@ -1816,19 +1798,14 @@
           "bg": "#ffffff",
           "font_size_px": 19.0,
           "line_height_px": 24.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         }
       ],
       "coverage": {
         "eligible_nodes": 42,
         "collected_nodes": 42,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1920,
-        "height": 1080,
-        "dpr": 1.0,
-        "full_page": false
       }
     }
   ]

@@ -4264,7 +4264,7 @@ summary = "Keep domain logic independent of CLI and MCP transports"
         let root = tmp.path();
 
         let scene = concat!(
-            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"nodes":["#,
+            r#"{"scene_version":1,"profile":"saas-dashboard","viewports":[{"tier":"desktop","width":1440,"height":900,"coverage":{"eligible_nodes":4,"collected_nodes":4,"truncated":false},"nodes":["#,
             r##"{"id":"h","role":"heading","level":1,"label_for":"c1","font_size_px":32,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":48,"w":520,"h":240}},"##,
             r##"{"id":"c1","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":728,"y":48,"w":520,"h":240}},"##,
             r##"{"id":"c2","role":"text","font_size_px":16,"fg":"#18181b","bg":"#f8fafc","rect":{"x":192,"y":328,"w":520,"h":240}},"##,

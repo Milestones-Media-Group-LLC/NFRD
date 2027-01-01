@@ -248,3 +248,159 @@ default_tags = ["web-app", "dark-studio"]
     assert!(WorkspaceConfig::parse(bad_tag).is_err());
     Ok(())
 }
+
+#[test]
+fn v028_calibration_requires_complete_evidence_and_isolates_reference_split() -> Res {
+    use nfrd_core::skills::design::{
+        calibrate_matrix_spec, distill_ux_manifold, select_reference_for_calibration,
+        validate_golden_entry,
+    };
+
+    let hex_a = "a".repeat(64);
+    let hex_b = "b".repeat(64);
+    let entries = vec![
+        GoldenManifestEntry {
+            slug: "ref_site".into(),
+            split: GoldenSplit::Reference,
+            surface: "website".into(),
+            tags: vec!["swiss-grid".into(), "website".into()],
+            url: "https://ref.example".into(),
+            captured_at: "2027-01-01".into(),
+            preset: "wcag-2.2-aa".into(),
+            scene_file: "reference/ref_site.scene.json".into(),
+            baseline_file: "reference/ref_site.baseline.json".into(),
+            scene_sha256: hex_a.clone(),
+            baseline_sha256: hex_b.clone(),
+        },
+        GoldenManifestEntry {
+            slug: "held_site".into(),
+            split: GoldenSplit::Heldout,
+            surface: "website".into(),
+            tags: vec!["swiss-grid".into(), "website".into()],
+            url: "https://held.example".into(),
+            captured_at: "2027-01-01".into(),
+            preset: "wcag-2.2-aa".into(),
+            scene_file: "heldout/held_site.scene.json".into(),
+            baseline_file: "heldout/held_site.baseline.json".into(),
+            scene_sha256: hex_a.clone(),
+            baseline_sha256: hex_b.clone(),
+        },
+        GoldenManifestEntry {
+            slug: "gt_case".into(),
+            split: GoldenSplit::Controlled,
+            surface: "controlled".into(),
+            tags: vec!["controlled".into(), "swiss-grid".into()],
+            url: "controlled:gt_case".into(),
+            captured_at: "2027-01-01".into(),
+            preset: "wcag-2.2-aa".into(),
+            scene_file: "controlled/gt_case.scene.json".into(),
+            baseline_file: "controlled/gt_case.baseline.json".into(),
+            scene_sha256: hex_a.clone(),
+            baseline_sha256: hex_b.clone(),
+        },
+    ];
+    // select_reference_for_calibration MUST exclude BOTH Heldout and Controlled even with empty/matching tags.
+    let all_fit = select_reference_for_calibration(&entries, &[]);
+    assert_eq!(all_fit.len(), 1);
+    assert_eq!(all_fit[0].slug, "ref_site");
+    let tag_fit = select_reference_for_calibration(&entries, &["swiss-grid".into()]);
+    assert_eq!(tag_fit.len(), 1);
+    assert_eq!(tag_fit[0].slug, "ref_site");
+
+    // Cross-split smuggling in MANIFEST.tsv must fail closed.
+    let mut smuggled = entries[0].clone();
+    smuggled.scene_file = "controlled/gt_case.scene.json".into();
+    assert!(validate_golden_entry(&smuggled).is_err());
+    let mut bad_ctrl = entries[2].clone();
+    bad_ctrl.surface = "website".into();
+    assert!(validate_golden_entry(&bad_ctrl).is_err());
+
+    // Reference fitting MUST reject missing coverage, truncated coverage, and forged hybrid scenes.
+    let no_cov = json!({
+        "scene_version": 1, "profile": "editorial-longform",
+        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0, "nodes": [
+            { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
+        ]}]
+    }).to_string();
+    assert_eq!(
+        distill_ux_manifold("bad-nocov", &[&no_cov]),
+        Err("incomplete_evidence")
+    );
+    assert_eq!(
+        calibrate_matrix_spec("bad-nocov", &[&no_cov]),
+        Err("incomplete_evidence")
+    );
+
+    let truncated = json!({
+        "scene_version": 1, "profile": "editorial-longform",
+        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0,
+            "coverage": { "eligible_nodes": 10, "collected_nodes": 1, "truncated": true },
+            "nodes": [
+                { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
+            ]
+        }]
+    }).to_string();
+    assert_eq!(
+        distill_ux_manifold("bad-trunc", &[&truncated]),
+        Err("incomplete_evidence")
+    );
+    assert_eq!(
+        calibrate_matrix_spec("bad-trunc", &[&truncated]),
+        Err("incomplete_evidence")
+    );
+
+    let forged_hybrid = json!({
+        "scene_version": 1, "profile": "editorial-longform",
+        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0, "source": "hybrid",
+            "coverage": { "eligible_nodes": 1, "collected_nodes": 1, "truncated": false },
+            "nodes": [
+                { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
+            ]
+        }]
+    }).to_string();
+    assert!(distill_ux_manifold("bad-hybrid", &[&forged_hybrid]).is_err());
+    assert!(calibrate_matrix_spec("bad-hybrid", &[&forged_hybrid]).is_err());
+    Ok(())
+}
+
+#[test]
+fn v028_ground_truth_accuracy_evaluator_computes_confusion_matrices() -> Res {
+    use nfrd_core::skills::design::{
+        evaluate_ground_truth_accuracy, parse_ground_truth_suite, render_ground_truth_accuracy_tsv,
+    };
+    use std::collections::BTreeMap;
+
+    let gt_json = json!({
+        "schema_version": 1,
+        "oracle": "axe-core 4.14.1",
+        "cases": [
+            { "slug": "c_clean", "html_file": "controlled/html/c_clean.html", "expected_ground_truth": { "contrast": "pass", "target": "pass", "collision": "pass" } },
+            { "slug": "c_contrast", "html_file": "controlled/html/c_contrast.html", "expected_ground_truth": { "contrast": "fail", "target": "pass", "collision": "pass" } }
+        ]
+    }).to_string();
+    let suite = parse_ground_truth_suite(&gt_json)?;
+    let mut good = BTreeMap::new();
+    good.insert("c_clean".into(), json!({"findings": []}).to_string());
+    good.insert(
+        "c_contrast".into(),
+        json!({"findings": [{"rule": "DSN-024", "severity": "High"}]}).to_string(),
+    );
+    let rep_ok = evaluate_ground_truth_accuracy(&suite, &good)?;
+    assert!(rep_ok.all_matched());
+    assert_eq!(rep_ok.contrast.tp, 1);
+    assert_eq!(rep_ok.contrast.tn, 1);
+    assert_eq!(rep_ok.contrast.fp, 0);
+    assert_eq!(rep_ok.contrast.fn_count, 0);
+    let tsv = render_ground_truth_accuracy_tsv(&rep_ok, "controlled/ground_truth.json");
+    assert!(tsv.contains("check_kind: defect_detection_accuracy"));
+    assert!(tsv.contains("matched: 2/2"));
+
+    // False negative must fail all_matched() and record fn_count=1.
+    let mut missed = good.clone();
+    missed.insert("c_contrast".into(), json!({"findings": []}).to_string());
+    let rep_fn = evaluate_ground_truth_accuracy(&suite, &missed)?;
+    assert!(!rep_fn.all_matched());
+    assert_eq!(rep_fn.contrast.fn_count, 1);
+    assert_eq!(rep_fn.rows[1].detail, "mismatch: contrast(DSN-024)");
+    Ok(())
+}

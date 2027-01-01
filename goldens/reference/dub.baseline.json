@@ -7,7 +7,7 @@
     "swiss-grid",
     "website"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -44,36 +44,36 @@
   "coverage": [
     {
       "viewport": "phone",
-      "eligible_nodes": 12,
-      "collected_nodes": 12,
-      "analyzed_nodes": 12,
+      "eligible_nodes": 15,
+      "collected_nodes": 15,
+      "analyzed_nodes": 15,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "tablet",
-      "eligible_nodes": 11,
-      "collected_nodes": 11,
-      "analyzed_nodes": 11,
+      "eligible_nodes": 14,
+      "collected_nodes": 14,
+      "analyzed_nodes": 14,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "desktop",
-      "eligible_nodes": 24,
-      "collected_nodes": 24,
-      "analyzed_nodes": 24,
+      "eligible_nodes": 27,
+      "collected_nodes": 27,
+      "analyzed_nodes": 27,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
     },
     {
       "viewport": "ultrawide",
-      "eligible_nodes": 26,
-      "collected_nodes": 26,
-      "analyzed_nodes": 26,
+      "eligible_nodes": 23,
+      "collected_nodes": 23,
+      "analyzed_nodes": 23,
       "truncated": false,
       "evidence_mode": "dom",
       "has_pixels": false
@@ -89,27 +89,27 @@
       1440.0,
       1920.0
     ],
-    "distance": 1.057,
-    "score": 0.429,
+    "distance": 1.171,
+    "score": 0.367,
     "hard_gate_passed": true,
     "normative_status": "pass",
     "conformity_status": "on_curve",
-    "max_viewport_distance": 1.166,
+    "max_viewport_distance": 1.322,
     "worst_viewport": "tablet",
     "residuals": {
-      "align_complexity": 0.94,
-      "centroid_drift": -0.18,
+      "align_complexity": 1.1,
+      "centroid_drift": -0.17,
       "ergonomic_margin": 0.83,
-      "rhythm_residual": 0.95,
+      "rhythm_residual": 0.98,
       "type_clusters": -0.67,
-      "whitespace": 0.97
+      "whitespace": 0.92
     },
     "viewports": [
       {
         "viewport": "phone",
         "width": 390.0,
-        "distance": 0.943,
-        "score": 0.49,
+        "distance": 0.942,
+        "score": 0.491,
         "target": [
           0.487,
           0.689,
@@ -119,10 +119,10 @@
           0.833
         ],
         "residuals": [
-          1.22,
-          0.86,
-          0.69,
-          -0.05,
+          1.08,
+          1.27,
+          0.33,
+          -0.07,
           0.0,
           1.67
         ]
@@ -130,8 +130,8 @@
       {
         "viewport": "tablet",
         "width": 768.0,
-        "distance": 1.166,
-        "score": 0.37,
+        "distance": 1.322,
+        "score": 0.286,
         "target": [
           0.636,
           0.692,
@@ -141,10 +141,10 @@
           0.833
         ],
         "residuals": [
-          1.05,
-          1.54,
-          1.12,
-          -0.18,
+          0.99,
+          1.84,
+          1.37,
+          0.18,
           0.0,
           1.67
         ]
@@ -152,8 +152,8 @@
       {
         "viewport": "desktop",
         "width": 1440.0,
-        "distance": 0.765,
-        "score": 0.586,
+        "distance": 1.001,
+        "score": 0.459,
         "target": [
           0.69,
           0.593,
@@ -163,10 +163,10 @@
           0.833
         ],
         "residuals": [
-          0.94,
-          0.57,
-          0.75,
-          -0.28,
+          0.9,
+          1.0,
+          1.39,
+          -0.49,
           -1.33,
           0.0
         ]
@@ -174,8 +174,8 @@
       {
         "viewport": "ultrawide",
         "width": 1920.0,
-        "distance": 0.871,
-        "score": 0.529,
+        "distance": 0.727,
+        "score": 0.607,
         "target": [
           0.782,
           0.596,
@@ -185,10 +185,10 @@
           0.833
         ],
         "residuals": [
-          0.67,
-          0.77,
-          1.23,
-          -0.2,
+          0.7,
+          0.27,
+          0.84,
+          -0.3,
           -1.33,
           0.0
         ]
@@ -197,9 +197,9 @@
   },
   "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": 0.706,
-  "min_soft": -0.878,
-  "min_cell": -0.878,
+  "min_hard": 1.0,
+  "min_soft": -0.945,
+  "min_cell": -0.945,
   "findings_count": 8,
   "matrix": [
     {
@@ -239,10 +239,10 @@
       "rule": "DSN-020",
       "category": "gestalt_proximity",
       "cells": {
-        "phone": -0.856,
-        "tablet": -0.767,
-        "desktop": -0.811,
-        "ultrawide": -0.878,
+        "phone": -0.945,
+        "tablet": -0.878,
+        "desktop": -0.9,
+        "ultrawide": -0.767,
         "cross": null
       }
     },
@@ -250,10 +250,10 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": 0.133,
-        "tablet": -0.126,
-        "desktop": 0.466,
-        "ultrawide": 0.325,
+        "phone": 0.018,
+        "tablet": -0.284,
+        "desktop": 0.229,
+        "ultrawide": 0.531,
         "cross": null
       }
     },
@@ -262,9 +262,9 @@
       "category": "whitespace_balance",
       "cells": {
         "phone": 1.0,
-        "tablet": 0.155,
-        "desktop": -0.121,
-        "ultrawide": -0.467,
+        "tablet": 0.311,
+        "desktop": -0.016,
+        "ultrawide": -0.542,
         "cross": null
       }
     },
@@ -273,9 +273,9 @@
       "category": "rendered_contrast",
       "cells": {
         "phone": 1.0,
-        "tablet": -0.134,
-        "desktop": 0.706,
-        "ultrawide": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": -0.134,
         "cross": null
       }
     },

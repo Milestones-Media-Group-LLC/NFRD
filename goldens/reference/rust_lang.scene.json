@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -68,7 +68,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -95,7 +96,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-playground",
@@ -122,7 +124,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-tools",
@@ -149,7 +152,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-governance",
@@ -176,7 +180,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-funding",
@@ -203,7 +208,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -230,7 +236,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -257,7 +264,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-nav",
@@ -408,7 +416,8 @@
           "bg": "#ffffff",
           "font_size_px": 15.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-values",
@@ -574,7 +583,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -601,7 +611,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-playground",
@@ -628,7 +639,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-tools",
@@ -655,7 +667,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-governance",
@@ -682,7 +695,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-funding",
@@ -709,7 +723,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -736,7 +751,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -763,7 +779,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-nav",
@@ -914,7 +931,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-values",
@@ -1080,7 +1098,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -1107,7 +1126,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-playground",
@@ -1134,7 +1154,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-tools",
@@ -1161,7 +1182,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-governance",
@@ -1188,7 +1210,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-funding",
@@ -1215,7 +1238,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -1242,7 +1266,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -1269,7 +1294,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-nav",
@@ -1420,7 +1446,8 @@
           "bg": "#ffffff",
           "font_size_px": 27.0,
           "line_height_px": 43.2,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-values",
@@ -1681,7 +1708,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -1708,7 +1736,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-playground",
@@ -1735,7 +1764,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-tools",
@@ -1762,7 +1792,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-governance",
@@ -1789,7 +1820,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-funding",
@@ -1816,7 +1848,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -1843,7 +1876,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -1870,7 +1904,8 @@
           "bg": "#ffffff",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-nav",
@@ -2021,7 +2056,8 @@
           "bg": "#ffffff",
           "font_size_px": 27.0,
           "line_height_px": 43.2,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "language-values",
@@ -2289,7 +2325,8 @@
           "bg": "#2e2459",
           "font_size_px": 18.0,
           "line_height_px": 28.8,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         }
       ],
       "coverage": {

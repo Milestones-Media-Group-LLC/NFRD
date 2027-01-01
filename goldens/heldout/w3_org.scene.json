@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -225,7 +225,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.1,
           "line_height_px": 26.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-accessibility",
@@ -242,7 +243,8 @@
           "font_size_px": 19.1,
           "line_height_px": 26.7,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-internationalization",
@@ -258,7 +260,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.1,
           "line_height_px": 26.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-privacy",
@@ -274,7 +277,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.1,
           "line_height_px": 26.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-security",
@@ -290,7 +294,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.1,
           "line_height_px": 26.7,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-web-sustainability",
@@ -306,7 +311,9 @@
           "bg": "#ffffff",
           "font_size_px": 19.1,
           "line_height_px": 26.7,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-read-more-about-w3c",
@@ -357,12 +364,6 @@
         "eligible_nodes": 25,
         "collected_nodes": 25,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -517,7 +518,7 @@
             "x": 0.0,
             "y": 188.5,
             "w": 753.0,
-            "h": 3119.2
+            "h": 3087.9
           }
         },
         {
@@ -588,7 +589,8 @@
           "font_size_px": 19.7,
           "line_height_px": 27.6,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-accessibility",
@@ -604,7 +606,9 @@
           "bg": "#ffffff",
           "font_size_px": 19.7,
           "line_height_px": 27.6,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-internationalization",
@@ -620,7 +624,9 @@
           "bg": "#ffffff",
           "font_size_px": 19.7,
           "line_height_px": 27.6,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-privacy",
@@ -636,7 +642,9 @@
           "bg": "#ffffff",
           "font_size_px": 19.7,
           "line_height_px": 27.6,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-security",
@@ -652,7 +660,9 @@
           "bg": "#ffffff",
           "font_size_px": 19.7,
           "line_height_px": 27.6,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-web-sustainability",
@@ -668,7 +678,8 @@
           "bg": "#ffffff",
           "font_size_px": 19.7,
           "line_height_px": 27.6,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-read-more-about-w3c",
@@ -705,7 +716,7 @@
             "x": 0.0,
             "y": 866.9,
             "w": 760.5,
-            "h": 719.3
+            "h": 688.0
           },
           "parent_id": "main",
           "clipped_by_ancestor": true
@@ -761,12 +772,6 @@
         "eligible_nodes": 28,
         "collected_nodes": 28,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 768,
-        "height": 1024,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1199,7 +1204,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-accessibility",
@@ -1215,7 +1221,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-internationalization",
@@ -1231,7 +1238,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-privacy",
@@ -1248,7 +1256,8 @@
           "font_size_px": 20.2,
           "line_height_px": 28.3,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-security",
@@ -1265,7 +1274,8 @@
           "font_size_px": 20.2,
           "line_height_px": 28.3,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-web-sustainability",
@@ -1281,7 +1291,9 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-read-more-about-w3c",
@@ -1382,7 +1394,8 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-media-entertainment",
@@ -1398,7 +1411,8 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-publishing",
@@ -1414,19 +1428,14 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         }
       ],
       "coverage": {
         "eligible_nodes": 47,
         "collected_nodes": 47,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1.0,
-        "full_page": false
       }
     },
     {
@@ -1859,7 +1868,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-accessibility",
@@ -1875,7 +1885,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-internationalization",
@@ -1891,7 +1902,8 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-privacy",
@@ -1908,7 +1920,8 @@
           "font_size_px": 20.2,
           "line_height_px": 28.3,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-security",
@@ -1925,7 +1938,8 @@
           "font_size_px": 20.2,
           "line_height_px": 28.3,
           "interactive": true,
-          "decorative_overlap": true
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-web-sustainability",
@@ -1941,7 +1955,9 @@
           "bg": "#ffffff",
           "font_size_px": 20.2,
           "line_height_px": 28.3,
-          "interactive": true
+          "interactive": true,
+          "decorative_overlap": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-read-more-about-w3c",
@@ -2042,7 +2058,8 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-media-entertainment",
@@ -2058,7 +2075,8 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-main-publishing",
@@ -2074,7 +2092,8 @@
           "bg": "#f8f8fb",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-main-container",
@@ -2099,16 +2118,16 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-huawei",
+          "id": "img-main-vision-ireland",
           "role": "media",
           "rect": {
             "x": 416.5,
-            "y": 939.1,
+            "y": 985.0,
             "w": 122.0,
-            "h": 122.0
+            "h": 30.3
           },
           "parent_id": "figure-main-container",
-          "natural_aspect": 1.0
+          "natural_aspect": 4.0323
         },
         {
           "id": "figure-main-container-2",
@@ -2122,7 +2141,7 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-electe",
+          "id": "img-main-human",
           "role": "media",
           "rect": {
             "x": 606.5,
@@ -2145,16 +2164,16 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-navy-federal-credit-union",
+          "id": "img-main-electronics-and-telecommunication",
           "role": "media",
           "rect": {
             "x": 796.5,
-            "y": 963.5,
+            "y": 987.4,
             "w": 122.0,
-            "h": 73.2
+            "h": 25.4
           },
           "parent_id": "figure-main-container-3",
-          "natural_aspect": 1.6667
+          "natural_aspect": 4.8077
         },
         {
           "id": "figure-main-container-4",
@@ -2168,16 +2187,16 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-depixen",
+          "id": "img-main-skynet-technologies",
           "role": "media",
           "rect": {
             "x": 986.5,
-            "y": 981.8,
+            "y": 957.4,
             "w": 122.0,
-            "h": 36.6
+            "h": 85.4
           },
           "parent_id": "figure-main-container-4",
-          "natural_aspect": 3.3333
+          "natural_aspect": 1.4286
         },
         {
           "id": "figure-main-container-5",
@@ -2191,16 +2210,16 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-pearson-plc",
+          "id": "img-main-capital-one-discover-network",
           "role": "media",
           "rect": {
             "x": 1176.5,
-            "y": 977.4,
+            "y": 978.1,
             "w": 122.0,
-            "h": 45.4
+            "h": 43.9
           },
           "parent_id": "figure-main-container-5",
-          "natural_aspect": 2.6882
+          "natural_aspect": 2.7778
         },
         {
           "id": "figure-main-container-6",
@@ -2214,7 +2233,7 @@
           "parent_id": "div-main-container"
         },
         {
-          "id": "img-main-amazon",
+          "id": "img-main-abra",
           "role": "media",
           "rect": {
             "x": 1366.5,
@@ -2230,12 +2249,6 @@
         "eligible_nodes": 60,
         "collected_nodes": 60,
         "truncated": false
-      },
-      "pixel_capture": {
-        "width": 1920,
-        "height": 1080,
-        "dpr": 1.0,
-        "full_page": false
       }
     }
   ]

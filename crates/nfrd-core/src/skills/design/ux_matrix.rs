@@ -13,6 +13,7 @@ mod ergonomics;
 mod fit;
 mod geometry;
 pub(super) mod golden;
+pub(super) mod golden_accuracy;
 pub(super) mod manifold;
 mod manifold_linalg;
 mod perception;

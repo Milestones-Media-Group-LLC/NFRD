@@ -1,0 +1,1256 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-social-networking-that-s-not-for-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 10550.7
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 90.0
+          },
+          "z_index": 20,
+          "parent_id": "div-root-social-networking-that-s-not-for-"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 90.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 16.0,
+            "w": 182.0,
+            "h": 58.0
+          },
+          "z_index": 10,
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-nav",
+          "role": "nav",
+          "rect": {
+            "x": 339.0,
+            "y": 32.5,
+            "w": 27.0,
+            "h": 25.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-toggle-menu",
+          "role": "button",
+          "rect": {
+            "x": 339.0,
+            "y": 32.5,
+            "w": 27.0,
+            "h": 19.0
+          },
+          "z_index": 10,
+          "parent_id": "nav-header-nav",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 0.0,
+            "w": 342.0,
+            "h": 8952.7
+          },
+          "parent_id": "div-root-social-networking-that-s-not-for-"
+        },
+        {
+          "id": "section-main-social-networking-that-s-not-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 921.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-section-social-networking-that-s-not-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 90.0,
+            "w": 390.0,
+            "h": 731.9
+          },
+          "parent_id": "section-main-social-networking-that-s-not-"
+        },
+        {
+          "id": "h1-section-social-networking-that-s-not-fo",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 170.0,
+            "w": 342.0,
+            "h": 219.9
+          },
+          "level": 1,
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 42.0,
+          "line_height_px": 55.0
+        },
+        {
+          "id": "p-section-your-home-feed-should-be-filled-",
+          "role": "text",
+          "rect": {
+            "x": 24.0,
+            "y": 405.9,
+            "w": 342.0,
+            "h": 180.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-section-join-mastodon.social-pick-anot",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 629.9,
+            "w": 342.0,
+            "h": 112.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f"
+        },
+        {
+          "id": "a-section-join-mastodon.social",
+          "role": "link",
+          "rect": {
+            "x": 103.1,
+            "y": 629.9,
+            "w": 183.8,
+            "h": 48.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#ffffff",
+          "bg": "#6364ff",
+          "font_size_px": 14.0,
+          "line_height_px": 17.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-pick-another-server",
+          "role": "link",
+          "rect": {
+            "x": 108.2,
+            "y": 693.9,
+            "w": 173.7,
+            "h": 48.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#6364ff",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 17.0,
+          "interactive": true
+        },
+        {
+          "id": "img-section-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 921.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-apps-for-institutions-donate-reso",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 8521.1
+          }
+        },
+        {
+          "id": "header-root-apps-for-institutions-donate-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 120.0
+          },
+          "z_index": 20,
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "div-header-apps-for-institutions-donate-re",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 24.0,
+            "w": 768.0,
+            "h": 96.0
+          },
+          "parent_id": "header-root-apps-for-institutions-donate-r"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 46.8,
+            "w": 158.0,
+            "h": 50.3
+          },
+          "z_index": 10,
+          "parent_id": "div-header-apps-for-institutions-donate-re",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-apps-for-institutions-donate-re",
+          "role": "nav",
+          "rect": {
+            "x": 182.0,
+            "y": 44.0,
+            "w": 562.0,
+            "h": 56.0
+          },
+          "parent_id": "div-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "r_56",
+          "role": "container",
+          "rect": {
+            "x": 182.0,
+            "y": 44.0,
+            "w": 566.0,
+            "h": 56.0
+          },
+          "parent_id": "nav-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "li-nav-apps",
+          "role": "container",
+          "rect": {
+            "x": 186.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-apps",
+          "role": "link",
+          "rect": {
+            "x": 186.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-apps",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-for-institutions",
+          "role": "container",
+          "rect": {
+            "x": 267.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-for-institutions",
+          "role": "link",
+          "rect": {
+            "x": 267.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-for-institutions",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-donate",
+          "role": "container",
+          "rect": {
+            "x": 427.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-donate",
+          "role": "link",
+          "rect": {
+            "x": 427.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-donate",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 527.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 527.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav--a",
+          "role": "container",
+          "rect": {
+            "x": 666.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav--a",
+          "role": "button",
+          "rect": {
+            "x": 666.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav--a",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 0.0,
+            "w": 720.0,
+            "h": 7722.1
+          },
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "section-main-social-networking-that-s-not-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 921.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-section-social-networking-that-s-not-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 120.0,
+            "w": 768.0,
+            "h": 536.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-"
+        },
+        {
+          "id": "h1-section-social-networking-that-s-not-fo",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 200.0,
+            "w": 720.0,
+            "h": 150.0
+          },
+          "level": 1,
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 68.0,
+          "line_height_px": 75.0
+        },
+        {
+          "id": "p-section-your-home-feed-should-be-filled-",
+          "role": "text",
+          "rect": {
+            "x": 34.0,
+            "y": 378.0,
+            "w": 700.0,
+            "h": 90.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 22.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-section-join-mastodon.social-pick-anot",
+          "role": "container",
+          "rect": {
+            "x": 109.1,
+            "y": 512.0,
+            "w": 549.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f"
+        },
+        {
+          "id": "a-section-join-mastodon.social",
+          "role": "link",
+          "rect": {
+            "x": 109.1,
+            "y": 512.0,
+            "w": 260.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#ffffff",
+          "bg": "#6364ff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-pick-another-server",
+          "role": "link",
+          "rect": {
+            "x": 417.1,
+            "y": 512.0,
+            "w": 241.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#6364ff",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-section-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 921.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "section-main-stay-in-control-of-your-own-t",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 921.0,
+            "w": 720.0,
+            "h": 2806.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "h2-section-stay-in-control-of-your-own-tim",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 977.0,
+            "w": 350.0,
+            "h": 220.0
+          },
+          "level": 2,
+          "parent_id": "section-main-stay-in-control-of-your-own-t",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 50.0,
+          "line_height_px": 55.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 27,
+        "collected_nodes": 27,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-apps-for-institutions-donate-reso",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 7522.6
+          }
+        },
+        {
+          "id": "header-root-apps-for-institutions-donate-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 120.0
+          },
+          "z_index": 20,
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "div-header-apps-for-institutions-donate-re",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 24.0,
+            "w": 1440.0,
+            "h": 96.0
+          },
+          "parent_id": "header-root-apps-for-institutions-donate-r"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 64.0,
+            "y": 39.8,
+            "w": 202.0,
+            "h": 64.4
+          },
+          "z_index": 10,
+          "parent_id": "div-header-apps-for-institutions-donate-re",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-apps-for-institutions-donate-re",
+          "role": "nav",
+          "rect": {
+            "x": 814.0,
+            "y": 44.0,
+            "w": 562.0,
+            "h": 56.0
+          },
+          "parent_id": "div-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "r_56",
+          "role": "container",
+          "rect": {
+            "x": 814.0,
+            "y": 44.0,
+            "w": 566.0,
+            "h": 56.0
+          },
+          "parent_id": "nav-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "li-nav-apps",
+          "role": "container",
+          "rect": {
+            "x": 818.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-apps",
+          "role": "link",
+          "rect": {
+            "x": 818.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-apps",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-for-institutions",
+          "role": "container",
+          "rect": {
+            "x": 899.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-for-institutions",
+          "role": "link",
+          "rect": {
+            "x": 899.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-for-institutions",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-donate",
+          "role": "container",
+          "rect": {
+            "x": 1059.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-donate",
+          "role": "link",
+          "rect": {
+            "x": 1059.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-donate",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 1159.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 1159.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav--a",
+          "role": "container",
+          "rect": {
+            "x": 1298.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav--a",
+          "role": "button",
+          "rect": {
+            "x": 1298.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav--a",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 0.0,
+            "w": 1312.0,
+            "h": 6675.6
+          },
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "section-main-social-networking-that-s-not-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 921.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-section-social-networking-that-s-not-f",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 120.0,
+            "w": 1440.0,
+            "h": 536.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-"
+        },
+        {
+          "id": "h1-section-social-networking-that-s-not-fo",
+          "role": "heading",
+          "rect": {
+            "x": 320.5,
+            "y": 200.0,
+            "w": 799.0,
+            "h": 150.0
+          },
+          "level": 1,
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 68.0,
+          "line_height_px": 75.0
+        },
+        {
+          "id": "p-section-your-home-feed-should-be-filled-",
+          "role": "text",
+          "rect": {
+            "x": 370.0,
+            "y": 378.0,
+            "w": 700.0,
+            "h": 90.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 22.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-section-join-mastodon.social-pick-anot",
+          "role": "container",
+          "rect": {
+            "x": 445.1,
+            "y": 512.0,
+            "w": 549.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f"
+        },
+        {
+          "id": "a-section-join-mastodon.social",
+          "role": "link",
+          "rect": {
+            "x": 445.1,
+            "y": 512.0,
+            "w": 260.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#ffffff",
+          "bg": "#6364ff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-pick-another-server",
+          "role": "link",
+          "rect": {
+            "x": 753.1,
+            "y": 512.0,
+            "w": 241.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#6364ff",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-section-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 921.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-",
+          "decorative_overlap": true,
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-apps-for-institutions-donate-reso",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 7875.1
+          }
+        },
+        {
+          "id": "header-root-apps-for-institutions-donate-r",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 120.0
+          },
+          "z_index": 20,
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "div-header-apps-for-institutions-donate-re",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 24.0,
+            "w": 1440.0,
+            "h": 96.0
+          },
+          "parent_id": "header-root-apps-for-institutions-donate-r"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 304.0,
+            "y": 39.8,
+            "w": 202.0,
+            "h": 64.4
+          },
+          "z_index": 10,
+          "parent_id": "div-header-apps-for-institutions-donate-re",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-apps-for-institutions-donate-re",
+          "role": "nav",
+          "rect": {
+            "x": 1054.0,
+            "y": 44.0,
+            "w": 562.0,
+            "h": 56.0
+          },
+          "parent_id": "div-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "r_56",
+          "role": "container",
+          "rect": {
+            "x": 1054.0,
+            "y": 44.0,
+            "w": 566.0,
+            "h": 56.0
+          },
+          "parent_id": "nav-header-apps-for-institutions-donate-re"
+        },
+        {
+          "id": "li-nav-apps",
+          "role": "container",
+          "rect": {
+            "x": 1058.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-apps",
+          "role": "link",
+          "rect": {
+            "x": 1058.0,
+            "y": 48.0,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-apps",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-for-institutions",
+          "role": "container",
+          "rect": {
+            "x": 1139.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-for-institutions",
+          "role": "link",
+          "rect": {
+            "x": 1139.0,
+            "y": 48.0,
+            "w": 156.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-for-institutions",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-donate",
+          "role": "container",
+          "rect": {
+            "x": 1299.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "a-nav-donate",
+          "role": "link",
+          "rect": {
+            "x": 1299.0,
+            "y": 48.0,
+            "w": 96.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-donate",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 1399.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 1399.0,
+            "y": 48.0,
+            "w": 135.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav--a",
+          "role": "container",
+          "rect": {
+            "x": 1538.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "r_56"
+        },
+        {
+          "id": "button-nav--a",
+          "role": "button",
+          "rect": {
+            "x": 1538.0,
+            "y": 48.0,
+            "w": 78.0,
+            "h": 48.0
+          },
+          "parent_id": "li-nav--a",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 304.0,
+            "y": 0.0,
+            "w": 1312.0,
+            "h": 6932.1
+          },
+          "parent_id": "div-root-apps-for-institutions-donate-reso"
+        },
+        {
+          "id": "section-main-social-networking-that-s-not-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1177.5
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-section-social-networking-that-s-not-f",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 120.0,
+            "w": 1440.0,
+            "h": 536.0
+          },
+          "parent_id": "section-main-social-networking-that-s-not-"
+        },
+        {
+          "id": "h1-section-social-networking-that-s-not-fo",
+          "role": "heading",
+          "rect": {
+            "x": 560.5,
+            "y": 200.0,
+            "w": 799.0,
+            "h": 150.0
+          },
+          "level": 1,
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 68.0,
+          "line_height_px": 75.0
+        },
+        {
+          "id": "p-section-your-home-feed-should-be-filled-",
+          "role": "text",
+          "rect": {
+            "x": 610.0,
+            "y": 378.0,
+            "w": 700.0,
+            "h": 90.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f",
+          "fg": "#ffffff",
+          "bg": "#ffffff",
+          "font_size_px": 22.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-section-join-mastodon.social-pick-anot",
+          "role": "container",
+          "rect": {
+            "x": 685.1,
+            "y": 512.0,
+            "w": 549.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-social-networking-that-s-not-f"
+        },
+        {
+          "id": "a-section-join-mastodon.social",
+          "role": "link",
+          "rect": {
+            "x": 685.1,
+            "y": 512.0,
+            "w": 260.0,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#ffffff",
+          "bg": "#6364ff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-pick-another-server",
+          "role": "link",
+          "rect": {
+            "x": 993.1,
+            "y": 512.0,
+            "w": 241.8,
+            "h": 64.0
+          },
+          "parent_id": "div-section-join-mastodon.social-pick-anot",
+          "fg": "#6364ff",
+          "bg": "#ffffff",
+          "font_size_px": 20.0,
+          "line_height_px": 30.0,
+          "interactive": true
+        },
+        {
+          "id": "img-section-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1177.5
+          },
+          "parent_id": "section-main-social-networking-that-s-not-",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
+        "truncated": false
+      }
+    }
+  ]
+}

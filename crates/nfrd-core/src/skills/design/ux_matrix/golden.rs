@@ -108,6 +108,22 @@ fn valid_date(raw: &str) -> bool {
             .all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T' | b'Z' | b'+' | b'.'))
 }
 
+fn split_path_and_url_ok(e: &GoldenManifestEntry) -> bool {
+    let prefix = format!("{}/", e.split.as_str());
+    let paths_ok = e.scene_file.starts_with(&prefix) && e.baseline_file.starts_with(&prefix);
+    let url_surface_ok = match e.split {
+        GoldenSplit::Reference | GoldenSplit::Heldout => {
+            valid_source_url(&e.url) && e.surface != "controlled"
+        }
+        GoldenSplit::Controlled => {
+            e.url.starts_with("controlled:")
+                && valid_slug(&e.url[11..])
+                && e.surface == "controlled"
+        }
+    };
+    paths_ok && url_surface_ok
+}
+
 pub fn validate_golden_entry(e: &GoldenManifestEntry) -> Result<(), Error> {
     let preset_ok = super::spec::valid_spec_id(&e.preset);
     let checks = [
@@ -121,6 +137,10 @@ pub fn validate_golden_entry(e: &GoldenManifestEntry) -> Result<(), Error> {
             "invalid golden tags",
         ),
         (valid_url_or_controlled(&e.url), "invalid golden url"),
+        (
+            split_path_and_url_ok(e),
+            "golden split/path/url contract violation",
+        ),
         (valid_date(&e.captured_at), "invalid golden captured_at"),
         (preset_ok, "invalid golden preset"),
         (valid_rel_file(&e.scene_file), "invalid golden scene_file"),
@@ -248,8 +268,7 @@ pub fn upsert_golden_entry(
 }
 
 /// Filter golden manifest entries by required tags (AND semantics) and optional split.
-/// When `include_heldout` is `false` (mandatory for calibration/fitting), `Heldout` entries
-/// are unconditionally excluded so held-out data never leaks into curve/threshold tuning.
+/// When `include_heldout` is `false`, `Heldout` entries are excluded.
 pub fn filter_golden_entries<'a>(
     entries: &'a [GoldenManifestEntry],
     tags: &[String],
@@ -265,4 +284,46 @@ pub fn filter_golden_entries<'a>(
                 .all(|t| e.tags.iter().any(|et| et == t) || e.surface == *t)
         })
         .collect()
+}
+
+/// Strictly select `GoldenSplit::Reference` entries for manifold/threshold fitting.
+/// Both `Heldout` and `Controlled` datasets are unconditionally excluded.
+pub fn select_reference_for_calibration<'a>(
+    entries: &'a [GoldenManifestEntry],
+    tags: &[String],
+) -> Vec<&'a GoldenManifestEntry> {
+    filter_golden_entries(entries, tags, Some(GoldenSplit::Reference), false)
+}
+
+/// Require complete, non-truncated, non-degraded evidence for reference fitting.
+pub(super) fn validate_complete_calibration_scene(
+    sc: &super::scene::ValidatedScene,
+) -> Result<(), &'static str> {
+    if sc.viewports.is_empty() {
+        return Err("empty_viewports");
+    }
+    let complete_dom = sc.viewports.iter().all(|vp| {
+        !vp.nodes.is_empty()
+            && vp.coverage.is_some_and(|c| {
+                !c.truncated
+                    && c.collected_nodes == c.eligible_nodes
+                    && c.collected_nodes as usize == vp.nodes.len()
+            })
+    });
+    if !complete_dom {
+        return Err("incomplete_evidence");
+    }
+    let full_doc = sc.scope != super::scope::AnalysisScope::Viewport;
+    let hybrid_req = sc
+        .viewports
+        .iter()
+        .any(|vp| vp.source == super::scene::SceneSource::Hybrid);
+    let px = super::pixel_gate::evaluate_pixel_coverage(&sc.viewports, full_doc, hybrid_req);
+    if matches!(
+        px.status,
+        "unverified" | "mismatched" | "partial" | "viewport_only"
+    ) {
+        return Err("incomplete_evidence");
+    }
+    Ok(())
 }

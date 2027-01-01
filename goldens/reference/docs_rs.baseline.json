@@ -7,7 +7,7 @@
     "docs",
     "high-density"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -89,8 +89,8 @@
       1440.0,
       1920.0
     ],
-    "distance": 1.089,
-    "score": 0.411,
+    "distance": 1.085,
+    "score": 0.414,
     "hard_gate_passed": false,
     "normative_status": "fail",
     "conformity_status": "on_curve",
@@ -100,7 +100,7 @@
       "align_complexity": -1.65,
       "centroid_drift": -0.37,
       "ergonomic_margin": -0.08,
-      "rhythm_residual": 0.92,
+      "rhythm_residual": 0.89,
       "type_clusters": 0.0,
       "whitespace": -0.76
     },
@@ -108,8 +108,8 @@
       {
         "viewport": "phone",
         "width": 390.0,
-        "distance": 0.878,
-        "score": 0.525,
+        "distance": 0.839,
+        "score": 0.546,
         "target": [
           0.487,
           0.689,
@@ -121,7 +121,7 @@
         "residuals": [
           -0.47,
           -1.27,
-          1.74,
+          1.62,
           -0.18,
           0.0,
           -0.17
@@ -200,7 +200,7 @@
   "min_hard": -0.007,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 10,
+  "findings_count": 9,
   "matrix": [
     {
       "rule": "DSN-015",
@@ -250,7 +250,7 @@
       "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
-        "phone": -0.063,
+        "phone": 0.0,
         "tablet": -0.115,
         "desktop": 1.0,
         "ultrawide": 1.0,
