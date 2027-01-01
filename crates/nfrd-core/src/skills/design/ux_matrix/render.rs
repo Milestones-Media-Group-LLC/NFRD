@@ -66,6 +66,9 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
         r.profile,
         r.verdict.as_str()
     );
+    if let Some(preset) = r.matrix_preset {
+        let _ = writeln!(out, "matrix_preset: {preset}");
+    }
     if r.tone == UxTone::Barbaric {
         let _ = writeln!(
             out,
@@ -92,6 +95,9 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     let mut obj = Map::new();
     obj.insert("skill".into(), json!("design.ux-matrix"));
     obj.insert("profile".into(), json!(r.profile));
+    if let Some(preset) = r.matrix_preset {
+        obj.insert("matrix_preset".into(), json!(preset));
+    }
     obj.insert("verdict".into(), json!(r.verdict.as_str()));
     if r.tone == UxTone::Barbaric {
         obj.insert("tone".into(), json!("barbaric"));

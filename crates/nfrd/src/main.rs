@@ -5,6 +5,8 @@ mod assist_cli;
 #[cfg(any(feature = "package", feature = "ast"))]
 mod atomic_fs;
 mod batch_run;
+#[cfg(feature = "design")]
+mod calibrate_cli;
 mod cli_args;
 mod cli_io;
 #[cfg(any(feature = "package", feature = "ast"))]
@@ -223,6 +225,12 @@ fn run_main() -> Result<(), Box<dyn std::error::Error>> {
 
     #[cfg(feature = "design-vision")]
     if let Some(out) = vision_cli::dispatch_ux_visual(&cli.command)? {
+        print!("{out}");
+        return Ok(());
+    }
+
+    #[cfg(feature = "design")]
+    if let Some(out) = calibrate_cli::dispatch_ux_calibrate(&cli.command)? {
         print!("{out}");
         return Ok(());
     }

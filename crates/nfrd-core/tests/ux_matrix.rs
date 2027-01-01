@@ -1,7 +1,10 @@
 #![cfg(feature = "design")]
 
 use nfrd_core::security::{MAX_SCAN_BYTES, audit_catalog};
-use nfrd_core::skills::design::audit_ux_matrix;
+use nfrd_core::skills::design::{
+    MATRIX_SPEC_VERSION, audit_ux_matrix, builtin_matrix_preset, calibrate_matrix_spec,
+    parse_matrix_spec,
+};
 use nfrd_core::{Error, Registry, builtin};
 use serde_json::{Value, json};
 
@@ -1068,4 +1071,199 @@ fn canary_strings_never_reflect_in_tsv_json_or_incomplete() {
             }
         }
     }
+}
+
+#[test]
+fn builtin_matrix_presets_roundtrip_and_unknown_returns_none() {
+    for (id, prefix) in [
+        ("material-3", "M3"),
+        ("apple-hig", "HIG"),
+        ("wcag-2.2-aa", "WCAG-AA"),
+        ("wcag-2.2-aaa", "WCAG-AAA"),
+    ] {
+        let preset = builtin_matrix_preset(id).unwrap();
+        assert_eq!(preset.spec_version, MATRIX_SPEC_VERSION);
+        assert_eq!(preset.id, id);
+        assert_eq!(preset.clause_prefix, prefix);
+        let serialized = serde_json::to_string(&preset).unwrap();
+        assert_eq!(parse_matrix_spec(&serialized).unwrap(), preset);
+    }
+    assert!(builtin_matrix_preset("nonexistent-preset").is_none());
+}
+
+#[test]
+fn parse_matrix_spec_rejects_invalid_specs_without_canary_reflection() {
+    let base = builtin_matrix_preset("material-3").unwrap();
+    let mut bad_ver = serde_json::to_value(&base).unwrap();
+    bad_ver["spec_version"] = json!(2);
+    assert_eq!(
+        parse_matrix_spec(&bad_ver.to_string()),
+        Err("unsupported_spec_version")
+    );
+
+    let mut extra = serde_json::to_value(&base).unwrap();
+    extra["CANARY_EXTRA_KEY"] = json!(1);
+    let err = parse_matrix_spec(&extra.to_string()).unwrap_err();
+    assert_eq!(err, "invalid_json");
+    assert!(!err.contains("CANARY_EXTRA_KEY"));
+
+    for bad_id in ["CANARY_UPPER", "a", "-bad"] {
+        let mut s = serde_json::to_value(&base).unwrap();
+        s["id"] = json!(bad_id);
+        let e = parse_matrix_spec(&s.to_string()).unwrap_err();
+        assert_eq!(e, "invalid_spec_id", "{bad_id}");
+        assert!(!e.contains("CANARY"));
+    }
+
+    let mut bad_prefix = serde_json::to_value(&base).unwrap();
+    bad_prefix["clause_prefix"] = json!("lowercase_CANARY");
+    let e = parse_matrix_spec(&bad_prefix.to_string()).unwrap_err();
+    assert_eq!(e, "invalid_clause_prefix");
+    assert!(!e.contains("CANARY"));
+
+    let mut non_mono = serde_json::to_value(&base).unwrap();
+    non_mono["whitespace"] = json!([0.1, 0.3, 0.2, 0.5, 0.7, 0.8]);
+    assert_eq!(
+        parse_matrix_spec(&non_mono.to_string()),
+        Err("invalid_whitespace_band")
+    );
+
+    let mut bad_align = serde_json::to_value(&base).unwrap();
+    bad_align["align_fail"] = json!(0.60);
+    assert_eq!(
+        parse_matrix_spec(&bad_align.to_string()),
+        Err("invalid_alignment_band")
+    );
+
+    for bad_c in [0.9, 21.1] {
+        let mut s = serde_json::to_value(&base).unwrap();
+        s["contrast_floor"] = json!(bad_c);
+        assert_eq!(
+            parse_matrix_spec(&s.to_string()),
+            Err("invalid_contrast_floor")
+        );
+    }
+    for bad_t in [15.9, 96.1] {
+        let mut s = serde_json::to_value(&base).unwrap();
+        s["touch_floor"] = json!(bad_t);
+        assert_eq!(
+            parse_matrix_spec(&s.to_string()),
+            Err("invalid_touch_floor")
+        );
+    }
+    let mut bad_bal = serde_json::to_value(&base).unwrap();
+    bad_bal["balance_pass"] = json!(0.51);
+    assert_eq!(
+        parse_matrix_spec(&bad_bal.to_string()),
+        Err("invalid_balance_pass")
+    );
+
+    let oversized = " ".repeat(MAX_SCAN_BYTES + 1);
+    assert_eq!(parse_matrix_spec(&oversized), Err("input_limit"));
+}
+
+#[test]
+fn matrix_preset_directive_overrides_thresholds_and_validates_headers() {
+    // 45px Phone button passes apple-hig / wcag-2.2-aa (<=44px) but fails material-3 (48px).
+    let mut phone_45 = clean_phone_base("saas-dashboard");
+    phone_45["viewports"][0]["nodes"][5]["rect"] =
+        json!({ "x": 40.0, "y": 668.0, "w": 312.0, "h": 45.0 });
+    let p45_str = phone_45.to_string();
+
+    for ok_preset in ["apple-hig", "wcag-2.2-aa"] {
+        let raw = audit_ux_matrix(&format!("format:json\nmatrix:{ok_preset}\n{p45_str}")).unwrap();
+        let parsed: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(parsed["matrix_preset"], ok_preset, "{raw}");
+        assert!(
+            cell_of(&parsed, "DSN-017", "phone").as_f64().unwrap() >= 0.0,
+            "{ok_preset}\n{raw}"
+        );
+    }
+
+    let m3_a = audit_ux_matrix(&format!(
+        "matrix:material-3\ntone:barbaric\nformat:json\n{p45_str}"
+    ))
+    .unwrap();
+    let m3_b = audit_ux_matrix(&format!(
+        "format:json\nmatrix:material-3\ntone:barbaric\n{p45_str}"
+    ))
+    .unwrap();
+    assert_eq!(m3_a, m3_b);
+    let m3: Value = serde_json::from_str(&m3_a).unwrap();
+    assert_eq!(m3["matrix_preset"], "material-3");
+    assert_eq!(m3["tone"], "barbaric");
+    assert!(
+        cell_of(&m3, "DSN-017", "phone").as_f64().unwrap() < 0.0,
+        "{m3_a}"
+    );
+
+    // Without `matrix:`, `matrix_preset` is omitted from both TSV and JSON.
+    assert!(!run_tsv(&phone_45).contains("matrix_preset:"));
+    let (_, omitted_json) = run_json(&phone_45);
+    assert!(omitted_json.get("matrix_preset").is_none());
+
+    // 5.0:1 contrast passes wcag-2.2-aa (4.5:1) but fails wcag-2.2-aaa (7.0:1).
+    let mut desk_5 = clean_desktop_base("saas-dashboard");
+    desk_5["viewports"][0]["nodes"][2]["rendered_contrast"] = json!(5.0);
+    let d5_str = desk_5.to_string();
+    let aa_raw = audit_ux_matrix(&format!("format:json\nmatrix:wcag-2.2-aa\n{d5_str}")).unwrap();
+    let aa: Value = serde_json::from_str(&aa_raw).unwrap();
+    assert!(
+        cell_of(&aa, "DSN-024", "desktop").as_f64().unwrap() >= 0.0,
+        "{aa_raw}"
+    );
+
+    let aaa_raw = audit_ux_matrix(&format!("format:json\nmatrix:wcag-2.2-aaa\n{d5_str}")).unwrap();
+    let aaa: Value = serde_json::from_str(&aaa_raw).unwrap();
+    assert!(
+        cell_of(&aaa, "DSN-024", "desktop").as_f64().unwrap() < 0.0,
+        "{aaa_raw}"
+    );
+
+    // Duplicate or unknown matrix directive returns Err(Error::NotFound(_)).
+    for bad in [
+        "matrix:unknown-preset\n{}",
+        "matrix:material-3\nmatrix:apple-hig\n{}",
+    ] {
+        assert!(
+            matches!(audit_ux_matrix(bad), Err(Error::NotFound(_))),
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn calibrate_matrix_spec_derives_valid_bands_and_rejects_bad_inputs() {
+    let s1 = clean_four_vp_scene("saas-dashboard").to_string();
+    let s2 = clean_desktop_base("editorial-longform").to_string();
+    let s3 = clean_phone_base("mobile-first-utility").to_string();
+    let spec = calibrate_matrix_spec("brand-golden", &[&s1, &s2, &s3]).unwrap();
+    assert_eq!(spec.spec_version, MATRIX_SPEC_VERSION);
+    assert_eq!(spec.id, "brand-golden");
+    let json_text = serde_json::to_string(&spec).unwrap();
+    assert_eq!(parse_matrix_spec(&json_text).unwrap(), spec);
+    // Clean reference fixtures sit around ~0.45-0.50 whitespace and >= 4.5 contrast / >= 48 touch.
+    assert!(
+        spec.whitespace[2] <= 0.45 && spec.whitespace[3] >= 0.50,
+        "{spec:?}"
+    );
+    assert!(spec.contrast_floor >= 4.5, "{spec:?}");
+    assert!(spec.touch_floor >= 44.0, "{spec:?}");
+
+    assert_eq!(
+        calibrate_matrix_spec("brand-golden", &[]),
+        Err("invalid_bundle_count")
+    );
+    let too_many: Vec<&str> = vec![s2.as_str(); 33];
+    assert_eq!(
+        calibrate_matrix_spec("brand-golden", &too_many),
+        Err("invalid_bundle_count")
+    );
+    let bad_id_err = calibrate_matrix_spec("CANARY_ID", &[&s2]).unwrap_err();
+    assert_eq!(bad_id_err, "invalid_spec_id");
+    assert!(!bad_id_err.contains("CANARY_ID"));
+
+    let bad_json_err = calibrate_matrix_spec("brand-golden", &["{CANARY_BAD_SCENE"]).unwrap_err();
+    assert_eq!(bad_json_err, "invalid_json");
+    assert!(!bad_json_err.contains("CANARY_BAD_SCENE"));
 }
