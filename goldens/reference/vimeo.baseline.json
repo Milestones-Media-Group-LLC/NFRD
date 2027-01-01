@@ -1,0 +1,177 @@
+{
+  "baseline_version": 1,
+  "source_url": "https://vimeo.com",
+  "captured_at": "2027-01-01",
+  "tags": [
+    "dark-studio",
+    "media"
+  ],
+  "profile": "universal-accessible",
+  "matrix_preset": "wcag-2.2-aa",
+  "effective_bands": {
+    "source": "preset",
+    "profile_overridden_by_preset": true,
+    "contrast_floor": 4.5,
+    "touch_floor": 24.0,
+    "type_scale_max": 6,
+    "anti_halation": false,
+    "whitespace": [
+      0.06,
+      0.12,
+      0.18,
+      0.56,
+      0.76,
+      0.9
+    ],
+    "align_pass": 0.75,
+    "align_fail": 0.95,
+    "balance_pass": 0.25,
+    "statistical_conformity": true
+  },
+  "scope": "viewport",
+  "collected_scope": "viewport",
+  "coverage_status": "partial",
+  "dom_coverage_status": "partial",
+  "pixel_coverage_status": "none",
+  "truncated": true,
+  "viewport_evidence": {
+    "desktop": "dom",
+    "phone": "dom",
+    "tablet": "dom",
+    "ultrawide": "dom"
+  },
+  "coverage": [
+    {
+      "viewport": "phone",
+      "eligible_nodes": 58,
+      "collected_nodes": 58,
+      "analyzed_nodes": 58,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "tablet",
+      "eligible_nodes": 85,
+      "collected_nodes": 85,
+      "analyzed_nodes": 85,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "desktop",
+      "eligible_nodes": 88,
+      "collected_nodes": 88,
+      "analyzed_nodes": 88,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "ultrawide",
+      "eligible_nodes": 112,
+      "collected_nodes": 96,
+      "analyzed_nodes": 96,
+      "truncated": true,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    }
+  ],
+  "verdict": "High",
+  "bell_state": "skew_negative",
+  "min_hard": -1.0,
+  "min_soft": -1.0,
+  "min_cell": -1.0,
+  "findings_count": 9,
+  "matrix": [
+    {
+      "rule": "DSN-015",
+      "category": "layout_collision",
+      "cells": {
+        "phone": -1.0,
+        "tablet": -1.0,
+        "desktop": -1.0,
+        "ultrawide": -1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-017",
+      "category": "touch_ergonomics",
+      "cells": {
+        "phone": -1.0,
+        "tablet": -1.0,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-018",
+      "category": "fitts_flow",
+      "cells": {
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": -1.0,
+        "ultrawide": -1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-020",
+      "category": "gestalt_proximity",
+      "cells": {
+        "phone": 0.733,
+        "tablet": -1.0,
+        "desktop": 0.733,
+        "ultrawide": 0.733,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-021",
+      "category": "grid_alignment",
+      "cells": {
+        "phone": 0.667,
+        "tablet": 1.0,
+        "desktop": 0.964,
+        "ultrawide": 1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-023",
+      "category": "whitespace_balance",
+      "cells": {
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-024",
+      "category": "rendered_contrast",
+      "cells": {
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-026",
+      "category": "viewport_continuity",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": 0.361
+      }
+    }
+  ]
+}

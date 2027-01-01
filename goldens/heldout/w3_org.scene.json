@@ -1,0 +1,2242 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "header-root--menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 375.0,
+            "h": 164.4
+          }
+        },
+        {
+          "id": "lang-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 375.0,
+            "h": 44.1
+          },
+          "parent_id": "header-root--menu"
+        },
+        {
+          "id": "ul-nav",
+          "role": "container",
+          "rect": {
+            "x": 19.5,
+            "y": 0.0,
+            "w": 336.0,
+            "h": 44.0
+          },
+          "parent_id": "lang-nav",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-nav",
+          "role": "container",
+          "rect": {
+            "x": 132.5,
+            "y": 0.0,
+            "w": 121.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 132.5,
+            "y": 0.0,
+            "w": 121.0,
+            "h": 44.0
+          },
+          "parent_id": "li-nav",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 13.4,
+          "line_height_px": 20.1,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-2",
+          "role": "container",
+          "rect": {
+            "x": 273.5,
+            "y": 0.0,
+            "w": 82.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav-2",
+          "role": "link",
+          "rect": {
+            "x": 273.5,
+            "y": 0.0,
+            "w": 82.0,
+            "h": 44.0
+          },
+          "parent_id": "li-nav-2",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 13.4,
+          "line_height_px": 20.1,
+          "interactive": true
+        },
+        {
+          "id": "global-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 44.1,
+            "w": 375.0,
+            "h": 120.3
+          },
+          "z_index": 2,
+          "parent_id": "header-root--menu"
+        },
+        {
+          "id": "div-nav-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 70.1,
+            "w": 375.0,
+            "h": 64.3
+          },
+          "parent_id": "global-nav"
+        },
+        {
+          "id": "a-nav-https-www.w3.org",
+          "role": "link",
+          "rect": {
+            "x": 19.5,
+            "y": 70.1,
+            "w": 64.3,
+            "h": 64.3
+          },
+          "parent_id": "div-nav-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-nav-menu",
+          "role": "button",
+          "rect": {
+            "x": 278.5,
+            "y": 78.3,
+            "w": 77.0,
+            "h": 48.0
+          },
+          "parent_id": "div-nav-menu",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 13.4,
+          "line_height_px": 20.1,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 164.4,
+            "w": 375.0,
+            "h": 4928.5
+          }
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 172.4,
+            "w": 351.0,
+            "h": 570.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid-2",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 172.4,
+            "w": 351.0,
+            "h": 330.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid"
+        },
+        {
+          "id": "h1-main-making-the-web-work",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 172.4,
+            "w": 351.0,
+            "h": 32.6
+          },
+          "level": 1,
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 27.2,
+          "line_height_px": 32.6
+        },
+        {
+          "id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "role": "text",
+          "rect": {
+            "x": 12.0,
+            "y": 223.3,
+            "w": 351.0,
+            "h": 187.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7
+        },
+        {
+          "id": "a-main-standards-and-guidelines",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 249.0,
+            "w": 278.0,
+            "h": 54.7
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true
+        },
+        {
+          "id": "a-main-accessibility",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 329.1,
+            "w": 111.0,
+            "h": 28.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-internationalization",
+          "role": "link",
+          "rect": {
+            "x": 133.0,
+            "y": 329.1,
+            "w": 183.0,
+            "h": 28.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true
+        },
+        {
+          "id": "a-main-privacy",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 355.9,
+            "w": 69.0,
+            "h": 28.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true
+        },
+        {
+          "id": "a-main-security",
+          "role": "link",
+          "rect": {
+            "x": 91.0,
+            "y": 355.9,
+            "w": 75.0,
+            "h": 28.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true
+        },
+        {
+          "id": "a-main-web-sustainability",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 355.9,
+            "w": 244.0,
+            "h": 54.7
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.1,
+          "line_height_px": 26.7,
+          "interactive": true
+        },
+        {
+          "id": "a-main-read-more-about-w3c",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 426.3,
+            "w": 196.0,
+            "h": 46.1
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 13.4,
+          "line_height_px": 20.1,
+          "interactive": true
+        },
+        {
+          "id": "img-main-media",
+          "role": "media",
+          "rect": {
+            "x": 12.0,
+            "y": 502.4,
+            "w": 351.0,
+            "h": 200.1
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid",
+          "natural_aspect": 1.7544
+        },
+        {
+          "id": "h2-main-working-with-stakeholders-of-the-w",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 832.5,
+            "w": 351.0,
+            "h": 58.0
+          },
+          "level": 2,
+          "parent_id": "main",
+          "fg": "#000000",
+          "bg": "#f8f8fb",
+          "font_size_px": 24.2,
+          "line_height_px": 29.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "header-root--menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 753.0,
+            "h": 188.5
+          }
+        },
+        {
+          "id": "lang-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 753.0,
+            "h": 44.7
+          },
+          "parent_id": "header-root--menu"
+        },
+        {
+          "id": "ul-nav",
+          "role": "container",
+          "rect": {
+            "x": 38.4,
+            "y": 0.0,
+            "w": 676.0,
+            "h": 44.7
+          },
+          "parent_id": "lang-nav",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-nav",
+          "role": "container",
+          "rect": {
+            "x": 476.6,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 44.7
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 476.6,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 44.7
+          },
+          "parent_id": "li-nav",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 13.8,
+          "line_height_px": 20.7,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-2",
+          "role": "container",
+          "rect": {
+            "x": 626.6,
+            "y": 0.0,
+            "w": 87.8,
+            "h": 44.7
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav-2",
+          "role": "link",
+          "rect": {
+            "x": 626.6,
+            "y": 0.0,
+            "w": 87.8,
+            "h": 44.7
+          },
+          "parent_id": "li-nav-2",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 13.8,
+          "line_height_px": 20.7,
+          "interactive": true
+        },
+        {
+          "id": "global-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 44.7,
+            "w": 753.0,
+            "h": 143.8
+          },
+          "z_index": 2,
+          "parent_id": "header-root--menu"
+        },
+        {
+          "id": "div-nav-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 70.7,
+            "w": 753.0,
+            "h": 87.8
+          },
+          "parent_id": "global-nav"
+        },
+        {
+          "id": "a-nav-https-www.w3.org",
+          "role": "link",
+          "rect": {
+            "x": 38.4,
+            "y": 70.7,
+            "w": 87.8,
+            "h": 87.8
+          },
+          "parent_id": "div-nav-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-nav-menu",
+          "role": "button",
+          "rect": {
+            "x": 633.6,
+            "y": 90.6,
+            "w": 81.0,
+            "h": 48.0
+          },
+          "parent_id": "div-nav-menu",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 13.8,
+          "line_height_px": 20.7,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 188.5,
+            "w": 753.0,
+            "h": 3119.2
+          }
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid",
+          "role": "container",
+          "rect": {
+            "x": 30.9,
+            "y": 196.5,
+            "w": 691.0,
+            "h": 580.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid-2",
+          "role": "container",
+          "rect": {
+            "x": 30.9,
+            "y": 196.5,
+            "w": 691.0,
+            "h": 255.4
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid"
+        },
+        {
+          "id": "h1-main-making-the-web-work",
+          "role": "heading",
+          "rect": {
+            "x": 30.9,
+            "y": 196.5,
+            "w": 691.0,
+            "h": 33.7
+          },
+          "level": 1,
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "role": "text",
+          "rect": {
+            "x": 30.9,
+            "y": 248.9,
+            "w": 660.0,
+            "h": 110.3
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6
+        },
+        {
+          "id": "a-main-standards-and-guidelines",
+          "role": "link",
+          "rect": {
+            "x": 30.9,
+            "y": 247.9,
+            "w": 597.0,
+            "h": 56.6
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-accessibility",
+          "role": "link",
+          "rect": {
+            "x": 149.9,
+            "y": 303.0,
+            "w": 115.0,
+            "h": 29.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true
+        },
+        {
+          "id": "a-main-internationalization",
+          "role": "link",
+          "rect": {
+            "x": 274.9,
+            "y": 303.0,
+            "w": 183.0,
+            "h": 29.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true
+        },
+        {
+          "id": "a-main-privacy",
+          "role": "link",
+          "rect": {
+            "x": 467.9,
+            "y": 303.0,
+            "w": 70.0,
+            "h": 29.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true
+        },
+        {
+          "id": "a-main-security",
+          "role": "link",
+          "rect": {
+            "x": 547.9,
+            "y": 303.0,
+            "w": 77.0,
+            "h": 29.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true
+        },
+        {
+          "id": "a-main-web-sustainability",
+          "role": "link",
+          "rect": {
+            "x": 30.9,
+            "y": 330.6,
+            "w": 170.0,
+            "h": 29.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 19.7,
+          "line_height_px": 27.6,
+          "interactive": true
+        },
+        {
+          "id": "a-main-read-more-about-w3c",
+          "role": "link",
+          "rect": {
+            "x": 30.9,
+            "y": 375.2,
+            "w": 207.0,
+            "h": 46.7
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 13.8,
+          "line_height_px": 20.7,
+          "interactive": true
+        },
+        {
+          "id": "img-main-media",
+          "role": "media",
+          "rect": {
+            "x": 126.5,
+            "y": 451.9,
+            "w": 500.0,
+            "h": 285.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid",
+          "natural_aspect": 1.7544
+        },
+        {
+          "id": "div-main-working-with-stakeholders-of-the-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 866.9,
+            "w": 760.5,
+            "h": 719.3
+          },
+          "parent_id": "main",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "h2-main-working-with-stakeholders-of-the-w",
+          "role": "heading",
+          "rect": {
+            "x": 30.9,
+            "y": 866.9,
+            "w": 660.0,
+            "h": 29.9
+          },
+          "level": 2,
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#000000",
+          "bg": "#f8f8fb",
+          "font_size_px": 24.9,
+          "line_height_px": 29.9
+        },
+        {
+          "id": "p-main-a-range-of-organizations-join-the-w",
+          "role": "text",
+          "rect": {
+            "x": 30.9,
+            "y": 912.8,
+            "w": 660.0,
+            "h": 93.4
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 15.6,
+          "line_height_px": 23.3
+        },
+        {
+          "id": "p-main-the-web-consortium-and-its-members-",
+          "role": "text",
+          "rect": {
+            "x": 30.9,
+            "y": 1022.2,
+            "w": 660.0,
+            "h": 70.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 15.6,
+          "line_height_px": 23.3
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 28,
+        "collected_nodes": 28,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 768,
+        "height": 1024,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "header-root--standards-groups-get-involved",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1425.0,
+            "h": 221.3
+          }
+        },
+        {
+          "id": "lang-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1425.0,
+            "h": 45.3
+          },
+          "parent_id": "header-root--standards-groups-get-involved"
+        },
+        {
+          "id": "ul-nav",
+          "role": "container",
+          "rect": {
+            "x": 152.5,
+            "y": 0.0,
+            "w": 1120.0,
+            "h": 45.0
+          },
+          "parent_id": "lang-nav",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-nav",
+          "role": "container",
+          "rect": {
+            "x": 1034.5,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 45.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 1034.5,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 45.0
+          },
+          "parent_id": "li-nav",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-2",
+          "role": "container",
+          "rect": {
+            "x": 1184.5,
+            "y": 0.0,
+            "w": 88.0,
+            "h": 45.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav-2",
+          "role": "link",
+          "rect": {
+            "x": 1184.5,
+            "y": 0.0,
+            "w": 88.0,
+            "h": 45.0
+          },
+          "parent_id": "li-nav-2",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "global-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 45.3,
+            "w": 1425.0,
+            "h": 176.0
+          },
+          "z_index": 2,
+          "parent_id": "header-root--standards-groups-get-involved"
+        },
+        {
+          "id": "div-nav-standards-groups-get-involved-reso",
+          "role": "container",
+          "rect": {
+            "x": 80.5,
+            "y": 71.3,
+            "w": 1264.0,
+            "h": 120.0
+          },
+          "parent_id": "global-nav"
+        },
+        {
+          "id": "a-nav-https-www.w3.org",
+          "role": "link",
+          "rect": {
+            "x": 152.5,
+            "y": 71.3,
+            "w": 120.0,
+            "h": 120.0
+          },
+          "parent_id": "div-nav-standards-groups-get-involved-reso",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-standards-groups-get-involved-resou",
+          "role": "container",
+          "rect": {
+            "x": 320.5,
+            "y": 106.8,
+            "w": 955.0,
+            "h": 49.0
+          },
+          "parent_id": "div-nav-standards-groups-get-involved-reso"
+        },
+        {
+          "id": "li-nav-standards-groups",
+          "role": "container",
+          "rect": {
+            "x": 320.5,
+            "y": 106.8,
+            "w": 187.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-standards-groups",
+          "role": "button",
+          "rect": {
+            "x": 320.5,
+            "y": 106.8,
+            "w": 187.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-standards-groups",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-get-involved",
+          "role": "container",
+          "rect": {
+            "x": 515.5,
+            "y": 106.8,
+            "w": 129.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-get-involved",
+          "role": "button",
+          "rect": {
+            "x": 515.5,
+            "y": 106.8,
+            "w": 129.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-get-involved",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 652.5,
+            "y": 106.8,
+            "w": 110.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 652.5,
+            "y": 106.8,
+            "w": 110.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-news-events",
+          "role": "container",
+          "rect": {
+            "x": 770.5,
+            "y": 106.8,
+            "w": 146.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-news-events",
+          "role": "button",
+          "rect": {
+            "x": 770.5,
+            "y": 106.8,
+            "w": 146.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-news-events",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-support-us",
+          "role": "container",
+          "rect": {
+            "x": 924.5,
+            "y": 106.8,
+            "w": 116.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-support-us",
+          "role": "button",
+          "rect": {
+            "x": 924.5,
+            "y": 106.8,
+            "w": 116.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-support-us",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-about",
+          "role": "container",
+          "rect": {
+            "x": 1048.5,
+            "y": 106.8,
+            "w": 78.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-about",
+          "role": "button",
+          "rect": {
+            "x": 1048.5,
+            "y": 106.8,
+            "w": 78.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-about",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1134.5,
+            "y": 106.8,
+            "w": 44.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "a-nav-https-www.w3.org-help",
+          "role": "link",
+          "rect": {
+            "x": 1134.5,
+            "y": 106.8,
+            "w": 44.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-sign-in",
+          "role": "container",
+          "rect": {
+            "x": 1178.5,
+            "y": 106.8,
+            "w": 97.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "account-login-link",
+          "role": "link",
+          "rect": {
+            "x": 1178.5,
+            "y": 106.8,
+            "w": 97.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-sign-in",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 80.5,
+            "y": 221.3,
+            "w": 1264.0,
+            "h": 2702.7
+          }
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid",
+          "role": "container",
+          "rect": {
+            "x": 152.5,
+            "y": 229.3,
+            "w": 1120.0,
+            "h": 325.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid-2",
+          "role": "container",
+          "rect": {
+            "x": 152.5,
+            "y": 229.3,
+            "w": 619.4,
+            "h": 325.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid"
+        },
+        {
+          "id": "h1-main-making-the-web-work",
+          "role": "heading",
+          "rect": {
+            "x": 152.5,
+            "y": 229.3,
+            "w": 504.0,
+            "h": 34.6
+          },
+          "level": 1,
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 28.8,
+          "line_height_px": 34.6
+        },
+        {
+          "id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "role": "text",
+          "rect": {
+            "x": 152.5,
+            "y": 283.2,
+            "w": 504.0,
+            "h": 141.7
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3
+        },
+        {
+          "id": "a-main-standards-and-guidelines",
+          "role": "link",
+          "rect": {
+            "x": 152.5,
+            "y": 310.6,
+            "w": 237.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-accessibility",
+          "role": "link",
+          "rect": {
+            "x": 511.5,
+            "y": 338.9,
+            "w": 115.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-internationalization",
+          "role": "link",
+          "rect": {
+            "x": 152.5,
+            "y": 367.3,
+            "w": 183.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-privacy",
+          "role": "link",
+          "rect": {
+            "x": 345.5,
+            "y": 367.3,
+            "w": 70.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-security",
+          "role": "link",
+          "rect": {
+            "x": 425.5,
+            "y": 367.3,
+            "w": 77.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-web-sustainability",
+          "role": "link",
+          "rect": {
+            "x": 152.5,
+            "y": 367.3,
+            "w": 441.0,
+            "h": 58.3
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-read-more-about-w3c",
+          "role": "link",
+          "rect": {
+            "x": 152.5,
+            "y": 441.0,
+            "w": 207.0,
+            "h": 47.3
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "img-main-media",
+          "role": "media",
+          "rect": {
+            "x": 772.2,
+            "y": 229.3,
+            "w": 500.0,
+            "h": 285.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid",
+          "natural_aspect": 1.7544
+        },
+        {
+          "id": "div-main-working-with-stakeholders-of-the-",
+          "role": "container",
+          "rect": {
+            "x": 80.5,
+            "y": 644.3,
+            "w": 1264.0,
+            "h": 504.1
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "h2-main-working-with-stakeholders-of-the-w",
+          "role": "heading",
+          "rect": {
+            "x": 152.5,
+            "y": 644.3,
+            "w": 660.0,
+            "h": 30.8
+          },
+          "level": 2,
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#000000",
+          "bg": "#f8f8fb",
+          "font_size_px": 25.6,
+          "line_height_px": 30.8
+        },
+        {
+          "id": "p-main-a-range-of-organizations-join-the-w",
+          "role": "text",
+          "rect": {
+            "x": 152.5,
+            "y": 691.1,
+            "w": 660.0,
+            "h": 96.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "p-main-the-web-consortium-and-its-members-",
+          "role": "text",
+          "rect": {
+            "x": 152.5,
+            "y": 803.1,
+            "w": 660.0,
+            "h": 72.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "a-main-e-commerce",
+          "role": "link",
+          "rect": {
+            "x": 226.5,
+            "y": 851.1,
+            "w": 99.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-main-media-entertainment",
+          "role": "link",
+          "rect": {
+            "x": 333.5,
+            "y": 851.1,
+            "w": 181.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-main-publishing",
+          "role": "link",
+          "rect": {
+            "x": 522.5,
+            "y": 851.1,
+            "w": 84.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 47,
+        "collected_nodes": 47,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "header-root--standards-groups-get-involved",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1905.0,
+            "h": 221.3
+          }
+        },
+        {
+          "id": "lang-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1905.0,
+            "h": 45.3
+          },
+          "parent_id": "header-root--standards-groups-get-involved"
+        },
+        {
+          "id": "ul-nav",
+          "role": "container",
+          "rect": {
+            "x": 392.5,
+            "y": 0.0,
+            "w": 1120.0,
+            "h": 45.0
+          },
+          "parent_id": "lang-nav",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-nav",
+          "role": "container",
+          "rect": {
+            "x": 1274.5,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 45.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 1274.5,
+            "y": 0.0,
+            "w": 130.0,
+            "h": 45.0
+          },
+          "parent_id": "li-nav",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-2",
+          "role": "container",
+          "rect": {
+            "x": 1424.5,
+            "y": 0.0,
+            "w": 88.0,
+            "h": 45.0
+          },
+          "parent_id": "ul-nav"
+        },
+        {
+          "id": "a-nav-2",
+          "role": "link",
+          "rect": {
+            "x": 1424.5,
+            "y": 0.0,
+            "w": 88.0,
+            "h": 45.0
+          },
+          "parent_id": "li-nav-2",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "global-nav",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 45.3,
+            "w": 1905.0,
+            "h": 176.0
+          },
+          "z_index": 2,
+          "parent_id": "header-root--standards-groups-get-involved"
+        },
+        {
+          "id": "div-nav-standards-groups-get-involved-reso",
+          "role": "container",
+          "rect": {
+            "x": 296.5,
+            "y": 71.3,
+            "w": 1312.0,
+            "h": 120.0
+          },
+          "parent_id": "global-nav"
+        },
+        {
+          "id": "a-nav-https-www.w3.org",
+          "role": "link",
+          "rect": {
+            "x": 392.5,
+            "y": 71.3,
+            "w": 120.0,
+            "h": 120.0
+          },
+          "parent_id": "div-nav-standards-groups-get-involved-reso",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-standards-groups-get-involved-resou",
+          "role": "container",
+          "rect": {
+            "x": 560.5,
+            "y": 106.8,
+            "w": 955.0,
+            "h": 49.0
+          },
+          "parent_id": "div-nav-standards-groups-get-involved-reso"
+        },
+        {
+          "id": "li-nav-standards-groups",
+          "role": "container",
+          "rect": {
+            "x": 560.5,
+            "y": 106.8,
+            "w": 187.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-standards-groups",
+          "role": "button",
+          "rect": {
+            "x": 560.5,
+            "y": 106.8,
+            "w": 187.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-standards-groups",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-get-involved",
+          "role": "container",
+          "rect": {
+            "x": 755.5,
+            "y": 106.8,
+            "w": 129.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-get-involved",
+          "role": "button",
+          "rect": {
+            "x": 755.5,
+            "y": 106.8,
+            "w": 129.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-get-involved",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 892.5,
+            "y": 106.8,
+            "w": 110.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 892.5,
+            "y": 106.8,
+            "w": 110.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-news-events",
+          "role": "container",
+          "rect": {
+            "x": 1010.5,
+            "y": 106.8,
+            "w": 146.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-news-events",
+          "role": "button",
+          "rect": {
+            "x": 1010.5,
+            "y": 106.8,
+            "w": 146.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-news-events",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-support-us",
+          "role": "container",
+          "rect": {
+            "x": 1164.5,
+            "y": 106.8,
+            "w": 116.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-support-us",
+          "role": "button",
+          "rect": {
+            "x": 1164.5,
+            "y": 106.8,
+            "w": 116.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-support-us",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-about",
+          "role": "container",
+          "rect": {
+            "x": 1288.5,
+            "y": 106.8,
+            "w": 78.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "button-nav-about",
+          "role": "button",
+          "rect": {
+            "x": 1288.5,
+            "y": 106.8,
+            "w": 78.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-about",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1374.5,
+            "y": 106.8,
+            "w": 44.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "a-nav-https-www.w3.org-help",
+          "role": "link",
+          "rect": {
+            "x": 1374.5,
+            "y": 106.8,
+            "w": 44.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-sign-in",
+          "role": "container",
+          "rect": {
+            "x": 1418.5,
+            "y": 106.8,
+            "w": 97.0,
+            "h": 49.0
+          },
+          "parent_id": "ul-nav-standards-groups-get-involved-resou"
+        },
+        {
+          "id": "account-login-link",
+          "role": "link",
+          "rect": {
+            "x": 1418.5,
+            "y": 106.8,
+            "w": 97.0,
+            "h": 49.0
+          },
+          "parent_id": "li-nav-sign-in",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 296.5,
+            "y": 221.3,
+            "w": 1312.0,
+            "h": 2702.7
+          }
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid",
+          "role": "container",
+          "rect": {
+            "x": 392.5,
+            "y": 229.3,
+            "w": 1120.0,
+            "h": 325.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-making-the-web-work-the-world-wid-2",
+          "role": "container",
+          "rect": {
+            "x": 392.5,
+            "y": 229.3,
+            "w": 619.4,
+            "h": 325.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid"
+        },
+        {
+          "id": "h1-main-making-the-web-work",
+          "role": "heading",
+          "rect": {
+            "x": 392.5,
+            "y": 229.3,
+            "w": 504.0,
+            "h": 34.6
+          },
+          "level": 1,
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 28.8,
+          "line_height_px": 34.6
+        },
+        {
+          "id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "role": "text",
+          "rect": {
+            "x": 392.5,
+            "y": 283.2,
+            "w": 504.0,
+            "h": 141.7
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3
+        },
+        {
+          "id": "a-main-standards-and-guidelines",
+          "role": "link",
+          "rect": {
+            "x": 392.5,
+            "y": 310.6,
+            "w": 237.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-accessibility",
+          "role": "link",
+          "rect": {
+            "x": 751.5,
+            "y": 338.9,
+            "w": 115.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-internationalization",
+          "role": "link",
+          "rect": {
+            "x": 392.5,
+            "y": 367.3,
+            "w": 183.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-privacy",
+          "role": "link",
+          "rect": {
+            "x": 585.5,
+            "y": 367.3,
+            "w": 70.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-security",
+          "role": "link",
+          "rect": {
+            "x": 665.5,
+            "y": 367.3,
+            "w": 77.0,
+            "h": 30.0
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true,
+          "decorative_overlap": true
+        },
+        {
+          "id": "a-main-web-sustainability",
+          "role": "link",
+          "rect": {
+            "x": 392.5,
+            "y": 367.3,
+            "w": 441.0,
+            "h": 58.3
+          },
+          "parent_id": "p-main-the-world-wide-web-consortium-w3c-d",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 20.2,
+          "line_height_px": 28.3,
+          "interactive": true
+        },
+        {
+          "id": "a-main-read-more-about-w3c",
+          "role": "link",
+          "rect": {
+            "x": 392.5,
+            "y": 441.0,
+            "w": 207.0,
+            "h": 47.3
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid-2",
+          "fg": "#005a9c",
+          "bg": "#ffffff",
+          "font_size_px": 14.2,
+          "line_height_px": 21.3,
+          "interactive": true
+        },
+        {
+          "id": "img-main-media",
+          "role": "media",
+          "rect": {
+            "x": 1012.2,
+            "y": 229.3,
+            "w": 500.0,
+            "h": 285.0
+          },
+          "parent_id": "div-main-making-the-web-work-the-world-wid",
+          "natural_aspect": 1.7544
+        },
+        {
+          "id": "div-main-working-with-stakeholders-of-the-",
+          "role": "container",
+          "rect": {
+            "x": 296.5,
+            "y": 644.3,
+            "w": 1312.0,
+            "h": 504.1
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "h2-main-working-with-stakeholders-of-the-w",
+          "role": "heading",
+          "rect": {
+            "x": 392.5,
+            "y": 644.3,
+            "w": 660.0,
+            "h": 30.8
+          },
+          "level": 2,
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#000000",
+          "bg": "#f8f8fb",
+          "font_size_px": 25.6,
+          "line_height_px": 30.8
+        },
+        {
+          "id": "p-main-a-range-of-organizations-join-the-w",
+          "role": "text",
+          "rect": {
+            "x": 392.5,
+            "y": 691.1,
+            "w": 660.0,
+            "h": 96.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "p-main-the-web-consortium-and-its-members-",
+          "role": "text",
+          "rect": {
+            "x": 392.5,
+            "y": 803.1,
+            "w": 660.0,
+            "h": 72.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-",
+          "fg": "#111111",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "a-main-e-commerce",
+          "role": "link",
+          "rect": {
+            "x": 466.5,
+            "y": 851.1,
+            "w": 99.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-main-media-entertainment",
+          "role": "link",
+          "rect": {
+            "x": 573.5,
+            "y": 851.1,
+            "w": 181.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-main-publishing",
+          "role": "link",
+          "rect": {
+            "x": 762.5,
+            "y": 851.1,
+            "w": 84.0,
+            "h": 24.0
+          },
+          "parent_id": "p-main-the-web-consortium-and-its-members-",
+          "fg": "#005a9c",
+          "bg": "#f8f8fb",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-main-container",
+          "role": "container",
+          "rect": {
+            "x": 392.5,
+            "y": 915.1,
+            "w": 1120.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-working-with-stakeholders-of-the-"
+        },
+        {
+          "id": "figure-main-container",
+          "role": "container",
+          "rect": {
+            "x": 392.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-huawei",
+          "role": "media",
+          "rect": {
+            "x": 416.5,
+            "y": 939.1,
+            "w": 122.0,
+            "h": 122.0
+          },
+          "parent_id": "figure-main-container",
+          "natural_aspect": 1.0
+        },
+        {
+          "id": "figure-main-container-2",
+          "role": "container",
+          "rect": {
+            "x": 582.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-electe",
+          "role": "media",
+          "rect": {
+            "x": 606.5,
+            "y": 985.9,
+            "w": 122.0,
+            "h": 28.3
+          },
+          "parent_id": "figure-main-container-2",
+          "natural_aspect": 4.3103
+        },
+        {
+          "id": "figure-main-container-3",
+          "role": "container",
+          "rect": {
+            "x": 772.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-navy-federal-credit-union",
+          "role": "media",
+          "rect": {
+            "x": 796.5,
+            "y": 963.5,
+            "w": 122.0,
+            "h": 73.2
+          },
+          "parent_id": "figure-main-container-3",
+          "natural_aspect": 1.6667
+        },
+        {
+          "id": "figure-main-container-4",
+          "role": "container",
+          "rect": {
+            "x": 962.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-depixen",
+          "role": "media",
+          "rect": {
+            "x": 986.5,
+            "y": 981.8,
+            "w": 122.0,
+            "h": 36.6
+          },
+          "parent_id": "figure-main-container-4",
+          "natural_aspect": 3.3333
+        },
+        {
+          "id": "figure-main-container-5",
+          "role": "container",
+          "rect": {
+            "x": 1152.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-pearson-plc",
+          "role": "media",
+          "rect": {
+            "x": 1176.5,
+            "y": 977.4,
+            "w": 122.0,
+            "h": 45.4
+          },
+          "parent_id": "figure-main-container-5",
+          "natural_aspect": 2.6882
+        },
+        {
+          "id": "figure-main-container-6",
+          "role": "container",
+          "rect": {
+            "x": 1342.5,
+            "y": 915.1,
+            "w": 170.0,
+            "h": 170.0
+          },
+          "parent_id": "div-main-container"
+        },
+        {
+          "id": "img-main-amazon",
+          "role": "media",
+          "rect": {
+            "x": 1366.5,
+            "y": 939.1,
+            "w": 122.0,
+            "h": 122.0
+          },
+          "parent_id": "figure-main-container-6",
+          "natural_aspect": 1.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 60,
+        "collected_nodes": 60,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    }
+  ]
+}

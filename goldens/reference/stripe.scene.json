@@ -1,0 +1,1939 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-financial-infrastructure-to-grow-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 19234.9
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 66.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-financial-infrastructure-to-grow-"
+        },
+        {
+          "id": "navigation-menu",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 66.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-stripe-homepage",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 19.5,
+            "w": 60.0,
+            "h": 25.0
+          },
+          "parent_id": "navigation-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 338.0,
+            "y": 12.0,
+            "w": 40.0,
+            "h": 40.0
+          },
+          "parent_id": "navigation-menu",
+          "fg": "#533afd",
+          "bg": "#e8e9ff",
+          "interactive": true,
+          "overflow_x": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 390.0,
+            "h": 15950.6
+          },
+          "parent_id": "div-root-financial-infrastructure-to-grow-"
+        },
+        {
+          "id": "section-main-financial-infrastructure-to-g",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 390.0,
+            "h": 484.0
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-financial-infrastructure-to-gr",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 138.0,
+            "w": 358.0,
+            "h": 259.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g"
+        },
+        {
+          "id": "homepage-hero-title",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 191.0,
+            "w": 358.0,
+            "h": 70.0
+          },
+          "level": 1,
+          "parent_id": "div-section-financial-infrastructure-to-gr",
+          "fg": "#81b81a",
+          "bg": "#ffffff",
+          "font_size_px": 34.0,
+          "line_height_px": 35.0
+        },
+        {
+          "id": "div-section-get-started-sign-up-with-googl",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 301.0,
+            "w": 358.0,
+            "h": 96.0
+          },
+          "z_index": 2,
+          "parent_id": "div-section-financial-infrastructure-to-gr"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 301.0,
+            "w": 358.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 353.0,
+            "w": 358.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#533afd",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 486.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 486.0,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-op",
+          "role": "link",
+          "rect": {
+            "x": 15.0,
+            "y": 501.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 172.0,
+            "y": 486.0,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--customers-amazon",
+          "role": "link",
+          "rect": {
+            "x": 187.0,
+            "y": 501.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 344.0,
+            "y": 486.0,
+            "w": 46.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--newsroom-news-nvidia-co",
+          "role": "link",
+          "rect": {
+            "x": 359.0,
+            "y": 501.0,
+            "w": 31.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "clipped_by_ancestor": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-flexible-solutions-for-every-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 550.0,
+            "w": 390.0,
+            "h": 3511.0
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-flexible-solutions-for-every-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 550.0,
+            "w": 390.0,
+            "h": 3511.0
+          },
+          "z_index": 1,
+          "parent_id": "section-main-flexible-solutions-for-every-"
+        },
+        {
+          "id": "div-section-flexible-solutions-for-every-b-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 606.0,
+            "w": 358.0,
+            "h": 132.0
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b"
+        },
+        {
+          "id": "h2-section-flexible-solutions-for-every-bu",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 605.0,
+            "w": 267.8,
+            "h": 54.4
+          },
+          "level": 2,
+          "parent_id": "div-section-flexible-solutions-for-every-b-2",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 22.0,
+          "line_height_px": 26.4
+        },
+        {
+          "id": "p-section-grow-your-business-with-the-most",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 631.4,
+            "w": 317.6,
+            "h": 107.2
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b-2",
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "font_size_px": 22.0,
+          "line_height_px": 26.4
+        },
+        {
+          "id": "button-section-accept-and-optimize-payment",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 778.0,
+            "w": 358.0,
+            "h": 524.5
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 25,
+        "collected_nodes": 25,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-financial-infrastructure-to-grow-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 15059.5
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 66.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-financial-infrastructure-to-grow-"
+        },
+        {
+          "id": "navigation-menu",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 66.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-stripe-homepage",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 19.5,
+            "w": 60.0,
+            "h": 25.0
+          },
+          "parent_id": "navigation-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 704.0,
+            "y": 12.0,
+            "w": 40.0,
+            "h": 40.0
+          },
+          "parent_id": "navigation-menu",
+          "fg": "#533afd",
+          "bg": "#e8e9ff",
+          "interactive": true,
+          "overflow_x": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 768.0,
+            "h": 13119.2
+          },
+          "parent_id": "div-root-financial-infrastructure-to-grow-"
+        },
+        {
+          "id": "section-main-financial-infrastructure-to-g",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 66.0,
+            "w": 768.0,
+            "h": 761.3
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-financial-infrastructure-to-gr",
+          "role": "container",
+          "rect": {
+            "x": 33.0,
+            "y": 224.7,
+            "w": 702.0,
+            "h": 379.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g"
+        },
+        {
+          "id": "homepage-hero-title",
+          "role": "heading",
+          "rect": {
+            "x": 33.0,
+            "y": 285.7,
+            "w": 702.0,
+            "h": 230.0
+          },
+          "level": 1,
+          "parent_id": "div-section-financial-infrastructure-to-gr",
+          "fg": "#81b81a",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 46.0
+        },
+        {
+          "id": "div-section-get-started-sign-up-with-googl",
+          "role": "container",
+          "rect": {
+            "x": 33.0,
+            "y": 555.7,
+            "w": 702.0,
+            "h": 48.0
+          },
+          "z_index": 2,
+          "parent_id": "div-section-financial-infrastructure-to-gr"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 33.0,
+            "y": 555.7,
+            "w": 148.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 189.0,
+            "y": 555.7,
+            "w": 218.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#533afd",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 17.0,
+            "y": 763.3,
+            "w": 734.0,
+            "h": 64.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 17.0,
+            "y": 763.3,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-op",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 778.3,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 189.0,
+            "y": 763.3,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--customers-amazon",
+          "role": "link",
+          "rect": {
+            "x": 204.0,
+            "y": 778.3,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 361.0,
+            "y": 763.3,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--newsroom-news-nvidia-co",
+          "role": "link",
+          "rect": {
+            "x": 376.0,
+            "y": 778.3,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 533.0,
+            "y": 763.3,
+            "w": 172.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-fo",
+          "role": "link",
+          "rect": {
+            "x": 548.0,
+            "y": 778.3,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-5",
+          "role": "container",
+          "rect": {
+            "x": 705.0,
+            "y": 763.3,
+            "w": 46.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "svg-coinbase",
+          "role": "media",
+          "rect": {
+            "x": 720.0,
+            "y": 778.3,
+            "w": 31.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-5",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "section-main-flexible-solutions-for-every-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 827.3,
+            "w": 768.0,
+            "h": 1835.4
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-flexible-solutions-for-every-b",
+          "role": "container",
+          "rect": {
+            "x": 33.0,
+            "y": 891.3,
+            "w": 702.0,
+            "h": 119.8
+          },
+          "parent_id": "section-main-flexible-solutions-for-every-"
+        },
+        {
+          "id": "h2-section-flexible-solutions-for-every-bu",
+          "role": "heading",
+          "rect": {
+            "x": 33.0,
+            "y": 887.3,
+            "w": 532.4,
+            "h": 36.0
+          },
+          "level": 2,
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "p-section-grow-your-business-with-a-compre",
+          "role": "text",
+          "rect": {
+            "x": 33.0,
+            "y": 887.3,
+            "w": 642.0,
+            "h": 125.9
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 30.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 27,
+        "collected_nodes": 27,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-products-solutions-developers-res",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 14417.5
+          }
+        },
+        {
+          "id": "header-root-products-solutions-developers-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 76.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-products-solutions-developers-res"
+        },
+        {
+          "id": "navigation-menu",
+          "role": "nav",
+          "rect": {
+            "x": 89.0,
+            "y": 6.0,
+            "w": 1262.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-products-solutions-developers-"
+        },
+        {
+          "id": "a-stripe-homepage",
+          "role": "link",
+          "rect": {
+            "x": 105.0,
+            "y": 25.5,
+            "w": 60.0,
+            "h": 25.0
+          },
+          "parent_id": "navigation-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-products-solutions-developers-resou",
+          "role": "container",
+          "rect": {
+            "x": 193.0,
+            "y": 18.0,
+            "w": 501.0,
+            "h": 40.0
+          },
+          "parent_id": "navigation-menu"
+        },
+        {
+          "id": "header-products-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 193.0,
+            "y": 18.0,
+            "w": 83.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 193.0,
+            "y": 18.0,
+            "w": 83.0,
+            "h": 40.0
+          },
+          "parent_id": "header-products-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-solutions-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 300.0,
+            "y": 18.0,
+            "w": 85.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-solutions",
+          "role": "button",
+          "rect": {
+            "x": 300.0,
+            "y": 18.0,
+            "w": 85.0,
+            "h": 40.0
+          },
+          "parent_id": "header-solutions-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-developers-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 409.0,
+            "y": 18.0,
+            "w": 97.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-developers",
+          "role": "button",
+          "rect": {
+            "x": 409.0,
+            "y": 18.0,
+            "w": 97.0,
+            "h": 40.0
+          },
+          "parent_id": "header-developers-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-resources-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 530.0,
+            "y": 18.0,
+            "w": 92.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 530.0,
+            "y": 18.0,
+            "w": 92.0,
+            "h": 40.0
+          },
+          "parent_id": "header-resources-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 646.0,
+            "y": 18.0,
+            "w": 48.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 646.0,
+            "y": 19.0,
+            "w": 48.0,
+            "h": 38.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-nav-contact-sales",
+          "role": "container",
+          "rect": {
+            "x": 1093.0,
+            "y": 16.0,
+            "w": 242.0,
+            "h": 44.0
+          },
+          "parent_id": "navigation-menu"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1093.0,
+            "y": 16.0,
+            "w": 87.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav-contact-sales"
+        },
+        {
+          "id": "header-login-cta-button",
+          "role": "link",
+          "rect": {
+            "x": 1093.0,
+            "y": 18.0,
+            "w": 87.0,
+            "h": 40.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-contact-sales",
+          "role": "container",
+          "rect": {
+            "x": 1188.0,
+            "y": 16.0,
+            "w": 147.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav-contact-sales"
+        },
+        {
+          "id": "a-nav-contact-sales",
+          "role": "link",
+          "rect": {
+            "x": 1188.0,
+            "y": 18.0,
+            "w": 147.0,
+            "h": 40.0
+          },
+          "parent_id": "li-nav-contact-sales",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 76.0,
+            "w": 1440.0,
+            "h": 13025.6
+          },
+          "parent_id": "div-root-products-solutions-developers-res"
+        },
+        {
+          "id": "section-main-financial-infrastructure-to-g",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 76.0,
+            "w": 1440.0,
+            "h": 685.0
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-financial-infrastructure-to-gr",
+          "role": "container",
+          "rect": {
+            "x": 104.0,
+            "y": 197.1,
+            "w": 1232.0,
+            "h": 369.8
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g"
+        },
+        {
+          "id": "homepage-hero-title",
+          "role": "heading",
+          "rect": {
+            "x": 208.0,
+            "y": 258.1,
+            "w": 1020.0,
+            "h": 220.8
+          },
+          "level": 1,
+          "parent_id": "div-section-financial-infrastructure-to-gr",
+          "fg": "#81b81a",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 55.2
+        },
+        {
+          "id": "div-section-get-started-sign-up-with-googl",
+          "role": "container",
+          "rect": {
+            "x": 208.0,
+            "y": 518.9,
+            "w": 1024.0,
+            "h": 48.0
+          },
+          "z_index": 2,
+          "parent_id": "div-section-financial-infrastructure-to-gr"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 208.0,
+            "y": 518.9,
+            "w": 148.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 364.0,
+            "y": 518.9,
+            "w": 218.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#533afd",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 88.0,
+            "y": 689.0,
+            "w": 1264.0,
+            "h": 72.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 88.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-op",
+          "role": "link",
+          "rect": {
+            "x": 103.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--customers-amazon",
+          "role": "link",
+          "rect": {
+            "x": 275.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 432.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-nvidia-co",
+          "role": "link",
+          "rect": {
+            "x": 447.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 604.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-fo",
+          "role": "link",
+          "rect": {
+            "x": 619.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-5",
+          "role": "container",
+          "rect": {
+            "x": 776.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "svg-coinbase",
+          "role": "media",
+          "rect": {
+            "x": 791.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-5"
+        },
+        {
+          "id": "li-section-container-6",
+          "role": "container",
+          "rect": {
+            "x": 948.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-google-an",
+          "role": "link",
+          "rect": {
+            "x": 963.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-6",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-7",
+          "role": "container",
+          "rect": {
+            "x": 1120.0,
+            "y": 689.0,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--customers-shopify",
+          "role": "link",
+          "rect": {
+            "x": 1135.0,
+            "y": 708.0,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-7",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-8",
+          "role": "container",
+          "rect": {
+            "x": 1292.0,
+            "y": 689.0,
+            "w": 60.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--customers-mindbody",
+          "role": "link",
+          "rect": {
+            "x": 1307.0,
+            "y": 708.0,
+            "w": 45.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-8",
+          "interactive": true,
+          "clipped_by_ancestor": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-flexible-solutions-for-every-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 761.0,
+            "w": 1440.0,
+            "h": 2195.6
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-flexible-solutions-for-every-b",
+          "role": "container",
+          "rect": {
+            "x": 104.0,
+            "y": 857.0,
+            "w": 856.0,
+            "h": 105.6
+          },
+          "parent_id": "section-main-flexible-solutions-for-every-"
+        },
+        {
+          "id": "h2-section-flexible-solutions-for-every-bu",
+          "role": "heading",
+          "rect": {
+            "x": 104.0,
+            "y": 854.0,
+            "w": 586.2,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 35.2
+        },
+        {
+          "id": "p-section-grow-your-business-with-a-compre",
+          "role": "text",
+          "rect": {
+            "x": 104.0,
+            "y": 854.0,
+            "w": 815.3,
+            "h": 110.4
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 35.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 48,
+        "collected_nodes": 48,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-products-solutions-developers-res",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 14539.9
+          }
+        },
+        {
+          "id": "header-root-products-solutions-developers-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 76.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-products-solutions-developers-res"
+        },
+        {
+          "id": "navigation-menu",
+          "role": "nav",
+          "rect": {
+            "x": 329.0,
+            "y": 6.0,
+            "w": 1262.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-products-solutions-developers-"
+        },
+        {
+          "id": "a-stripe-homepage",
+          "role": "link",
+          "rect": {
+            "x": 345.0,
+            "y": 25.5,
+            "w": 60.0,
+            "h": 25.0
+          },
+          "parent_id": "navigation-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-products-solutions-developers-resou",
+          "role": "container",
+          "rect": {
+            "x": 433.0,
+            "y": 18.0,
+            "w": 501.0,
+            "h": 40.0
+          },
+          "parent_id": "navigation-menu"
+        },
+        {
+          "id": "header-products-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 433.0,
+            "y": 18.0,
+            "w": 83.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 433.0,
+            "y": 18.0,
+            "w": 83.0,
+            "h": 40.0
+          },
+          "parent_id": "header-products-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-solutions-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 540.0,
+            "y": 18.0,
+            "w": 85.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-solutions",
+          "role": "button",
+          "rect": {
+            "x": 540.0,
+            "y": 18.0,
+            "w": 85.0,
+            "h": 40.0
+          },
+          "parent_id": "header-solutions-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-developers-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 649.0,
+            "y": 18.0,
+            "w": 97.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-developers",
+          "role": "button",
+          "rect": {
+            "x": 649.0,
+            "y": 18.0,
+            "w": 97.0,
+            "h": 40.0
+          },
+          "parent_id": "header-developers-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "header-resources-nav-item",
+          "role": "container",
+          "rect": {
+            "x": 770.0,
+            "y": 18.0,
+            "w": 92.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 770.0,
+            "y": 18.0,
+            "w": 92.0,
+            "h": 40.0
+          },
+          "parent_id": "header-resources-nav-item",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 886.0,
+            "y": 18.0,
+            "w": 48.0,
+            "h": 40.0
+          },
+          "parent_id": "ul-nav-products-solutions-developers-resou"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 886.0,
+            "y": 19.0,
+            "w": 48.0,
+            "h": 38.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-nav-contact-sales",
+          "role": "container",
+          "rect": {
+            "x": 1333.0,
+            "y": 16.0,
+            "w": 242.0,
+            "h": 44.0
+          },
+          "parent_id": "navigation-menu"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 1333.0,
+            "y": 16.0,
+            "w": 87.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav-contact-sales"
+        },
+        {
+          "id": "header-login-cta-button",
+          "role": "link",
+          "rect": {
+            "x": 1333.0,
+            "y": 18.0,
+            "w": 87.0,
+            "h": 40.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-contact-sales",
+          "role": "container",
+          "rect": {
+            "x": 1428.0,
+            "y": 16.0,
+            "w": 147.0,
+            "h": 44.0
+          },
+          "parent_id": "ul-nav-contact-sales"
+        },
+        {
+          "id": "a-nav-contact-sales",
+          "role": "link",
+          "rect": {
+            "x": 1428.0,
+            "y": 18.0,
+            "w": 147.0,
+            "h": 40.0
+          },
+          "parent_id": "li-nav-contact-sales",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 76.0,
+            "w": 1920.0,
+            "h": 13148.0
+          },
+          "parent_id": "div-root-products-solutions-developers-res"
+        },
+        {
+          "id": "section-main-financial-infrastructure-to-g",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 76.0,
+            "w": 1920.0,
+            "h": 807.4
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-financial-infrastructure-to-gr",
+          "role": "container",
+          "rect": {
+            "x": 344.0,
+            "y": 258.3,
+            "w": 1232.0,
+            "h": 369.8
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g"
+        },
+        {
+          "id": "homepage-hero-title",
+          "role": "heading",
+          "rect": {
+            "x": 448.0,
+            "y": 319.3,
+            "w": 1020.0,
+            "h": 220.8
+          },
+          "level": 1,
+          "parent_id": "div-section-financial-infrastructure-to-gr",
+          "fg": "#81b81a",
+          "bg": "#ffffff",
+          "font_size_px": 48.0,
+          "line_height_px": 55.2
+        },
+        {
+          "id": "div-section-get-started-sign-up-with-googl",
+          "role": "container",
+          "rect": {
+            "x": 448.0,
+            "y": 580.1,
+            "w": 1024.0,
+            "h": 48.0
+          },
+          "z_index": 2,
+          "parent_id": "div-section-financial-infrastructure-to-gr"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 448.0,
+            "y": 580.1,
+            "w": 148.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#ffffff",
+          "bg": "#533afd",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-section-sign-up-with-google",
+          "role": "link",
+          "rect": {
+            "x": 604.0,
+            "y": 580.1,
+            "w": 218.0,
+            "h": 48.0
+          },
+          "parent_id": "div-section-get-started-sign-up-with-googl",
+          "fg": "#533afd",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 328.0,
+            "y": 811.4,
+            "w": 1264.0,
+            "h": 72.0
+          },
+          "parent_id": "section-main-financial-infrastructure-to-g",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "li-section-container",
+          "role": "container",
+          "rect": {
+            "x": 328.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-op",
+          "role": "link",
+          "rect": {
+            "x": 343.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 500.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--customers-amazon",
+          "role": "link",
+          "rect": {
+            "x": 515.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 672.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-nvidia-co",
+          "role": "link",
+          "rect": {
+            "x": 687.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-4",
+          "role": "container",
+          "rect": {
+            "x": 844.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-stripe-fo",
+          "role": "link",
+          "rect": {
+            "x": 859.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-5",
+          "role": "container",
+          "rect": {
+            "x": 1016.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "svg-coinbase",
+          "role": "media",
+          "rect": {
+            "x": 1031.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-5"
+        },
+        {
+          "id": "li-section-container-6",
+          "role": "container",
+          "rect": {
+            "x": 1188.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--newsroom-news-google-an",
+          "role": "link",
+          "rect": {
+            "x": 1203.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-6",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-7",
+          "role": "container",
+          "rect": {
+            "x": 1360.0,
+            "y": 811.4,
+            "w": 172.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container"
+        },
+        {
+          "id": "a-section--customers-shopify",
+          "role": "link",
+          "rect": {
+            "x": 1375.0,
+            "y": 830.4,
+            "w": 142.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-7",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-section-container-8",
+          "role": "container",
+          "rect": {
+            "x": 1532.0,
+            "y": 811.4,
+            "w": 60.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-container",
+          "clipped_by_ancestor": true
+        },
+        {
+          "id": "a-section--customers-mindbody",
+          "role": "link",
+          "rect": {
+            "x": 1547.0,
+            "y": 830.4,
+            "w": 45.0,
+            "h": 34.0
+          },
+          "parent_id": "li-section-container-8",
+          "interactive": true,
+          "clipped_by_ancestor": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-flexible-solutions-for-every-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 883.4,
+            "w": 1920.0,
+            "h": 2195.6
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-flexible-solutions-for-every-b",
+          "role": "container",
+          "rect": {
+            "x": 344.0,
+            "y": 979.4,
+            "w": 856.0,
+            "h": 105.6
+          },
+          "parent_id": "section-main-flexible-solutions-for-every-"
+        },
+        {
+          "id": "h2-section-flexible-solutions-for-every-bu",
+          "role": "heading",
+          "rect": {
+            "x": 344.0,
+            "y": 976.4,
+            "w": 586.2,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#061b31",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 35.2
+        },
+        {
+          "id": "p-section-grow-your-business-with-a-compre",
+          "role": "text",
+          "rect": {
+            "x": 344.0,
+            "y": 976.4,
+            "w": 815.3,
+            "h": 110.4
+          },
+          "parent_id": "div-section-flexible-solutions-for-every-b",
+          "fg": "#64748d",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 35.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 48,
+        "collected_nodes": 48,
+        "truncated": false
+      }
+    }
+  ]
+}

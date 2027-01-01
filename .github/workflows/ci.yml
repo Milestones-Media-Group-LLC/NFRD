@@ -50,8 +50,8 @@ jobs:
       - run: cargo +stable build --locked --release -p nfrd
       - run: cargo +stable run --locked -p nfrd -- audit
       - run: cargo +stable run --locked -p nfrd -- doctor
-      - name: Verify locked milestones.media UX golden baseline
-        run: cargo +stable run --locked -p nfrd -- --enable design run design.ux-matrix --preset editorial-craft --require-complete --baseline crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
+      - name: Verify transparent UX golden baselines corpus
+        run: cargo +stable run --locked -p nfrd -- ux-golden verify --dir goldens
       - run: python tests/mcp_smoke.py target/release/nfrd${{ runner.os == 'Windows' && '.exe' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

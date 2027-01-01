@@ -161,12 +161,69 @@ fn check_identity_mismatches(b: &UxBaseline, c: &UxBaseline, out: &mut Vec<Strin
     }
 }
 
+pub(super) const MAX_BASELINE_TAGS: usize = 16;
+
+pub(super) fn valid_baseline_tag(raw: &str) -> bool {
+    let b = raw.as_bytes();
+    (2..=48).contains(&b.len())
+        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
+        && b.iter()
+            .all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_'))
+}
+
+pub(super) fn valid_baseline_tags(tags: &[String]) -> bool {
+    if tags.len() > MAX_BASELINE_TAGS {
+        return false;
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    tags.iter()
+        .all(|t| valid_baseline_tag(t) && seen.insert(t.as_str()))
+}
+
+pub(super) fn valid_source_url(raw: &str) -> bool {
+    let ok_scheme =
+        raw.starts_with("https://") || raw.starts_with("http://") || raw.starts_with("file://");
+    ok_scheme
+        && raw.len() <= 256
+        && !raw
+            .bytes()
+            .any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
+}
+
+pub(super) fn build_migration_hint(mismatches: &[String]) -> Option<String> {
+    if mismatches.is_empty() {
+        return None;
+    }
+    let legacy = mismatches.iter().any(|m| {
+        m.contains("missing effective_bands")
+            || m.contains("legacy baseline")
+            || m.contains("missing in baseline")
+    });
+    let ev_shift = mismatches
+        .iter()
+        .any(|m| m.starts_with("evidence_mode mismatch:"));
+    let msg = if legacy {
+        "Legacy baseline format detected; re-record with the current preset/scope/curve using --write-baseline <path>."
+    } else if ev_shift {
+        "Evidence mode differs (e.g., offline dom vs live hybrid); compare dom baselines with `nfrd run design.ux-matrix` or re-record a hybrid baseline via `nfrd ux-collect --write-baseline <path>`."
+    } else {
+        "Baseline contract differs; align --preset/--scope/--curve or intentionally re-record with --write-baseline <path>."
+    };
+    Some(msg.into())
+}
+
 pub(super) fn collect_strict_mismatches(b: &UxBaseline, c: &UxBaseline) -> Vec<String> {
     let mut out = Vec::new();
     check_identity_mismatches(b, c, &mut out);
     if b.viewport_evidence != c.viewport_evidence {
         let summary = evidence_diff_summary(&b.viewport_evidence, &c.viewport_evidence);
         out.push(format!("evidence_mode mismatch: {summary}"));
+    }
+    if b.coverage.is_empty() && !c.coverage.is_empty() {
+        out.push(
+            "coverage_metadata mismatch: legacy baseline missing per-viewport coverage entries"
+                .into(),
+        );
     }
     if b.pixel_coverage_status.as_deref() == Some("complete")
         && c.pixel_coverage_status.as_deref() != Some("complete")
@@ -274,6 +331,9 @@ pub fn render_baseline_diff_tsv(diff: &super::baseline::BaselineDiffReport) -> S
     );
     for m in &diff.mismatches {
         let _ = writeln!(out, "mismatch: {m}");
+    }
+    if let Some(hint) = &diff.migration_hint {
+        let _ = writeln!(out, "migration_hint: {hint}");
     }
     write_delta_table(&mut out, "regressions", &diff.regressions);
     write_delta_table(&mut out, "improvements", &diff.improvements);

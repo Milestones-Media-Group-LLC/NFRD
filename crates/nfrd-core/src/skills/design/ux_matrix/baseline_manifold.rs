@@ -265,6 +265,11 @@ pub(super) fn check_manifold_mismatches(
                 "manifold mismatch: baseline requires manifold {} (removed in current)",
                 b.id
             ));
+        } else if let Some(c) = cm {
+            out.push(format!(
+                "manifold mismatch: current uses manifold {} (missing in baseline; migrate with --curve {} --write-baseline)",
+                c.id, c.id
+            ));
         }
         return;
     };

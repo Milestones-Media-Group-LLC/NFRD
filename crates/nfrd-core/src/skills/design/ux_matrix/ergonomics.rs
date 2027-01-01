@@ -31,12 +31,13 @@ fn pair_less(a: &str, b: &str, cur: &[String]) -> bool {
 }
 
 fn record_min_gap_pair(
-    best: &mut Option<(f64, Vec<String>)>,
+    best: &mut Option<(f64, Vec<String>, bool)>,
     a: (usize, &SceneNode),
     b: (usize, &SceneNode),
+    both_sized: bool,
 ) {
     let g = edge_gap(a.1.rect, b.1.rect);
-    let replace = best.as_ref().is_none_or(|(cur, refs)| {
+    let replace = best.as_ref().is_none_or(|(cur, refs, _)| {
         g < *cur || ((g - *cur).abs() <= f64::EPSILON && pair_less(&a.1.id, &b.1.id, refs))
     });
     if !replace {
@@ -48,30 +49,34 @@ fn record_min_gap_pair(
     } else {
         vec![rb, ra]
     };
-    *best = Some((g, ordered));
+    *best = Some((g, ordered, both_sized));
 }
 
-fn interactive_gap_outcome(interactive: &[(usize, &SceneNode)]) -> Option<CellOutcome> {
-    let mut best: Option<(f64, Vec<String>)> = None;
+fn interactive_gap_outcome(
+    interactive: &[(usize, &SceneNode)],
+    touch_floor: f64,
+) -> Option<CellOutcome> {
+    let mut best: Option<(f64, Vec<String>, bool)> = None;
     for (pos, &a) in interactive.iter().enumerate() {
         for &b in &interactive[pos + 1..] {
             if a.1.parent_id != b.1.parent_id || a.1.z_index != b.1.z_index {
                 continue;
             }
-            record_min_gap_pair(&mut best, a, b);
+            let both_sized = a.1.rect.w.min(a.1.rect.h) >= touch_floor
+                && b.1.rect.w.min(b.1.rect.h) >= touch_floor;
+            record_min_gap_pair(&mut best, a, b, both_sized);
         }
     }
-    let (gap, refs) = best?;
-    Some(
-        cell(
-            score_ramp_up(gap, 0.0, 8.0, 16.0),
-            gap,
-            8.0,
-            "target_gap",
-            "Increase spacing between adjacent interactive targets to at least 8px.",
-        )
-        .with_refs(refs),
+    let (gap, refs, both_sized) = best?;
+    let out = cell(
+        score_ramp_up(gap, 0.0, 8.0, 16.0),
+        gap,
+        8.0,
+        "target_gap",
+        "Increase spacing between adjacent interactive targets to at least 8px.",
     )
+    .with_refs(refs);
+    Some(if both_sized { out.mark_soft() } else { out })
 }
 
 fn thumb_energy_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
@@ -157,7 +162,9 @@ fn push_target_bounds(
     )
     .with_refs(vec![nref.clone()]);
     if bands.statistical_conformity {
-        if dim < bands.touch_floor && violates_wcag_258(interactive, n, bands.touch_floor) {
+        let strict_size = dim < bands.touch_floor
+            && (bands.touch_floor >= 44.0 || violates_wcag_258(interactive, n, bands.touch_floor));
+        if strict_size {
             size.score = size.score.min(-500);
         } else {
             size = size.mark_soft();
@@ -218,14 +225,19 @@ pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> super::
         .nodes
         .iter()
         .enumerate()
-        .filter(|(_, n)| !n.is_sr_only() && (n.interactive || n.role.is_interactive_role()))
+        .filter(|(_, n)| {
+            !n.is_sr_only() && !n.inline_prose && (n.interactive || n.role.is_interactive_role())
+        })
         .collect();
     if interactive.is_empty() {
         return out;
     }
     let vp_area = vp.width * vp.height;
     let stat = bands.statistical_conformity;
-    out.push(soft_if_stat(interactive_gap_outcome(&interactive), stat));
+    out.push(soft_if_stat(
+        interactive_gap_outcome(&interactive, bands.touch_floor),
+        stat,
+    ));
     out.push(soft_if_stat(thumb_energy_outcome(vp), stat));
     for &target in &interactive {
         push_target_bounds(&mut out, target, &interactive, bands, vp_area);
@@ -280,7 +292,7 @@ fn hick_cta_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
 }
 
 fn destructive_gap_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
-    let mut best: Option<(f64, Vec<String>)> = None;
+    let mut best: Option<(f64, Vec<String>, bool)> = None;
     for (pi, p) in nodes
         .iter()
         .enumerate()
@@ -289,10 +301,10 @@ fn destructive_gap_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
         for (di, d) in nodes.iter().enumerate().filter(|(_, n)| {
             !n.is_sr_only() && n.destructive && p.id != n.id && p.z_index == n.z_index
         }) {
-            record_min_gap_pair(&mut best, (pi, p), (di, d));
+            record_min_gap_pair(&mut best, (pi, p), (di, d), false);
         }
     }
-    let (gap, refs) = best?;
+    let (gap, refs, _) = best?;
     Some(
         cell(
             score_ramp_up(gap, 0.0, 12.0, 24.0),

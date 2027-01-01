@@ -1,0 +1,294 @@
+{
+  "baseline_version": 1,
+  "source_url": "https://ghostty.org",
+  "captured_at": "2027-01-01",
+  "tags": [
+    "dark-studio",
+    "minimalist-showcase",
+    "website"
+  ],
+  "profile": "editorial-longform",
+  "matrix_preset": "golden-30",
+  "effective_bands": {
+    "source": "preset",
+    "profile_overridden_by_preset": true,
+    "contrast_floor": 4.5,
+    "touch_floor": 24.0,
+    "type_scale_max": 7,
+    "anti_halation": false,
+    "whitespace": [
+      0.013,
+      0.093,
+      0.359,
+      0.806,
+      0.908,
+      0.988
+    ],
+    "align_pass": 0.832,
+    "align_fail": 1.032,
+    "balance_pass": 0.115,
+    "statistical_conformity": true
+  },
+  "scope": "viewport",
+  "collected_scope": "viewport",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
+  "pixel_coverage_status": "none",
+  "truncated": false,
+  "viewport_evidence": {
+    "desktop": "dom",
+    "phone": "dom",
+    "tablet": "dom",
+    "ultrawide": "dom"
+  },
+  "coverage": [
+    {
+      "viewport": "phone",
+      "eligible_nodes": 5,
+      "collected_nodes": 5,
+      "analyzed_nodes": 5,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "tablet",
+      "eligible_nodes": 5,
+      "collected_nodes": 5,
+      "analyzed_nodes": 5,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "desktop",
+      "eligible_nodes": 5,
+      "collected_nodes": 5,
+      "analyzed_nodes": 5,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "ultrawide",
+      "eligible_nodes": 5,
+      "collected_nodes": 5,
+      "analyzed_nodes": 5,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    }
+  ],
+  "manifold": {
+    "id": "golden-30",
+    "manifold_version": 1,
+    "config_digest": "a84926de37cfdcfce25b06e72db71aba5089644b7322593b924b5fb926b402b4",
+    "viewport_knots_px": [
+      390.0,
+      768.0,
+      1440.0,
+      1920.0
+    ],
+    "distance": 1.517,
+    "score": 0.18,
+    "hard_gate_passed": true,
+    "normative_status": "pass",
+    "conformity_status": "drifting",
+    "max_viewport_distance": 1.68,
+    "worst_viewport": "phone",
+    "residuals": {
+      "align_complexity": 1.39,
+      "centroid_drift": -0.4,
+      "ergonomic_margin": 1.75,
+      "rhythm_residual": -0.98,
+      "type_clusters": 0.0,
+      "whitespace": 1.22
+    },
+    "viewports": [
+      {
+        "viewport": "phone",
+        "width": 390.0,
+        "distance": 1.68,
+        "score": 0.092,
+        "target": [
+          0.487,
+          0.689,
+          0.5,
+          0.006,
+          1.0,
+          0.833
+        ],
+        "residuals": [
+          1.65,
+          -0.21,
+          -1.16,
+          -0.16,
+          0.0,
+          3.5
+        ]
+      },
+      {
+        "viewport": "tablet",
+        "width": 768.0,
+        "distance": 1.608,
+        "score": 0.131,
+        "target": [
+          0.636,
+          0.692,
+          0.367,
+          0.01,
+          1.0,
+          0.833
+        ],
+        "residuals": [
+          1.26,
+          1.32,
+          -0.85,
+          -0.31,
+          0.0,
+          3.5
+        ]
+      },
+      {
+        "viewport": "desktop",
+        "width": 1440.0,
+        "distance": 0.997,
+        "score": 0.461,
+        "target": [
+          0.69,
+          0.593,
+          0.417,
+          0.02,
+          2.0,
+          0.833
+        ],
+        "residuals": [
+          1.15,
+          2.25,
+          -0.97,
+          -0.66,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "viewport": "ultrawide",
+        "width": 1920.0,
+        "distance": 0.963,
+        "score": 0.48,
+        "target": [
+          0.782,
+          0.596,
+          0.411,
+          0.014,
+          2.0,
+          0.833
+        ],
+        "residuals": [
+          0.82,
+          2.22,
+          -0.95,
+          -0.45,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "verdict": "Review",
+  "bell_state": "skew_negative",
+  "min_hard": 0.762,
+  "min_soft": -0.909,
+  "min_cell": -0.909,
+  "findings_count": 6,
+  "matrix": [
+    {
+      "rule": "DSN-015",
+      "category": "layout_collision",
+      "cells": {
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-017",
+      "category": "touch_ergonomics",
+      "cells": {
+        "phone": 0.708,
+        "tablet": 0.708,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-018",
+      "category": "fitts_flow",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-020",
+      "category": "gestalt_proximity",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-021",
+      "category": "grid_alignment",
+      "cells": {
+        "phone": 0.433,
+        "tablet": -0.007,
+        "desktop": -0.007,
+        "ultrawide": -0.007,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-023",
+      "category": "whitespace_balance",
+      "cells": {
+        "phone": 0.171,
+        "tablet": -0.43,
+        "desktop": -0.764,
+        "ultrawide": -0.909,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-024",
+      "category": "rendered_contrast",
+      "cells": {
+        "phone": 0.762,
+        "tablet": 0.762,
+        "desktop": 0.762,
+        "ultrawide": 0.762,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-026",
+      "category": "viewport_continuity",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    }
+  ]
+}

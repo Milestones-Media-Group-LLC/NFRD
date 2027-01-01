@@ -1,0 +1,1988 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          }
+        },
+        {
+          "id": "div-root-open-help-live-collaboration...-s",
+          "role": "container",
+          "rect": {
+            "x": 45.0,
+            "y": 434.8,
+            "w": 300.0,
+            "h": 176.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "button-root-open",
+          "role": "button",
+          "rect": {
+            "x": 45.0,
+            "y": 434.8,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-help-live-collaboration...-s",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-help",
+          "role": "button",
+          "rect": {
+            "x": 45.0,
+            "y": 478.8,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-help-live-collaboration...-s",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-live-collaboration",
+          "role": "button",
+          "rect": {
+            "x": 45.0,
+            "y": 522.8,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-help-live-collaboration...-s",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 45.0,
+            "y": 566.8,
+            "w": 300.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-open-help-live-collaboration...-s",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 14.0,
+            "y": 742.8,
+            "w": 362.0,
+            "h": 91.2
+          },
+          "z_index": 60,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "div-root-container-2",
+          "role": "container",
+          "rect": {
+            "x": 306.0,
+            "y": 744.4,
+            "w": 70.0,
+            "h": 40.0
+          },
+          "parent_id": "div-root-container"
+        },
+        {
+          "id": "button-undo",
+          "role": "button",
+          "rect": {
+            "x": 306.0,
+            "y": 748.4,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-container-2",
+          "bg_kind": "media",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-redo",
+          "role": "button",
+          "rect": {
+            "x": 344.0,
+            "y": 748.4,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-container-2",
+          "bg_kind": "media",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-container-3",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 794.0,
+            "w": 354.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container"
+        },
+        {
+          "id": "toolbar-hand",
+          "role": "button",
+          "rect": {
+            "x": 18.0,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-selection",
+          "role": "button",
+          "rect": {
+            "x": 63.4,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-freedraw",
+          "role": "button",
+          "rect": {
+            "x": 108.9,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-eraser",
+          "role": "button",
+          "rect": {
+            "x": 154.3,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-rectangle",
+          "role": "button",
+          "rect": {
+            "x": 199.7,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-arrow",
+          "role": "button",
+          "rect": {
+            "x": 245.1,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-text",
+          "role": "button",
+          "rect": {
+            "x": 290.6,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "radix--r8",
+          "role": "button",
+          "rect": {
+            "x": 336.0,
+            "y": 794.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-container-4",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 12.0,
+            "w": 366.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "radix--ra",
+          "role": "button",
+          "rect": {
+            "x": 12.0,
+            "y": 12.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-container-4",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-library",
+          "role": "button",
+          "rect": {
+            "x": 346.0,
+            "y": 12.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-container-4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          },
+          "z_index": 1,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "canvas-root-drawing-canvas",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 844.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 24,
+        "collected_nodes": 24,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          }
+        },
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          },
+          "z_index": 4,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "div-root-open-ctrl-o-help-live-collaborati",
+          "role": "container",
+          "rect": {
+            "x": 234.0,
+            "y": 508.4,
+            "w": 300.0,
+            "h": 176.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "button-root-open-ctrl-o",
+          "role": "button",
+          "rect": {
+            "x": 234.0,
+            "y": 508.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-help",
+          "role": "button",
+          "rect": {
+            "x": 234.0,
+            "y": 552.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-live-collaboration",
+          "role": "button",
+          "rect": {
+            "x": 234.0,
+            "y": 596.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 234.0,
+            "y": 640.4,
+            "w": 300.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-export-preferences-languages-...-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 736.0,
+            "h": 992.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "div-root-export-preferences-languages-...--2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 736.0,
+            "h": 956.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "radix--r4",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-root-pick-a-tool-start-drawing-to-",
+          "role": "container",
+          "rect": {
+            "x": 127.0,
+            "y": 16.0,
+            "w": 514.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 131.0,
+            "y": 20.0,
+            "w": 506.0,
+            "h": 36.0
+          },
+          "parent_id": "section-root-pick-a-tool-start-drawing-to-"
+        },
+        {
+          "id": "toolbar-lock",
+          "role": "button",
+          "rect": {
+            "x": 131.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-hand",
+          "role": "button",
+          "rect": {
+            "x": 176.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-selection",
+          "role": "button",
+          "rect": {
+            "x": 214.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-rectangle",
+          "role": "button",
+          "rect": {
+            "x": 252.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-diamond",
+          "role": "button",
+          "rect": {
+            "x": 290.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-ellipse",
+          "role": "button",
+          "rect": {
+            "x": 328.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-arrow",
+          "role": "button",
+          "rect": {
+            "x": 366.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-line",
+          "role": "button",
+          "rect": {
+            "x": 404.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-freedraw",
+          "role": "button",
+          "rect": {
+            "x": 442.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-text",
+          "role": "button",
+          "rect": {
+            "x": 480.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-stickynote",
+          "role": "button",
+          "rect": {
+            "x": 518.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-eraser",
+          "role": "button",
+          "rect": {
+            "x": 556.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "radix--r0",
+          "role": "button",
+          "rect": {
+            "x": 601.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 657.0,
+            "y": 16.0,
+            "w": 95.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "button-root-button",
+          "role": "button",
+          "rect": {
+            "x": 672.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container",
+          "fg": "#ffffff",
+          "bg": "#6965db",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-library",
+          "role": "button",
+          "rect": {
+            "x": 716.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "footer-root-shortcuts-help",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 972.0,
+            "w": 736.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "section-footer-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 972.0,
+            "w": 177.6,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help"
+        },
+        {
+          "id": "div-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 972.0,
+            "w": 96.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "radix--r2",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 972.0,
+            "w": 60.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-minimap",
+          "role": "button",
+          "rect": {
+            "x": 76.0,
+            "y": 972.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-section-container-3",
+          "role": "container",
+          "rect": {
+            "x": 121.6,
+            "y": 972.0,
+            "w": 72.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "button-undo",
+          "role": "button",
+          "rect": {
+            "x": 121.6,
+            "y": 972.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-redo",
+          "role": "button",
+          "rect": {
+            "x": 157.6,
+            "y": 972.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-3",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-blog-post-on-end-to-end-encryption-in-ex",
+          "role": "link",
+          "rect": {
+            "x": 687.2,
+            "y": 980.4,
+            "w": 19.2,
+            "h": 19.2
+          },
+          "z_index": 4,
+          "parent_id": "footer-root-shortcuts-help",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-help",
+          "role": "button",
+          "rect": {
+            "x": 716.0,
+            "y": 972.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          },
+          "z_index": 1,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "canvas-root-drawing-canvas",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 1024.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 40,
+        "collected_nodes": 40,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          }
+        },
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "z_index": 4,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "div-root-open-ctrl-o-help-live-collaborati",
+          "role": "container",
+          "rect": {
+            "x": 570.0,
+            "y": 446.4,
+            "w": 300.0,
+            "h": 176.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "button-root-open-ctrl-o",
+          "role": "button",
+          "rect": {
+            "x": 570.0,
+            "y": 446.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-help",
+          "role": "button",
+          "rect": {
+            "x": 570.0,
+            "y": 490.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-live-collaboration",
+          "role": "button",
+          "rect": {
+            "x": 570.0,
+            "y": 534.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 570.0,
+            "y": 578.4,
+            "w": 300.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-export-preferences-languages-...-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 1408.0,
+            "h": 868.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "div-root-export-preferences-languages-...--2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 1408.0,
+            "h": 832.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "radix--r4",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-root-pick-a-tool-start-drawing-to-",
+          "role": "container",
+          "rect": {
+            "x": 449.0,
+            "y": 16.0,
+            "w": 542.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "role": "container",
+          "rect": {
+            "x": 453.0,
+            "y": 20.0,
+            "w": 534.0,
+            "h": 36.0
+          },
+          "parent_id": "section-root-pick-a-tool-start-drawing-to-"
+        },
+        {
+          "id": "toolbar-lock",
+          "role": "button",
+          "rect": {
+            "x": 453.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-hand",
+          "role": "button",
+          "rect": {
+            "x": 502.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-selection",
+          "role": "button",
+          "rect": {
+            "x": 542.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-rectangle",
+          "role": "button",
+          "rect": {
+            "x": 582.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-diamond",
+          "role": "button",
+          "rect": {
+            "x": 622.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-ellipse",
+          "role": "button",
+          "rect": {
+            "x": 662.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-arrow",
+          "role": "button",
+          "rect": {
+            "x": 702.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-line",
+          "role": "button",
+          "rect": {
+            "x": 742.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-freedraw",
+          "role": "button",
+          "rect": {
+            "x": 782.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-text",
+          "role": "button",
+          "rect": {
+            "x": 822.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-stickynote",
+          "role": "button",
+          "rect": {
+            "x": 862.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-eraser",
+          "role": "button",
+          "rect": {
+            "x": 902.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "radix--r0",
+          "role": "button",
+          "rect": {
+            "x": 951.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-try-excalidraw-14-day-free-trial-",
+          "role": "container",
+          "rect": {
+            "x": 1007.0,
+            "y": 16.0,
+            "w": 417.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "a-root-try-excalidraw-14-day-free-trial",
+          "role": "link",
+          "rect": {
+            "x": 1161.0,
+            "y": 16.0,
+            "w": 148.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "fg": "#6965db",
+          "bg": "#f0efff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-share",
+          "role": "button",
+          "rect": {
+            "x": 1321.0,
+            "y": 16.0,
+            "w": 55.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "fg": "#ffffff",
+          "bg": "#6965db",
+          "font_size_px": 13.3,
+          "interactive": true
+        },
+        {
+          "id": "button-library",
+          "role": "button",
+          "rect": {
+            "x": 1388.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "footer-root-shortcuts-help",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 848.0,
+            "w": 1408.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "section-footer-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 848.0,
+            "w": 177.6,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 848.0,
+            "w": 96.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "radix--r2",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 848.0,
+            "w": 60.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-minimap",
+          "role": "button",
+          "rect": {
+            "x": 76.0,
+            "y": 848.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 121.6,
+            "y": 848.0,
+            "w": 72.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "button-undo",
+          "role": "button",
+          "rect": {
+            "x": 121.6,
+            "y": 848.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-redo",
+          "role": "button",
+          "rect": {
+            "x": 157.6,
+            "y": 848.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-blog-post-on-end-to-end-encryption-in-ex",
+          "role": "link",
+          "rect": {
+            "x": 1359.2,
+            "y": 856.4,
+            "w": 19.2,
+            "h": 19.2
+          },
+          "z_index": 4,
+          "parent_id": "footer-root-shortcuts-help",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-help",
+          "role": "button",
+          "rect": {
+            "x": 1388.0,
+            "y": 848.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "z_index": 1,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "canvas-root-drawing-canvas",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 900.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 41,
+        "collected_nodes": 41,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          }
+        },
+        {
+          "id": "div-root-your-drawings-are-saved-in-your-b-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "z_index": 4,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b"
+        },
+        {
+          "id": "div-root-open-ctrl-o-help-live-collaborati",
+          "role": "container",
+          "rect": {
+            "x": 810.0,
+            "y": 536.4,
+            "w": 300.0,
+            "h": 176.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "button-root-open-ctrl-o",
+          "role": "button",
+          "rect": {
+            "x": 810.0,
+            "y": 536.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-help",
+          "role": "button",
+          "rect": {
+            "x": 810.0,
+            "y": 580.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-live-collaboration",
+          "role": "button",
+          "rect": {
+            "x": 810.0,
+            "y": 624.4,
+            "w": 300.0,
+            "h": 42.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 810.0,
+            "y": 668.4,
+            "w": 300.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-open-ctrl-o-help-live-collaborati",
+          "fg": "#999999",
+          "bg_kind": "media",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-export-preferences-languages-...-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 1888.0,
+            "h": 1048.0
+          },
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b-2"
+        },
+        {
+          "id": "div-root-export-preferences-languages-...--2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 1888.0,
+            "h": 1012.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "radix--r4",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-root-pick-a-tool-start-drawing-to-",
+          "role": "container",
+          "rect": {
+            "x": 689.0,
+            "y": 16.0,
+            "w": 542.0,
+            "h": 44.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "role": "container",
+          "rect": {
+            "x": 693.0,
+            "y": 20.0,
+            "w": 534.0,
+            "h": 36.0
+          },
+          "parent_id": "section-root-pick-a-tool-start-drawing-to-"
+        },
+        {
+          "id": "toolbar-lock",
+          "role": "button",
+          "rect": {
+            "x": 693.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-hand",
+          "role": "button",
+          "rect": {
+            "x": 742.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "toolbar-selection",
+          "role": "button",
+          "rect": {
+            "x": 782.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-rectangle",
+          "role": "button",
+          "rect": {
+            "x": 822.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-diamond",
+          "role": "button",
+          "rect": {
+            "x": 862.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-ellipse",
+          "role": "button",
+          "rect": {
+            "x": 902.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-arrow",
+          "role": "button",
+          "rect": {
+            "x": 942.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-line",
+          "role": "button",
+          "rect": {
+            "x": 982.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-freedraw",
+          "role": "button",
+          "rect": {
+            "x": 1022.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-text",
+          "role": "button",
+          "rect": {
+            "x": 1062.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-stickynote",
+          "role": "button",
+          "rect": {
+            "x": 1102.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "toolbar-eraser",
+          "role": "button",
+          "rect": {
+            "x": 1142.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "fg": "#1b1b1f",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "radix--r0",
+          "role": "button",
+          "rect": {
+            "x": 1191.0,
+            "y": 20.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-v-r-d-o-a-l-p-t-n-e",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-try-excalidraw-14-day-free-trial-",
+          "role": "container",
+          "rect": {
+            "x": 1279.0,
+            "y": 16.0,
+            "w": 625.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...--2"
+        },
+        {
+          "id": "a-root-try-excalidraw-14-day-free-trial",
+          "role": "link",
+          "rect": {
+            "x": 1641.0,
+            "y": 16.0,
+            "w": 148.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "fg": "#6965db",
+          "bg": "#f0efff",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-share",
+          "role": "button",
+          "rect": {
+            "x": 1801.0,
+            "y": 16.0,
+            "w": 55.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "fg": "#ffffff",
+          "bg": "#6965db",
+          "font_size_px": 13.3,
+          "interactive": true
+        },
+        {
+          "id": "button-library",
+          "role": "button",
+          "rect": {
+            "x": 1868.0,
+            "y": 16.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-try-excalidraw-14-day-free-trial-",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "footer-root-shortcuts-help",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 1028.0,
+            "w": 1888.0,
+            "h": 36.0
+          },
+          "parent_id": "div-root-export-preferences-languages-...-"
+        },
+        {
+          "id": "section-footer-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 1028.0,
+            "w": 177.6,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 1028.0,
+            "w": 96.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "radix--r2",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 1028.0,
+            "w": 60.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-minimap",
+          "role": "button",
+          "rect": {
+            "x": 76.0,
+            "y": 1028.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-section-container-2",
+          "role": "container",
+          "rect": {
+            "x": 121.6,
+            "y": 1028.0,
+            "w": 72.0,
+            "h": 36.0
+          },
+          "parent_id": "section-footer-container"
+        },
+        {
+          "id": "button-undo",
+          "role": "button",
+          "rect": {
+            "x": 121.6,
+            "y": 1028.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-redo",
+          "role": "button",
+          "rect": {
+            "x": 157.6,
+            "y": 1028.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-blog-post-on-end-to-end-encryption-in-ex",
+          "role": "link",
+          "rect": {
+            "x": 1839.2,
+            "y": 1036.4,
+            "w": 19.2,
+            "h": 19.2
+          },
+          "z_index": 4,
+          "parent_id": "footer-root-shortcuts-help",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-help",
+          "role": "button",
+          "rect": {
+            "x": 1868.0,
+            "y": 1028.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "footer-root-shortcuts-help",
+          "fg": "#1b1b1f",
+          "bg": "#ececf4",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "z_index": 1,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        },
+        {
+          "id": "canvas-root-drawing-canvas",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 1080.0
+          },
+          "z_index": 2,
+          "parent_id": "div-root-your-drawings-are-saved-in-your-b",
+          "decorative_overlap": true,
+          "responsive_crop": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 41,
+        "collected_nodes": 41,
+        "truncated": false
+      }
+    }
+  ]
+}
