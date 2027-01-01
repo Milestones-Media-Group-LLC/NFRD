@@ -191,6 +191,7 @@ fn make_scene_node(id: String, role: NodeRole, rect: Rect) -> SceneNode {
         responsive_crop: false,
         bg_kind: None,
         animated: false,
+        inline_prose: false,
         pixel_contrast: None,
         pixel_spread_uncertain: false,
     }

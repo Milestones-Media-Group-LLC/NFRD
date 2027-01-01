@@ -1,0 +1,2262 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-docs-community-tools-typescript-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 11673.6
+          }
+        },
+        {
+          "id": "top-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 747.2,
+            "w": 390.0,
+            "h": 96.8
+          },
+          "z_index": 101,
+          "parent_id": "div-root-docs-community-tools-typescript-i"
+        },
+        {
+          "id": "div-header-docs-community-tools",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 795.2,
+            "w": 390.0,
+            "h": 48.8
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "home-page-logo",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 795.2,
+            "w": 52.6,
+            "h": 48.8
+          },
+          "parent_id": "div-header-docs-community-tools",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-top-menu",
+          "role": "nav",
+          "rect": {
+            "x": 52.6,
+            "y": 795.2,
+            "w": 337.4,
+            "h": 48.8
+          },
+          "parent_id": "div-header-docs-community-tools"
+        },
+        {
+          "id": "ul-nav-docs-community-tools",
+          "role": "container",
+          "rect": {
+            "x": 52.6,
+            "y": 795.2,
+            "w": 337.4,
+            "h": 48.8
+          },
+          "parent_id": "nav-top-menu"
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 52.6,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab2",
+          "role": "link",
+          "rect": {
+            "x": 52.6,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 165.1,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab4",
+          "role": "link",
+          "rect": {
+            "x": 165.1,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 277.5,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab6",
+          "role": "link",
+          "rect": {
+            "x": 277.5,
+            "y": 795.2,
+            "w": 112.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "search-form",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 747.2,
+            "w": 390.0,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "search-box-top",
+          "role": "input",
+          "rect": {
+            "x": 36.8,
+            "y": 747.2,
+            "w": 404.0,
+            "h": 48.0
+          },
+          "parent_id": "search-form",
+          "fg": "#ffffff",
+          "bg": "#235a97",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-typescript-is-javascript-with-sy",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 10536.0
+          },
+          "parent_id": "div-root-docs-community-tools-typescript-i"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 876.7
+          },
+          "parent_id": "main-root-typescript-is-javascript-with-sy"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 412.7
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "h1-main-typescript-is-javascript-with-synt",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 80.0,
+            "w": 358.0,
+            "h": 134.4
+          },
+          "level": 1,
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 40.0,
+          "line_height_px": 44.8
+        },
+        {
+          "id": "p-main-typescript-is-a-strongly-typed-prog",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 241.2,
+            "w": 358.0,
+            "h": 107.5
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-try-typescript-now-online-or-via-np",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 367.9,
+            "w": 241.0,
+            "h": 60.8
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter",
+          "role": "container",
+          "rect": {
+            "x": 21.2,
+            "y": 512.7,
+            "w": 347.7,
+            "h": 304.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "ul-main-editor-checks-auto-complete-interf",
+          "role": "container",
+          "rect": {
+            "x": 23.2,
+            "y": 514.7,
+            "w": 343.7,
+            "h": 39.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter"
+        },
+        {
+          "id": "tabid1",
+          "role": "button",
+          "rect": {
+            "x": 23.2,
+            "y": 514.7,
+            "w": 103.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid2",
+          "role": "button",
+          "rect": {
+            "x": 126.2,
+            "y": 514.7,
+            "w": 112.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid3",
+          "role": "button",
+          "rect": {
+            "x": 238.2,
+            "y": 514.7,
+            "w": 79.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid4",
+          "role": "button",
+          "rect": {
+            "x": 317.2,
+            "y": 514.7,
+            "w": 40.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "pre-main-const-user-firstname-angela-lastn",
+          "role": "text",
+          "rect": {
+            "x": 23.2,
+            "y": 555.3,
+            "w": 343.7,
+            "h": 224.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter",
+          "fg": "#eeeeee",
+          "bg": "#235a97",
+          "font_size_px": 12.8,
+          "line_height_px": 15.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 27,
+        "collected_nodes": 27,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-docs-community-tools-typescript-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 9485.8
+          }
+        },
+        {
+          "id": "top-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 927.2,
+            "w": 768.0,
+            "h": 96.8
+          },
+          "z_index": 101,
+          "parent_id": "div-root-docs-community-tools-typescript-i"
+        },
+        {
+          "id": "div-header-docs-community-tools",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 975.2,
+            "w": 768.0,
+            "h": 48.8
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "home-page-logo",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 975.2,
+            "w": 52.6,
+            "h": 48.8
+          },
+          "parent_id": "div-header-docs-community-tools",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-top-menu",
+          "role": "nav",
+          "rect": {
+            "x": 52.6,
+            "y": 975.2,
+            "w": 715.4,
+            "h": 48.8
+          },
+          "parent_id": "div-header-docs-community-tools"
+        },
+        {
+          "id": "ul-nav-docs-community-tools",
+          "role": "container",
+          "rect": {
+            "x": 52.6,
+            "y": 975.2,
+            "w": 715.4,
+            "h": 48.8
+          },
+          "parent_id": "nav-top-menu"
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 52.6,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab2",
+          "role": "link",
+          "rect": {
+            "x": 52.6,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 291.1,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab4",
+          "role": "link",
+          "rect": {
+            "x": 291.1,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 529.5,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-docs-community-tools"
+        },
+        {
+          "id": "tab6",
+          "role": "link",
+          "rect": {
+            "x": 529.5,
+            "y": 975.2,
+            "w": 238.5,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "search-form",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 927.2,
+            "w": 768.0,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "search-box-top",
+          "role": "input",
+          "rect": {
+            "x": 36.8,
+            "y": 927.2,
+            "w": 404.0,
+            "h": 48.0
+          },
+          "parent_id": "search-form",
+          "fg": "#ffffff",
+          "bg": "#235a97",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-typescript-is-javascript-with-sy",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 8700.1
+          },
+          "parent_id": "div-root-docs-community-tools-typescript-i"
+        },
+        {
+          "id": "index-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 8700.1
+          },
+          "parent_id": "main-root-typescript-is-javascript-with-sy"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 778.1
+          },
+          "parent_id": "index-2"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 314.1
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "h1-main-typescript-is-javascript-with-synt",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 80.0,
+            "w": 736.0,
+            "h": 89.6
+          },
+          "level": 1,
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 40.0,
+          "line_height_px": 44.8
+        },
+        {
+          "id": "p-main-typescript-is-a-strongly-typed-prog",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 196.4,
+            "w": 736.0,
+            "h": 53.8
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-try-typescript-now-online-or-via-np",
+          "role": "button",
+          "rect": {
+            "x": 16.0,
+            "y": 269.3,
+            "w": 241.0,
+            "h": 60.8
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 394.1,
+            "w": 736.0,
+            "h": 400.0
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter-2",
+          "role": "container",
+          "rect": {
+            "x": 28.7,
+            "y": 414.1,
+            "w": 710.5,
+            "h": 304.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter"
+        },
+        {
+          "id": "ul-main-editor-checks-auto-complete-interf",
+          "role": "container",
+          "rect": {
+            "x": 30.7,
+            "y": 416.1,
+            "w": 706.5,
+            "h": 39.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2"
+        },
+        {
+          "id": "tabid1",
+          "role": "button",
+          "rect": {
+            "x": 30.7,
+            "y": 416.1,
+            "w": 103.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid2",
+          "role": "button",
+          "rect": {
+            "x": 133.7,
+            "y": 416.1,
+            "w": 112.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid3",
+          "role": "button",
+          "rect": {
+            "x": 245.7,
+            "y": 416.1,
+            "w": 79.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid4",
+          "role": "button",
+          "rect": {
+            "x": 324.7,
+            "y": 416.1,
+            "w": 40.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "pre-main-const-user-firstname-angela-lastn",
+          "role": "text",
+          "rect": {
+            "x": 30.7,
+            "y": 456.7,
+            "w": 706.5,
+            "h": 208.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2",
+          "fg": "#eeeeee",
+          "bg": "#235a97",
+          "font_size_px": 12.8,
+          "line_height_px": 15.2
+        },
+        {
+          "id": "a-show-code-sample",
+          "role": "button",
+          "rect": {
+            "x": 717.0,
+            "y": 766.1,
+            "w": 35.0,
+            "h": 36.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter",
+          "fg": "#f1f1f1",
+          "bg": "#ffffff",
+          "interactive": true,
+          "clipped_by_ancestor": true,
+          "non_text": true
+        },
+        {
+          "id": "p-main-typescript-7.1-is-now-available",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 853.3,
+            "w": 704.0,
+            "h": 26.9
+          },
+          "parent_id": "index-2",
+          "fg": "#ffffff",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-typescript-7.1",
+          "role": "link",
+          "rect": {
+            "x": 257.0,
+            "y": 853.3,
+            "w": 115.0,
+            "h": 26.0
+          },
+          "parent_id": "p-main-typescript-7.1-is-now-available",
+          "fg": "#719af4",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9,
+          "interactive": true
+        },
+        {
+          "id": "h2-main-what-is-typescript",
+          "role": "heading",
+          "rect": {
+            "x": 0.0,
+            "y": 955.4,
+            "w": 768.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "index-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 28.8,
+          "line_height_px": 40.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 33,
+        "collected_nodes": 33,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 768,
+        "height": 1024,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-typescript-download-docs-handbook",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 5673.9
+          }
+        },
+        {
+          "id": "header-root-typescript-download-docs-handb",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 48.0
+          },
+          "parent_id": "div-root-typescript-download-docs-handbook"
+        },
+        {
+          "id": "top-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 48.0
+          },
+          "z_index": 101,
+          "parent_id": "header-root-typescript-download-docs-handb"
+        },
+        {
+          "id": "div-header-typescript-download-docs-handbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 688.0,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "home-page-logo",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 200.0,
+            "h": 48.0
+          },
+          "parent_id": "div-header-typescript-download-docs-handbo",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 24.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "nav-top-menu",
+          "role": "nav",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 488.0,
+            "h": 48.0
+          },
+          "parent_id": "div-header-typescript-download-docs-handbo"
+        },
+        {
+          "id": "ul-nav-download-docs-handbook-community-pl",
+          "role": "container",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 488.0,
+            "h": 48.8
+          },
+          "parent_id": "nav-top-menu"
+        },
+        {
+          "id": "li-nav-download",
+          "role": "container",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 90.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab1",
+          "role": "link",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 90.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-download",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 290.0,
+            "y": 0.0,
+            "w": 52.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab2",
+          "role": "link",
+          "rect": {
+            "x": 290.0,
+            "y": 0.0,
+            "w": 52.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-handbook",
+          "role": "container",
+          "rect": {
+            "x": 342.0,
+            "y": 0.0,
+            "w": 93.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab3",
+          "role": "link",
+          "rect": {
+            "x": 342.0,
+            "y": 0.0,
+            "w": 93.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-handbook",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 435.0,
+            "y": 0.0,
+            "w": 100.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab4",
+          "role": "link",
+          "rect": {
+            "x": 435.0,
+            "y": 0.0,
+            "w": 100.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 535.0,
+            "y": 0.0,
+            "w": 99.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab5",
+          "role": "link",
+          "rect": {
+            "x": 535.0,
+            "y": 0.0,
+            "w": 99.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 634.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab6",
+          "role": "link",
+          "rect": {
+            "x": 634.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "search-form",
+          "role": "container",
+          "rect": {
+            "x": 1253.2,
+            "y": 0.0,
+            "w": 186.8,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "search-box-top",
+          "role": "input",
+          "rect": {
+            "x": 1290.0,
+            "y": 0.0,
+            "w": 150.0,
+            "h": 48.0
+          },
+          "parent_id": "search-form",
+          "fg": "#ffffff",
+          "bg": "#235a97",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-typescript-is-javascript-with-sy",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 48.0,
+            "w": 1440.0,
+            "h": 5323.1
+          },
+          "parent_id": "div-root-typescript-download-docs-handbook"
+        },
+        {
+          "id": "index-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 48.0,
+            "w": 1440.0,
+            "h": 5323.1
+          },
+          "parent_id": "main-root-typescript-is-javascript-with-sy"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 112.0,
+            "w": 1080.0,
+            "h": 368.6
+          },
+          "parent_id": "index-2"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn-2",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 112.0,
+            "w": 540.0,
+            "h": 368.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "h1-main-typescript-is-javascript-with-synt",
+          "role": "heading",
+          "rect": {
+            "x": 196.0,
+            "y": 128.0,
+            "w": 508.0,
+            "h": 89.6
+          },
+          "level": 1,
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 40.0,
+          "line_height_px": 44.8
+        },
+        {
+          "id": "p-main-typescript-is-a-strongly-typed-prog",
+          "role": "text",
+          "rect": {
+            "x": 196.0,
+            "y": 244.4,
+            "w": 508.0,
+            "h": 80.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-try-typescript-now-online-or-via-np",
+          "role": "button",
+          "rect": {
+            "x": 196.0,
+            "y": 344.2,
+            "w": 241.0,
+            "h": 60.8
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter",
+          "role": "container",
+          "rect": {
+            "x": 736.0,
+            "y": 128.0,
+            "w": 508.0,
+            "h": 304.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter-2",
+          "role": "container",
+          "rect": {
+            "x": 736.0,
+            "y": 128.0,
+            "w": 491.7,
+            "h": 304.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter"
+        },
+        {
+          "id": "ul-main-editor-checks-auto-complete-interf",
+          "role": "container",
+          "rect": {
+            "x": 738.0,
+            "y": 130.0,
+            "w": 487.7,
+            "h": 39.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2"
+        },
+        {
+          "id": "tabid1",
+          "role": "button",
+          "rect": {
+            "x": 738.0,
+            "y": 130.0,
+            "w": 103.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid2",
+          "role": "button",
+          "rect": {
+            "x": 841.0,
+            "y": 130.0,
+            "w": 112.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid3",
+          "role": "button",
+          "rect": {
+            "x": 953.0,
+            "y": 130.0,
+            "w": 79.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid4",
+          "role": "button",
+          "rect": {
+            "x": 1032.0,
+            "y": 130.0,
+            "w": 40.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "pre-main-const-user-firstname-angela-lastn",
+          "role": "text",
+          "rect": {
+            "x": 738.0,
+            "y": 170.6,
+            "w": 487.7,
+            "h": 208.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2",
+          "fg": "#eeeeee",
+          "bg": "#235a97",
+          "font_size_px": 12.8,
+          "line_height_px": 15.2
+        },
+        {
+          "id": "a-show-code-sample",
+          "role": "button",
+          "rect": {
+            "x": 1209.0,
+            "y": 404.6,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter",
+          "fg": "#f1f1f1",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "p-main-typescript-7.1-is-now-available",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 491.8,
+            "w": 1376.0,
+            "h": 26.9
+          },
+          "parent_id": "index-2",
+          "fg": "#ffffff",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-typescript-7.1",
+          "role": "link",
+          "rect": {
+            "x": 593.0,
+            "y": 491.8,
+            "w": 115.0,
+            "h": 26.0
+          },
+          "parent_id": "p-main-typescript-7.1-is-now-available",
+          "fg": "#719af4",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9,
+          "interactive": true
+        },
+        {
+          "id": "div-main-what-is-typescript-javascript-and",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 529.8,
+            "w": 1080.0,
+            "h": 401.5
+          },
+          "parent_id": "index-2"
+        },
+        {
+          "id": "h2-main-what-is-typescript",
+          "role": "heading",
+          "rect": {
+            "x": 180.0,
+            "y": 593.8,
+            "w": 1080.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-main-what-is-typescript-javascript-and",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "div-main-javascript-and-more-typescript-ad",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 667.0,
+            "w": 1080.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-what-is-typescript-javascript-and"
+        },
+        {
+          "id": "div-main-javascript-and-more-typescript-ad-2",
+          "role": "container",
+          "rect": {
+            "x": 180.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-javascript-and-more",
+          "role": "heading",
+          "rect": {
+            "x": 196.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-javascript-and-more-typescript-ad-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-adds-additional-syntax-t",
+          "role": "text",
+          "rect": {
+            "x": 196.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 107.5
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "div-main-a-result-you-can-trust-typescript",
+          "role": "container",
+          "rect": {
+            "x": 540.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-a-result-you-can-trust",
+          "role": "heading",
+          "rect": {
+            "x": 556.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-a-result-you-can-trust-typescript",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-code-converts-to-javascr",
+          "role": "text",
+          "rect": {
+            "x": 556.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 107.5
+          },
+          "parent_id": "div-main-a-result-you-can-trust-typescript",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "div-main-safety-at-scale-typescript-unders",
+          "role": "container",
+          "rect": {
+            "x": 900.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-safety-at-scale",
+          "role": "heading",
+          "rect": {
+            "x": 916.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-safety-at-scale-typescript-unders",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-understands-javascript-a",
+          "role": "text",
+          "rect": {
+            "x": 916.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 80.6
+          },
+          "parent_id": "div-main-safety-at-scale-typescript-unders",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 51,
+        "collected_nodes": 51,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-typescript-download-docs-handbook",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 5673.9
+          }
+        },
+        {
+          "id": "header-root-typescript-download-docs-handb",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 48.0
+          },
+          "parent_id": "div-root-typescript-download-docs-handbook"
+        },
+        {
+          "id": "top-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 48.0
+          },
+          "z_index": 101,
+          "parent_id": "header-root-typescript-download-docs-handb"
+        },
+        {
+          "id": "div-header-typescript-download-docs-handbo",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 688.0,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "home-page-logo",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 200.0,
+            "h": 48.0
+          },
+          "parent_id": "div-header-typescript-download-docs-handbo",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 24.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "nav-top-menu",
+          "role": "nav",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 488.0,
+            "h": 48.0
+          },
+          "parent_id": "div-header-typescript-download-docs-handbo"
+        },
+        {
+          "id": "ul-nav-download-docs-handbook-community-pl",
+          "role": "container",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 488.0,
+            "h": 48.8
+          },
+          "parent_id": "nav-top-menu"
+        },
+        {
+          "id": "li-nav-download",
+          "role": "container",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 90.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab1",
+          "role": "link",
+          "rect": {
+            "x": 200.0,
+            "y": 0.0,
+            "w": 90.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-download",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 290.0,
+            "y": 0.0,
+            "w": 52.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab2",
+          "role": "link",
+          "rect": {
+            "x": 290.0,
+            "y": 0.0,
+            "w": 52.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-handbook",
+          "role": "container",
+          "rect": {
+            "x": 342.0,
+            "y": 0.0,
+            "w": 93.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab3",
+          "role": "link",
+          "rect": {
+            "x": 342.0,
+            "y": 0.0,
+            "w": 93.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-handbook",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 435.0,
+            "y": 0.0,
+            "w": 100.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab4",
+          "role": "link",
+          "rect": {
+            "x": 435.0,
+            "y": 0.0,
+            "w": 100.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 535.0,
+            "y": 0.0,
+            "w": 99.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab5",
+          "role": "link",
+          "rect": {
+            "x": 535.0,
+            "y": 0.0,
+            "w": 99.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 634.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 48.8
+          },
+          "parent_id": "ul-nav-download-docs-handbook-community-pl"
+        },
+        {
+          "id": "tab6",
+          "role": "link",
+          "rect": {
+            "x": 634.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 48.8
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "search-form",
+          "role": "container",
+          "rect": {
+            "x": 1733.2,
+            "y": 0.0,
+            "w": 186.8,
+            "h": 48.0
+          },
+          "parent_id": "top-menu"
+        },
+        {
+          "id": "search-box-top",
+          "role": "input",
+          "rect": {
+            "x": 1770.0,
+            "y": 0.0,
+            "w": 150.0,
+            "h": 48.0
+          },
+          "parent_id": "search-form",
+          "fg": "#ffffff",
+          "bg": "#235a97",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-typescript-is-javascript-with-sy",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 48.0,
+            "w": 1920.0,
+            "h": 5323.1
+          },
+          "parent_id": "div-root-typescript-download-docs-handbook"
+        },
+        {
+          "id": "index-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 48.0,
+            "w": 1920.0,
+            "h": 5323.1
+          },
+          "parent_id": "main-root-typescript-is-javascript-with-sy"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 112.0,
+            "w": 1080.0,
+            "h": 368.6
+          },
+          "parent_id": "index-2"
+        },
+        {
+          "id": "div-main-typescript-is-javascript-with-syn-2",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 112.0,
+            "w": 540.0,
+            "h": 368.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "h1-main-typescript-is-javascript-with-synt",
+          "role": "heading",
+          "rect": {
+            "x": 436.0,
+            "y": 128.0,
+            "w": 508.0,
+            "h": 89.6
+          },
+          "level": 1,
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 40.0,
+          "line_height_px": 44.8
+        },
+        {
+          "id": "p-main-typescript-is-a-strongly-typed-prog",
+          "role": "text",
+          "rect": {
+            "x": 436.0,
+            "y": 244.4,
+            "w": 508.0,
+            "h": 80.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-try-typescript-now-online-or-via-np",
+          "role": "button",
+          "rect": {
+            "x": 436.0,
+            "y": 344.2,
+            "w": 241.0,
+            "h": 60.8
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter",
+          "role": "container",
+          "rect": {
+            "x": 976.0,
+            "y": 128.0,
+            "w": 508.0,
+            "h": 304.6
+          },
+          "parent_id": "div-main-typescript-is-javascript-with-syn"
+        },
+        {
+          "id": "div-main-editor-checks-auto-complete-inter-2",
+          "role": "container",
+          "rect": {
+            "x": 976.0,
+            "y": 128.0,
+            "w": 491.7,
+            "h": 304.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter"
+        },
+        {
+          "id": "ul-main-editor-checks-auto-complete-interf",
+          "role": "container",
+          "rect": {
+            "x": 978.0,
+            "y": 130.0,
+            "w": 487.7,
+            "h": 39.6
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2"
+        },
+        {
+          "id": "tabid1",
+          "role": "button",
+          "rect": {
+            "x": 978.0,
+            "y": 130.0,
+            "w": 103.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid2",
+          "role": "button",
+          "rect": {
+            "x": 1081.0,
+            "y": 130.0,
+            "w": 112.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid3",
+          "role": "button",
+          "rect": {
+            "x": 1193.0,
+            "y": 130.0,
+            "w": 79.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "tabid4",
+          "role": "button",
+          "rect": {
+            "x": 1272.0,
+            "y": 130.0,
+            "w": 40.0,
+            "h": 39.6
+          },
+          "parent_id": "ul-main-editor-checks-auto-complete-interf",
+          "fg": "#ffffff",
+          "bg": "#3178c6",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6,
+          "interactive": true
+        },
+        {
+          "id": "pre-main-const-user-firstname-angela-lastn",
+          "role": "text",
+          "rect": {
+            "x": 978.0,
+            "y": 170.6,
+            "w": 487.7,
+            "h": 208.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter-2",
+          "fg": "#eeeeee",
+          "bg": "#235a97",
+          "font_size_px": 12.8,
+          "line_height_px": 15.2
+        },
+        {
+          "id": "a-show-code-sample",
+          "role": "button",
+          "rect": {
+            "x": 1449.0,
+            "y": 404.6,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-main-editor-checks-auto-complete-inter",
+          "fg": "#f1f1f1",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "p-main-typescript-7.1-is-now-available",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 491.8,
+            "w": 1856.0,
+            "h": 26.9
+          },
+          "parent_id": "index-2",
+          "fg": "#ffffff",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "a-main-typescript-7.1",
+          "role": "link",
+          "rect": {
+            "x": 833.0,
+            "y": 491.8,
+            "w": 115.0,
+            "h": 26.0
+          },
+          "parent_id": "p-main-typescript-7.1-is-now-available",
+          "fg": "#719af4",
+          "bg": "#262626",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9,
+          "interactive": true
+        },
+        {
+          "id": "div-main-what-is-typescript-javascript-and",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 529.8,
+            "w": 1080.0,
+            "h": 401.5
+          },
+          "parent_id": "index-2"
+        },
+        {
+          "id": "h2-main-what-is-typescript",
+          "role": "heading",
+          "rect": {
+            "x": 420.0,
+            "y": 593.8,
+            "w": 1080.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-main-what-is-typescript-javascript-and",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "div-main-javascript-and-more-typescript-ad",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 667.0,
+            "w": 1080.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-what-is-typescript-javascript-and"
+        },
+        {
+          "id": "div-main-javascript-and-more-typescript-ad-2",
+          "role": "container",
+          "rect": {
+            "x": 420.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-javascript-and-more",
+          "role": "heading",
+          "rect": {
+            "x": 436.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-javascript-and-more-typescript-ad-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-adds-additional-syntax-t",
+          "role": "text",
+          "rect": {
+            "x": 436.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 107.5
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "div-main-a-result-you-can-trust-typescript",
+          "role": "container",
+          "rect": {
+            "x": 780.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-a-result-you-can-trust",
+          "role": "heading",
+          "rect": {
+            "x": 796.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-a-result-you-can-trust-typescript",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-code-converts-to-javascr",
+          "role": "text",
+          "rect": {
+            "x": 796.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 107.5
+          },
+          "parent_id": "div-main-a-result-you-can-trust-typescript",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "div-main-safety-at-scale-typescript-unders",
+          "role": "container",
+          "rect": {
+            "x": 1140.0,
+            "y": 667.0,
+            "w": 360.0,
+            "h": 224.3
+          },
+          "parent_id": "div-main-javascript-and-more-typescript-ad"
+        },
+        {
+          "id": "h3-main-safety-at-scale",
+          "role": "heading",
+          "rect": {
+            "x": 1156.0,
+            "y": 683.0,
+            "w": 328.0,
+            "h": 25.6
+          },
+          "level": 3,
+          "parent_id": "div-main-safety-at-scale-typescript-unders",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 25.6,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-main-typescript-understands-javascript-a",
+          "role": "text",
+          "rect": {
+            "x": 1156.0,
+            "y": 748.6,
+            "w": 328.0,
+            "h": 80.6
+          },
+          "parent_id": "div-main-safety-at-scale-typescript-unders",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 26.9
+        },
+        {
+          "id": "get_started",
+          "role": "heading",
+          "rect": {
+            "x": 420.0,
+            "y": 995.3,
+            "w": 1080.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "index-2",
+          "fg": "#000000",
+          "bg": "#faf9f8",
+          "font_size_px": 40.0,
+          "line_height_px": 40.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 52,
+        "collected_nodes": 52,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    }
+  ]
+}

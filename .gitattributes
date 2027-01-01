@@ -1,0 +1,2 @@
+# Preserve LF line endings in committed golden corpus artifacts across OSes.
+goldens/** text eol=lf

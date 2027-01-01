@@ -121,14 +121,14 @@ const PRESETS: [PresetRow; 7] = [
         "WCAG-AA",
         [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
         (0.75, 0.95),
-        (4.5, 24.0, 0.25, false, None, false),
+        (4.5, 24.0, 0.25, false, None, true),
     ),
     preset(
         "wcag-2.2-aaa",
         "WCAG-AAA",
         [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
         (0.70, 0.92),
-        (7.0, 44.0, 0.20, false, None, false),
+        (7.0, 44.0, 0.20, false, None, true),
     ),
     preset(
         "editorial-craft",
@@ -142,7 +142,7 @@ const PRESETS: [PresetRow; 7] = [
         "STRICT-WCAG",
         [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
         (0.70, 0.92),
-        (7.0, 44.0, 0.20, false, Some(6), false),
+        (7.0, 44.0, 0.20, false, Some(6), true),
     ),
     preset(
         "golden-30",

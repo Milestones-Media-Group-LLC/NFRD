@@ -1,0 +1,177 @@
+{
+  "baseline_version": 1,
+  "source_url": "https://dev.to",
+  "captured_at": "2027-01-01",
+  "tags": [
+    "editorial-typography",
+    "social"
+  ],
+  "profile": "universal-accessible",
+  "matrix_preset": "wcag-2.2-aa",
+  "effective_bands": {
+    "source": "preset",
+    "profile_overridden_by_preset": true,
+    "contrast_floor": 4.5,
+    "touch_floor": 24.0,
+    "type_scale_max": 6,
+    "anti_halation": false,
+    "whitespace": [
+      0.06,
+      0.12,
+      0.18,
+      0.56,
+      0.76,
+      0.9
+    ],
+    "align_pass": 0.75,
+    "align_fail": 0.95,
+    "balance_pass": 0.25,
+    "statistical_conformity": true
+  },
+  "scope": "viewport",
+  "collected_scope": "viewport",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
+  "pixel_coverage_status": "none",
+  "truncated": false,
+  "viewport_evidence": {
+    "desktop": "dom",
+    "phone": "dom",
+    "tablet": "dom",
+    "ultrawide": "dom"
+  },
+  "coverage": [
+    {
+      "viewport": "phone",
+      "eligible_nodes": 44,
+      "collected_nodes": 44,
+      "analyzed_nodes": 44,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "tablet",
+      "eligible_nodes": 91,
+      "collected_nodes": 91,
+      "analyzed_nodes": 91,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "desktop",
+      "eligible_nodes": 97,
+      "collected_nodes": 97,
+      "analyzed_nodes": 97,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    },
+    {
+      "viewport": "ultrawide",
+      "eligible_nodes": 108,
+      "collected_nodes": 108,
+      "analyzed_nodes": 108,
+      "truncated": false,
+      "evidence_mode": "dom",
+      "has_pixels": false
+    }
+  ],
+  "verdict": "High",
+  "bell_state": "skew_negative",
+  "min_hard": -1.0,
+  "min_soft": -1.0,
+  "min_cell": -1.0,
+  "findings_count": 8,
+  "matrix": [
+    {
+      "rule": "DSN-015",
+      "category": "layout_collision",
+      "cells": {
+        "phone": -1.0,
+        "tablet": -1.0,
+        "desktop": -1.0,
+        "ultrawide": -1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-017",
+      "category": "touch_ergonomics",
+      "cells": {
+        "phone": -1.0,
+        "tablet": -1.0,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-018",
+      "category": "fitts_flow",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-020",
+      "category": "gestalt_proximity",
+      "cells": {
+        "phone": 0.733,
+        "tablet": 0.067,
+        "desktop": 0.733,
+        "ultrawide": 0.733,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-021",
+      "category": "grid_alignment",
+      "cells": {
+        "phone": 0.48,
+        "tablet": 0.85,
+        "desktop": 0.912,
+        "ultrawide": 1.0,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-023",
+      "category": "whitespace_balance",
+      "cells": {
+        "phone": 1.0,
+        "tablet": 0.709,
+        "desktop": 0.83,
+        "ultrawide": 0.523,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-024",
+      "category": "rendered_contrast",
+      "cells": {
+        "phone": 0.786,
+        "tablet": 0.152,
+        "desktop": 0.152,
+        "ultrawide": 0.152,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-026",
+      "category": "viewport_continuity",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": 0.947
+      }
+    }
+  ]
+}

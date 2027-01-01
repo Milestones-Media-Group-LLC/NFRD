@@ -1,0 +1,579 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-acme-editorial-docs-pricing-bench",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 32.0,
+            "w": 326.0,
+            "h": 820.3
+          }
+        },
+        {
+          "id": "header-root-acme-editorial-docs-pricing",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 32.0,
+            "w": 356.2,
+            "h": 83.2
+          },
+          "parent_id": "div-root-acme-editorial-docs-pricing-bench"
+        },
+        {
+          "id": "nav-header-docs-pricing",
+          "role": "nav",
+          "rect": {
+            "x": 132.2,
+            "y": 50.8,
+            "w": 232.0,
+            "h": 45.6
+          },
+          "parent_id": "header-root-acme-editorial-docs-pricing"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 132.2,
+            "y": 50.8,
+            "w": 110.0,
+            "h": 45.6
+          },
+          "parent_id": "nav-header-docs-pricing",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 254.2,
+            "y": 50.8,
+            "w": 110.0,
+            "h": 45.6
+          },
+          "parent_id": "nav-header-docs-pricing",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6,
+          "interactive": true
+        },
+        {
+          "id": "main-root-benchmark-page-structured-editor",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 139.2,
+            "w": 356.2,
+            "h": 713.1
+          },
+          "parent_id": "div-root-acme-editorial-docs-pricing-bench"
+        },
+        {
+          "id": "section-main-benchmark-page-structured-edi",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 139.2,
+            "w": 356.2,
+            "h": 215.2
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h1-section-benchmark-page",
+          "role": "heading",
+          "rect": {
+            "x": 56.0,
+            "y": 163.2,
+            "w": 308.2,
+            "h": 38.4
+          },
+          "level": 1,
+          "parent_id": "section-main-benchmark-page-structured-edi",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-section-structured-editorial-layout-with",
+          "role": "text",
+          "rect": {
+            "x": 56.0,
+            "y": 213.6,
+            "w": 308.2,
+            "h": 76.8
+          },
+          "parent_id": "section-main-benchmark-page-structured-edi",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "div-section-1-2",
+          "role": "container",
+          "rect": {
+            "x": 56.0,
+            "y": 302.4,
+            "w": 308.2,
+            "h": 28.0
+          },
+          "parent_id": "section-main-benchmark-page-structured-edi"
+        },
+        {
+          "id": "button-section-1",
+          "role": "button",
+          "rect": {
+            "x": 56.0,
+            "y": 302.4,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-1-2",
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-2",
+          "role": "button",
+          "rect": {
+            "x": 92.0,
+            "y": 302.4,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-1-2",
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "section-main-secondary-section-supporting-",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 374.4,
+            "w": 356.2,
+            "h": 238.6
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h2-section-secondary-section",
+          "role": "heading",
+          "rect": {
+            "x": 56.0,
+            "y": 398.4,
+            "w": 308.2,
+            "h": 28.6
+          },
+          "level": 2,
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 22.0,
+          "line_height_px": 28.6
+        },
+        {
+          "id": "p-section-supporting-copy-so-viewport-whit",
+          "role": "text",
+          "rect": {
+            "x": 56.0,
+            "y": 437.0,
+            "w": 308.2,
+            "h": 76.8
+          },
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-section-all-contrast-and-ergonomics-meet",
+          "role": "text",
+          "rect": {
+            "x": 56.0,
+            "y": 525.7,
+            "w": 308.2,
+            "h": 51.2
+          },
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "section-main-action-panel-clear-hierarchy-",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 632.9,
+            "w": 356.2,
+            "h": 219.4
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h2-section-action-panel",
+          "role": "heading",
+          "rect": {
+            "x": 56.0,
+            "y": 656.9,
+            "w": 308.2,
+            "h": 28.6
+          },
+          "level": 2,
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 22.0,
+          "line_height_px": 28.6
+        },
+        {
+          "id": "p-section-clear-hierarchy-generous-spacing",
+          "role": "text",
+          "rect": {
+            "x": 56.0,
+            "y": 695.5,
+            "w": 308.2,
+            "h": 76.8
+          },
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "button-section-learn-more",
+          "role": "button",
+          "rect": {
+            "x": 56.0,
+            "y": 784.3,
+            "w": 122.3,
+            "h": 44.0
+          },
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 20,
+        "collected_nodes": 20,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-acme-editorial-docs-pricing-bench",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 32.0,
+            "w": 960.0,
+            "h": 365.8
+          }
+        },
+        {
+          "id": "header-root-acme-editorial-docs-pricing",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 32.0,
+            "w": 960.0,
+            "h": 77.6
+          },
+          "parent_id": "div-root-acme-editorial-docs-pricing-bench"
+        },
+        {
+          "id": "nav-header-docs-pricing",
+          "role": "nav",
+          "rect": {
+            "x": 944.0,
+            "y": 48.0,
+            "w": 232.0,
+            "h": 45.6
+          },
+          "parent_id": "header-root-acme-editorial-docs-pricing"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 944.0,
+            "y": 48.0,
+            "w": 110.0,
+            "h": 45.6
+          },
+          "parent_id": "nav-header-docs-pricing",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1066.0,
+            "y": 48.0,
+            "w": 110.0,
+            "h": 45.6
+          },
+          "parent_id": "nav-header-docs-pricing",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6,
+          "interactive": true
+        },
+        {
+          "id": "main-root-benchmark-page-structured-editor",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 133.6,
+            "w": 960.0,
+            "h": 264.2
+          },
+          "parent_id": "div-root-acme-editorial-docs-pricing-bench"
+        },
+        {
+          "id": "section-main-benchmark-page-structured-edi",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 133.6,
+            "w": 306.7,
+            "h": 264.2
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h1-section-benchmark-page",
+          "role": "heading",
+          "rect": {
+            "x": 264.0,
+            "y": 157.6,
+            "w": 258.7,
+            "h": 76.8
+          },
+          "level": 1,
+          "parent_id": "section-main-benchmark-page-structured-edi",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-section-structured-editorial-layout-with",
+          "role": "text",
+          "rect": {
+            "x": 264.0,
+            "y": 246.4,
+            "w": 258.7,
+            "h": 76.8
+          },
+          "parent_id": "section-main-benchmark-page-structured-edi",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "div-section-1-2",
+          "role": "container",
+          "rect": {
+            "x": 264.0,
+            "y": 335.2,
+            "w": 258.7,
+            "h": 28.0
+          },
+          "parent_id": "section-main-benchmark-page-structured-edi"
+        },
+        {
+          "id": "button-section-1",
+          "role": "button",
+          "rect": {
+            "x": 264.0,
+            "y": 335.2,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-1-2",
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "button-section-2",
+          "role": "button",
+          "rect": {
+            "x": 300.0,
+            "y": 335.2,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-1-2",
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "section-main-secondary-section-supporting-",
+          "role": "container",
+          "rect": {
+            "x": 566.7,
+            "y": 133.6,
+            "w": 306.7,
+            "h": 264.2
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h2-section-secondary-section",
+          "role": "heading",
+          "rect": {
+            "x": 590.7,
+            "y": 157.6,
+            "w": 258.7,
+            "h": 28.6
+          },
+          "level": 2,
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 22.0,
+          "line_height_px": 28.6
+        },
+        {
+          "id": "p-section-supporting-copy-so-viewport-whit",
+          "role": "text",
+          "rect": {
+            "x": 590.7,
+            "y": 196.2,
+            "w": 258.7,
+            "h": 102.4
+          },
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "p-section-all-contrast-and-ergonomics-meet",
+          "role": "text",
+          "rect": {
+            "x": 590.7,
+            "y": 310.6,
+            "w": 258.7,
+            "h": 51.2
+          },
+          "parent_id": "section-main-secondary-section-supporting-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "section-main-action-panel-clear-hierarchy-",
+          "role": "container",
+          "rect": {
+            "x": 893.3,
+            "y": 133.6,
+            "w": 306.7,
+            "h": 264.2
+          },
+          "parent_id": "main-root-benchmark-page-structured-editor"
+        },
+        {
+          "id": "h2-section-action-panel",
+          "role": "heading",
+          "rect": {
+            "x": 917.3,
+            "y": 157.6,
+            "w": 258.7,
+            "h": 28.6
+          },
+          "level": 2,
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 22.0,
+          "line_height_px": 28.6
+        },
+        {
+          "id": "p-section-clear-hierarchy-generous-spacing",
+          "role": "text",
+          "rect": {
+            "x": 917.3,
+            "y": 196.2,
+            "w": 258.7,
+            "h": 102.4
+          },
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#111111",
+          "bg": "#f3f4f6",
+          "font_size_px": 16.0,
+          "line_height_px": 25.6
+        },
+        {
+          "id": "button-section-learn-more",
+          "role": "button",
+          "rect": {
+            "x": 917.3,
+            "y": 310.6,
+            "w": 122.3,
+            "h": 44.0
+          },
+          "parent_id": "section-main-action-panel-clear-hierarchy-",
+          "fg": "#ffffff",
+          "bg": "#111827",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 20,
+        "collected_nodes": 20,
+        "truncated": false
+      }
+    }
+  ]
+}
