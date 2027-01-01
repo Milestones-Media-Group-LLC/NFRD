@@ -62,12 +62,12 @@ Enabling `design` exposes five built-in capabilities backed by `crates/nfrd-core
 
 `matrix:<preset>` applies a built-in `MatrixSpec` (`spec_version = 1`, schema `urn:nfrd:schema:v1:ux-matrix-spec`): `material-3` (`M3`, `48px` touch, `align 0.60/0.88`, `4.5:1` contrast), `apple-hig` (`HIG`, `44px` touch, whitespace `[0.14..0.88]`, `4.5:1` contrast), `wcag-2.2-aa` (`WCAG-AA`, `24px` AA target, `4.5:1` contrast), or `wcag-2.2-aaa` (`WCAG-AAA`, `44px` AAA target, `7.0:1` contrast). CLI-only `nfrd ux-calibrate` reads `1..=32` regular non-symlink `UxSceneBundle` JSON files (`<= 64 KiB` each), derives deterministic clamped flat-top bell bands, and emits `MatrixSpec` JSON to freeze in Git. These bands check measurable layout, rhythm, contrast, and ergonomic density — not qualitative UX, spring physics, or copy quality.
 
-#### Opt-in pure-Rust pixel analyzer (`--features design-vision`)
+#### Pure-Rust pixel analyzer (`design-vision`)
 
-Building with `--features design-vision` (excluded from default and minimal builds; zero new external crates; `#![forbid(unsafe_code)]`) adds the CLI-only `nfrd ux-visual` subcommand backed by `crates/nfrd-core/src/skills/design/vision/` (`inflate.rs`, `png.rs`, `pixel.rs`, `xycut.rs`, `vision.rs`). It decodes bounded 8-bit non-interlaced PNGs (color types `0`/`2`/`3`/`4`/`6`, `PLTE`/`tRNS`, filters `0..=4`; `MAX_PNG_BYTES = 16 MiB`, `MAX_IMAGE_DIM = 4096`, `MAX_IMAGE_PIXELS = 4,194,304`), extracts OKLab fields, `16x16` Sobel clutter tiles, saliency centroids, `harsh_bw_ratio`, and box contrast/halo metrics, and feeds directly into `design.ux-matrix` in either screenshot-only mode (`source: "screenshot"` via recursive XY-Cut) or hybrid mode (`--scene <scene.json>` regular non-symlink file `<= 64 KiB`, `source: "hybrid"`).
+Enabled by default in `nfrd` release builds (and opt-in via `--features design-vision` on `nfrd-core`; excluded from `--no-default-features`; zero new external crates; `#![forbid(unsafe_code)]`), the CLI-only `nfrd ux-visual` subcommand is backed by `crates/nfrd-core/src/skills/design/vision/` (`inflate.rs`, `png.rs`, `pixel.rs`, `xycut.rs`, `vision.rs`). It decodes bounded 8-bit non-interlaced PNGs (color types `0`/`2`/`3`/`4`/`6`, `PLTE`/`tRNS`, filters `0..=4`; `MAX_PNG_BYTES = 16 MiB`, `MAX_IMAGE_DIM = 4096`, `MAX_IMAGE_PIXELS = 4,194,304`), extracts OKLab fields, `16x16` Sobel clutter tiles, saliency centroids, `harsh_bw_ratio`, and box contrast/halo metrics, and feeds directly into `design.ux-matrix` in either screenshot-only mode (`source: "screenshot"` via recursive XY-Cut) or hybrid mode (`--scene <scene.json>` regular non-symlink file `<= 64 KiB`, `source: "hybrid"`).
 
 ```sh
-cargo build --locked --release -p nfrd --features design-vision
+cargo build --locked --release -p nfrd
 
 # Screenshot-only (recursive XY-Cut segmentation across 1-4 viewports)
 ./target/release/nfrd ux-visual --viewport phone=phone.png --viewport desktop=desktop.png --profile saas-dashboard

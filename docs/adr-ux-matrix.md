@@ -172,7 +172,7 @@ Map<String, Object?> captureBox(String id, String role, GlobalKey key) {
 
 ## Slice 2: Opt-In Pure-Rust Pixel Analyzer (`design-vision`)
 
-Slice 2 is implemented behind the opt-in Cargo feature `design-vision` (`design-vision = ["design"]` in `nfrd-core`, `design-vision = ["nfrd-core/design-vision", "design"]` in `nfrd`; excluded from default and minimal builds, zero new external crates, `#![forbid(unsafe_code)]`, zero I/O in `nfrd-core`).
+Slice 2 is implemented behind the Cargo feature `design-vision` (`design-vision = ["design"]` opt-in in `nfrd-core`; enabled in `nfrd` default features so release binaries include `nfrd ux-visual`; zero new external crates, `#![forbid(unsafe_code)]`, zero I/O in `nfrd-core`).
 
 Submodules under `crates/nfrd-core/src/skills/design/vision/`:
 
@@ -213,4 +213,4 @@ Slice 3 decouples threshold bands from hardcoded Rust constants using `MatrixSpe
 
 - **Domain purity:** `nfrd-core` contains only deterministic geometry, curve math, schema validation, and pure-Rust pixel decoding/analysis (`#![forbid(unsafe_code)]`, zero filesystem I/O, browser processes, shell calls, network calls, or LLM calls).
 - **Zero reflection & fail-closed admission:** arbitrary strings (`id`, `profile`, `fg`, `bg`) are never echoed; invalid bundles yield `verdict: Incomplete` with static codes, `VisionError` and `parse_matrix_spec` / `calibrate_matrix_spec` emit static messages only, and oversized/malformed PNGs or zip bombs fail closed before unbounded allocation.
-- **Feature isolation & constant MCP surface:** `SchemaKind::UxScene` and `SchemaKind::UxMatrixSpec` compile under `package` without `design`; `design-vision` is opt-in and excluded from default builds; `ux-visual` and `ux-calibrate` are strictly CLI-only; `design.ux-matrix` runs through the existing `run` tool on the constant 9-tool read-only MCP server (`< 4 KiB` combined input schemas).
+- **Feature isolation & constant MCP surface:** `SchemaKind::UxScene` and `SchemaKind::UxMatrixSpec` compile under `package` without `design`; `design-vision` is opt-in in `nfrd-core` and enabled in default `nfrd` binaries (excluded from `--no-default-features`); `ux-visual` and `ux-calibrate` are strictly CLI-only; `design.ux-matrix` runs through the existing `run` tool on the constant 9-tool read-only MCP server (`< 4 KiB` combined input schemas).
