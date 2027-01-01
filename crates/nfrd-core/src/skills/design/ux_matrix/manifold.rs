@@ -4,7 +4,14 @@
 
 #![forbid(unsafe_code)]
 
-use super::fit::{ProfileBands, median_sorted, score_ramp_down};
+pub use super::manifold_linalg::VIEWPORT_KNOTS_PX;
+pub use super::manifold_linalg::phi_basis;
+use super::manifold_linalg::{
+    build_mad_and_z, build_trajectory, cholesky_6, eval_mu, power_eigenvector_6,
+    ridge_covariance_6, solve_lower_6,
+};
+
+use super::fit::{ProfileBands, score_ramp_down};
 use super::geometry::{
     above_the_fold_whitespace, alignment_complexity, centroid_drift_x, mean_rhythm_residual,
 };
@@ -24,13 +31,6 @@ pub const CRAFT_AXES: [&str; 6] = [
     "type_clusters",
     "ergonomic_margin",
 ];
-pub const VIEWPORT_KNOTS_PX: [f64; 4] = [390.0, 768.0, 1440.0, 1920.0];
-
-const MAD_FLOORS: [f64; 6] = [0.04, 0.04, 0.10, 0.03, 0.75, 0.25];
-const AXIS_DEFAULTS: [f64; 6] = [0.45, 0.70, 0.40, 0.12, 4.0, 1.0];
-const RIDGE_LAMBDA: f64 = 0.15;
-const WINSOR_Z: f64 = 3.5;
-const MAD_TO_SIGMA: f64 = 1.4826;
 const TIER_NAMES: [&str; 4] = ["phone", "tablet", "desktop", "ultrawide"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -38,6 +38,8 @@ const TIER_NAMES: [&str; 4] = ["phone", "tablet", "desktop", "ultrawide"];
 pub struct UxManifold {
     pub manifold_version: u32,
     pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config_digest: Option<String>,
     pub sample_bundles: usize,
     pub sample_viewports: usize,
     pub axes: [String; 6],
@@ -55,41 +57,26 @@ pub struct ViewportCurveFit {
     pub width: f64,
     pub mahalanobis_rms: f64,
     pub curve_score_bps: i16,
+    pub target: [f64; 6],
     pub whitened_residual: [f64; 6],
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ManifoldProjection {
     pub manifold_id: String,
+    pub manifold_version: u32,
+    pub config_digest: String,
+    pub viewport_knots_px: [f64; 4],
     pub hard_gate_passed: bool,
+    pub normative_status: &'static str,
+    pub conformity_status: &'static str,
+    pub rms_distance: f64,
+    pub max_viewport_distance: f64,
+    pub worst_viewport: &'static str,
     pub overall_distance: f64,
     pub overall_score_bps: i16,
     pub mean_residual: [f64; 6],
     pub viewports: Vec<ViewportCurveFit>,
-}
-
-/// Piecewise-linear barycentric hat basis `phi(ln w)` summing to `1.0`.
-pub fn phi_basis(width_px: f64) -> [f64; 4] {
-    let knots = VIEWPORT_KNOTS_PX.map(f64::ln);
-    let lw = width_px.max(1.0).ln().clamp(knots[0], knots[3]);
-    let mut phi = [0.0; 4];
-    for k in 0..3 {
-        if lw <= knots[k + 1] || k == 2 {
-            let t = ((lw - knots[k]) / (knots[k + 1] - knots[k])).clamp(0.0, 1.0);
-            phi[k] = 1.0 - t;
-            phi[k + 1] = t;
-            return phi;
-        }
-    }
-    phi
-}
-
-fn eval_mu(b: &[[f64; 4]; 6], phi: [f64; 4]) -> [f64; 6] {
-    let mut mu = [0.0; 6];
-    for i in 0..6 {
-        mu[i] = (0..4).map(|k| b[i][k] * phi[k]).sum();
-    }
-    mu
 }
 
 fn extract_craft_raw(vp: &ViewportSnapshot, touch_floor: f64) -> [Option<f64>; 6] {
@@ -115,140 +102,6 @@ fn extract_craft_raw(vp: &ViewportSnapshot, touch_floor: f64) -> [Option<f64>; 6
         max_type_clusters(&vp.nodes),
         ergo,
     ]
-}
-
-fn cholesky_6(sigma: &[[f64; 6]; 6]) -> Result<[[f64; 6]; 6], &'static str> {
-    let mut l = [[0.0f64; 6]; 6];
-    for i in 0..6 {
-        for j in 0..=i {
-            let mut sum = sigma[i][j];
-            for k in 0..j {
-                sum -= l[i][k] * l[j][k];
-            }
-            if i == j {
-                if !sum.is_finite() || sum <= 1e-12 {
-                    return Err("non_spd_covariance");
-                }
-                l[i][j] = sum.sqrt();
-            } else {
-                l[i][j] = sum / l[j][j];
-            }
-        }
-    }
-    Ok(l)
-}
-
-fn solve_lower_6(l: &[[f64; 6]; 6], z: [f64; 6]) -> [f64; 6] {
-    let mut u = [0.0f64; 6];
-    for i in 0..6 {
-        let sum: f64 = (0..i).map(|j| l[i][j] * u[j]).sum();
-        u[i] = (z[i] - sum) / l[i][i];
-    }
-    u
-}
-
-fn power_eigenvector_6(sigma: &[[f64; 6]; 6]) -> ([f64; 6], f64) {
-    let inv_norm = (1.0f64 / 6.0).sqrt();
-    let mut v = [inv_norm; 6];
-    for _ in 0..64 {
-        let mut w = [0.0f64; 6];
-        for i in 0..6 {
-            w[i] = (0..6).map(|j| sigma[i][j] * v[j]).sum();
-        }
-        let norm = w.iter().map(|x| x * x).sum::<f64>().sqrt();
-        if norm <= 1e-12 {
-            break;
-        }
-        for i in 0..6 {
-            v[i] = w[i] / norm;
-        }
-    }
-    if v.iter().find(|x| x.abs() > 1e-9).is_some_and(|x| *x < 0.0) {
-        for x in &mut v {
-            *x = -*x;
-        }
-    }
-    let lam = (0..6)
-        .map(|i| v[i] * (0..6).map(|j| sigma[i][j] * v[j]).sum::<f64>())
-        .sum();
-    (v, lam)
-}
-
-fn build_trajectory(samples: &[(f64, usize, [Option<f64>; 6])]) -> [[f64; 4]; 6] {
-    let mut b = [[0.0f64; 4]; 6];
-    for i in 0..6 {
-        let mut all: Vec<f64> = samples.iter().filter_map(|(_, _, r)| r[i]).collect();
-        let fallback = if all.is_empty() {
-            AXIS_DEFAULTS[i]
-        } else {
-            median_sorted(&mut all)
-        };
-        for (k, slot) in b[i].iter_mut().enumerate() {
-            let mut bucket: Vec<f64> = samples
-                .iter()
-                .filter(|(_, tier_idx, _)| *tier_idx == k)
-                .filter_map(|(_, _, r)| r[i])
-                .collect();
-            *slot = if bucket.is_empty() {
-                fallback
-            } else {
-                median_sorted(&mut bucket)
-            };
-        }
-    }
-    b
-}
-
-fn build_mad_and_z(
-    samples: &[(f64, usize, [Option<f64>; 6])],
-    b: &[[f64; 4]; 6],
-) -> ([f64; 6], Vec<[f64; 6]>) {
-    let errs: Vec<[f64; 6]> = samples
-        .iter()
-        .map(|(w, _, raw)| {
-            let mu = eval_mu(b, phi_basis(*w));
-            let mut e = [0.0f64; 6];
-            for i in 0..6 {
-                e[i] = raw[i].map_or(0.0, |v| v - mu[i]);
-            }
-            e
-        })
-        .collect();
-    let mut scale = MAD_FLOORS;
-    for i in 0..6 {
-        let mut abs_e: Vec<f64> = errs.iter().map(|e| e[i].abs()).collect();
-        if !abs_e.is_empty() {
-            scale[i] = (MAD_TO_SIGMA * median_sorted(&mut abs_e)).max(MAD_FLOORS[i]);
-        }
-    }
-    let zs = errs
-        .into_iter()
-        .map(|e| {
-            let mut z = [0.0f64; 6];
-            for i in 0..6 {
-                z[i] = (e[i] / scale[i]).clamp(-WINSOR_Z, WINSOR_Z);
-            }
-            z
-        })
-        .collect();
-    (scale, zs)
-}
-
-fn ridge_covariance_6(zs: &[[f64; 6]]) -> [[f64; 6]; 6] {
-    let mut sigma = [[0.0f64; 6]; 6];
-    let denom = zs.len().saturating_sub(1).max(1) as f64;
-    for i in 0..6 {
-        for j in 0..6 {
-            let cov: f64 = if zs.len() <= 1 {
-                0.0
-            } else {
-                zs.iter().map(|z| z[i] * z[j]).sum::<f64>() / denom
-            };
-            let diag = if i == j { RIDGE_LAMBDA } else { 0.0 };
-            sigma[i][j] = (1.0 - RIDGE_LAMBDA) * cov + diag;
-        }
-    }
-    sigma
 }
 
 fn valid_chol_lower(l: &[[f64; 6]; 6]) -> bool {
@@ -285,13 +138,56 @@ fn validate_manifold(m: &UxManifold) -> Result<(), &'static str> {
     }
 }
 
+fn fmt_canon_f64(out: &mut String, v: f64) {
+    use std::fmt::Write as _;
+    let clean = if v.abs() < 1e-11 { 0.0 } else { v };
+    let _ = write!(out, "{clean:.8},");
+}
+
+/// Deterministic SHA-256 configuration digest over a `UxManifold`'s identity and parameters.
+pub fn manifold_config_digest(m: &UxManifold) -> String {
+    use std::fmt::Write as _;
+    let mut buf = String::new();
+    let _ = write!(
+        buf,
+        "v={};id={};axes={};knots=",
+        m.manifold_version,
+        m.id,
+        m.axes.join(",")
+    );
+    for &k in &m.viewport_knots_px {
+        fmt_canon_f64(&mut buf, k);
+    }
+    buf.push_str(";b=");
+    for &v in m.trajectory_b.iter().flatten() {
+        fmt_canon_f64(&mut buf, v);
+    }
+    buf.push_str(";mad=");
+    for &v in &m.mad_scale {
+        fmt_canon_f64(&mut buf, v);
+    }
+    buf.push_str(";chol=");
+    for &v in m.chol_lower.iter().flatten() {
+        fmt_canon_f64(&mut buf, v);
+    }
+    crate::hash::sha256_hex(buf.as_bytes())
+}
+
 /// Parse and strictly validate a serialized `UxManifold` JSON payload.
 pub fn parse_ux_manifold(json: &str) -> Result<UxManifold, &'static str> {
     if json.len() > MAX_SCAN_BYTES {
         return Err("input_limit");
     }
-    let m: UxManifold = serde_json::from_str(json).map_err(|_| "invalid_json")?;
+    let mut m: UxManifold = serde_json::from_str(json).map_err(|_| "invalid_json")?;
     validate_manifold(&m)?;
+    let expected = manifold_config_digest(&m);
+    if let Some(ref got) = m.config_digest {
+        if got != &expected {
+            return Err("invalid_manifold");
+        }
+    } else {
+        m.config_digest = Some(expected);
+    }
     Ok(m)
 }
 
@@ -324,9 +220,10 @@ pub fn distill_ux_manifold(id: &str, scene_jsons: &[&str]) -> Result<UxManifold,
     let sigma = ridge_covariance_6(&zs);
     let chol_lower = cholesky_6(&sigma)?;
     let (principal_axis, principal_eigenvalue) = power_eigenvector_6(&sigma);
-    let m = UxManifold {
+    let mut m = UxManifold {
         manifold_version: MANIFOLD_VERSION,
         id: id.to_string(),
+        config_digest: None,
         sample_bundles: scene_jsons.len(),
         sample_viewports: samples.len(),
         axes: CRAFT_AXES.map(str::to_string),
@@ -338,7 +235,36 @@ pub fn distill_ux_manifold(id: &str, scene_jsons: &[&str]) -> Result<UxManifold,
         principal_eigenvalue,
     };
     validate_manifold(&m)?;
+    m.config_digest = Some(manifold_config_digest(&m));
     Ok(m)
+}
+
+fn round3(v: f64) -> f64 {
+    (v * 1000.0).round() / 1000.0
+}
+
+fn project_viewport(
+    vp: &ViewportSnapshot,
+    touch_floor: f64,
+    manifold: &UxManifold,
+) -> (ViewportCurveFit, [f64; 6], f64) {
+    let mu = eval_mu(&manifold.trajectory_b, phi_basis(vp.width));
+    let raw = extract_craft_raw(vp, touch_floor);
+    let mut z = [0.0f64; 6];
+    for i in 0..6 {
+        z[i] = raw[i].map_or(0.0, |v| (v - mu[i]) / manifold.mad_scale[i]);
+    }
+    let u = solve_lower_6(&manifold.chol_lower, z);
+    let d_m = (u.iter().map(|x| x * x).sum::<f64>() / 6.0).sqrt();
+    let fit = ViewportCurveFit {
+        viewport: TIER_NAMES[vp.tier.column_idx()],
+        width: vp.width,
+        mahalanobis_rms: round3(d_m),
+        curve_score_bps: score_ramp_down(d_m, 0.0, 1.85, 3.50),
+        target: mu.map(round3),
+        whitened_residual: z.map(|x| (x * 100.0).round() / 100.0),
+    };
+    (fit, z, d_m)
 }
 
 /// Project a validated multi-viewport scene onto a `UxManifold` using Cholesky whitening.
@@ -347,36 +273,56 @@ pub(super) fn project_scene_onto_manifold(
     bands: ProfileBands,
     manifold: &UxManifold,
     min_hard: Option<i16>,
+    has_normative_high: bool,
 ) -> ManifoldProjection {
     let mut viewports = Vec::with_capacity(scene.viewports.len());
-    let mut res_sum = [0.0f64; 6];
-    let mut d_sq_sum = 0.0f64;
+    let (mut res_sum, mut d_sq_sum) = ([0.0f64; 6], 0.0f64);
+    let (mut max_d, mut worst_vp, mut min_vp_score) = (0.0f64, "none", 1000i16);
     for vp in &scene.viewports {
-        let mu = eval_mu(&manifold.trajectory_b, phi_basis(vp.width));
-        let raw = extract_craft_raw(vp, bands.touch_floor);
-        let mut z = [0.0f64; 6];
+        let (fit, z, d_m) = project_viewport(vp, bands.touch_floor, manifold);
         for i in 0..6 {
-            z[i] = raw[i].map_or(0.0, |v| (v - mu[i]) / manifold.mad_scale[i]);
             res_sum[i] += z[i];
         }
-        let u = solve_lower_6(&manifold.chol_lower, z);
-        let d_m = (u.iter().map(|x| x * x).sum::<f64>() / 6.0).sqrt();
         d_sq_sum += d_m * d_m;
-        viewports.push(ViewportCurveFit {
-            viewport: TIER_NAMES[vp.tier.column_idx()],
-            width: vp.width,
-            mahalanobis_rms: (d_m * 1000.0).round() / 1000.0,
-            curve_score_bps: score_ramp_down(d_m, 1.0, 2.0, 3.5),
-            whitened_residual: z.map(|x| (x * 100.0).round() / 100.0),
-        });
+        if d_m >= max_d || worst_vp == "none" {
+            max_d = d_m;
+            worst_vp = fit.viewport;
+        }
+        min_vp_score = min_vp_score.min(fit.curve_score_bps);
+        viewports.push(fit);
     }
     let n = viewports.len().max(1) as f64;
-    let overall_d = (d_sq_sum / n).sqrt();
+    let rms_d = (d_sq_sum / n).sqrt();
+    let overall_d = 0.5 * rms_d + 0.5 * max_d;
+    let raw_score = score_ramp_down(overall_d, 0.0, 1.85, 3.50);
+    let overall_score_bps = if min_vp_score < 0 {
+        raw_score.min(min_vp_score)
+    } else {
+        raw_score
+    };
+    let conformity_status = if overall_score_bps < 0 {
+        "off_curve"
+    } else if overall_score_bps >= 350 {
+        "on_curve"
+    } else {
+        "drifting"
+    };
     ManifoldProjection {
         manifold_id: manifold.id.clone(),
+        manifold_version: manifold.manifold_version,
+        config_digest: manifold
+            .config_digest
+            .clone()
+            .unwrap_or_else(|| manifold_config_digest(manifold)),
+        viewport_knots_px: manifold.viewport_knots_px,
         hard_gate_passed: min_hard.is_none_or(|h| h >= 0),
-        overall_distance: (overall_d * 1000.0).round() / 1000.0,
-        overall_score_bps: score_ramp_down(overall_d, 1.0, 2.0, 3.5),
+        normative_status: if has_normative_high { "fail" } else { "pass" },
+        conformity_status,
+        rms_distance: round3(rms_d),
+        max_viewport_distance: round3(max_d),
+        worst_viewport: worst_vp,
+        overall_distance: round3(overall_d),
+        overall_score_bps,
         mean_residual: res_sum.map(|x| ((x / n) * 100.0).round() / 100.0),
         viewports,
     }
@@ -401,10 +347,16 @@ pub(super) fn write_curve_tsv(out: &mut String, c: &ManifoldProjection) {
     let gate = if c.hard_gate_passed { "pass" } else { "fail" };
     let _ = writeln!(
         out,
-        "curve_id: {}\ncurve_distance: {:.3}\ncurve_score: {}\ncurve_hard_gate: {gate}\ncurve_residuals: {pairs}",
+        "curve_id: {}\ncurve_digest: {}\ncurve_distance: {:.3}\ncurve_rms_distance: {:.3}\ncurve_worst_viewport: {} ({:.3})\ncurve_score: {}\ncurve_hard_gate: {gate}\ncurve_normative: {}\ncurve_conformity: {}\ncurve_residuals: {pairs}",
         c.manifold_id,
+        &c.config_digest[..12],
         c.overall_distance,
-        super::fit::format_bps(Some(c.overall_score_bps))
+        c.rms_distance,
+        c.worst_viewport,
+        c.max_viewport_distance,
+        super::fit::format_bps(Some(c.overall_score_bps)),
+        c.normative_status,
+        c.conformity_status
     );
 }
 
@@ -422,15 +374,24 @@ pub(super) fn curve_to_json(c: &ManifoldProjection) -> serde_json::Value {
                 "width": v.width,
                 "distance": v.mahalanobis_rms,
                 "score": super::fit::bps_json(Some(v.curve_score_bps)),
+                "target": v.target,
                 "residuals": v.whitened_residual,
             })
         })
         .collect();
     serde_json::json!({
         "id": c.manifold_id,
+        "manifold_version": c.manifold_version,
+        "config_digest": c.config_digest,
+        "viewport_knots_px": c.viewport_knots_px,
         "distance": c.overall_distance,
+        "rms_distance": c.rms_distance,
+        "max_viewport_distance": c.max_viewport_distance,
+        "worst_viewport": c.worst_viewport,
         "score": super::fit::bps_json(Some(c.overall_score_bps)),
         "hard_gate_passed": c.hard_gate_passed,
+        "normative_status": c.normative_status,
+        "conformity_status": c.conformity_status,
         "residuals": res,
         "viewports": vps,
     })

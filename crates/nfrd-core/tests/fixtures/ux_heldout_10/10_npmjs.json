@@ -1,0 +1,479 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-www.npmjs.com-performing-security",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 128.0,
+            "w": 390.0,
+            "h": 304.0
+          }
+        },
+        {
+          "id": "h1-root-www.npmjs.com",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 128.0,
+            "w": 358.0,
+            "h": 100.0
+          },
+          "level": 1,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 50.0
+        },
+        {
+          "id": "240d3289a389a36d73ef0fe9",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 236.0,
+            "w": 358.0,
+            "h": 60.0
+          },
+          "level": 2,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "9378f68859327bb9efaa464e",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 304.0,
+            "w": 358.0,
+            "h": 96.0
+          },
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-root-performance-and-security-by-cloud",
+          "role": "container",
+          "rect": {
+            "x": 44.7,
+            "y": 810.0,
+            "w": 300.6,
+            "h": 18.0
+          }
+        },
+        {
+          "id": "a-cloudflare-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 222.6,
+            "y": 810.0,
+            "w": 61.3,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        },
+        {
+          "id": "a-privacy-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 301.8,
+            "y": 810.0,
+            "w": 43.5,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 7,
+        "collected_nodes": 7,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-www.npmjs.com-performing-security",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 128.0,
+            "w": 768.0,
+            "h": 176.0
+          }
+        },
+        {
+          "id": "h1-root-www.npmjs.com",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 128.0,
+            "w": 367.9,
+            "h": 50.0
+          },
+          "level": 1,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 50.0
+        },
+        {
+          "id": "7bc41c6e7a40da470c570432",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 186.0,
+            "w": 720.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "2c2092c54e129dd79904741c",
+          "role": "text",
+          "rect": {
+            "x": 24.0,
+            "y": 224.0,
+            "w": 720.0,
+            "h": 48.0
+          },
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-root-performance-and-security-by-cloud",
+          "role": "container",
+          "rect": {
+            "x": 233.7,
+            "y": 990.0,
+            "w": 300.6,
+            "h": 18.0
+          }
+        },
+        {
+          "id": "a-cloudflare-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 411.6,
+            "y": 990.0,
+            "w": 61.3,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        },
+        {
+          "id": "a-privacy-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 490.8,
+            "y": 990.0,
+            "w": 43.5,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 7,
+        "collected_nodes": 7,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 768,
+        "height": 1024,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-www.npmjs.com-performing-security",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 128.0,
+            "w": 960.0,
+            "h": 176.0
+          }
+        },
+        {
+          "id": "h1-root-www.npmjs.com",
+          "role": "heading",
+          "rect": {
+            "x": 272.0,
+            "y": 128.0,
+            "w": 367.9,
+            "h": 50.0
+          },
+          "level": 1,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 50.0
+        },
+        {
+          "id": "44b53be62f9441f7d69428a6",
+          "role": "heading",
+          "rect": {
+            "x": 272.0,
+            "y": 186.0,
+            "w": 896.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "b3f99ad39d076aa506bd55c1",
+          "role": "text",
+          "rect": {
+            "x": 272.0,
+            "y": 224.0,
+            "w": 896.0,
+            "h": 48.0
+          },
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-root-performance-and-security-by-cloud",
+          "role": "container",
+          "rect": {
+            "x": 569.7,
+            "y": 866.0,
+            "w": 300.6,
+            "h": 18.0
+          }
+        },
+        {
+          "id": "a-cloudflare-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 747.6,
+            "y": 866.0,
+            "w": 61.3,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        },
+        {
+          "id": "a-privacy-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 826.8,
+            "y": 866.0,
+            "w": 43.5,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 7,
+        "collected_nodes": 7,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-www.npmjs.com-performing-security",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 128.0,
+            "w": 960.0,
+            "h": 176.0
+          }
+        },
+        {
+          "id": "h1-root-www.npmjs.com",
+          "role": "heading",
+          "rect": {
+            "x": 512.0,
+            "y": 128.0,
+            "w": 367.9,
+            "h": 50.0
+          },
+          "level": 1,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 50.0
+        },
+        {
+          "id": "c43d76736d0dd29ada0279ec",
+          "role": "heading",
+          "rect": {
+            "x": 512.0,
+            "y": 186.0,
+            "w": 896.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "02777ea38543b4fcd3abfb97",
+          "role": "text",
+          "rect": {
+            "x": 512.0,
+            "y": 224.0,
+            "w": 896.0,
+            "h": 48.0
+          },
+          "parent_id": "div-root-www.npmjs.com-performing-security",
+          "fg": "#313131",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-root-performance-and-security-by-cloud",
+          "role": "container",
+          "rect": {
+            "x": 809.7,
+            "y": 1046.0,
+            "w": 300.6,
+            "h": 18.0
+          }
+        },
+        {
+          "id": "a-cloudflare-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 987.6,
+            "y": 1046.0,
+            "w": 61.3,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        },
+        {
+          "id": "a-privacy-opens-in-a-new-tab",
+          "role": "link",
+          "rect": {
+            "x": 1066.8,
+            "y": 1046.0,
+            "w": 43.5,
+            "h": 18.0
+          },
+          "parent_id": "div-root-performance-and-security-by-cloud",
+          "fg": "#0000ee",
+          "bg": "#ffffff",
+          "font_size_px": 12.0,
+          "line_height_px": 18.0,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 7,
+        "collected_nodes": 7,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    }
+  ]
+}

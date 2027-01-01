@@ -146,11 +146,146 @@ pub(in crate::skills::design) fn validate_viewport_pixels(
     Ok(sx)
 }
 
+pub(super) fn has_verified_pixels(vp: &super::scene::ViewportSnapshot) -> bool {
+    use super::scene::SceneSource;
+    if !vp.pixel_provenance_verified
+        || !matches!(vp.source, SceneSource::Hybrid | SceneSource::Screenshot)
+    {
+        return false;
+    }
+    let Some(cap) = vp.pixel_capture else {
+        return false;
+    };
+    let Ok(dpr) = validate_viewport_pixels(vp.width, vp.height, &vp.nodes, cap) else {
+        return false;
+    };
+    let stats_ok = vp.pixel_stats.is_some_and(|ps| {
+        ps.clutter_tile_ratio.is_some()
+            && ps.centroid_x.is_some()
+            && ps.centroid_y.is_some()
+            && ps.harsh_bw_ratio.is_some()
+    });
+    if !stats_ok {
+        return false;
+    }
+    if vp.source == SceneSource::Screenshot {
+        return true;
+    }
+    let (css_h, eff_sy) = if cap.full_page {
+        (f64::from(cap.height) / dpr, dpr)
+    } else {
+        (vp.height, f64::from(cap.height) / vp.height)
+    };
+    vp.nodes
+        .iter()
+        .filter(|n| is_mappable_node(n, vp.width, css_h, dpr, eff_sy))
+        .all(|n| n.halo_luma_sigma.is_some())
+}
+
+fn node_has_dom_attrs(n: &SceneNode) -> bool {
+    [
+        n.fg.is_some(),
+        n.bg.is_some(),
+        n.font_size_px.is_some(),
+        n.line_height_px.is_some(),
+        n.natural_aspect.is_some(),
+        n.clickable_div,
+        n.sr_only,
+        n.clipped_by_ancestor,
+        n.label_for.is_some(),
+        n.parent_id.is_some(),
+    ]
+    .into_iter()
+    .any(|v| v)
+}
+
+fn has_dom_fields_in_screenshot(vp: &super::scene::ViewportSnapshot) -> bool {
+    !vp.flows.is_empty() || vp.coverage.is_some() || vp.nodes.iter().any(node_has_dom_attrs)
+}
+
+fn has_raw_pixel_claims(vp: &super::scene::ViewportSnapshot) -> bool {
+    vp.pixel_capture.is_some()
+        || vp.pixel_stats.is_some()
+        || vp.nodes.iter().any(|n| {
+            n.pixel_contrast.is_some()
+                || n.halo_luma_sigma.is_some()
+                || n.rendered_contrast.is_some()
+        })
+}
+
+fn check_screenshot_provenance(vp: &super::scene::ViewportSnapshot) -> Result<(), &'static str> {
+    if has_dom_fields_in_screenshot(vp) {
+        return Err("contradictory_screenshot_dom");
+    }
+    if !vp.pixel_provenance_verified && has_raw_pixel_claims(vp) {
+        return Err("unverified_pixel_source");
+    }
+    if vp.pixel_provenance_verified && !has_verified_pixels(vp) {
+        return Err("incomplete_pixel_measurements");
+    }
+    Ok(())
+}
+
+fn check_dom_provenance(vp: &super::scene::ViewportSnapshot) -> Result<(), &'static str> {
+    let stuffed = vp.pixel_capture.is_some()
+        && (vp.pixel_stats.is_some() || vp.nodes.iter().any(|n| n.pixel_contrast.is_some()));
+    if stuffed && !vp.pixel_provenance_verified {
+        return Err("contradictory_evidence_state");
+    }
+    Ok(())
+}
+
+pub(super) fn validate_evidence_provenance(
+    vp: &super::scene::ViewportSnapshot,
+) -> Result<(), &'static str> {
+    use super::scene::SceneSource;
+    match vp.source {
+        SceneSource::Hybrid if !vp.pixel_provenance_verified => Err("unverified_hybrid_source"),
+        SceneSource::Hybrid if !has_verified_pixels(vp) => Err("incomplete_hybrid_measurements"),
+        SceneSource::Hybrid => Ok(()),
+        SceneSource::Screenshot => check_screenshot_provenance(vp),
+        SceneSource::Dom | SceneSource::Flutter => check_dom_provenance(vp),
+    }
+}
+
+pub(super) fn push_pixel_warnings(
+    warns: &mut Vec<String>,
+    px: &PixelCoverageState,
+    hybrid_requested: bool,
+) {
+    if !px.mismatched.is_empty() {
+        let reason = px.mismatch_reason.unwrap_or("dimension_mismatch");
+        warns.push(format!(
+            "PIXEL EVIDENCE MISMATCH: invalid screenshot dimensions/aspect/DPR on viewport(s): {} ({reason}); supply matching viewport PNGs.",
+            px.mismatched.join(",")
+        ));
+    }
+    if !px.unverified.is_empty() {
+        warns.push(format!(
+            "UNVERIFIED PIXEL EVIDENCE: viewport(s) declare pixel/hybrid source without decoder-verified measurements ({}); supply real PNG captures.",
+            px.unverified.join(",")
+        ));
+    }
+    if !px.viewport_only.is_empty() {
+        warns.push(format!(
+            "VIEWPORT PIXEL SCOPE: screenshots cover viewport height only while full_document analysis was requested ({}); use --scope viewport or supply full-page pixel captures.",
+            px.viewport_only.join(",")
+        ));
+    }
+    if hybrid_requested && !px.missing_hybrid.is_empty() && px.mismatched.is_empty() {
+        warns.push(format!(
+            "PARTIAL HYBRID EVIDENCE: missing screenshots for viewport(s): {} (fell back to DOM-only); supply all viewport PNGs or omit --require-complete.",
+            px.missing_hybrid.join(",")
+        ));
+    }
+}
+
 pub(super) struct PixelCoverageState {
     pub status: &'static str,
     pub missing_hybrid: Vec<&'static str>,
     pub mismatched: Vec<&'static str>,
     pub mismatch_reason: Option<&'static str>,
+    pub unverified: Vec<&'static str>,
     pub viewport_only: Vec<&'static str>,
 }
 
@@ -164,6 +299,7 @@ fn classify_pixel_status(
 ) -> &'static str {
     let rules = [
         (!st.mismatched.is_empty(), "mismatched"),
+        (!st.unverified.is_empty(), "unverified"),
         (any_shot && !hybrid_requested && !any_hybrid, "complete"),
         (
             (hybrid_requested || any_hybrid) && !st.missing_hybrid.is_empty(),
@@ -189,6 +325,7 @@ pub(super) fn evaluate_pixel_coverage(
         missing_hybrid: Vec::new(),
         mismatched: Vec::new(),
         mismatch_reason: None,
+        unverified: Vec::new(),
         viewport_only: Vec::new(),
     };
     let (mut any_shot, mut any_hybrid) = (false, false);
@@ -199,6 +336,14 @@ pub(super) fn evaluate_pixel_coverage(
         {
             st.mismatched.push(name);
             st.mismatch_reason.get_or_insert(reason);
+            continue;
+        }
+        if !has_verified_pixels(vp) {
+            if matches!(vp.source, SceneSource::Screenshot | SceneSource::Hybrid) {
+                st.unverified.push(name);
+            } else {
+                st.missing_hybrid.push(name);
+            }
             continue;
         }
         match vp.source {
@@ -217,14 +362,21 @@ pub(super) fn evaluate_pixel_coverage(
 }
 
 pub(super) fn vp_evidence_mode(vp: &super::scene::ViewportSnapshot) -> (&'static str, bool) {
+    use super::scene::SceneSource;
     if let Some(cap) = vp.pixel_capture
         && validate_viewport_pixels(vp.width, vp.height, &vp.nodes, cap).is_err()
     {
         return ("pixel_mismatched", false);
     }
+    if !has_verified_pixels(vp) {
+        return match vp.source {
+            SceneSource::Screenshot | SceneSource::Hybrid => ("unverified", false),
+            SceneSource::Dom | SceneSource::Flutter => ("dom", false),
+        };
+    }
     match vp.source {
-        super::scene::SceneSource::Screenshot => ("pixel", true),
-        super::scene::SceneSource::Hybrid => ("hybrid", true),
-        super::scene::SceneSource::Dom | super::scene::SceneSource::Flutter => ("dom", false),
+        SceneSource::Screenshot => ("pixel", true),
+        SceneSource::Hybrid => ("hybrid", true),
+        SceneSource::Dom | SceneSource::Flutter => ("dom", false),
     }
 }

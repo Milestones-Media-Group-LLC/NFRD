@@ -26,6 +26,8 @@ pub struct BaselineBands {
     pub align_fail: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub balance_pass: Option<f64>,
+    #[serde(default)]
+    pub statistical_conformity: bool,
 }
 
 pub(super) fn valid_coverage_status(s: &str) -> bool {
@@ -35,6 +37,7 @@ pub(super) fn valid_coverage_status(s: &str) -> bool {
             | "viewport_only"
             | "partial"
             | "mismatched"
+            | "unverified"
             | "insufficient_scope"
             | "truncated"
             | "unknown"
@@ -47,7 +50,7 @@ pub(super) fn coverage_rank(s: &str) -> u8 {
         "complete" => 0,
         "viewport_only" => 1,
         "partial" => 2,
-        "mismatched" | "insufficient_scope" => 3,
+        "mismatched" | "unverified" | "insufficient_scope" => 3,
         _ => 4,
     }
 }
@@ -96,6 +99,7 @@ pub(super) fn bands_equal(a: &BaselineBands, b: &BaselineBands) -> bool {
         && (a.touch_floor - b.touch_floor).abs() <= BAND_EPS
         && a.type_scale_max == b.type_scale_max
         && a.anti_halation == b.anti_halation
+        && a.statistical_conformity == b.statistical_conformity
         && ws_eq(a.whitespace, b.whitespace)
         && opt_eq(a.align_pass, b.align_pass)
         && opt_eq(a.align_fail, b.align_fail)
@@ -172,11 +176,23 @@ pub(super) fn collect_strict_mismatches(b: &UxBaseline, c: &UxBaseline) -> Vec<S
             "pixel_coverage_status mismatch: baseline=complete current={cp}"
         ));
     }
-    let bad_px = b.pixel_coverage_status.as_deref() == Some("mismatched")
-        || c.pixel_coverage_status.as_deref() == Some("mismatched");
+    let bad_px = matches!(
+        b.pixel_coverage_status.as_deref(),
+        Some("mismatched" | "unverified")
+    ) || matches!(
+        c.pixel_coverage_status.as_deref(),
+        Some("mismatched" | "unverified")
+    );
     if bad_px {
-        out.push("pixel_evidence mismatch: mismatched screenshot evidence rejected".into());
+        out.push(
+            "pixel_evidence mismatch: mismatched or unverified screenshot evidence rejected".into(),
+        );
     }
+    super::baseline_manifold::check_manifold_mismatches(
+        b.manifold.as_ref(),
+        c.manifold.as_ref(),
+        &mut out,
+    );
     out
 }
 

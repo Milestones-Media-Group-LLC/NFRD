@@ -223,23 +223,16 @@ pub(super) fn classify_finding_diag(
     report_scope: AnalysisScope,
     col_idx: usize,
     relation: &'static str,
-    vp_source: Option<SceneSource>,
+    vp_source: Option<(SceneSource, bool)>,
 ) -> (&'static str, f64, &'static str) {
     let f_scope = finding_scope(report_scope, col_idx, relation);
     let pixel_rel = matches!(relation, "halo_noise" | "pixel_clutter");
-    let confidence = if vp_source == Some(SceneSource::Screenshot) {
-        0.75
-    } else if vp_source == Some(SceneSource::Hybrid) && pixel_rel {
-        0.85
-    } else {
-        0.95
-    };
-    let evidence = if vp_source == Some(SceneSource::Screenshot) || pixel_rel {
-        "pixel"
-    } else if vp_source == Some(SceneSource::Hybrid) {
-        "hybrid"
-    } else {
-        "dom"
+    let (confidence, evidence) = match (vp_source, pixel_rel) {
+        (Some((SceneSource::Screenshot, true)), _) => (0.75, "pixel"),
+        (Some((SceneSource::Hybrid, true)), true) => (0.85, "pixel"),
+        (Some((SceneSource::Hybrid, true)), false) => (0.95, "hybrid"),
+        (_, true) => (0.95, "pixel"),
+        (_, false) => (0.95, "dom"),
     };
     (f_scope, confidence, evidence)
 }
@@ -293,25 +286,7 @@ fn build_warnings(
     if scope_escalated {
         warns.push("SCOPE ESCALATION: scene was collected with scope=viewport but full_document analysis was requested; below-fold defects cannot be verified. Recapture with --scope full-document.".to_string());
     }
-    if !px.mismatched.is_empty() {
-        let reason = px.mismatch_reason.unwrap_or("dimension_mismatch");
-        warns.push(format!(
-            "PIXEL EVIDENCE MISMATCH: invalid screenshot dimensions/aspect/DPR on viewport(s): {} ({reason}); supply matching viewport PNGs.",
-            px.mismatched.join(",")
-        ));
-    }
-    if !px.viewport_only.is_empty() {
-        warns.push(format!(
-            "VIEWPORT PIXEL SCOPE: screenshots cover viewport height only while full_document analysis was requested ({}); use --scope viewport or supply full-page pixel captures.",
-            px.viewport_only.join(",")
-        ));
-    }
-    if hybrid_requested && !px.missing_hybrid.is_empty() && px.mismatched.is_empty() {
-        warns.push(format!(
-            "PARTIAL HYBRID EVIDENCE: missing screenshots for viewport(s): {} (fell back to DOM-only); supply all viewport PNGs or omit --require-complete.",
-            px.missing_hybrid.join(",")
-        ));
-    }
+    super::pixel_gate::push_pixel_warnings(&mut warns, px, hybrid_requested);
     if truncated {
         let col: u32 = entries.iter().map(|c| c.collected_nodes).sum();
         let elig: u32 = entries.iter().map(|c| c.eligible_nodes).sum();
@@ -377,7 +352,10 @@ fn coverage_statuses(
     } else {
         "unknown"
     };
-    let px_bad = matches!(pixel_status, "partial" | "mismatched" | "viewport_only");
+    let px_bad = matches!(
+        pixel_status,
+        "partial" | "mismatched" | "viewport_only" | "unverified"
+    );
     let overall = if scope_escalated {
         "insufficient_scope"
     } else if incomplete_dom || px_bad {

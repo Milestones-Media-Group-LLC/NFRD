@@ -187,14 +187,14 @@ nfrd --enable design run design.ux-matrix \
   --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
 ```
 
-Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, truncated/mismatched coverage, and any cell crossing from `>= 0` to `< 0` even inside tolerance):
+Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, truncated/mismatched coverage, coverage count/truncation invariant tampering, removed or incompatible curve manifolds including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance):
 
 ```sh
-nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --require-complete --write-baseline .nfrd/ux-baseline.json
+nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --curve golden-30 --require-complete --write-baseline .nfrd/ux-baseline.json
 nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
 ```
 
-Project any scene onto the built-in 30-site linear-algebra UX curve (`golden-30`, or a custom manifold generated via `nfrd ux-calibrate --manifold`):
+Project any scene onto the built-in external-only 30-site linear-algebra UX curve (`golden-30`, or a custom manifold generated via `nfrd ux-calibrate --manifold`). Passing `--curve` with `--write-baseline` locks the manifold `id`, 64-hex SHA-256 `config_digest`, `viewport_knots_px`, and per-viewport trajectory targets into the baseline; omitting `--curve` or modifying the manifold fails comparison (`exit 2`). Hybrid `"source": "hybrid"` scenes require decoder-verified PNG pixel provenance (`nfrd ux-visual` / `nfrd ux-collect`); forged or pre-stuffed pixel claims fail closed as `Incomplete`:
 
 ```sh
 nfrd ux-collect --url https://milestones.media --viewports phone,tablet,desktop,ultrawide --scope viewport --preset editorial-craft --curve golden-30 --require-complete
@@ -235,9 +235,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.5/nfrd-v0.2.5-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.5-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.5-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.6/nfrd-v0.2.6-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.6-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.6-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

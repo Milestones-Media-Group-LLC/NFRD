@@ -96,6 +96,7 @@ fn build_screenshot_bundle(
                 full_page: false,
             }),
             coverage: None,
+            pixel_provenance_verified: true,
         });
     }
     Ok(UxSceneBundle {
@@ -104,6 +105,15 @@ fn build_screenshot_bundle(
         scope: None,
         viewports,
     })
+}
+
+fn has_prestuffed_pixel_evidence(vp: &ViewportSnapshot) -> bool {
+    matches!(vp.source, SceneSource::Hybrid | SceneSource::Screenshot)
+        || vp.pixel_stats.is_some()
+        || vp
+            .nodes
+            .iter()
+            .any(|n| n.pixel_contrast.is_some() || n.halo_luma_sigma.is_some())
 }
 
 fn build_hybrid_bundle(
@@ -115,6 +125,9 @@ fn build_hybrid_bundle(
         return Err(VisionError::InputLimit);
     }
     let mut bundle = parse_scene_bundle(scene_json).map_err(|_| VisionError::InvalidSceneJson)?;
+    if bundle.viewports.iter().any(has_prestuffed_pixel_evidence) {
+        return Err(VisionError::InvalidSceneJson);
+    }
     for &(tier, bytes) in shots {
         let vp = bundle
             .viewports
@@ -140,6 +153,7 @@ fn build_hybrid_bundle(
             stats.halo_luma_sigma_max =
                 pixel::enrich_nodes_from_pixels(&mut vp.nodes, &img, (vp.width, css_h), dpr);
             vp.pixel_stats = Some(stats);
+            vp.pixel_provenance_verified = true;
         }
     }
     if let Some(p) = profile {

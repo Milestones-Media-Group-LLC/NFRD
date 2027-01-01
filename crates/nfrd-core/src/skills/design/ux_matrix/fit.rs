@@ -3,7 +3,6 @@
 
 #![forbid(unsafe_code)]
 
-use super::scene::Rect;
 use crate::hash::short_sha256_hex;
 use serde_json::{Number, Value};
 
@@ -108,6 +107,7 @@ pub(super) struct ProfileBands {
     pub balance_pass: f64,
     pub anti_halation: bool,
     pub type_scale_max: u8,
+    pub statistical_conformity: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -189,6 +189,7 @@ fn editorial_bands(profile_id: &str) -> ProfileBands {
         },
         anti_halation: true,
         type_scale_max: if editorial { 7 } else { 6 },
+        statistical_conformity: false,
     }
 }
 
@@ -203,6 +204,7 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
             balance_pass: 0.18,
             anti_halation: true,
             type_scale_max: 6,
+            statistical_conformity: false,
         },
         "editorial-longform" | "creative-showcase" | "product-launch-landing" => {
             editorial_bands(profile_id)
@@ -222,6 +224,7 @@ pub(super) fn profile_bands(profile_id: &str) -> ProfileBands {
                 balance_pass: 0.18,
                 anti_halation: !normative_aaa,
                 type_scale_max: 6,
+                statistical_conformity: false,
             }
         }
     }
@@ -297,6 +300,30 @@ pub(super) fn score_trapezoid(x: f64, b: TrapezoidBand) -> i16 {
     }
 }
 
+pub(super) fn ref_digest(r: &str) -> &str {
+    match r.rsplit_once(':') {
+        Some((_, d)) => d,
+        None => r,
+    }
+}
+
+fn outcome_cmp(a: &CellOutcome, b: &CellOutcome) -> std::cmp::Ordering {
+    a.score
+        .cmp(&b.score)
+        .then_with(|| {
+            (b.value - b.threshold)
+                .abs()
+                .total_cmp(&(a.value - a.threshold).abs())
+        })
+        .then_with(|| a.relation.cmp(b.relation))
+        .then_with(|| {
+            a.refs
+                .iter()
+                .map(|s| ref_digest(s))
+                .cmp(b.refs.iter().map(|s| ref_digest(s)))
+        })
+}
+
 pub(super) fn min_outcome(
     acc: Option<CellOutcome>,
     next: Option<CellOutcome>,
@@ -304,8 +331,36 @@ pub(super) fn min_outcome(
     match (acc, next) {
         (None, b) => b,
         (a, None) => a,
-        (Some(a), Some(b)) if b.score < a.score => Some(b),
-        (Some(a), Some(_)) => Some(a),
+        (Some(a), Some(b)) => {
+            if outcome_cmp(&b, &a) == std::cmp::Ordering::Less {
+                Some(b)
+            } else {
+                Some(a)
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub(super) struct DualOutcome {
+    pub confirmed: Option<CellOutcome>,
+    pub advisory: Option<CellOutcome>,
+}
+
+impl DualOutcome {
+    pub(super) fn push(&mut self, next: Option<CellOutcome>) {
+        let Some(o) = next else { return };
+        if o.soft_override {
+            self.advisory = min_outcome(self.advisory.take(), Some(o));
+        } else {
+            self.confirmed = min_outcome(self.confirmed.take(), Some(o));
+        }
+    }
+
+    pub(super) fn from_single(o: Option<CellOutcome>) -> Self {
+        let mut d = Self::default();
+        d.push(o);
+        d
     }
 }
 
@@ -343,91 +398,7 @@ pub(super) fn format_metric(value: f64) -> String {
     format!("{:.2}", if value.abs() < 0.0005 { 0.0 } else { value })
 }
 
-pub(super) fn edge_gap(a: Rect, b: Rect) -> f64 {
-    let dx = (a.x - (b.x + b.w)).max(b.x - (a.x + a.w)).max(0.0);
-    let dy = (a.y - (b.y + b.h)).max(b.y - (a.y + a.h)).max(0.0);
-    dx.max(dy)
-}
-
-pub(super) fn intersection_area(a: Rect, b: Rect) -> f64 {
-    let ix = (a.x + a.w).min(b.x + b.w) - a.x.max(b.x);
-    let iy = (a.y + a.h).min(b.y + b.h) - a.y.max(b.y);
-    if ix > 0.0 && iy > 0.0 { ix * iy } else { 0.0 }
-}
-
-pub(super) fn center_distance(a: Rect, b: Rect) -> f64 {
-    (a.cx() - b.cx()).hypot(a.cy() - b.cy())
-}
-
-pub(super) fn cluster_count(values: &mut [f64], tol: f64) -> usize {
-    if values.is_empty() {
-        return 0;
-    }
-    values.sort_by(f64::total_cmp);
-    let (mut count, mut anchor) = (1usize, values[0]);
-    for &v in &values[1..] {
-        if v - anchor > tol {
-            count += 1;
-            anchor = v;
-        }
-    }
-    count
-}
-
-#[derive(Clone, Copy)]
-pub(super) struct ClippedRect {
-    pub x0: f64,
-    pub y0: f64,
-    pub x1: f64,
-    pub y1: f64,
-}
-
-fn merged_y_coverage(spans: &mut [(f64, f64)]) -> f64 {
-    if spans.is_empty() {
-        return 0.0;
-    }
-    spans.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
-    let (mut lo, mut hi) = spans[0];
-    let mut total = 0.0;
-    for &(y0, y1) in &spans[1..] {
-        if y0 <= hi {
-            hi = hi.max(y1);
-        } else {
-            total += hi - lo;
-            lo = y0;
-            hi = y1;
-        }
-    }
-    total + (hi - lo)
-}
-
-pub(super) fn union_area(rects: &[ClippedRect]) -> f64 {
-    let mut xs: Vec<f64> = rects.iter().flat_map(|r| [r.x0, r.x1]).collect();
-    xs.sort_by(f64::total_cmp);
-    let (mut area, mut spans) = (0.0, Vec::new());
-    for pair in xs.windows(2) {
-        let dx = pair[1] - pair[0];
-        if dx <= f64::EPSILON {
-            continue;
-        }
-        spans.clear();
-        spans.extend(
-            rects
-                .iter()
-                .filter(|r| r.x0 <= pair[0] && r.x1 >= pair[1])
-                .map(|r| (r.y0, r.y1)),
-        );
-        area += dx * merged_y_coverage(&mut spans);
-    }
-    area
-}
-
-pub(super) fn median_sorted(values: &mut [f64]) -> f64 {
-    values.sort_by(f64::total_cmp);
-    let mid = values.len() / 2;
-    if values.len() % 2 == 1 {
-        values[mid]
-    } else {
-        (values[mid - 1] + values[mid]) * 0.5
-    }
-}
+pub(super) use super::rect_math::{
+    ClippedRect, center_distance, cluster_count, edge_gap, intersection_area, median_sorted,
+    union_area,
+};

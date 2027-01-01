@@ -14,19 +14,14 @@ use serde::{Deserialize, Serialize};
 pub const MATRIX_SPEC_VERSION: u32 = 1;
 pub const MAX_CALIBRATE_BUNDLES: usize = 32;
 
-const PRESET_IDS: [&str; 7] = [
-    "material-3",
-    "apple-hig",
-    "wcag-2.2-aa",
-    "wcag-2.2-aaa",
-    "editorial-craft",
-    "strict-wcag",
-    "golden-30",
-];
 const DEFAULT_WS: [f64; 6] = [0.10, 0.20, 0.26, 0.52, 0.68, 0.84];
 
 const fn default_true() -> bool {
     true
+}
+
+const fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// Declarative, versioned band calibration for `design.ux-matrix`.
@@ -47,6 +42,8 @@ pub struct MatrixSpec {
     pub anti_halation: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub type_scale_max: Option<u8>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub statistical_conformity: bool,
 }
 
 impl MatrixSpec {
@@ -60,13 +57,14 @@ impl MatrixSpec {
             balance_pass: self.balance_pass,
             anti_halation: self.anti_halation,
             type_scale_max: self.type_scale_max.unwrap_or(6),
+            statistical_conformity: self.statistical_conformity,
         }
     }
 }
 
 pub(in crate::skills::design) fn canonical_preset_id(raw: &str) -> Option<&'static str> {
     let lower = raw.trim().to_ascii_lowercase();
-    PRESET_IDS.into_iter().find(|id| *id == lower)
+    PRESETS.iter().map(|r| r.id).find(|id| *id == lower)
 }
 
 struct PresetRow {
@@ -79,6 +77,7 @@ struct PresetRow {
     balance: f64,
     anti_halation: bool,
     type_scale_max: Option<u8>,
+    statistical_conformity: bool,
 }
 
 const fn preset(
@@ -86,7 +85,7 @@ const fn preset(
     prefix: &'static str,
     ws: [f64; 6],
     align: (f64, f64),
-    meta: (f64, f64, f64, bool, Option<u8>),
+    meta: (f64, f64, f64, bool, Option<u8>, bool),
 ) -> PresetRow {
     PresetRow {
         id,
@@ -98,6 +97,7 @@ const fn preset(
         balance: meta.2,
         anti_halation: meta.3,
         type_scale_max: meta.4,
+        statistical_conformity: meta.5,
     }
 }
 
@@ -107,49 +107,49 @@ const PRESETS: [PresetRow; 7] = [
         "M3",
         [0.10, 0.20, 0.26, 0.52, 0.68, 0.84],
         (0.60, 0.88),
-        (4.5, 48.0, 0.18, true, None),
+        (4.5, 48.0, 0.18, true, None, false),
     ),
     preset(
         "apple-hig",
         "HIG",
         [0.14, 0.24, 0.30, 0.58, 0.74, 0.88],
         (0.68, 0.92),
-        (4.5, 44.0, 0.18, true, None),
+        (4.5, 44.0, 0.18, true, None, false),
     ),
     preset(
         "wcag-2.2-aa",
         "WCAG-AA",
         [0.06, 0.12, 0.18, 0.56, 0.76, 0.90],
         (0.75, 0.95),
-        (4.5, 24.0, 0.25, false, None),
+        (4.5, 24.0, 0.25, false, None, false),
     ),
     preset(
         "wcag-2.2-aaa",
         "WCAG-AAA",
         [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
         (0.70, 0.92),
-        (7.0, 44.0, 0.20, false, None),
+        (7.0, 44.0, 0.20, false, None, false),
     ),
     preset(
         "editorial-craft",
         "CRAFT",
         [0.14, 0.24, 0.32, 0.64, 0.80, 0.92],
         (0.78, 0.96),
-        (4.5, 24.0, 0.22, true, Some(7)),
+        (4.5, 24.0, 0.22, true, Some(7), false),
     ),
     preset(
         "strict-wcag",
         "STRICT-WCAG",
         [0.10, 0.20, 0.26, 0.54, 0.72, 0.88],
         (0.70, 0.92),
-        (7.0, 44.0, 0.20, false, Some(6)),
+        (7.0, 44.0, 0.20, false, Some(6), false),
     ),
     preset(
         "golden-30",
         "GOLDEN30",
-        [0.013, 0.093, 0.369, 0.806, 0.908, 0.988],
+        [0.013, 0.093, 0.359, 0.806, 0.908, 0.988],
         (0.832, 1.032),
-        (4.795, 24.0, 0.113, true, Some(7)),
+        (4.5, 24.0, 0.115, false, Some(7), true),
     ),
 ];
 
@@ -168,6 +168,7 @@ pub fn builtin_matrix_preset(id: &str) -> Option<MatrixSpec> {
         balance_pass: row.balance,
         anti_halation: row.anti_halation,
         type_scale_max: row.type_scale_max,
+        statistical_conformity: row.statistical_conformity,
     })
 }
 
@@ -303,104 +304,101 @@ fn quantile_sorted(sorted: &[f64], q: f64) -> f64 {
     sorted[lo] * (1.0 - (pos - lo as f64)) + sorted[hi] * (pos - lo as f64)
 }
 
-fn derive_whitespace(ws: &mut [f64]) -> [f64; 6] {
+fn sorted_quantile(v: &mut [f64], q: f64) -> Option<f64> {
+    if v.is_empty() {
+        return None;
+    }
+    v.sort_by(f64::total_cmp);
+    Some(quantile_sorted(v, q))
+}
+
+fn derive_whitespace(ws: &mut [f64], large: bool) -> [f64; 6] {
     if ws.is_empty() {
         return DEFAULT_WS;
     }
     ws.sort_by(f64::total_cmp);
-    let q25 = quantile_sorted(ws, 0.25);
-    let q75 = quantile_sorted(ws, 0.75);
-    let sweet_lo = (q25 - 0.04).clamp(0.06, 0.80);
-    let sweet_hi = (q75 + 0.04).clamp(sweet_lo + 0.06, 0.90);
-    let pass_lo = (sweet_lo - 0.06).clamp(0.02, sweet_lo);
-    let fail_lo = (pass_lo - 0.08).clamp(0.0, pass_lo);
-    let pass_hi = (sweet_hi + 0.10).clamp(sweet_hi, 0.96);
-    let fail_hi = (pass_hi + 0.08).clamp(pass_hi, 1.0);
-    [fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi].map(round3)
+    let (p_lo, s_lo, s_hi, p_hi) = if large {
+        let pl = quantile_sorted(ws, 0.10).clamp(0.02, 0.75);
+        let sl = quantile_sorted(ws, 0.25).clamp(pl, 0.80);
+        let sh = quantile_sorted(ws, 0.75).clamp(sl + 0.04, 0.90);
+        (pl, sl, sh, quantile_sorted(ws, 0.90).clamp(sh, 0.96))
+    } else {
+        let sl = (quantile_sorted(ws, 0.25) - 0.04).clamp(0.06, 0.80);
+        let sh = (quantile_sorted(ws, 0.75) + 0.04).clamp(sl + 0.06, 0.90);
+        (
+            (sl - 0.06).clamp(0.02, sl),
+            sl,
+            sh,
+            (sh + 0.10).clamp(sh, 0.96),
+        )
+    };
+    [
+        (p_lo - 0.08).clamp(0.0, p_lo),
+        p_lo,
+        s_lo,
+        s_hi,
+        p_hi,
+        (p_hi + 0.08).clamp(p_hi, 1.0),
+    ]
+    .map(round3)
+}
+
+fn align_band_from(max_a: Option<f64>) -> (f64, f64) {
+    max_a.map_or((0.65, 0.90), |a| {
+        let p = round3((a + 0.06).clamp(0.45, 1.0));
+        (p, round3((p + 0.20).clamp(p + 0.05, 1.5)))
+    })
+}
+
+fn calibrated_spec(
+    id: &str,
+    whitespace: [f64; 6],
+    align: (f64, f64),
+    meta: (f64, f64, f64, bool, Option<u8>, bool),
+) -> MatrixSpec {
+    MatrixSpec {
+        spec_version: MATRIX_SPEC_VERSION,
+        id: id.to_string(),
+        clause_prefix: String::new(),
+        whitespace,
+        align_pass: align.0,
+        align_fail: align.1,
+        contrast_floor: meta.0,
+        touch_floor: meta.1,
+        balance_pass: meta.2,
+        anti_halation: meta.3,
+        type_scale_max: meta.4,
+        statistical_conformity: meta.5,
+    }
 }
 
 fn derive_spec(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
-    let whitespace = derive_whitespace(&mut s.whitespace);
-    let (align_pass, align_fail) = match s.align.into_iter().max_by(f64::total_cmp) {
-        Some(max_a) => {
-            let pass = round3((max_a + 0.06).clamp(0.45, 1.0));
-            let fail = round3((pass + 0.20).clamp(pass + 0.05, 1.5));
-            (pass, fail)
-        }
-        None => (0.65, 0.90),
-    };
-    let balance_pass = match s.drift.into_iter().max_by(f64::total_cmp) {
-        Some(max_d) => round3((max_d + 0.05).clamp(0.10, 0.50)),
-        None => 0.18,
-    };
-    let contrast_floor = match s.contrast.into_iter().min_by(f64::total_cmp) {
-        Some(min_c) => round3(min_c.clamp(3.0, 7.0)),
-        None => 7.0,
-    };
-    let touch_floor = match s.touch.into_iter().min_by(f64::total_cmp) {
-        Some(min_t) => round3(min_t.clamp(24.0, 48.0)),
-        None => 44.0,
-    };
-    MatrixSpec {
-        spec_version: MATRIX_SPEC_VERSION,
-        id: id.to_string(),
-        clause_prefix: String::new(),
-        whitespace,
-        align_pass,
-        align_fail,
-        contrast_floor,
-        touch_floor,
-        balance_pass,
-        anti_halation: true,
-        type_scale_max: None,
-    }
-}
-
-fn derive_whitespace_large(ws: &mut [f64]) -> [f64; 6] {
-    if ws.is_empty() {
-        return DEFAULT_WS;
-    }
-    ws.sort_by(f64::total_cmp);
-    let p10 = quantile_sorted(ws, 0.10);
-    let p25 = quantile_sorted(ws, 0.25);
-    let p75 = quantile_sorted(ws, 0.75);
-    let p90 = quantile_sorted(ws, 0.90);
-    let pass_lo = p10.clamp(0.02, 0.75);
-    let fail_lo = (pass_lo - 0.08).clamp(0.0, pass_lo);
-    let sweet_lo = p25.clamp(pass_lo, 0.80);
-    let sweet_hi = p75.clamp(sweet_lo + 0.04, 0.90);
-    let pass_hi = p90.clamp(sweet_hi, 0.96);
-    let fail_hi = (pass_hi + 0.08).clamp(pass_hi, 1.0);
-    [fail_lo, pass_lo, sweet_lo, sweet_hi, pass_hi, fail_hi].map(round3)
+    let ws = derive_whitespace(&mut s.whitespace, false);
+    let align = align_band_from(s.align.into_iter().max_by(f64::total_cmp));
+    let bal = s
+        .drift
+        .into_iter()
+        .max_by(f64::total_cmp)
+        .map_or(0.18, |d| round3((d + 0.05).clamp(0.10, 0.50)));
+    let cf = s
+        .contrast
+        .into_iter()
+        .min_by(f64::total_cmp)
+        .map_or(7.0, |c| round3(c.clamp(3.0, 7.0)));
+    let tf = s
+        .touch
+        .into_iter()
+        .min_by(f64::total_cmp)
+        .map_or(44.0, |t| round3(t.clamp(24.0, 48.0)));
+    calibrated_spec(id, ws, align, (cf, tf, bal, true, None, false))
 }
 
 fn derive_spec_large(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
-    let q_or = |v: &mut Vec<f64>, q: f64| -> Option<f64> {
-        (!v.is_empty()).then(|| {
-            v.sort_by(f64::total_cmp);
-            quantile_sorted(v, q)
-        })
-    };
-    let whitespace = derive_whitespace_large(&mut s.whitespace);
-    let align_pass = q_or(&mut s.align, 0.90).map_or(0.65, |a| round3((a + 0.06).clamp(0.45, 1.0)));
-    let align_fail = round3((align_pass + 0.20).clamp(align_pass + 0.05, 1.5));
-    let balance_pass =
-        q_or(&mut s.drift, 0.90).map_or(0.18, |d| round3((d + 0.05).clamp(0.10, 0.50)));
-    let contrast_floor = q_or(&mut s.contrast, 0.10).map_or(4.5, |c| round3(c.clamp(4.5, 7.0)));
-    let touch_floor = q_or(&mut s.touch, 0.10).map_or(24.0, |t| round3(t.clamp(24.0, 48.0)));
-    MatrixSpec {
-        spec_version: MATRIX_SPEC_VERSION,
-        id: id.to_string(),
-        clause_prefix: String::new(),
-        whitespace,
-        align_pass,
-        align_fail,
-        contrast_floor,
-        touch_floor,
-        balance_pass,
-        anti_halation: true,
-        type_scale_max: None,
-    }
+    let ws = derive_whitespace(&mut s.whitespace, true);
+    let align = align_band_from(sorted_quantile(&mut s.align, 0.90));
+    let bal =
+        sorted_quantile(&mut s.drift, 0.90).map_or(0.18, |d| round3((d + 0.05).clamp(0.10, 0.50)));
+    calibrated_spec(id, ws, align, (4.5, 24.0, bal, false, Some(7), true))
 }
 
 /// Derive a deterministic, validated `MatrixSpec` calibrated from 1..=32 golden `UxSceneBundle` JSON payloads.

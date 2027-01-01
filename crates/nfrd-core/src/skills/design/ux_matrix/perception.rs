@@ -6,8 +6,8 @@
 
 use super::super::color::{is_pure_black, is_pure_white, parse_color_expr, wcag_contrast_ratio};
 use super::fit::{
-    CellOutcome, ProfileBands, cell, center_distance, edge_gap, median_sorted, min_outcome,
-    node_ref, score_ramp_down, score_ramp_up,
+    CellOutcome, ProfileBands, cell, center_distance, edge_gap, median_sorted, node_ref,
+    score_ramp_down, score_ramp_up,
 };
 use super::geometry::{backdrop_contains, is_overlay_link};
 use super::scene::{NodeRole, SceneNode, ViewportSnapshot};
@@ -55,7 +55,10 @@ fn cluster_reps(entries: &mut [(f64, String)], tol: f64) -> (usize, Vec<String>)
     if entries.is_empty() {
         return (0, Vec::new());
     }
-    entries.sort_by(|a, b| a.0.total_cmp(&b.0));
+    entries.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| super::fit::ref_digest(&a.1).cmp(super::fit::ref_digest(&b.1)))
+    });
     let mut count = 1usize;
     let mut anchor = entries[0].0;
     let mut reps = vec![entries[0].1.clone()];
@@ -90,7 +93,12 @@ fn collect_type_buckets(nodes: &[SceneNode]) -> TypeBuckets {
         match n.role {
             NodeRole::Heading => {
                 b.sized_ht += 1;
-                if n.level == Some(1) && b.h1_min.as_ref().is_none_or(|(c, _)| sz < *c) {
+                let better_h1 = b.h1_min.as_ref().is_none_or(|(c, cr)| {
+                    sz < *c
+                        || ((sz - *c).abs() <= f64::EPSILON
+                            && super::fit::ref_digest(&nref) < super::fit::ref_digest(cr))
+                });
+                if n.level == Some(1) && better_h1 {
                     b.h1_min = Some((sz, nref.clone()));
                 }
                 b.headings.push((sz, nref));
@@ -207,17 +215,21 @@ fn nearest_external(
         .enumerate()
         .filter(|(_, ext)| is_local_external(anchor, target, ext, vp))
         .map(|(i, ext)| (i, node_ref(i, &ext.id), edge_gap(anchor.rect, ext.rect)))
-        .min_by(|a, b| a.2.total_cmp(&b.2))
+        .min_by(|a, b| {
+            a.2.total_cmp(&b.2)
+                .then_with(|| super::fit::ref_digest(&a.1).cmp(super::fit::ref_digest(&b.1)))
+        })
 }
 
-pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
+pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
     let by_id: BTreeMap<&str, (usize, &SceneNode)> = vp
         .nodes
         .iter()
         .enumerate()
         .map(|(i, n)| (n.id.as_str(), (i, n)))
         .collect();
-    let mut acc = typography_scale_outcome(&vp.nodes, bands.type_scale_max);
+    let mut out = super::fit::DualOutcome::default();
+    out.push(typography_scale_outcome(&vp.nodes, bands.type_scale_max));
     for (a_idx, anchor) in vp.nodes.iter().enumerate().filter(|(_, n)| !n.is_sr_only()) {
         let Some((t_idx, target)) = find_anchor_target(anchor, vp, &by_id) else {
             continue;
@@ -225,38 +237,38 @@ pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         let (a_ref, t_ref) = (node_ref(a_idx, &anchor.id), node_ref(t_idx, &target.id));
         let d_intra = edge_gap(anchor.rect, target.rect);
         if d_intra > 56.0 {
-            acc = min_outcome(
-                acc,
-                Some(
-                    cell(
-                        score_ramp_down(d_intra, 32.0, 56.0, 96.0),
-                        d_intra,
-                        56.0,
-                        "anchor_detached",
-                        "Move detached label or heading closer to its target element.",
-                    )
-                    .with_refs(vec![a_ref.clone(), t_ref.clone()]),
-                ),
-            );
+            let o = cell(
+                score_ramp_down(d_intra, 32.0, 56.0, 96.0),
+                d_intra,
+                56.0,
+                "anchor_detached",
+                "Move detached label or heading closer to its target element.",
+            )
+            .with_refs(vec![a_ref.clone(), t_ref.clone()]);
+            out.push(Some(if bands.statistical_conformity {
+                o.mark_soft()
+            } else {
+                o
+            }));
         }
         if let Some((_, ext_ref, di)) = nearest_external(anchor, target, vp) {
             let rho = di / d_intra.max(1.0);
-            acc = min_outcome(
-                acc,
-                Some(
-                    cell(
-                        score_ramp_up(rho, 1.0, 1.45, 2.2),
-                        rho,
-                        1.45,
-                        "proximity",
-                        "Tighten label/heading proximity to its target relative to neighboring elements.",
-                    )
-                    .with_refs(vec![a_ref, t_ref, ext_ref]),
-                ),
-            );
+            let o = cell(
+                score_ramp_up(rho, 1.0, 1.45, 2.2),
+                rho,
+                1.45,
+                "proximity",
+                "Tighten label/heading proximity to its target relative to neighboring elements.",
+            )
+            .with_refs(vec![a_ref, t_ref, ext_ref]);
+            out.push(Some(if bands.statistical_conformity {
+                o.mark_soft()
+            } else {
+                o
+            }));
         }
     }
-    acc
+    out
 }
 
 fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
@@ -326,39 +338,28 @@ fn node_contrast_outcome(
     node.pixel_contrast.map(|pr| eval_pixel_only(node, pr, ctx))
 }
 
-pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
-    let halo = |sigma: f64, refs: Vec<String>| {
-        cell(
-            score_ramp_down(sigma, 0.08, 0.18, 0.35),
-            sigma,
-            0.18,
-            "halo_noise",
-            "Add a solid surface or scrim behind text over noisy backgrounds.",
-        )
-        .with_refs(refs)
-    };
-    let mut acc = None;
-    for (idx, node) in vp.nodes.iter().enumerate() {
-        if node.is_sr_only() || !node.role.is_contrast_role() {
-            continue;
-        }
-        acc = min_outcome(acc, node_contrast_outcome(idx, node, bands, vp.source));
-        if let Some(sigma) = node.halo_luma_sigma {
-            acc = min_outcome(acc, Some(halo(sigma, vec![node_ref(idx, &node.id)])));
-        }
+fn halo_outcome(sigma: f64, refs: Vec<String>, soft: bool) -> CellOutcome {
+    let mut o = cell(
+        score_ramp_down(sigma, 0.08, 0.18, 0.35),
+        sigma,
+        0.18,
+        "halo_noise",
+        "Add a solid surface or scrim behind text over noisy backgrounds.",
+    )
+    .with_refs(refs);
+    if soft {
+        o = o.mark_soft();
+        o.score = o.score.max(-499);
     }
-    acc = min_outcome(
-        acc,
-        vp.pixel_stats
-            .and_then(|p| p.halo_luma_sigma_max)
-            .map(|s| halo(s, Vec::new())),
-    );
+    o
+}
+
+fn push_harsh_ratio(out: &mut super::fit::DualOutcome, vp: &ViewportSnapshot, bands: ProfileBands) {
     if bands.anti_halation
         && let Some(harsh_ratio) = vp.pixel_stats.and_then(|p| p.harsh_bw_ratio)
         && harsh_ratio > 0.35
-        && acc.as_ref().is_none_or(|o| o.score > -250)
     {
-        acc = Some(
+        out.push(Some(
             cell(
                 -250,
                 harsh_ratio,
@@ -367,7 +368,39 @@ pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
                 "Reduce harsh pure black/white pixel dominance with softer surface and ink tokens.",
             )
             .mark_soft(),
-        );
+        ));
     }
-    acc
+}
+
+pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
+    let mut out = super::fit::DualOutcome::default();
+    let mut any_node_halo = false;
+    let eff_src = if super::pixel_gate::has_verified_pixels(vp) {
+        vp.source
+    } else {
+        super::scene::SceneSource::Dom
+    };
+    for (idx, node) in vp.nodes.iter().enumerate() {
+        if node.is_sr_only() || !node.role.is_contrast_role() {
+            continue;
+        }
+        let co = node_contrast_outcome(idx, node, bands, eff_src);
+        let node_uncertain = co.as_ref().is_some_and(|o| o.soft_override && o.score < 0);
+        out.push(co);
+        if let Some(sigma) = node.halo_luma_sigma {
+            any_node_halo = true;
+            let raw_h = score_ramp_down(sigma, 0.08, 0.18, 0.35);
+            let soft = node.animated || (node_uncertain && raw_h > -500);
+            out.push(Some(halo_outcome(
+                sigma,
+                vec![node_ref(idx, &node.id)],
+                soft,
+            )));
+        }
+    }
+    if !any_node_halo && let Some(s) = vp.pixel_stats.and_then(|p| p.halo_luma_sigma_max) {
+        out.push(Some(halo_outcome(s, Vec::new(), false)));
+    }
+    push_harsh_ratio(&mut out, vp, bands);
+    out
 }

@@ -1,0 +1,1835 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 20.0,
+            "w": 360.0,
+            "h": 439.0
+          }
+        },
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 20.0,
+            "w": 390.0,
+            "h": 270.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "h2-root-cookies-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 15.0,
+            "y": 20.0,
+            "w": 360.0,
+            "h": 25.0
+          },
+          "level": 2,
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 21.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-root-we-use-some-essential-cookies-to-",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 60.0,
+            "w": 360.0,
+            "h": 230.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2"
+        },
+        {
+          "id": "p-root-we-use-some-essential-cookies-to-ma",
+          "role": "text",
+          "rect": {
+            "x": 15.0,
+            "y": 60.0,
+            "w": 360.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-d-like-to-set-additional-cookies",
+          "role": "text",
+          "rect": {
+            "x": 15.0,
+            "y": 125.0,
+            "w": 360.0,
+            "h": 100.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-also-use-cookies-set-by-other-si",
+          "role": "text",
+          "rect": {
+            "x": 15.0,
+            "y": 240.0,
+            "w": 360.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-root-accept-additional-cookies-reject-",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 305.0,
+            "w": 360.0,
+            "h": 154.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "button-root-accept-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 15.0,
+            "y": 305.0,
+            "w": 360.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-root-reject-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 15.0,
+            "y": 360.0,
+            "w": 360.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-root-view-cookies",
+          "role": "link",
+          "rect": {
+            "x": 142.0,
+            "y": 420.0,
+            "w": 106.0,
+            "h": 19.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#1a65a6",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true
+        },
+        {
+          "id": "header-root-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 463.0,
+            "w": 390.0,
+            "h": 62.0
+          }
+        },
+        {
+          "id": "nav-header-menu",
+          "role": "nav",
+          "rect": {
+            "x": 15.0,
+            "y": 464.0,
+            "w": 360.0,
+            "h": 61.0
+          },
+          "parent_id": "header-root-menu"
+        },
+        {
+          "id": "logo",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 476.0,
+            "w": 162.0,
+            "h": 37.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "super-navigation-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 225.0,
+            "y": 464.0,
+            "w": 104.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "super-search-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 329.0,
+            "y": 464.0,
+            "w": 61.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 525.0,
+            "w": 390.0,
+            "h": 5406.6
+          }
+        },
+        {
+          "id": "header-main-the-best-place-to-find-governm",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 525.0,
+            "w": 390.0,
+            "h": 334.2
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-header-the-best-place-to-find-governme",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 540.0,
+            "w": 342.0,
+            "h": 291.2
+          },
+          "parent_id": "header-main-the-best-place-to-find-governm"
+        },
+        {
+          "id": "h1-header-the-best-place-to-find-governmen",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 540.0,
+            "w": 342.0,
+            "h": 171.2
+          },
+          "level": 1,
+          "parent_id": "div-header-the-best-place-to-find-governme",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 40.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "form-header-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 741.2,
+            "w": 342.0,
+            "h": 90.0
+          },
+          "parent_id": "div-header-the-best-place-to-find-governme"
+        },
+        {
+          "id": "div-form-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 741.2,
+            "w": 342.0,
+            "h": 90.0
+          },
+          "parent_id": "form-header-search-search-gov.uk"
+        },
+        {
+          "id": "label-form-search",
+          "role": "label",
+          "rect": {
+            "x": 24.0,
+            "y": 741.2,
+            "w": 342.0,
+            "h": 25.0
+          },
+          "parent_id": "div-form-search-search-gov.uk",
+          "label_for": "search-main-f979526e",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-form-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 781.2,
+            "w": 342.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-search-gov.uk"
+        },
+        {
+          "id": "search-main-f979526e",
+          "role": "input",
+          "rect": {
+            "x": 24.0,
+            "y": 781.2,
+            "w": 292.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "button-form-search-gov.uk",
+          "role": "button",
+          "rect": {
+            "x": 316.0,
+            "y": 781.2,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#1d70b8",
+          "bg": "#d2e2f1",
+          "font_size_px": 13.3,
+          "interactive": true,
+          "primary_cta": true,
+          "overflow_x": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 26,
+        "collected_nodes": 26,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 20.0,
+            "w": 708.0,
+            "h": 340.0
+          }
+        },
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 20.0,
+            "w": 492.0,
+            "h": 285.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "h2-root-cookies-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 30.0,
+            "y": 20.0,
+            "w": 462.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-root-we-use-some-essential-cookies-to-",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 70.0,
+            "w": 462.0,
+            "h": 215.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2"
+        },
+        {
+          "id": "p-root-we-use-some-essential-cookies-to-ma",
+          "role": "text",
+          "rect": {
+            "x": 30.0,
+            "y": 70.0,
+            "w": 462.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-d-like-to-set-additional-cookies",
+          "role": "text",
+          "rect": {
+            "x": 30.0,
+            "y": 140.0,
+            "w": 462.0,
+            "h": 75.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-also-use-cookies-set-by-other-si",
+          "role": "text",
+          "rect": {
+            "x": 30.0,
+            "y": 235.0,
+            "w": 462.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-root-accept-additional-cookies-reject-",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 305.0,
+            "w": 723.0,
+            "h": 55.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "button-root-accept-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 30.0,
+            "y": 305.0,
+            "w": 236.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-root-reject-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 281.0,
+            "y": 305.0,
+            "w": 229.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-root-view-cookies",
+          "role": "link",
+          "rect": {
+            "x": 525.0,
+            "y": 315.0,
+            "w": 106.0,
+            "h": 19.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#1a65a6",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true
+        },
+        {
+          "id": "header-root-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 374.0,
+            "w": 768.0,
+            "h": 62.0
+          }
+        },
+        {
+          "id": "nav-header-menu",
+          "role": "nav",
+          "rect": {
+            "x": 30.0,
+            "y": 375.0,
+            "w": 708.0,
+            "h": 61.0
+          },
+          "parent_id": "header-root-menu"
+        },
+        {
+          "id": "logo",
+          "role": "link",
+          "rect": {
+            "x": 30.0,
+            "y": 387.0,
+            "w": 162.0,
+            "h": 37.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "super-navigation-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 573.0,
+            "y": 375.0,
+            "w": 104.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "super-search-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 677.0,
+            "y": 375.0,
+            "w": 61.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 436.0,
+            "w": 768.0,
+            "h": 4874.5
+          }
+        },
+        {
+          "id": "header-main-the-best-place-to-find-governm",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 436.0,
+            "w": 768.0,
+            "h": 348.5
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-header-the-best-place-to-find-governme",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 466.0,
+            "w": 708.0,
+            "h": 290.5
+          },
+          "parent_id": "header-main-the-best-place-to-find-governm"
+        },
+        {
+          "id": "h1-header-the-best-place-to-find-governmen",
+          "role": "heading",
+          "rect": {
+            "x": 30.0,
+            "y": 466.0,
+            "w": 708.0,
+            "h": 160.5
+          },
+          "level": 1,
+          "parent_id": "div-header-the-best-place-to-find-governme",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 50.0,
+          "line_height_px": 60.0
+        },
+        {
+          "id": "form-header-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 666.5,
+            "w": 462.0,
+            "h": 90.0
+          },
+          "parent_id": "div-header-the-best-place-to-find-governme"
+        },
+        {
+          "id": "div-form-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 666.5,
+            "w": 462.0,
+            "h": 90.0
+          },
+          "parent_id": "form-header-search-search-gov.uk"
+        },
+        {
+          "id": "label-form-search",
+          "role": "label",
+          "rect": {
+            "x": 30.0,
+            "y": 666.5,
+            "w": 462.0,
+            "h": 25.0
+          },
+          "parent_id": "div-form-search-search-gov.uk",
+          "label_for": "search-main-f979526e",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-form-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 706.5,
+            "w": 462.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-search-gov.uk"
+        },
+        {
+          "id": "search-main-f979526e",
+          "role": "input",
+          "rect": {
+            "x": 30.0,
+            "y": 706.5,
+            "w": 412.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "button-form-search-gov.uk",
+          "role": "button",
+          "rect": {
+            "x": 442.0,
+            "y": 706.5,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#1d70b8",
+          "bg": "#d2e2f1",
+          "font_size_px": 13.3,
+          "interactive": true,
+          "primary_cta": true,
+          "overflow_x": true
+        },
+        {
+          "id": "section-main-popular-on-gov.uk-hmrc-accoun",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 784.5,
+            "w": 768.0,
+            "h": 458.0
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-section-popular-on-gov.uk-hmrc-account",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 812.5,
+            "w": 738.0,
+            "h": 430.0
+          },
+          "parent_id": "section-main-popular-on-gov.uk-hmrc-accoun"
+        },
+        {
+          "id": "h2-section-popular-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 30.0,
+            "y": 812.5,
+            "w": 708.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-section-popular-on-gov.uk-hmrc-account",
+          "fg": "#0b0c0c",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "ul-section-hmrc-account-sign-in-or-set-up-",
+          "role": "container",
+          "rect": {
+            "x": 15.0,
+            "y": 882.5,
+            "w": 738.0,
+            "h": 360.0
+          },
+          "parent_id": "div-section-popular-on-gov.uk-hmrc-account"
+        },
+        {
+          "id": "li-section-hmrc-account-sign-in-or-set-up",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 882.5,
+            "w": 708.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-hmrc-account-sign-in-or-set-up",
+          "role": "link",
+          "rect": {
+            "x": 86.0,
+            "y": 890.2,
+            "w": 269.0,
+            "h": 23.0
+          },
+          "parent_id": "li-section-hmrc-account-sign-in-or-set-up",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-evisas-access-and-use-your-onli",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 946.5,
+            "w": 708.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-evisas-access-and-use-your-onlin",
+          "role": "link",
+          "rect": {
+            "x": 86.0,
+            "y": 954.2,
+            "w": 453.0,
+            "h": 23.0
+          },
+          "parent_id": "li-section-evisas-access-and-use-your-onli",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-universal-credit-account-sign-i",
+          "role": "container",
+          "rect": {
+            "x": 30.0,
+            "y": 1010.5,
+            "w": 708.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-universal-credit-account-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 86.0,
+            "y": 1018.2,
+            "w": 276.0,
+            "h": 23.0
+          },
+          "parent_id": "li-section-universal-credit-account-sign-i",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 36,
+        "collected_nodes": 36,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 768,
+        "height": 1024,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 20.0,
+            "w": 960.0,
+            "h": 290.0
+          }
+        },
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "role": "container",
+          "rect": {
+            "x": 225.0,
+            "y": 20.0,
+            "w": 660.0,
+            "h": 235.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "h2-root-cookies-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 240.0,
+            "y": 20.0,
+            "w": 630.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-root-we-use-some-essential-cookies-to-",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 70.0,
+            "w": 630.0,
+            "h": 165.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2"
+        },
+        {
+          "id": "p-root-we-use-some-essential-cookies-to-ma",
+          "role": "text",
+          "rect": {
+            "x": 240.0,
+            "y": 70.0,
+            "w": 630.0,
+            "h": 25.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-d-like-to-set-additional-cookies",
+          "role": "text",
+          "rect": {
+            "x": 240.0,
+            "y": 115.0,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-also-use-cookies-set-by-other-si",
+          "role": "text",
+          "rect": {
+            "x": 240.0,
+            "y": 185.0,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-root-accept-additional-cookies-reject-",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 255.0,
+            "w": 975.0,
+            "h": 55.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "button-root-accept-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 240.0,
+            "y": 255.0,
+            "w": 236.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-root-reject-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 491.0,
+            "y": 255.0,
+            "w": 229.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-root-view-cookies",
+          "role": "link",
+          "rect": {
+            "x": 735.0,
+            "y": 265.0,
+            "w": 106.0,
+            "h": 19.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#1a65a6",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true
+        },
+        {
+          "id": "header-root-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 324.0,
+            "w": 1440.0,
+            "h": 62.0
+          }
+        },
+        {
+          "id": "nav-header-menu",
+          "role": "nav",
+          "rect": {
+            "x": 240.0,
+            "y": 325.0,
+            "w": 960.0,
+            "h": 61.0
+          },
+          "parent_id": "header-root-menu"
+        },
+        {
+          "id": "logo",
+          "role": "link",
+          "rect": {
+            "x": 240.0,
+            "y": 337.0,
+            "w": 162.0,
+            "h": 37.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "super-navigation-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 1035.0,
+            "y": 325.0,
+            "w": 104.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "super-search-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 1139.0,
+            "y": 325.0,
+            "w": 61.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 386.0,
+            "w": 1440.0,
+            "h": 3556.2
+          }
+        },
+        {
+          "id": "header-main-the-best-place-to-find-governm",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 386.0,
+            "w": 1440.0,
+            "h": 425.4
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-header-the-best-place-to-find-governme",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 416.0,
+            "w": 960.0,
+            "h": 335.4
+          },
+          "parent_id": "header-main-the-best-place-to-find-governm"
+        },
+        {
+          "id": "h1-header-the-best-place-to-find-governmen",
+          "role": "heading",
+          "rect": {
+            "x": 240.0,
+            "y": 416.0,
+            "w": 768.0,
+            "h": 205.4
+          },
+          "level": 1,
+          "parent_id": "div-header-the-best-place-to-find-governme",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 64.0,
+          "line_height_px": 76.8
+        },
+        {
+          "id": "form-header-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 90.0
+          },
+          "parent_id": "div-header-the-best-place-to-find-governme"
+        },
+        {
+          "id": "div-form-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 90.0
+          },
+          "parent_id": "form-header-search-search-gov.uk"
+        },
+        {
+          "id": "label-form-search",
+          "role": "label",
+          "rect": {
+            "x": 240.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 25.0
+          },
+          "parent_id": "div-form-search-search-gov.uk",
+          "label_for": "search-main-f979526e",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-form-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 701.4,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-search-gov.uk"
+        },
+        {
+          "id": "search-main-f979526e",
+          "role": "input",
+          "rect": {
+            "x": 240.0,
+            "y": 701.4,
+            "w": 580.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "button-form-search-gov.uk",
+          "role": "button",
+          "rect": {
+            "x": 820.0,
+            "y": 701.4,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#1d70b8",
+          "bg": "#d2e2f1",
+          "font_size_px": 13.3,
+          "interactive": true,
+          "primary_cta": true,
+          "overflow_x": true
+        },
+        {
+          "id": "section-main-popular-on-gov.uk-hmrc-accoun",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 811.4,
+            "w": 1440.0,
+            "h": 320.8
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "h2-section-popular-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 240.0,
+            "y": 871.4,
+            "w": 960.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "section-main-popular-on-gov.uk-hmrc-accoun",
+          "fg": "#0b0c0c",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 28,
+        "collected_nodes": 28,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 20.0,
+            "w": 960.0,
+            "h": 290.0
+          }
+        },
+        {
+          "id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "role": "container",
+          "rect": {
+            "x": 465.0,
+            "y": 20.0,
+            "w": 660.0,
+            "h": 235.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "h2-root-cookies-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 480.0,
+            "y": 20.0,
+            "w": 630.0,
+            "h": 30.0
+          },
+          "level": 2,
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 24.0,
+          "line_height_px": 30.0
+        },
+        {
+          "id": "div-root-we-use-some-essential-cookies-to-",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 70.0,
+            "w": 630.0,
+            "h": 165.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess-2"
+        },
+        {
+          "id": "p-root-we-use-some-essential-cookies-to-ma",
+          "role": "text",
+          "rect": {
+            "x": 480.0,
+            "y": 70.0,
+            "w": 630.0,
+            "h": 25.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-d-like-to-set-additional-cookies",
+          "role": "text",
+          "rect": {
+            "x": 480.0,
+            "y": 115.0,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "p-root-we-also-use-cookies-set-by-other-si",
+          "role": "text",
+          "rect": {
+            "x": 480.0,
+            "y": 185.0,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-root-we-use-some-essential-cookies-to-",
+          "fg": "#0b0c0c",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-root-accept-additional-cookies-reject-",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 255.0,
+            "w": 975.0,
+            "h": 55.0
+          },
+          "parent_id": "div-root-cookies-on-gov.uk-we-use-some-ess"
+        },
+        {
+          "id": "button-root-accept-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 480.0,
+            "y": 255.0,
+            "w": 236.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-root-reject-additional-cookies",
+          "role": "button",
+          "rect": {
+            "x": 731.0,
+            "y": 255.0,
+            "w": 229.0,
+            "h": 38.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#ffffff",
+          "bg": "#0f7a52",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-root-view-cookies",
+          "role": "link",
+          "rect": {
+            "x": 975.0,
+            "y": 265.0,
+            "w": 106.0,
+            "h": 19.0
+          },
+          "parent_id": "div-root-accept-additional-cookies-reject-",
+          "fg": "#1a65a6",
+          "bg": "#f4f8fb",
+          "font_size_px": 19.0,
+          "line_height_px": 19.0,
+          "interactive": true
+        },
+        {
+          "id": "header-root-menu",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 324.0,
+            "w": 1920.0,
+            "h": 62.0
+          }
+        },
+        {
+          "id": "nav-header-menu",
+          "role": "nav",
+          "rect": {
+            "x": 480.0,
+            "y": 325.0,
+            "w": 960.0,
+            "h": 61.0
+          },
+          "parent_id": "header-root-menu"
+        },
+        {
+          "id": "logo",
+          "role": "link",
+          "rect": {
+            "x": 480.0,
+            "y": 337.0,
+            "w": 162.0,
+            "h": 37.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "super-navigation-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 1275.0,
+            "y": 325.0,
+            "w": 104.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "super-search-menu-toggle",
+          "role": "button",
+          "rect": {
+            "x": 1379.0,
+            "y": 325.0,
+            "w": 61.0,
+            "h": 61.0
+          },
+          "parent_id": "nav-header-menu",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 386.0,
+            "w": 1920.0,
+            "h": 3556.2
+          }
+        },
+        {
+          "id": "header-main-the-best-place-to-find-governm",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 386.0,
+            "w": 1920.0,
+            "h": 425.4
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-header-the-best-place-to-find-governme",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 416.0,
+            "w": 960.0,
+            "h": 335.4
+          },
+          "parent_id": "header-main-the-best-place-to-find-governm"
+        },
+        {
+          "id": "h1-header-the-best-place-to-find-governmen",
+          "role": "heading",
+          "rect": {
+            "x": 480.0,
+            "y": 416.0,
+            "w": 768.0,
+            "h": 205.4
+          },
+          "level": 1,
+          "parent_id": "div-header-the-best-place-to-find-governme",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 64.0,
+          "line_height_px": 76.8
+        },
+        {
+          "id": "form-header-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 90.0
+          },
+          "parent_id": "div-header-the-best-place-to-find-governme"
+        },
+        {
+          "id": "div-form-search-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 90.0
+          },
+          "parent_id": "form-header-search-search-gov.uk"
+        },
+        {
+          "id": "label-form-search",
+          "role": "label",
+          "rect": {
+            "x": 480.0,
+            "y": 661.4,
+            "w": 630.0,
+            "h": 25.0
+          },
+          "parent_id": "div-form-search-search-gov.uk",
+          "label_for": "search-main-f979526e",
+          "fg": "#ffffff",
+          "bg": "#1d70b8",
+          "font_size_px": 19.0,
+          "line_height_px": 25.0
+        },
+        {
+          "id": "div-form-search-gov.uk",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 701.4,
+            "w": 630.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-search-gov.uk"
+        },
+        {
+          "id": "search-main-f979526e",
+          "role": "input",
+          "rect": {
+            "x": 480.0,
+            "y": 701.4,
+            "w": 580.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 28.0,
+          "interactive": true
+        },
+        {
+          "id": "button-form-search-gov.uk",
+          "role": "button",
+          "rect": {
+            "x": 1060.0,
+            "y": 701.4,
+            "w": 50.0,
+            "h": 50.0
+          },
+          "parent_id": "div-form-search-gov.uk",
+          "fg": "#1d70b8",
+          "bg": "#d2e2f1",
+          "font_size_px": 13.3,
+          "interactive": true,
+          "primary_cta": true,
+          "overflow_x": true
+        },
+        {
+          "id": "section-main-popular-on-gov.uk-hmrc-accoun",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 811.4,
+            "w": 1920.0,
+            "h": 320.8
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-section-popular-on-gov.uk-hmrc-account",
+          "role": "container",
+          "rect": {
+            "x": 465.0,
+            "y": 871.4,
+            "w": 990.0,
+            "h": 232.8
+          },
+          "parent_id": "section-main-popular-on-gov.uk-hmrc-accoun"
+        },
+        {
+          "id": "h2-section-popular-on-gov.uk",
+          "role": "heading",
+          "rect": {
+            "x": 480.0,
+            "y": 871.4,
+            "w": 960.0,
+            "h": 40.0
+          },
+          "level": 2,
+          "parent_id": "div-section-popular-on-gov.uk-hmrc-account",
+          "fg": "#0b0c0c",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "ul-section-hmrc-account-sign-in-or-set-up-",
+          "role": "container",
+          "rect": {
+            "x": 465.0,
+            "y": 941.4,
+            "w": 990.0,
+            "h": 162.8
+          },
+          "parent_id": "div-section-popular-on-gov.uk-hmrc-account"
+        },
+        {
+          "id": "li-section-hmrc-account-sign-in-or-set-up",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 941.4,
+            "w": 300.0,
+            "h": 81.4
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-hmrc-account-sign-in-or-set-up",
+          "role": "link",
+          "rect": {
+            "x": 536.0,
+            "y": 941.4,
+            "w": 244.0,
+            "h": 47.7
+          },
+          "parent_id": "li-section-hmrc-account-sign-in-or-set-up",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-evisas-access-and-use-your-onli",
+          "role": "container",
+          "rect": {
+            "x": 810.0,
+            "y": 941.4,
+            "w": 300.0,
+            "h": 81.4
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-evisas-access-and-use-your-onlin",
+          "role": "link",
+          "rect": {
+            "x": 866.0,
+            "y": 941.4,
+            "w": 230.0,
+            "h": 47.7
+          },
+          "parent_id": "li-section-evisas-access-and-use-your-onli",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-universal-credit-account-sign-i",
+          "role": "container",
+          "rect": {
+            "x": 1140.0,
+            "y": 941.4,
+            "w": 300.0,
+            "h": 81.4
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-universal-credit-account-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 1196.0,
+            "y": 941.4,
+            "w": 218.0,
+            "h": 47.7
+          },
+          "parent_id": "li-section-universal-credit-account-sign-i",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-personal-tax-account-sign-in-or",
+          "role": "container",
+          "rect": {
+            "x": 480.0,
+            "y": 1022.8,
+            "w": 300.0,
+            "h": 81.4
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-personal-tax-account-sign-in-or-",
+          "role": "link",
+          "rect": {
+            "x": 536.0,
+            "y": 1022.8,
+            "w": 226.0,
+            "h": 47.7
+          },
+          "parent_id": "li-section-personal-tax-account-sign-in-or",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-childcare-account-sign-in",
+          "role": "container",
+          "rect": {
+            "x": 810.0,
+            "y": 1027.5,
+            "w": 300.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-childcare-account-sign-in",
+          "role": "link",
+          "rect": {
+            "x": 866.0,
+            "y": 1035.1,
+            "w": 221.0,
+            "h": 23.0
+          },
+          "parent_id": "li-section-childcare-account-sign-in",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        },
+        {
+          "id": "li-section-self-assessment-tax-return-sign",
+          "role": "container",
+          "rect": {
+            "x": 1140.0,
+            "y": 1022.8,
+            "w": 300.0,
+            "h": 81.4
+          },
+          "parent_id": "ul-section-hmrc-account-sign-in-or-set-up-"
+        },
+        {
+          "id": "a-section-self-assessment-tax-return-sign-",
+          "role": "link",
+          "rect": {
+            "x": 1196.0,
+            "y": 1022.8,
+            "w": 236.0,
+            "h": 47.7
+          },
+          "parent_id": "li-section-self-assessment-tax-return-sign",
+          "fg": "#1a65a6",
+          "bg": "#ffffff",
+          "font_size_px": 19.0,
+          "line_height_px": 24.7,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 42,
+        "collected_nodes": 42,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    }
+  ]
+}

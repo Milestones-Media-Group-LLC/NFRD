@@ -11,16 +11,54 @@ use super::scene::{
 };
 use std::collections::BTreeMap;
 
+fn pair_less(a: &str, b: &str, cur: &[String]) -> bool {
+    let (ra, rb) = (super::fit::id_ref(a), super::fit::id_ref(b));
+    let next = if ra <= rb {
+        (super::fit::ref_digest(&ra), super::fit::ref_digest(&rb))
+    } else {
+        (super::fit::ref_digest(&rb), super::fit::ref_digest(&ra))
+    };
+    let prev = if cur.len() == 2 {
+        let (ca, cb) = (
+            super::fit::ref_digest(&cur[0]),
+            super::fit::ref_digest(&cur[1]),
+        );
+        if ca <= cb { (ca, cb) } else { (cb, ca) }
+    } else {
+        ("", "")
+    };
+    next < prev
+}
+
+fn record_min_gap_pair(
+    best: &mut Option<(f64, Vec<String>)>,
+    a: (usize, &SceneNode),
+    b: (usize, &SceneNode),
+) {
+    let g = edge_gap(a.1.rect, b.1.rect);
+    let replace = best.as_ref().is_none_or(|(cur, refs)| {
+        g < *cur || ((g - *cur).abs() <= f64::EPSILON && pair_less(&a.1.id, &b.1.id, refs))
+    });
+    if !replace {
+        return;
+    }
+    let (ra, rb) = (node_ref(a.0, &a.1.id), node_ref(b.0, &b.1.id));
+    let ordered = if super::fit::ref_digest(&ra) <= super::fit::ref_digest(&rb) {
+        vec![ra, rb]
+    } else {
+        vec![rb, ra]
+    };
+    *best = Some((g, ordered));
+}
+
 fn interactive_gap_outcome(interactive: &[(usize, &SceneNode)]) -> Option<CellOutcome> {
     let mut best: Option<(f64, Vec<String>)> = None;
-    for (pos, &(i, a)) in interactive.iter().enumerate() {
-        for &(j, b) in &interactive[pos + 1..] {
-            if a.parent_id == b.parent_id && a.z_index == b.z_index {
-                let g = edge_gap(a.rect, b.rect);
-                if best.as_ref().is_none_or(|(cur, _)| g < *cur) {
-                    best = Some((g, vec![node_ref(i, &a.id), node_ref(j, &b.id)]));
-                }
+    for (pos, &a) in interactive.iter().enumerate() {
+        for &b in &interactive[pos + 1..] {
+            if a.1.parent_id != b.1.parent_id || a.1.z_index != b.1.z_index {
+                continue;
             }
+            record_min_gap_pair(&mut best, a, b);
         }
     }
     let (gap, refs) = best?;
@@ -66,12 +104,39 @@ fn thumb_energy_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
     acc
 }
 
-fn target_bounds_outcome(
-    idx: usize,
-    n: &SceneNode,
+fn violates_wcag_258(
+    interactive: &[(usize, &SceneNode)],
+    node: &SceneNode,
+    touch_floor: f64,
+) -> bool {
+    let dim = node.rect.w.min(node.rect.h);
+    if dim >= touch_floor {
+        return false;
+    }
+    if dim < 12.0 {
+        return true;
+    }
+    let (cx, cy) = (node.rect.cx(), node.rect.cy());
+    interactive.iter().any(|(_, o)| {
+        if o.id == node.id || o.z_index != node.z_index {
+            return false;
+        }
+        let nx = cx.clamp(o.rect.x, o.rect.x + o.rect.w);
+        let ny = cy.clamp(o.rect.y, o.rect.y + o.rect.h);
+        let odim = o.rect.w.min(o.rect.h);
+        (cx - nx).hypot(cy - ny) < 12.0
+            || (odim < touch_floor && center_distance(node.rect, o.rect) < 24.0)
+    })
+}
+
+fn push_target_bounds(
+    out: &mut super::fit::DualOutcome,
+    target: (usize, &SceneNode),
+    interactive: &[(usize, &SceneNode)],
     bands: ProfileBands,
     vp_area: f64,
-) -> Option<CellOutcome> {
+) {
+    let (idx, n) = target;
     let fail_lo = (bands.touch_floor - 20.0).clamp(12.0, 24.0);
     let sweet_lo = bands.touch_floor.max(48.0);
     let sweet_hi = sweet_lo.max(72.0);
@@ -83,7 +148,7 @@ fn target_bounds_outcome(
         120.0
     };
     let nref = node_ref(idx, &n.id);
-    let size = cell(
+    let mut size = cell(
         score_trapezoid(dim, hit_band),
         dim,
         thr,
@@ -91,6 +156,14 @@ fn target_bounds_outcome(
         "Size touch targets within the comfortable mobile hit-target range.",
     )
     .with_refs(vec![nref.clone()]);
+    if bands.statistical_conformity {
+        if dim < bands.touch_floor && violates_wcag_258(interactive, n, bands.touch_floor) {
+            size.score = size.score.min(-500);
+        } else {
+            size = size.mark_soft();
+        }
+    }
+    out.push(Some(size));
     let ratio = (n.rect.w * n.rect.h) / vp_area;
     let area = cell(
         score_ramp_down(ratio, 0.06, 0.20, 0.40),
@@ -100,23 +173,36 @@ fn target_bounds_outcome(
         "Resize oversized interactive targets so controls stay proportional to the viewport.",
     )
     .with_refs(vec![nref]);
-    min_outcome(Some(size), Some(area))
+    out.push(Some(if bands.statistical_conformity {
+        area.mark_soft()
+    } else {
+        area
+    }));
 }
 
-pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
+fn soft_if_stat(o: Option<CellOutcome>, stat: bool) -> Option<CellOutcome> {
+    o.map(|c| if stat { c.mark_soft() } else { c })
+}
+
+pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
+    let mut out = super::fit::DualOutcome::default();
     if !vp.tier.is_mobile() {
-        return None;
+        return out;
     }
-    let clickable_refs: Vec<String> = vp
+    let mut clickables: Vec<(usize, &SceneNode)> = vp
         .nodes
         .iter()
         .enumerate()
         .filter(|(_, n)| !n.is_sr_only() && n.clickable_div)
+        .collect();
+    clickables.sort_by(|(_, a), (_, b)| super::continuity::node_order_cmp(a, b));
+    let clickable_refs: Vec<String> = clickables
+        .into_iter()
         .take(4)
         .map(|(i, n)| node_ref(i, &n.id))
         .collect();
     if !clickable_refs.is_empty() {
-        return Some(
+        out.push(Some(
             cell(
                 -1000,
                 1.0,
@@ -125,7 +211,8 @@ pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
                 "Replace clickable non-semantic container elements with native button or link controls.",
             )
             .with_refs(clickable_refs),
-        );
+        ));
+        return out;
     }
     let interactive: Vec<(usize, &SceneNode)> = vp
         .nodes
@@ -134,21 +221,20 @@ pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         .filter(|(_, n)| !n.is_sr_only() && (n.interactive || n.role.is_interactive_role()))
         .collect();
     if interactive.is_empty() {
-        return None;
+        return out;
     }
     let vp_area = vp.width * vp.height;
-    let mut acc = min_outcome(
-        interactive_gap_outcome(&interactive),
-        thumb_energy_outcome(vp),
-    );
-    for &(idx, n) in &interactive {
-        acc = min_outcome(acc, target_bounds_outcome(idx, n, bands, vp_area));
+    let stat = bands.statistical_conformity;
+    out.push(soft_if_stat(interactive_gap_outcome(&interactive), stat));
+    out.push(soft_if_stat(thumb_energy_outcome(vp), stat));
+    for &target in &interactive {
+        push_target_bounds(&mut out, target, &interactive, bands, vp_area);
     }
-    acc
+    out
 }
 
 fn hick_cta_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
-    let ctas: Vec<(usize, &SceneNode)> = vp
+    let mut ctas: Vec<(usize, &SceneNode)> = vp
         .nodes
         .iter()
         .enumerate()
@@ -159,6 +245,7 @@ fn hick_cta_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {
     if ctas.len() < 3 {
         return None;
     }
+    ctas.sort_by(|(_, a), (_, b)| super::continuity::node_order_cmp(a, b));
     let area_sum: f64 = ctas
         .iter()
         .map(|(_, n)| (n.rect.w * n.rect.h).max(0.0))
@@ -202,10 +289,7 @@ fn destructive_gap_outcome(nodes: &[SceneNode]) -> Option<CellOutcome> {
         for (di, d) in nodes.iter().enumerate().filter(|(_, n)| {
             !n.is_sr_only() && n.destructive && p.id != n.id && p.z_index == n.z_index
         }) {
-            let g = edge_gap(p.rect, d.rect);
-            if best.as_ref().is_none_or(|(cur, _)| g < *cur) {
-                best = Some((g, vec![node_ref(pi, &p.id), node_ref(di, &d.id)]));
-            }
+            record_min_gap_pair(&mut best, (pi, p), (di, d));
         }
     }
     let (gap, refs) = best?;
@@ -228,9 +312,13 @@ fn infer_primary_flow(vp: &ViewportSnapshot) -> Vec<FlowEdge> {
     let last_input = vp
         .nodes
         .iter()
-        .rev()
-        .find(|n| !n.is_sr_only() && n.role == NodeRole::Input);
-    let first_cta = vp.nodes.iter().find(|n| !n.is_sr_only() && n.primary_cta);
+        .filter(|n| !n.is_sr_only() && n.role == NodeRole::Input)
+        .max_by(|a, b| super::continuity::node_order_cmp(a, b));
+    let first_cta = vp
+        .nodes
+        .iter()
+        .filter(|n| !n.is_sr_only() && n.primary_cta)
+        .min_by(|a, b| super::continuity::node_order_cmp(a, b));
     match (last_input, first_cta) {
         (Some(inp), Some(cta)) if inp.id != cta.id => vec![FlowEdge {
             from: inp.id.clone(),
@@ -241,7 +329,7 @@ fn infer_primary_flow(vp: &ViewportSnapshot) -> Vec<FlowEdge> {
     }
 }
 
-pub(super) fn eval_dsn018(vp: &ViewportSnapshot) -> Option<CellOutcome> {
+pub(super) fn eval_dsn018(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
     let by_id: BTreeMap<&str, (usize, &SceneNode)> = vp
         .nodes
         .iter()
@@ -260,7 +348,12 @@ pub(super) fn eval_dsn018(vp: &ViewportSnapshot) -> Option<CellOutcome> {
     } else {
         band([0.0, 0.4, 1.2, 3.8, 5.0, 7.0])
     };
-    let mut acc = min_outcome(destructive_gap_outcome(&vp.nodes), hick_cta_outcome(vp));
+    let mut out = super::fit::DualOutcome::default();
+    out.push(destructive_gap_outcome(&vp.nodes));
+    out.push(soft_if_stat(
+        hick_cta_outcome(vp),
+        bands.statistical_conformity,
+    ));
     for edge in flows.iter().filter(|e| e.kind != FlowKind::Destructive) {
         if let (Some(&(fi, from)), Some(&(ti, to))) =
             (by_id.get(edge.from.as_str()), by_id.get(edge.to.as_str()))
@@ -272,20 +365,16 @@ pub(super) fn eval_dsn018(vp: &ViewportSnapshot) -> Option<CellOutcome> {
             } else {
                 fitts_band.pass_hi
             };
-            acc = min_outcome(
-                acc,
-                Some(
-                    cell(
-                        score_trapezoid(id_bits, fitts_band),
-                        id_bits,
-                        thr,
-                        "fitts_id",
-                        "Shorten travel distance or enlarge the destination control along the user flow.",
-                    )
-                    .with_refs(vec![node_ref(fi, &from.id), node_ref(ti, &to.id)]),
-                ),
-            );
+            let o = cell(
+                score_trapezoid(id_bits, fitts_band),
+                id_bits,
+                thr,
+                "fitts_id",
+                "Shorten travel distance or enlarge the destination control along the user flow.",
+            )
+            .with_refs(vec![node_ref(fi, &from.id), node_ref(ti, &to.id)]);
+            out.push(soft_if_stat(Some(o), bands.statistical_conformity));
         }
     }
-    acc
+    out
 }
