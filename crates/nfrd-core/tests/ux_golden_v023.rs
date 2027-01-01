@@ -43,6 +43,17 @@ fn golden_milestones_viewport_editorial_craft_and_strict_wcag() -> Res {
     assert_eq!(craft["truncated"], json!(false));
     assert_eq!(craft["matrix_preset"], "editorial-craft");
     assert!(tsv.contains("coverage: complete"), "{tsv}");
+    assert!(
+        tsv.contains(
+            "effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)"
+        ),
+        "{tsv}"
+    );
+    assert_eq!(craft["effective_bands"]["source"], "preset");
+    assert_eq!(craft["effective_bands"]["contrast_floor"], json!(4.5));
+    assert_eq!(craft["effective_bands"]["touch_floor"], json!(24.0));
+    assert_eq!(craft["effective_bands"]["type_scale_max"], json!(7));
+    assert_eq!(craft["effective_bands"]["anti_halation"], json!(true));
 
     let (_, strict) = run_json("matrix:strict-wcag\n", FIX_MMG_VP)?;
     assert_eq!(strict["verdict"], "High", "{strict}");
@@ -185,7 +196,16 @@ fn golden_saas_strict_clean_and_counterfactuals_fail() -> Res {
     conc["viewports"][1]["coverage"] =
         json!({"eligible_nodes":6,"collected_nodes":6,"truncated":false});
     let (_, cp) = run_json("matrix:strict-wcag\n", &conc.to_string())?;
-    assert_eq!(cell(&cp, "DSN-015", "desktop"), json!(1.0), "{cp}");
+    assert_eq!(cell(&cp, "DSN-015", "desktop"), json!(-1.0), "{cp}");
+
+    conc["viewports"][1]["nodes"][5]["decorative_overlap"] = json!(true);
+    let (_, dec) = run_json("matrix:strict-wcag\n", &conc.to_string())?;
+    assert_eq!(cell(&dec, "DSN-015", "desktop"), json!(1.0), "{dec}");
+
+    conc["viewports"][1]["nodes"][5]["decorative_overlap"] = json!(false);
+    conc["viewports"][1]["nodes"][5]["z_index"] = json!(1);
+    let (_, zp) = run_json("matrix:strict-wcag\n", &conc.to_string())?;
+    assert_eq!(cell(&zp, "DSN-015", "desktop"), json!(1.0), "{zp}");
     Ok(())
 }
 

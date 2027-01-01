@@ -1,8 +1,9 @@
 #![forbid(unsafe_code)]
 
+use crate::baseline_cli::{BaselineHooks, apply_baseline_hooks};
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
-use crate::cli_types::{ScopeArg, ToneArg, check_output_gates};
+use crate::cli_types::{FailOnArg, ScopeArg, ToneArg, check_output_gates};
 use clap::ValueEnum;
 use nfrd_core::security::MAX_SCAN_BYTES;
 use nfrd_core::skills::design::vision::{MAX_PNG_BYTES, VisualAuditOptions, audit_ux_visual};
@@ -64,6 +65,33 @@ fn load_scene_json(path: Option<&Path>) -> Result<Option<String>, Box<dyn std::e
     Ok(Some(String::from_utf8(bytes)?))
 }
 
+pub(crate) fn run_visual_with_baselines(
+    shots: &[(&str, &[u8])],
+    opts: VisualAuditOptions<'_>,
+    hooks: BaselineHooks<'_>,
+    fail_on: Option<FailOnArg>,
+    require_complete: bool,
+) -> Result<(String, bool), Box<dyn std::error::Error>> {
+    let out = audit_ux_visual(shots, opts)?;
+    let breached = check_output_gates(&out, fail_on, require_complete);
+    if hooks.write_baseline.is_none() && hooks.baseline.is_none() {
+        return Ok((out, breached));
+    }
+    let json_rep = if opts.json_output {
+        out.clone()
+    } else {
+        audit_ux_visual(
+            shots,
+            VisualAuditOptions {
+                json_output: true,
+                ..opts
+            },
+        )?
+    };
+    let (merged, regressed) = apply_baseline_hooks(&out, &json_rep, hooks)?;
+    Ok((merged, breached || regressed))
+}
+
 pub(crate) fn dispatch_ux_visual(
     command: &Command,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
@@ -78,6 +106,9 @@ pub(crate) fn dispatch_ux_visual(
         fail_on,
         require_complete,
         scope,
+        write_baseline,
+        baseline,
+        baseline_tolerance,
     } = command
     else {
         return Ok(None);
@@ -89,6 +120,7 @@ pub(crate) fn dispatch_ux_visual(
         .iter()
         .map(|(tier, bytes)| (*tier, bytes.as_slice()))
         .collect();
+    let json_output = *format == UxVisualFormat::Json;
     let opts = VisualAuditOptions {
         profile: profile.as_deref(),
         hybrid_scene_json: scene.as_deref(),
@@ -96,10 +128,17 @@ pub(crate) fn dispatch_ux_visual(
         matrix_preset: preset.as_deref(),
         scope: scope.map(ScopeArg::as_str),
         barbaric: matches!(tone, Some(ToneArg::Barbaric)),
-        json_output: *format == UxVisualFormat::Json,
+        json_output,
     };
-    let out = audit_ux_visual(&shots, opts)?;
-    if check_output_gates(&out, *fail_on, *require_complete) {
+    let hooks = BaselineHooks {
+        write_baseline: write_baseline.as_deref(),
+        baseline: baseline.as_deref(),
+        tolerance: *baseline_tolerance,
+        json_output,
+    };
+    let (out, should_fail) =
+        run_visual_with_baselines(&shots, opts, hooks, *fail_on, *require_complete)?;
+    if should_fail {
         print!("{out}");
         std::process::exit(2);
     }

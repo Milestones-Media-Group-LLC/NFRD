@@ -199,6 +199,28 @@ fn issue_143_intentional_media_layering() -> Res {
     ]));
     assert_eq!(
         cell(&run_pair("", &media_pair)?.1, "DSN-015", "desktop"),
+        json!(-1.0)
+    );
+
+    let mut dec_poster = node("poster", "media", [200.0, 120.0, 800.0, 400.0], 16.0);
+    dec_poster["decorative_overlap"] = json!(true);
+    let dec_pair = desk_scene(json!([
+        dec_poster,
+        node("video", "media", [200.0, 120.0, 800.0, 400.0], 16.0)
+    ]));
+    assert_eq!(
+        cell(&run_pair("", &dec_pair)?.1, "DSN-015", "desktop"),
+        json!(1.0)
+    );
+
+    let mut z_video = node("video", "media", [200.0, 120.0, 800.0, 400.0], 16.0);
+    z_video["z_index"] = json!(1);
+    let z_pair = desk_scene(json!([
+        node("poster", "media", [200.0, 120.0, 800.0, 400.0], 16.0),
+        z_video
+    ]));
+    assert_eq!(
+        cell(&run_pair("", &z_pair)?.1, "DSN-015", "desktop"),
         json!(1.0)
     );
 
