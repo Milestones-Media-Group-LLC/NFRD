@@ -13,6 +13,8 @@ pub(super) const MAX_FLOWS_PER_VIEWPORT: usize = 128;
 pub(super) const MAX_ID_LEN: usize = 64;
 const MAX_DIM: f64 = 16_384.0;
 
+pub(in crate::skills::design) use super::scope::AnalysisScope;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub(in crate::skills::design) enum ViewportTier {
@@ -171,6 +173,8 @@ pub(in crate::skills::design) struct SceneNode {
     pub clipped_by_ancestor: bool,
     #[serde(default)]
     pub non_text: bool,
+    #[serde(default)]
+    pub responsive_crop: bool,
 }
 
 impl SceneNode {
@@ -203,6 +207,14 @@ pub(in crate::skills::design) struct PixelStats {
     pub harsh_bw_ratio: Option<f64>,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::skills::design) struct ViewportCoverage {
+    pub eligible_nodes: u32,
+    pub collected_nodes: u32,
+    pub truncated: bool,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::skills::design) struct ViewportSnapshot {
@@ -217,6 +229,8 @@ pub(in crate::skills::design) struct ViewportSnapshot {
     pub flows: Vec<FlowEdge>,
     #[serde(default)]
     pub pixel_stats: Option<PixelStats>,
+    #[serde(default)]
+    pub coverage: Option<ViewportCoverage>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -225,11 +239,14 @@ pub(in crate::skills::design) struct UxSceneBundle {
     pub scene_version: u32,
     #[serde(default)]
     pub profile: Option<String>,
+    #[serde(default)]
+    pub scope: Option<AnalysisScope>,
     pub viewports: Vec<ViewportSnapshot>,
 }
 
 pub(super) struct ValidatedScene {
     pub profile: &'static str,
+    pub scope: AnalysisScope,
     pub viewports: Vec<ViewportSnapshot>,
 }
 
@@ -348,6 +365,12 @@ fn validate_viewport(vp: &ViewportSnapshot) -> Result<(), &'static str> {
         return Err("too_many_flows");
     }
     validate_pixel_stats(vp.pixel_stats)?;
+    if let Some(cov) = vp.coverage
+        && (cov.collected_nodes > MAX_NODES_PER_VIEWPORT as u32
+            || cov.eligible_nodes < cov.collected_nodes)
+    {
+        return Err("invalid_coverage");
+    }
     let mut ids = BTreeSet::new();
     for node in &vp.nodes {
         validate_node(node)?;
@@ -394,6 +417,7 @@ pub(super) fn validate_bundle(mut bundle: UxSceneBundle) -> Result<ValidatedScen
     bundle.viewports.sort_by_key(|vp| vp.tier);
     Ok(ValidatedScene {
         profile,
+        scope: bundle.scope.unwrap_or(AnalysisScope::FullDocument),
         viewports: bundle.viewports,
     })
 }

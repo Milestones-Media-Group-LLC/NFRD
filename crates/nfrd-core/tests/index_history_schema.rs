@@ -1767,6 +1767,32 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         node_props["non_text"]["type"],
         Value::String("boolean".into())
     );
+    assert_eq!(
+        node_props["responsive_crop"]["type"],
+        Value::String("boolean".into())
+    );
+    assert_eq!(
+        ux_scene["properties"]["scope"]["enum"],
+        serde_json::json!(["full_document", "viewport"])
+    );
+    let coverage = &vp_item["properties"]["coverage"];
+    assert_eq!(coverage["additionalProperties"], Value::Bool(false));
+    assert_eq!(
+        coverage["required"],
+        serde_json::json!(["eligible_nodes", "collected_nodes", "truncated"])
+    );
+    assert_eq!(
+        coverage["properties"]["eligible_nodes"]["maximum"],
+        serde_json::json!(65535)
+    );
+    assert_eq!(
+        coverage["properties"]["collected_nodes"]["maximum"],
+        serde_json::json!(256)
+    );
+    assert_eq!(
+        coverage["properties"]["truncated"]["type"],
+        Value::String("boolean".into())
+    );
 
     // 12. UxMatrixSpec schema closure and key constraints:
     let ux_spec = schema_value(SchemaKind::UxMatrixSpec);

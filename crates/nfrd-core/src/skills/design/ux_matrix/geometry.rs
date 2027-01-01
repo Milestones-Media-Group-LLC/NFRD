@@ -86,6 +86,23 @@ fn overlap_eligible(n: &SceneNode, vp: &ViewportSnapshot) -> bool {
     !n.is_sr_only() && !n.decorative_overlap && !n.role.is_container() && !is_overlay_link(n, vp)
 }
 
+fn backdrop_contains(media: &SceneNode, fg: &SceneNode) -> bool {
+    let m_area = media.rect.w * media.rect.h;
+    let fg_area = fg.rect.w * fg.rect.h;
+    fg_area > 0.0
+        && m_area >= 3.0 * fg_area
+        && intersection_area(media.rect, fg.rect) >= 0.80 * fg_area
+}
+
+fn is_intentional_media_layer(a: &SceneNode, b: &SceneNode) -> bool {
+    match (a.role == NodeRole::Media, b.role == NodeRole::Media) {
+        (true, true) => true,
+        (true, false) => backdrop_contains(a, b),
+        (false, true) => backdrop_contains(b, a),
+        (false, false) => false,
+    }
+}
+
 fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
     let (mut count, mut refs) = (0usize, Vec::new());
     for (i, a) in vp.nodes.iter().enumerate() {
@@ -94,6 +111,7 @@ fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
         }
         for (j, b) in vp.nodes.iter().enumerate().skip(i + 1) {
             if overlap_eligible(b, vp)
+                && !is_intentional_media_layer(a, b)
                 && a.parent_id == b.parent_id
                 && a.z_index == b.z_index
                 && intersection_area(a.rect, b.rect) > 1.0

@@ -140,6 +140,9 @@ pub(crate) enum Command {
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
         #[arg(long, value_enum)]
         fail_on: Option<crate::cli_types::FailOnArg>,
+        /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`).
+        #[arg(long, value_enum)]
+        scope: Option<crate::cli_types::ScopeArg>,
     },
     /// Inspect UTF-8 input from stdin or `--file` without executing it. Exits 2 on findings or incomplete coverage.
     Scan {
@@ -297,6 +300,9 @@ pub(crate) enum Command {
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
         #[arg(long, value_enum)]
         fail_on: Option<crate::cli_types::FailOnArg>,
+        /// Analysis scope (`full-document` / `full_document` or `viewport`).
+        #[arg(long, value_enum)]
+        scope: Option<crate::cli_types::ScopeArg>,
     },
     /// Calibrate a declarative MatrixSpec JSON preset from golden UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]

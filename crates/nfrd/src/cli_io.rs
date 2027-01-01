@@ -1,5 +1,7 @@
 use crate::batch_run::run_batch_skill;
-use crate::cli_types::{GraphKind, RunEncoding, ScanEncoding, ScanKind, ToneArg, extract_context};
+use crate::cli_types::{
+    GraphKind, RunEncoding, ScanEncoding, ScanKind, ScopeArg, ToneArg, extract_context,
+};
 use nfrd_core::Registry;
 use nfrd_core::security::{MAX_SCAN_BYTES, Report, Verdict, scan_target};
 use std::io::Read;
@@ -16,6 +18,7 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) tone: Option<ToneArg>,
     pub(crate) format: RunEncoding,
     pub(crate) matrix_spec: Option<&'a Path>,
+    pub(crate) scope: Option<ScopeArg>,
 }
 
 pub(crate) fn skill_max_input_bytes(skill_id: &str) -> usize {
@@ -163,7 +166,7 @@ pub(crate) fn apply_cli_tone(
     let has_tone_header = text
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .take(3)
+        .take(4)
         .any(|line| line.trim_start().to_ascii_lowercase().starts_with("tone:"));
     if has_tone_header {
         return Err("input already starts with a `tone:` header; omit --tone".into());
@@ -224,7 +227,7 @@ pub(crate) fn apply_cli_matrix_spec(
     let has_matrix_header = text
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .take(3)
+        .take(4)
         .any(|line| {
             let low = line.trim_start().to_ascii_lowercase();
             low.starts_with("matrix:") || low.starts_with("matrix-json:")
@@ -243,6 +246,49 @@ pub(crate) fn apply_cli_matrix_spec(
     Ok(out)
 }
 
+#[cfg(feature = "design")]
+fn is_ux_matrix_id(skill_id: &str) -> bool {
+    matches!(
+        skill_id,
+        "design.ux-matrix" | "ux-matrix" | "layout-audit" | "ux-fit"
+    )
+}
+
+pub(crate) fn apply_cli_scope(
+    skill_id: &str,
+    text: String,
+    scope: Option<ScopeArg>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let Some(scope) = scope else {
+        return Ok(text);
+    };
+    #[cfg(not(feature = "design"))]
+    {
+        let _ = (skill_id, text, scope, max_bytes);
+        Err("--scope requires rebuilding with --features design".into())
+    }
+    #[cfg(feature = "design")]
+    {
+        if !is_ux_matrix_id(skill_id) {
+            return Err("--scope is only supported for design.ux-matrix".into());
+        }
+        let has_scope_header = text
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .take(4)
+            .any(|line| line.trim_start().to_ascii_lowercase().starts_with("scope:"));
+        if has_scope_header {
+            return Err("input already starts with a `scope:` header; omit --scope".into());
+        }
+        let out = format!("scope:{}\n{text}", scope.as_str());
+        if out.len() > max_bytes {
+            return Err(nfrd_core::Error::InputLimit.into());
+        }
+        Ok(out)
+    }
+}
+
 fn read_single_skill_input(
     req: SkillRunRequest<'_>,
     file: Option<&Path>,
@@ -259,7 +305,8 @@ fn read_single_skill_input(
     };
     let with_lang = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
     let with_tone = apply_cli_tone(with_lang, req.tone, max_bytes)?;
-    apply_cli_matrix_spec(with_tone, req.matrix_spec, max_bytes)
+    let with_matrix = apply_cli_matrix_spec(with_tone, req.matrix_spec, max_bytes)?;
+    apply_cli_scope(req.id, with_matrix, req.scope, max_bytes)
 }
 
 fn format_skill_err(registry: &Registry, err: nfrd_core::Error) -> Box<dyn std::error::Error> {

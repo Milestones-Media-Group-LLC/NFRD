@@ -125,6 +125,23 @@ pub(crate) enum FailOnArg {
     Incomplete,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+pub(crate) enum ScopeArg {
+    #[value(alias = "full_document")]
+    FullDocument,
+    Viewport,
+}
+
+#[cfg(feature = "design")]
+impl ScopeArg {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::FullDocument => "full_document",
+            Self::Viewport => "viewport",
+        }
+    }
+}
+
 fn verdict_rank(val: &str) -> Option<u8> {
     match val {
         "Clean" | "Trim" | "NoFindings" => Some(0),
