@@ -454,7 +454,7 @@ fn phase2_golden_30_manifold_algebra_and_non_compensatory_gate() -> Res {
 
     let on_curve: Value = serde_json::from_str(&report_json(
         "scope:viewport\nmatrix:editorial-craft\ncurve:golden-30\n",
-        &jsons[0],
+        &jsons[2],
     )?)?;
     assert!(
         on_curve["curve"]["score"].as_f64().is_some_and(|s| s > 0.0),

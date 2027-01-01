@@ -10,7 +10,7 @@ use super::geometry::above_the_fold_whitespace;
 use super::scene::{NodeRole, SceneNode, SceneSource, ViewportSnapshot, ViewportTier};
 use std::collections::BTreeMap;
 
-fn node_order_cmp(a: &SceneNode, b: &SceneNode) -> std::cmp::Ordering {
+pub(super) fn node_order_cmp(a: &SceneNode, b: &SceneNode) -> std::cmp::Ordering {
     let (ry_a, ry_b) = (
         (a.rect.y / 8.0).round() as i64,
         (b.rect.y / 8.0).round() as i64,
@@ -76,8 +76,13 @@ fn visible_media(vp: &ViewportSnapshot) -> impl Iterator<Item = &SceneNode> {
 }
 
 fn push_drift(best: &mut Option<(f64, String)>, d: f64, id: &str) {
-    if d.is_finite() && best.as_ref().is_none_or(|(cur, _)| d > *cur) {
-        *best = Some((d, id_ref(id)));
+    let nref = id_ref(id);
+    if d.is_finite()
+        && best
+            .as_ref()
+            .is_none_or(|(cur, cr)| d > *cur || ((d - *cur).abs() <= f64::EPSILON && nref < *cr))
+    {
+        *best = Some((d, nref));
     }
 }
 
@@ -97,19 +102,49 @@ fn pair_media_drift(va: &ViewportSnapshot, vb: &ViewportSnapshot, out: &mut Opti
     }
 }
 
-fn max_media_aspect_drift(viewports: &[ViewportSnapshot]) -> Option<(f64, Vec<String>)> {
-    let mut best = None;
+type DriftEntry = Option<(f64, Vec<String>)>;
+
+fn aspect_drift_split(viewports: &[ViewportSnapshot], stat: bool) -> (DriftEntry, DriftEntry) {
+    let (mut intrinsic, mut cross_vp) = (None, None);
     for vp in viewports {
         for n in visible_media(vp) {
             if let Some(nat) = n.natural_aspect {
-                push_drift(&mut best, ((n.rect.w / n.rect.h) / nat).ln().abs(), &n.id);
+                push_drift(
+                    &mut intrinsic,
+                    ((n.rect.w / n.rect.h) / nat).ln().abs(),
+                    &n.id,
+                );
             }
         }
     }
     for pair in viewports.windows(2) {
-        pair_media_drift(&pair[0], &pair[1], &mut best);
+        pair_media_drift(
+            &pair[0],
+            &pair[1],
+            if stat { &mut cross_vp } else { &mut intrinsic },
+        );
     }
-    best.map(|(d, r)| (d, vec![r]))
+    (
+        intrinsic.map(|(d, r)| (d, vec![r])),
+        cross_vp.map(|(d, r)| (d, vec![r])),
+    )
+}
+
+fn push_aspect_outcome(
+    out: &mut super::fit::DualOutcome,
+    res: Option<(f64, Vec<String>)>,
+    soft: bool,
+) {
+    let Some((drift, refs)) = res else { return };
+    let o = cell(
+        score_ramp_down(drift, 0.02, 0.06, 0.25),
+        drift,
+        0.06,
+        "aspect_drift",
+        "Preserve intrinsic media aspect ratio across viewports to prevent distortion.",
+    )
+    .with_refs(refs);
+    out.push(Some(if soft { o.mark_soft() } else { o }));
 }
 
 fn eval_cta_and_tablet(viewports: &[ViewportSnapshot], bands: ProfileBands) -> Option<CellOutcome> {
@@ -117,12 +152,13 @@ fn eval_cta_and_tablet(viewports: &[ViewportSnapshot], bands: ProfileBands) -> O
     let widest_ctas: Vec<String> = viewports
         .last()
         .map(|v| {
-            v.nodes
+            let mut ctas: Vec<&SceneNode> = v
+                .nodes
                 .iter()
                 .filter(|n| !n.is_sr_only() && n.primary_cta)
-                .take(2)
-                .map(|n| id_ref(&n.id))
-                .collect()
+                .collect();
+            ctas.sort_by(|a, b| node_order_cmp(a, b));
+            ctas.into_iter().take(2).map(|n| id_ref(&n.id)).collect()
         })
         .unwrap_or_default();
     if !widest_ctas.is_empty()
@@ -169,42 +205,28 @@ fn eval_cta_and_tablet(viewports: &[ViewportSnapshot], bands: ProfileBands) -> O
 pub(super) fn eval_dsn026(
     viewports: &[ViewportSnapshot],
     bands: ProfileBands,
-) -> Option<CellOutcome> {
+) -> super::fit::DualOutcome {
+    let mut out = super::fit::DualOutcome::default();
     if viewports.len() < 2 {
-        return None;
+        return out;
     }
-    let mut acc = None;
+    let stat = bands.statistical_conformity;
     for pair in viewports.windows(2) {
         if let Some((tau, refs)) = kendall_tau_pair(&pair[0], &pair[1]) {
-            acc = min_outcome(
-                acc,
-                Some(
-                    cell(
-                        score_ramp_up(tau, 0.40, 0.75, 0.95),
-                        tau,
-                        0.75,
-                        "reading_order",
-                        "Keep reading and DOM flow order consistent across adjacent viewport breakpoints.",
-                    )
-                    .with_refs(refs),
-                ),
-            );
+            let o = cell(
+                score_ramp_up(tau, 0.40, 0.75, 0.95),
+                tau,
+                0.75,
+                "reading_order",
+                "Keep reading and DOM flow order consistent across adjacent viewport breakpoints.",
+            )
+            .with_refs(refs);
+            out.push(Some(if stat { o.mark_soft() } else { o }));
         }
     }
-    if let Some((drift, refs)) = max_media_aspect_drift(viewports) {
-        acc = min_outcome(
-            acc,
-            Some(
-                cell(
-                    score_ramp_down(drift, 0.02, 0.06, 0.25),
-                    drift,
-                    0.06,
-                    "aspect_drift",
-                    "Preserve intrinsic media aspect ratio across viewports to prevent distortion.",
-                )
-                .with_refs(refs),
-            ),
-        );
-    }
-    min_outcome(acc, eval_cta_and_tablet(viewports, bands))
+    let (intrinsic, cross_vp) = aspect_drift_split(viewports, stat);
+    push_aspect_outcome(&mut out, intrinsic, false);
+    push_aspect_outcome(&mut out, cross_vp, true);
+    out.push(eval_cta_and_tablet(viewports, bands).map(|o| if stat { o.mark_soft() } else { o }));
+    out
 }

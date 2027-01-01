@@ -255,6 +255,8 @@ pub(in crate::skills::design) struct ViewportSnapshot {
     pub coverage: Option<ViewportCoverage>,
     #[serde(default)]
     pub pixel_capture: Option<PixelCaptureMeta>,
+    #[serde(skip)]
+    pub pixel_provenance_verified: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -387,6 +389,7 @@ fn validate_viewport(vp: &ViewportSnapshot) -> Result<(), &'static str> {
     }
     validate_pixel_stats(vp.pixel_stats)?;
     super::pixel_gate::validate_pixel_capture_meta(vp.pixel_capture)?;
+    super::pixel_gate::validate_evidence_provenance(vp)?;
     super::scope::validate_viewport_coverage(vp)?;
     let mut ids = BTreeSet::new();
     for node in &vp.nodes {
@@ -409,27 +412,19 @@ pub(super) fn validate_bundle(mut bundle: UxSceneBundle) -> Result<ValidatedScen
         profile: "unknown",
         reason: "unknown_profile",
     })?;
+    let err = |reason| SceneError { profile, reason };
     if bundle.viewports.is_empty() {
-        return Err(SceneError {
-            profile,
-            reason: "empty_viewports",
-        });
+        return Err(err("empty_viewports"));
     }
     if bundle.viewports.len() > MAX_VIEWPORTS {
-        return Err(SceneError {
-            profile,
-            reason: "too_many_viewports",
-        });
+        return Err(err("too_many_viewports"));
     }
     let mut seen_tiers = BTreeSet::new();
     for vp in &bundle.viewports {
         if !seen_tiers.insert(vp.tier) {
-            return Err(SceneError {
-                profile,
-                reason: "duplicate_tier",
-            });
+            return Err(err("duplicate_tier"));
         }
-        validate_viewport(vp).map_err(|reason| SceneError { profile, reason })?;
+        validate_viewport(vp).map_err(err)?;
     }
     bundle.viewports.sort_by_key(|vp| vp.tier);
     Ok(ValidatedScene {

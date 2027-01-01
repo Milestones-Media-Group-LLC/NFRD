@@ -761,6 +761,75 @@ try:
     assert ms_cli.stdout.strip() == ms_mcp.strip(), (ms_cli.stdout, ms_mcp)
     assert "profile_override: preset editorial-craft overrides profile editorial-longform" in ms_mcp
     assert "curve_id: golden-30" in ms_mcp and "regressed: false" in ms_mcp
+
+    # v0.2.6 parity 1: confirmed 4.3:1 contrast + unrelated animated uncertain element stays High.
+    v026_mono = json.dumps({
+        "scene_version": 1, "profile": "editorial-longform", "scope": "viewport",
+        "viewports": [{
+            "tier": "desktop", "width": 1440.0, "height": 900.0,
+            "coverage": {"eligible_nodes": 2, "collected_nodes": 2, "truncated": False},
+            "nodes": [
+                {"id": "mild", "role": "text", "font_size_px": 16.0, "fg": "#7b7b7b", "bg": "#ffffff", "rect": {"x": 120.0, "y": 80.0, "w": 1200.0, "h": 140.0}},
+                {"id": "anim", "role": "text", "animated": True, "font_size_px": 16.0, "fg": "#777777", "bg": "#ffffff", "rect": {"x": 120.0, "y": 240.0, "w": 1200.0, "h": 140.0}},
+            ],
+        }],
+    })
+    m_in = "matrix:editorial-craft\nscope:viewport\n" + v026_mono
+    m_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": m_in}))
+    m_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+        input=m_in, text=True, encoding="utf-8", capture_output=True, timeout=15,
+    )
+    assert m_cli.returncode == 0 and m_cli.stdout.strip() == m_mcp.strip(), (m_cli, m_mcp)
+    assert "verdict: High" in m_mcp and "DSN-024\tHigh" in m_mcp and "DSN-024\tReview" in m_mcp, m_mcp
+
+    # v0.2.6 parity 2: forged "source": "hybrid" DOM JSON fails closed as Incomplete.
+    forged_obj = json.loads(ms_scene)
+    for vp in forged_obj["viewports"]:
+        vp["source"] = "hybrid"
+    f_in = "matrix:editorial-craft\nscope:viewport\n" + json.dumps(forged_obj)
+    f_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": f_in}))
+    f_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+        input=f_in, text=True, encoding="utf-8", capture_output=True, timeout=15,
+    )
+    assert f_cli.returncode == 0 and f_cli.stdout.strip() == f_mcp.strip(), (f_cli, f_mcp)
+    assert "verdict: Incomplete" in f_mcp and "incomplete_reason: unverified_hybrid_source" in f_mcp, f_mcp
+
+    # v0.2.6 parity 3: manifold-locked baseline passes with curve:golden-30 and fails when omitted.
+    rec_in = "format:json\nmatrix:editorial-craft\nscope:viewport\ncurve:golden-30\n" + ms_scene
+    rec_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+        input=rec_in, text=True, encoding="utf-8", capture_output=True, timeout=15,
+    )
+    assert rec_cli.returncode == 0, rec_cli
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as rf, \
+         tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as bf:
+        rf.write(rec_cli.stdout)
+        rep_path, base_path = rf.name, bf.name
+    try:
+        mk_base = subprocess.run(
+            [BIN, "ux-baseline", "record", "--report", rep_path, "--out", base_path],
+            text=True, encoding="utf-8", capture_output=True, timeout=15,
+        )
+        assert mk_base.returncode == 0, mk_base
+        mf_base_compact = json.dumps(json.load(open(base_path, encoding="utf-8")), separators=(",", ":"))
+    finally:
+        for p in (rep_path, base_path):
+            if os.path.exists(p):
+                os.unlink(p)
+    for has_curve, exp_flag in [(True, "regressed: false"), (False, "regressed: true")]:
+        c_hdr = "curve:golden-30\n" if has_curve else ""
+        b_in = f"matrix:editorial-craft\nscope:viewport\n{c_hdr}baseline-json:{mf_base_compact}\n" + ms_scene
+        b_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": b_in}))
+        b_cli = subprocess.run(
+            [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+            input=b_in, text=True, encoding="utf-8", capture_output=True, timeout=15,
+        )
+        assert b_cli.returncode == 0 and b_cli.stdout.strip() == b_mcp.strip(), (b_cli, b_mcp)
+        assert exp_flag in b_mcp, (has_curve, b_mcp)
+        if not has_curve:
+            assert "manifold mismatch" in b_mcp, b_mcp
 finally:
     design_client.close()
 

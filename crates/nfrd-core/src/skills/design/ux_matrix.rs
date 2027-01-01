@@ -5,28 +5,33 @@
 
 mod baseline;
 mod baseline_check;
+mod baseline_diff;
+mod baseline_manifold;
 mod confidence;
 mod continuity;
 mod ergonomics;
 mod fit;
 mod geometry;
 pub(super) mod manifold;
+mod manifold_linalg;
 mod perception;
 pub(super) mod pixel_gate;
+mod rect_math;
 mod render;
 pub(super) mod scene;
 mod scope;
 mod spec;
 
 pub use baseline::{
-    BASELINE_VERSION, BaselineCells, BaselineDelta, BaselineDiffReport, BaselineRow,
-    DEFAULT_BASELINE_TOLERANCE, UxBaseline, baseline_from_report_json, compare_ux_baseline,
-    parse_ux_baseline, render_baseline_diff_json, render_baseline_diff_tsv,
-    render_ux_baseline_json,
+    BASELINE_VERSION, BaselineCells, BaselineCoverageEntry, BaselineDelta, BaselineDiffReport,
+    BaselineManifold, BaselineRow, BaselineViewportCurve, DEFAULT_BASELINE_TOLERANCE, UxBaseline,
+    baseline_from_report_json, compare_ux_baseline, parse_ux_baseline, render_baseline_diff_json,
+    render_baseline_diff_tsv, render_ux_baseline_json,
 };
 pub use manifold::{
     CRAFT_AXES, MANIFOLD_VERSION, ManifoldProjection, UxManifold, VIEWPORT_KNOTS_PX,
-    ViewportCurveFit, builtin_ux_manifold, distill_ux_manifold, parse_ux_manifold, phi_basis,
+    ViewportCurveFit, builtin_ux_manifold, distill_ux_manifold, manifold_config_digest,
+    parse_ux_manifold, phi_basis,
 };
 #[cfg(feature = "design-vision")]
 pub(super) use spec::canonical_preset_id;
@@ -39,7 +44,7 @@ use super::super::normalize_newlines;
 use crate::Error;
 use crate::security::MAX_SCAN_BYTES;
 use fit::{CellOutcome, RULES, barbaric_action, profile_bands};
-use render::{render_json, render_tsv};
+use render::{incomplete_report, render_json, render_tsv};
 use scene::{
     AnalysisScope, SceneError, SceneSource, UxSceneBundle, ValidatedScene, validate_bundle,
 };
@@ -134,91 +139,108 @@ pub(super) struct UxReport {
     pub findings: Vec<FindingEntry>,
 }
 
-fn incomplete_report(
-    profile: &'static str,
-    matrix_preset: Option<String>,
-    scope: AnalysisScope,
-    reason: &'static str,
-    tone: UxTone,
-) -> UxReport {
-    UxReport {
-        profile,
-        matrix_preset,
-        effective_bands: None,
-        scope,
-        collected_scope: scope,
-        truncated: false,
-        coverage_status: "unknown",
-        dom_coverage_status: "unknown",
-        pixel_coverage_status: "unknown",
-        coverage_warning: None,
-        coverage: Vec::new(),
-        verdict: UxVerdict::Incomplete,
-        tone,
-        incomplete_reason: Some(reason),
-        min_hard: None,
-        min_soft: None,
-        min_cell: None,
-        bell_state: "incomplete",
-        curve: None,
-        cells: [[None; 5]; 8],
-        findings: Vec::new(),
-    }
-}
-
 struct EvalState {
     tone: UxTone,
     scope: AnalysisScope,
-    vp_sources: [Option<SceneSource>; 4],
-    cells: [[Option<i16>; 5]; 8],
-    soft_overrides: [[bool; 5]; 8],
+    vp_sources: [Option<(SceneSource, bool)>; 4],
+    ch: render::CellChannels,
     findings: Vec<FindingEntry>,
 }
 
 impl EvalState {
-    fn record(&mut self, row_idx: usize, col_idx: usize, outcome: Option<CellOutcome>) {
-        let Some(o) = outcome else { return };
-        self.cells[row_idx][col_idx] = Some(o.score);
-        self.soft_overrides[row_idx][col_idx] = o.soft_override;
-        if o.score < 0 {
-            let spec = RULES[row_idx];
-            let vp_src = self.vp_sources.get(col_idx).copied().flatten();
-            let (f_scope, base_conf, base_ev) =
-                classify_finding_diag(self.scope, col_idx, o.relation, vp_src);
-            let action = if self.tone == UxTone::Barbaric {
-                barbaric_action(spec.rule)
-            } else {
-                o.action
-            };
-            self.findings.push(FindingEntry {
-                rule: spec.rule,
-                is_high: (spec.is_hard && !o.soft_override) || o.score <= -500,
-                category: spec.category,
-                col_idx,
-                score_bps: o.score,
-                value: o.value,
-                threshold: o.threshold,
-                relation: o.relation,
-                refs: o.refs,
-                scope: f_scope,
-                confidence: o.confidence_override.unwrap_or(base_conf),
-                evidence: o.evidence_override.unwrap_or(base_ev),
-                declared_value: o.declared_value,
-                measured_value: o.measured_value,
-                conflicting_evidence: o.conflicting_evidence,
-                action,
-            });
+    fn new(
+        tone: UxTone,
+        scope: AnalysisScope,
+        vp_sources: [Option<(SceneSource, bool)>; 4],
+    ) -> Self {
+        Self {
+            tone,
+            scope,
+            vp_sources,
+            ch: render::CellChannels {
+                cells: [[None; 5]; 8],
+                hard_cells: [[None; 5]; 8],
+                confirmed_soft_cells: [[None; 5]; 8],
+                soft_cells: [[None; 5]; 8],
+            },
+            findings: Vec::new(),
         }
+    }
+
+    fn push_finding(&mut self, row_idx: usize, col_idx: usize, o: CellOutcome, is_high: bool) {
+        let spec = RULES[row_idx];
+        let vp_src = self.vp_sources.get(col_idx).copied().flatten();
+        let (f_scope, base_conf, base_ev) =
+            classify_finding_diag(self.scope, col_idx, o.relation, vp_src);
+        let action = if self.tone == UxTone::Barbaric {
+            barbaric_action(spec.rule)
+        } else {
+            o.action
+        };
+        self.findings.push(FindingEntry {
+            rule: spec.rule,
+            is_high,
+            category: spec.category,
+            col_idx,
+            score_bps: o.score,
+            value: o.value,
+            threshold: o.threshold,
+            relation: o.relation,
+            refs: o.refs,
+            scope: f_scope,
+            confidence: o.confidence_override.unwrap_or(base_conf),
+            evidence: o.evidence_override.unwrap_or(base_ev),
+            declared_value: o.declared_value,
+            measured_value: o.measured_value,
+            conflicting_evidence: o.conflicting_evidence,
+            action,
+        });
+    }
+
+    fn record_dual(&mut self, row_idx: usize, col_idx: usize, dual: fit::DualOutcome) {
+        let spec = RULES[row_idx];
+        let c_score = dual.confirmed.as_ref().map(|o| o.score);
+        let a_score = dual.advisory.as_ref().map(|o| o.score);
+        let cell_min = match (c_score, a_score) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        if cell_min.is_none() {
+            return;
+        }
+        self.ch.cells[row_idx][col_idx] = cell_min;
+        if spec.is_hard {
+            self.ch.hard_cells[row_idx][col_idx] = c_score;
+            self.ch.soft_cells[row_idx][col_idx] = a_score;
+        } else {
+            self.ch.confirmed_soft_cells[row_idx][col_idx] = c_score;
+            self.ch.soft_cells[row_idx][col_idx] = cell_min;
+        }
+        if let Some(c) = dual.confirmed
+            && c.score < 0
+        {
+            let is_high = spec.is_hard || c.score <= -500;
+            self.push_finding(row_idx, col_idx, c, is_high);
+        }
+        if let Some(a) = dual.advisory
+            && a.score < 0
+        {
+            self.push_finding(row_idx, col_idx, a, false);
+        }
+    }
+
+    fn record(&mut self, row_idx: usize, col_idx: usize, outcome: Option<CellOutcome>) {
+        self.record_dual(row_idx, col_idx, fit::DualOutcome::from_single(outcome));
     }
 }
 
 use render::summarize_cells;
 
-fn collect_sources(scene: &ValidatedScene) -> ([Option<SceneSource>; 4], Vec<usize>) {
+fn collect_sources(scene: &ValidatedScene) -> ([Option<(SceneSource, bool)>; 4], Vec<usize>) {
     let mut vp_sources = [None; 4];
     let mut pre_counts = Vec::with_capacity(scene.viewports.len());
     for vp in &scene.viewports {
-        vp_sources[vp.tier.column_idx()] = Some(vp.source);
+        vp_sources[vp.tier.column_idx()] = Some((vp.source, pixel_gate::has_verified_pixels(vp)));
         pre_counts.push(vp.nodes.len());
     }
     (vp_sources, pre_counts)
@@ -228,20 +250,21 @@ fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut Eva
     for vp in &scene.viewports {
         let col = vp.tier.column_idx();
         st.record(0, col, geometry::eval_dsn015(vp));
-        st.record(1, col, ergonomics::eval_dsn017(vp, bands));
-        st.record(2, col, ergonomics::eval_dsn018(vp));
-        st.record(3, col, perception::eval_dsn020(vp, bands));
-        st.record(4, col, geometry::eval_dsn021(vp, bands));
-        st.record(5, col, geometry::eval_dsn023(vp, bands));
-        st.record(6, col, perception::eval_dsn024(vp, bands));
+        st.record_dual(1, col, ergonomics::eval_dsn017(vp, bands));
+        st.record_dual(2, col, ergonomics::eval_dsn018(vp, bands));
+        st.record_dual(3, col, perception::eval_dsn020(vp, bands));
+        st.record_dual(4, col, geometry::eval_dsn021(vp, bands));
+        st.record_dual(5, col, geometry::eval_dsn023(vp, bands));
+        st.record_dual(6, col, perception::eval_dsn024(vp, bands));
     }
-    st.record(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
+    st.record_dual(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
     st.findings.sort_by(|a, b| {
         b.is_high
             .cmp(&a.is_high)
             .then_with(|| a.score_bps.cmp(&b.score_bps))
             .then_with(|| a.rule.cmp(b.rule))
             .then_with(|| a.col_idx.cmp(&b.col_idx))
+            .then_with(|| a.relation.cmp(b.relation))
     });
     st.findings.truncate(MAX_FINDINGS);
 }
@@ -271,19 +294,18 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
         || profile_bands(scene.profile),
         MatrixSpec::to_profile_bands,
     );
-    let mut st = EvalState {
-        tone: p.tone,
-        scope: eff_scope,
-        vp_sources,
-        cells: [[None; 5]; 8],
-        soft_overrides: [[false; 5]; 8],
-        findings: Vec::new(),
-    };
+    let mut st = EvalState::new(p.tone, eff_scope, vp_sources);
     run_eval_rules(scene, bands, &mut st);
-    let sum = summarize_cells(&st.cells, &st.soft_overrides);
-    let curve_proj = p
-        .curve
-        .map(|m| manifold::project_scene_onto_manifold(scene, bands, m, sum.min_hard));
+    let sum = summarize_cells(&st.ch);
+    let curve_proj = p.curve.map(|m| {
+        manifold::project_scene_onto_manifold(
+            scene,
+            bands,
+            m,
+            sum.min_hard,
+            sum.verdict == UxVerdict::High,
+        )
+    });
     UxReport {
         profile: scene.profile,
         matrix_preset: p.custom_spec.map(|s| s.id),
@@ -304,7 +326,7 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
         min_cell: sum.min_cell,
         bell_state: sum.bell_state,
         curve: curve_proj,
-        cells: st.cells,
+        cells: st.ch.cells,
         findings: st.findings,
     }
 }

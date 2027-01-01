@@ -1,0 +1,1935 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 10.0,
+            "w": 358.0,
+            "h": 90.0
+          },
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "mobile-navbar",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 110.0,
+            "w": 390.0,
+            "h": 52.4
+          }
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 162.4,
+            "w": 390.0,
+            "h": 4328.5
+          }
+        },
+        {
+          "id": "p-root-zig-is-a-general-purpose-programmin",
+          "role": "text",
+          "rect": {
+            "x": 21.0,
+            "y": 172.4,
+            "w": 348.0,
+            "h": 197.2
+          },
+          "parent_id": "content",
+          "fg": "#444444",
+          "bg": "#efefef",
+          "font_size_px": 27.2,
+          "line_height_px": 39.4
+        },
+        {
+          "id": "features",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 409.6,
+            "w": 358.0,
+            "h": 749.3
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "h2-root--a-simple-language",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 409.6,
+            "w": 358.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-focus-on-debugging-your-application",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 464.0,
+            "w": 358.0,
+            "h": 69.6
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 549.5,
+            "w": 358.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-no-hidden-control-flow",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 549.5,
+            "w": 342.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-hidden-memory-allocations",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 572.7,
+            "w": 342.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-preprocessor-no-macros",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 595.9,
+            "w": 342.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--comptime",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 644.7,
+            "w": 358.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-a-fresh-approach-to-metaprogramming",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 699.1,
+            "w": 358.0,
+            "h": 46.4
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-call-any-function-at-compile-time.",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 761.5,
+            "w": 358.0,
+            "h": 92.8
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-call-any-function-at-compile-time",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 761.5,
+            "w": 342.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-manipulate-types-as-values-without",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 784.6,
+            "w": 342.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-comptime-emulates-the-target-archi",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 831.0,
+            "w": 342.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 17,
+        "collected_nodes": 17,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 10.0,
+            "w": 736.0,
+            "h": 90.0
+          },
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "mobile-navbar",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 110.0,
+            "w": 768.0,
+            "h": 52.4
+          }
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 162.4,
+            "w": 768.0,
+            "h": 3762.3
+          }
+        },
+        {
+          "id": "p-root-zig-is-a-general-purpose-programmin",
+          "role": "text",
+          "rect": {
+            "x": 21.0,
+            "y": 172.4,
+            "w": 726.0,
+            "h": 118.3
+          },
+          "parent_id": "content",
+          "fg": "#444444",
+          "bg": "#efefef",
+          "font_size_px": 27.2,
+          "line_height_px": 39.4
+        },
+        {
+          "id": "div-root--a-simple-language-focus-on-debug",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 300.7,
+            "w": 768.0,
+            "h": 1348.5
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-root--a-simple-language-focus-on-debug-2",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 330.7,
+            "w": 736.0,
+            "h": 659.8
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "features",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 330.7,
+            "w": 736.0,
+            "h": 563.8
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug-2"
+        },
+        {
+          "id": "h2-root--a-simple-language",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 330.7,
+            "w": 736.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-focus-on-debugging-your-application",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 385.1,
+            "w": 736.0,
+            "h": 23.2
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 424.3,
+            "w": 736.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-no-hidden-control-flow",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 424.3,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-hidden-memory-allocations",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 447.5,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-preprocessor-no-macros",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 470.7,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--comptime",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 519.4,
+            "w": 736.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-a-fresh-approach-to-metaprogramming",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 573.8,
+            "w": 736.0,
+            "h": 23.2
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-call-any-function-at-compile-time.",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 613.0,
+            "w": 736.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-call-any-function-at-compile-time",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 613.0,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-manipulate-types-as-values-without",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 636.2,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-comptime-emulates-the-target-archi",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 659.4,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--maintain-it-with-zig",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 708.2,
+            "w": 736.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-incrementally-improve-your-c-c-zig-",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 762.6,
+            "w": 736.0,
+            "h": 23.2
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 801.8,
+            "w": 736.0,
+            "h": 92.8
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 801.8,
+            "w": 720.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-leverage-zig-build-to-create-a-con",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 848.1,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-add-a-zig-compilation-unit-to-c-c-",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 871.3,
+            "w": 720.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "div-root-full-overview-more-code-samples",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 910.5,
+            "w": 736.0,
+            "h": 80.0
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug-2"
+        },
+        {
+          "id": "h1-root-full-overview",
+          "role": "heading",
+          "rect": {
+            "x": 203.7,
+            "y": 936.1,
+            "w": 149.6,
+            "h": 38.4
+          },
+          "level": 1,
+          "parent_id": "div-root-full-overview-more-code-samples",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-root-full-overview",
+          "role": "link",
+          "rect": {
+            "x": 203.7,
+            "y": 940.1,
+            "w": 149.6,
+            "h": 39.0
+          },
+          "parent_id": "h1-root-full-overview",
+          "fg": "#333333",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 23.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-more-code-samples",
+          "role": "heading",
+          "rect": {
+            "x": 358.2,
+            "y": 936.1,
+            "w": 206.1,
+            "h": 38.4
+          },
+          "level": 1,
+          "parent_id": "div-root-full-overview-more-code-samples",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-root-more-code-samples",
+          "role": "link",
+          "rect": {
+            "x": 358.2,
+            "y": 940.1,
+            "w": 206.1,
+            "h": 39.0
+          },
+          "parent_id": "h1-root-more-code-samples",
+          "fg": "#333333",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 23.0,
+          "interactive": true
+        },
+        {
+          "id": "figure-root-index.zig-const-std-import-std",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 1010.5,
+            "w": 497.7,
+            "h": 492.9
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "figcaption-root-index.zig",
+          "role": "text",
+          "rect": {
+            "x": 16.0,
+            "y": 1010.5,
+            "w": 497.7,
+            "h": 20.9
+          },
+          "parent_id": "figure-root-index.zig-const-std-import-std",
+          "fg": "#000000",
+          "bg": "#fcdba5",
+          "font_size_px": 14.4,
+          "line_height_px": 20.9
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 32,
+        "collected_nodes": 32,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 768,
+        "height": 1024,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 220.0,
+            "y": 10.0,
+            "w": 1000.0,
+            "h": 90.0
+          },
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "navbar",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 110.0,
+            "w": 1440.0,
+            "h": 37.2
+          }
+        },
+        {
+          "id": "div-nav-download-documentation-introductio",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 119.0,
+            "w": 789.4,
+            "h": 23.2
+          },
+          "parent_id": "navbar"
+        },
+        {
+          "id": "a-nav-download-documentation",
+          "role": "link",
+          "rect": {
+            "x": 220.0,
+            "y": 122.0,
+            "w": 208.3,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-introduction",
+          "role": "link",
+          "rect": {
+            "x": 432.8,
+            "y": 122.0,
+            "w": 93.6,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-news",
+          "role": "link",
+          "rect": {
+            "x": 530.9,
+            "y": 122.0,
+            "w": 50.0,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-zig-software-foundation",
+          "role": "link",
+          "rect": {
+            "x": 585.3,
+            "y": 122.0,
+            "w": 184.3,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-devlog",
+          "role": "link",
+          "rect": {
+            "x": 774.1,
+            "y": 122.0,
+            "w": 59.8,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-source",
+          "role": "link",
+          "rect": {
+            "x": 838.4,
+            "y": 122.0,
+            "w": 75.7,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 918.5,
+            "y": 122.0,
+            "w": 90.9,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 147.2,
+            "w": 1440.0,
+            "h": 3334.4
+          }
+        },
+        {
+          "id": "p-root-zig-is-a-general-purpose-programmin",
+          "role": "text",
+          "rect": {
+            "x": 225.0,
+            "y": 157.2,
+            "w": 790.0,
+            "h": 78.9
+          },
+          "parent_id": "content",
+          "fg": "#444444",
+          "bg": "#efefef",
+          "font_size_px": 27.2,
+          "line_height_px": 39.4
+        },
+        {
+          "id": "div-root--a-simple-language-focus-on-debug",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 246.1,
+            "w": 1000.0,
+            "h": 802.5
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "features",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 276.1,
+            "w": 480.0,
+            "h": 656.5
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "h2-root--a-simple-language",
+          "role": "heading",
+          "rect": {
+            "x": 220.0,
+            "y": 276.1,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-focus-on-debugging-your-application",
+          "role": "text",
+          "rect": {
+            "x": 220.0,
+            "y": 330.5,
+            "w": 480.0,
+            "h": 46.4
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 392.8,
+            "w": 480.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-no-hidden-control-flow",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 392.8,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-hidden-memory-allocations",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 416.0,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-preprocessor-no-macros",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 439.2,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--comptime",
+          "role": "heading",
+          "rect": {
+            "x": 220.0,
+            "y": 488.0,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-a-fresh-approach-to-metaprogramming",
+          "role": "text",
+          "rect": {
+            "x": 220.0,
+            "y": 542.4,
+            "w": 480.0,
+            "h": 46.4
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-call-any-function-at-compile-time.",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 604.8,
+            "w": 480.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-call-any-function-at-compile-time",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 604.8,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-manipulate-types-as-values-without",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 627.9,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-comptime-emulates-the-target-archi",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 651.1,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--maintain-it-with-zig",
+          "role": "heading",
+          "rect": {
+            "x": 220.0,
+            "y": 699.9,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-incrementally-improve-your-c-c-zig-",
+          "role": "text",
+          "rect": {
+            "x": 220.0,
+            "y": 754.3,
+            "w": 480.0,
+            "h": 23.2
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "container",
+          "rect": {
+            "x": 220.0,
+            "y": 793.5,
+            "w": 480.0,
+            "h": 139.1
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 793.5,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-leverage-zig-build-to-create-a-con",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 839.9,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-add-a-zig-compilation-unit-to-c-c-",
+          "role": "text",
+          "rect": {
+            "x": 260.0,
+            "y": 886.2,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "div-root-index.zig-const-std-import-std-co",
+          "role": "container",
+          "rect": {
+            "x": 722.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 739.5
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "figure-root-index.zig-const-std-import-std",
+          "role": "container",
+          "rect": {
+            "x": 722.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 492.9
+          },
+          "parent_id": "div-root-index.zig-const-std-import-std-co"
+        },
+        {
+          "id": "figcaption-root-index.zig",
+          "role": "text",
+          "rect": {
+            "x": 722.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 20.9
+          },
+          "parent_id": "figure-root-index.zig-const-std-import-std",
+          "fg": "#000000",
+          "bg": "#fcdba5",
+          "font_size_px": 14.4,
+          "line_height_px": 20.9
+        },
+        {
+          "id": "pre-root-const-std-import-std-const-parsei",
+          "role": "text",
+          "rect": {
+            "x": 722.3,
+            "y": 309.9,
+            "w": 497.7,
+            "h": 472.0
+          },
+          "parent_id": "figure-root-index.zig-const-std-import-std",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "role": "container",
+          "rect": {
+            "x": 722.3,
+            "y": 797.9,
+            "w": 497.7,
+            "h": 93.9
+          },
+          "parent_id": "div-root-index.zig-const-std-import-std-co"
+        },
+        {
+          "id": "figcaption-root-shell",
+          "role": "text",
+          "rect": {
+            "x": 722.3,
+            "y": 797.9,
+            "w": 497.7,
+            "h": 20.9
+          },
+          "parent_id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "fg": "#000000",
+          "bg": "#cccccc",
+          "font_size_px": 14.4,
+          "line_height_px": 20.9
+        },
+        {
+          "id": "pre-root--zig-test-index.zig-1-1-index.tes",
+          "role": "text",
+          "rect": {
+            "x": 722.3,
+            "y": 818.8,
+            "w": 497.7,
+            "h": 73.0
+          },
+          "parent_id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 39,
+        "collected_nodes": 39,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "a-root",
+          "role": "link",
+          "rect": {
+            "x": 460.0,
+            "y": 10.0,
+            "w": 1000.0,
+            "h": 90.0
+          },
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "navbar",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 110.0,
+            "w": 1920.0,
+            "h": 37.2
+          }
+        },
+        {
+          "id": "div-nav-download-documentation-introductio",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 119.0,
+            "w": 789.4,
+            "h": 23.2
+          },
+          "parent_id": "navbar"
+        },
+        {
+          "id": "a-nav-download-documentation",
+          "role": "link",
+          "rect": {
+            "x": 460.0,
+            "y": 122.0,
+            "w": 208.3,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-introduction",
+          "role": "link",
+          "rect": {
+            "x": 672.8,
+            "y": 122.0,
+            "w": 93.6,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-news",
+          "role": "link",
+          "rect": {
+            "x": 770.9,
+            "y": 122.0,
+            "w": 50.0,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-zig-software-foundation",
+          "role": "link",
+          "rect": {
+            "x": 825.3,
+            "y": 122.0,
+            "w": 184.3,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-devlog",
+          "role": "link",
+          "rect": {
+            "x": 1014.1,
+            "y": 122.0,
+            "w": 59.8,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-source",
+          "role": "link",
+          "rect": {
+            "x": 1078.4,
+            "y": 122.0,
+            "w": 75.7,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 1158.5,
+            "y": 122.0,
+            "w": 90.9,
+            "h": 17.0
+          },
+          "parent_id": "div-nav-download-documentation-introductio",
+          "fg": "#ffffff",
+          "bg": "#737475",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2,
+          "interactive": true
+        },
+        {
+          "id": "content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 147.2,
+            "w": 1920.0,
+            "h": 3334.4
+          }
+        },
+        {
+          "id": "p-root-zig-is-a-general-purpose-programmin",
+          "role": "text",
+          "rect": {
+            "x": 465.0,
+            "y": 157.2,
+            "w": 790.0,
+            "h": 78.9
+          },
+          "parent_id": "content",
+          "fg": "#444444",
+          "bg": "#efefef",
+          "font_size_px": 27.2,
+          "line_height_px": 39.4
+        },
+        {
+          "id": "div-root--a-simple-language-focus-on-debug",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 246.1,
+            "w": 1000.0,
+            "h": 802.5
+          },
+          "parent_id": "content"
+        },
+        {
+          "id": "div-root--a-simple-language-focus-on-debug-2",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 276.1,
+            "w": 480.0,
+            "h": 752.5
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "features",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 276.1,
+            "w": 480.0,
+            "h": 656.5
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug-2"
+        },
+        {
+          "id": "h2-root--a-simple-language",
+          "role": "heading",
+          "rect": {
+            "x": 460.0,
+            "y": 276.1,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-focus-on-debugging-your-application",
+          "role": "text",
+          "rect": {
+            "x": 460.0,
+            "y": 330.5,
+            "w": 480.0,
+            "h": 46.4
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 392.8,
+            "w": 480.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-no-hidden-control-flow",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 392.8,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-hidden-memory-allocations",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 416.0,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-no-preprocessor-no-macros",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 439.2,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-no-hidden-control-flow.-no-hidden-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--comptime",
+          "role": "heading",
+          "rect": {
+            "x": 460.0,
+            "y": 488.0,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-a-fresh-approach-to-metaprogramming",
+          "role": "text",
+          "rect": {
+            "x": 460.0,
+            "y": 542.4,
+            "w": 480.0,
+            "h": 46.4
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-call-any-function-at-compile-time.",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 604.8,
+            "w": 480.0,
+            "h": 69.6
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-call-any-function-at-compile-time",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 604.8,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-manipulate-types-as-values-without",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 627.9,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-comptime-emulates-the-target-archi",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 651.1,
+            "w": 440.0,
+            "h": 23.2
+          },
+          "parent_id": "ul-root-call-any-function-at-compile-time.",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "h2-root--maintain-it-with-zig",
+          "role": "heading",
+          "rect": {
+            "x": 460.0,
+            "y": 699.9,
+            "w": 480.0,
+            "h": 38.4
+          },
+          "level": 2,
+          "parent_id": "features",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "p-root-incrementally-improve-your-c-c-zig-",
+          "role": "text",
+          "rect": {
+            "x": 460.0,
+            "y": 754.3,
+            "w": 480.0,
+            "h": 23.2
+          },
+          "parent_id": "features",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 793.5,
+            "w": 480.0,
+            "h": 139.1
+          },
+          "parent_id": "features"
+        },
+        {
+          "id": "li-root-use-zig-as-a-zero-dependency-drop-",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 793.5,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-leverage-zig-build-to-create-a-con",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 839.9,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "li-root-add-a-zig-compilation-unit-to-c-c-",
+          "role": "text",
+          "rect": {
+            "x": 500.0,
+            "y": 886.2,
+            "w": 440.0,
+            "h": 46.4
+          },
+          "parent_id": "ul-root-use-zig-as-a-zero-dependency-drop-",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "div-root-full-overview-more-code-samples",
+          "role": "container",
+          "rect": {
+            "x": 460.0,
+            "y": 948.6,
+            "w": 480.0,
+            "h": 80.0
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug-2"
+        },
+        {
+          "id": "h1-root-full-overview",
+          "role": "heading",
+          "rect": {
+            "x": 519.7,
+            "y": 974.2,
+            "w": 149.6,
+            "h": 38.4
+          },
+          "level": 1,
+          "parent_id": "div-root-full-overview-more-code-samples",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-root-full-overview",
+          "role": "link",
+          "rect": {
+            "x": 519.7,
+            "y": 978.2,
+            "w": 149.6,
+            "h": 39.0
+          },
+          "parent_id": "h1-root-full-overview",
+          "fg": "#333333",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 23.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-more-code-samples",
+          "role": "heading",
+          "rect": {
+            "x": 674.2,
+            "y": 974.2,
+            "w": 206.1,
+            "h": 38.4
+          },
+          "level": 1,
+          "parent_id": "div-root-full-overview-more-code-samples",
+          "fg": "#666666",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-root-more-code-samples",
+          "role": "link",
+          "rect": {
+            "x": 674.2,
+            "y": 978.2,
+            "w": 206.1,
+            "h": 39.0
+          },
+          "parent_id": "h1-root-more-code-samples",
+          "fg": "#333333",
+          "bg": "#ffffff",
+          "font_size_px": 19.2,
+          "line_height_px": 23.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-index.zig-const-std-import-std-co",
+          "role": "container",
+          "rect": {
+            "x": 962.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 739.5
+          },
+          "parent_id": "div-root--a-simple-language-focus-on-debug"
+        },
+        {
+          "id": "figure-root-index.zig-const-std-import-std",
+          "role": "container",
+          "rect": {
+            "x": 962.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 492.9
+          },
+          "parent_id": "div-root-index.zig-const-std-import-std-co"
+        },
+        {
+          "id": "figcaption-root-index.zig",
+          "role": "text",
+          "rect": {
+            "x": 962.3,
+            "y": 289.1,
+            "w": 497.7,
+            "h": 20.9
+          },
+          "parent_id": "figure-root-index.zig-const-std-import-std",
+          "fg": "#000000",
+          "bg": "#fcdba5",
+          "font_size_px": 14.4,
+          "line_height_px": 20.9
+        },
+        {
+          "id": "pre-root-const-std-import-std-const-parsei",
+          "role": "text",
+          "rect": {
+            "x": 962.3,
+            "y": 309.9,
+            "w": 497.7,
+            "h": 472.0
+          },
+          "parent_id": "figure-root-index.zig-const-std-import-std",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        },
+        {
+          "id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "role": "container",
+          "rect": {
+            "x": 962.3,
+            "y": 797.9,
+            "w": 497.7,
+            "h": 93.9
+          },
+          "parent_id": "div-root-index.zig-const-std-import-std-co"
+        },
+        {
+          "id": "figcaption-root-shell",
+          "role": "text",
+          "rect": {
+            "x": 962.3,
+            "y": 797.9,
+            "w": 497.7,
+            "h": 20.9
+          },
+          "parent_id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "fg": "#000000",
+          "bg": "#cccccc",
+          "font_size_px": 14.4,
+          "line_height_px": 20.9
+        },
+        {
+          "id": "pre-root--zig-test-index.zig-1-1-index.tes",
+          "role": "text",
+          "rect": {
+            "x": 962.3,
+            "y": 818.8,
+            "w": 497.7,
+            "h": 73.0
+          },
+          "parent_id": "figure-root-shell-zig-test-index.zig-1-1-i",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 23.2
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 45,
+        "collected_nodes": 45,
+        "truncated": false
+      },
+      "pixel_capture": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0,
+        "full_page": false
+      }
+    }
+  ]
+}
