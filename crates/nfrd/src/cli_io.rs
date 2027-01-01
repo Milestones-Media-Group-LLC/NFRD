@@ -15,6 +15,7 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) lang: Option<&'a str>,
     pub(crate) tone: Option<ToneArg>,
     pub(crate) format: RunEncoding,
+    pub(crate) matrix_spec: Option<&'a Path>,
 }
 
 pub(crate) fn skill_max_input_bytes(skill_id: &str) -> usize {
@@ -162,7 +163,7 @@ pub(crate) fn apply_cli_tone(
     let has_tone_header = text
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .take(2)
+        .take(3)
         .any(|line| line.trim_start().to_ascii_lowercase().starts_with("tone:"));
     if has_tone_header {
         return Err("input already starts with a `tone:` header; omit --tone".into());
@@ -172,6 +173,106 @@ pub(crate) fn apply_cli_tone(
         return Err(nfrd_core::Error::InputLimit.into());
     }
     Ok(out)
+}
+
+fn load_compact_matrix_spec(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
+    #[cfg(not(any(
+        feature = "design",
+        feature = "ast",
+        feature = "package",
+        feature = "mcp"
+    )))]
+    {
+        let _ = path;
+        Err("--matrix-spec requires rebuilding with --features design".into())
+    }
+    #[cfg(any(
+        feature = "design",
+        feature = "ast",
+        feature = "package",
+        feature = "mcp"
+    ))]
+    {
+        let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
+        if bytes.len() > MAX_SCAN_BYTES {
+            return Err(nfrd_core::Error::InputLimit.into());
+        }
+        let raw = std::str::from_utf8(&bytes).map_err(|_| "matrix spec must be valid UTF-8")?;
+        #[cfg(feature = "design")]
+        {
+            let spec = nfrd_core::skills::design::parse_matrix_spec(raw)
+                .map_err(|_| "invalid matrix spec")?;
+            serde_json::to_string(&spec).map_err(|_| "invalid matrix spec JSON".into())
+        }
+        #[cfg(not(feature = "design"))]
+        {
+            let val: serde_json::Value =
+                serde_json::from_str(raw).map_err(|_| "invalid matrix spec JSON")?;
+            serde_json::to_string(&val).map_err(|_| "invalid matrix spec JSON".into())
+        }
+    }
+}
+
+pub(crate) fn apply_cli_matrix_spec(
+    text: String,
+    matrix_spec: Option<&Path>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let Some(path) = matrix_spec else {
+        return Ok(text);
+    };
+    let has_matrix_header = text
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .take(3)
+        .any(|line| {
+            let low = line.trim_start().to_ascii_lowercase();
+            low.starts_with("matrix:") || low.starts_with("matrix-json:")
+        });
+    if has_matrix_header {
+        return Err(
+            "input already starts with a `matrix:` or `matrix-json:` header; omit --matrix-spec"
+                .into(),
+        );
+    }
+    let compact = load_compact_matrix_spec(path)?;
+    let out = format!("matrix-json:{compact}\n{text}");
+    if out.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(out)
+}
+
+fn read_single_skill_input(
+    req: SkillRunRequest<'_>,
+    file: Option<&Path>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let raw = if req.stdin || file.is_some() {
+        let bytes = read_bounded_cli_bytes(file, max_bytes)?;
+        if bytes.len() > max_bytes {
+            return Err(nfrd_core::Error::InputLimit.into());
+        }
+        String::from_utf8(bytes)?
+    } else {
+        req.input.unwrap_or_default()
+    };
+    let with_lang = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
+    let with_tone = apply_cli_tone(with_lang, req.tone, max_bytes)?;
+    apply_cli_matrix_spec(with_tone, req.matrix_spec, max_bytes)
+}
+
+fn format_skill_err(registry: &Registry, err: nfrd_core::Error) -> Box<dyn std::error::Error> {
+    match err {
+        nfrd_core::Error::Disabled(ref id) => match registry.feature_hint(id) {
+            Some(feat) => format!(
+                "Disabled(\"{id}\") — hint: pass --enable {feat} or allow '{id}' in workspace policy"
+            )
+            .into(),
+            None => err.into(),
+        },
+        other => other.into(),
+    }
 }
 
 pub(crate) fn run_skill_command(
@@ -189,32 +290,13 @@ pub(crate) fn run_skill_command(
         return run_batch_skill(registry, &req);
     }
 
+    let id = req.id;
     let file = req.files.first().map(PathBuf::as_path);
-    let max_bytes = skill_max_input_bytes(req.id);
-    let raw = if req.stdin || file.is_some() {
-        let bytes = read_bounded_cli_bytes(file, max_bytes)?;
-        if bytes.len() > max_bytes {
-            return Err(nfrd_core::Error::InputLimit.into());
-        }
-        String::from_utf8(bytes)?
-    } else {
-        req.input.unwrap_or_default()
-    };
-    let with_lang = apply_cli_lang(req.id, raw, req.lang, file, max_bytes)?;
-    let prepared = apply_cli_tone(with_lang, req.tone, max_bytes)?;
-    registry.run(req.id, &prepared).map_err(|err| match err {
-        nfrd_core::Error::Disabled(ref id) => {
-            if let Some(feat) = registry.feature_hint(id) {
-                format!(
-                    "Disabled(\"{id}\") — hint: pass --enable {feat} or allow '{id}' in workspace policy"
-                )
-                .into()
-            } else {
-                err.into()
-            }
-        }
-        other => other.into(),
-    })
+    let max_bytes = skill_max_input_bytes(id);
+    let prepared = read_single_skill_input(req, file, max_bytes)?;
+    registry
+        .run(id, &prepared)
+        .map_err(|err| format_skill_err(registry, err))
 }
 
 pub(crate) fn run_scan_command(

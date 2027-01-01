@@ -1754,6 +1754,19 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
         vp_item["properties"]["pixel_stats"]["additionalProperties"],
         Value::Bool(false)
     );
+    let node_props = &vp_item["properties"]["nodes"]["items"]["properties"];
+    assert_eq!(
+        node_props["sr_only"]["type"],
+        Value::String("boolean".into())
+    );
+    assert_eq!(
+        node_props["clipped_by_ancestor"]["type"],
+        Value::String("boolean".into())
+    );
+    assert_eq!(
+        node_props["non_text"]["type"],
+        Value::String("boolean".into())
+    );
 
     // 12. UxMatrixSpec schema closure and key constraints:
     let ux_spec = schema_value(SchemaKind::UxMatrixSpec);
@@ -1822,5 +1835,9 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
     assert_eq!(
         ux_spec["properties"]["balance_pass"]["maximum"],
         serde_json::json!(0.5)
+    );
+    assert_eq!(
+        ux_spec["properties"]["anti_halation"]["type"],
+        Value::String("boolean".into())
     );
 }
