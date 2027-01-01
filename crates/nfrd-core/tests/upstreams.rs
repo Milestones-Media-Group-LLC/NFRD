@@ -188,6 +188,7 @@ fn malformed_page_and_catalog_limit_fail_closed() {
     );
 }
 
+#[cfg(feature = "engineering")]
 #[test]
 fn upstream_catalog_collapsing_monorepo_7_server_benchmark() {
     // Models the 7 stdio servers wired in monorepo/.mcp.json with realistic tool counts & schemas.
