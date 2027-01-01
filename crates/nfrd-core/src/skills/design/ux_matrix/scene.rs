@@ -13,6 +13,7 @@ pub(super) const MAX_FLOWS_PER_VIEWPORT: usize = 128;
 pub(super) const MAX_ID_LEN: usize = 64;
 const MAX_DIM: f64 = 16_384.0;
 
+pub(in crate::skills::design) use super::pixel_gate::{BgKind, PixelCaptureMeta};
 pub(in crate::skills::design) use super::scope::AnalysisScope;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Deserialize)]
@@ -188,8 +189,14 @@ pub(in crate::skills::design) struct SceneNode {
     pub non_text: bool,
     #[serde(default)]
     pub responsive_crop: bool,
-    #[serde(skip)]
+    #[serde(default)]
+    pub bg_kind: Option<BgKind>,
+    #[serde(default)]
+    pub animated: bool,
+    #[serde(default)]
     pub pixel_contrast: Option<f64>,
+    #[serde(skip)]
+    pub pixel_spread_uncertain: bool,
 }
 
 impl SceneNode {
@@ -246,6 +253,8 @@ pub(in crate::skills::design) struct ViewportSnapshot {
     pub pixel_stats: Option<PixelStats>,
     #[serde(default)]
     pub coverage: Option<ViewportCoverage>,
+    #[serde(default)]
+    pub pixel_capture: Option<PixelCaptureMeta>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -286,16 +295,16 @@ fn valid_unit_opt(value: Option<f64>) -> bool {
 
 fn validate_pixel_stats(stats: Option<PixelStats>) -> Result<(), &'static str> {
     let Some(s) = stats else { return Ok(()) };
-    let ok = valid_unit_opt(s.clutter_tile_ratio)
-        && valid_unit_opt(s.centroid_x)
-        && valid_unit_opt(s.centroid_y)
-        && valid_unit_opt(s.halo_luma_sigma_max)
-        && valid_unit_opt(s.harsh_bw_ratio);
-    if ok {
-        Ok(())
-    } else {
-        Err("invalid_pixel_stats")
-    }
+    let ok = [
+        s.clutter_tile_ratio,
+        s.centroid_x,
+        s.centroid_y,
+        s.halo_luma_sigma_max,
+        s.harsh_bw_ratio,
+    ]
+    .into_iter()
+    .all(valid_unit_opt);
+    ok.then_some(()).ok_or("invalid_pixel_stats")
 }
 
 fn valid_finite_opt(value: Option<f64>, positive_only: bool) -> bool {
@@ -308,10 +317,9 @@ fn valid_finite_opt(value: Option<f64>, positive_only: bool) -> bool {
 }
 
 fn validate_opt_id(opt: Option<&str>) -> Result<(), &'static str> {
-    match opt {
-        Some(s) if s.is_empty() || s.len() > MAX_ID_LEN => Err("id_too_long"),
-        _ => Ok(()),
-    }
+    opt.is_none_or(|s| !s.is_empty() && s.len() <= MAX_ID_LEN)
+        .then_some(())
+        .ok_or("id_too_long")
 }
 
 fn valid_rect(r: Rect) -> bool {
@@ -338,6 +346,7 @@ fn validate_node(node: &SceneNode) -> Result<(), &'static str> {
         (node.font_size_px, false),
         (node.line_height_px, false),
         (node.rendered_contrast, false),
+        (node.pixel_contrast, true),
         (node.natural_aspect, true),
     ]
     .into_iter()
@@ -345,10 +354,7 @@ fn validate_node(node: &SceneNode) -> Result<(), &'static str> {
         && valid_unit_opt(node.halo_luma_sigma)
         && valid_color_len(node.fg.as_deref())
         && valid_color_len(node.bg.as_deref());
-    if !metrics_ok {
-        return Err("invalid_node_metric");
-    }
-    Ok(())
+    metrics_ok.then_some(()).ok_or("invalid_node_metric")
 }
 
 fn valid_vp_dims(w: f64, h: f64) -> bool {
@@ -380,6 +386,7 @@ fn validate_viewport(vp: &ViewportSnapshot) -> Result<(), &'static str> {
         return Err("too_many_flows");
     }
     validate_pixel_stats(vp.pixel_stats)?;
+    super::pixel_gate::validate_pixel_capture_meta(vp.pixel_capture)?;
     super::scope::validate_viewport_coverage(vp)?;
     let mut ids = BTreeSet::new();
     for node in &vp.nodes {

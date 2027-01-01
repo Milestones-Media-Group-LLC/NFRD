@@ -1,0 +1,658 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "root",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 14534.4
+          }
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 33.0,
+            "y": 33.0,
+            "w": 324.0,
+            "h": 24.0
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "a-raycast-home",
+          "role": "link",
+          "rect": {
+            "x": 33.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 24.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation",
+          "role": "button",
+          "rect": {
+            "x": 333.0,
+            "y": 37.0,
+            "w": 24.0,
+            "h": 16.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "h1-root-your-shortcut-to-everything",
+          "role": "heading",
+          "rect": {
+            "x": 16.0,
+            "y": 217.9,
+            "w": 358.0,
+            "h": 72.0
+          },
+          "level": 1,
+          "parent_id": "root",
+          "fg": "rgba(255,255,255,0.6)",
+          "bg": "#07080a",
+          "font_size_px": 36.0,
+          "line_height_px": 36.0,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 5,
+        "collected_nodes": 5,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "root",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 14376.9
+          }
+        },
+        {
+          "id": "div-root-container",
+          "role": "container",
+          "rect": {
+            "x": 33.0,
+            "y": 33.0,
+            "w": 702.0,
+            "h": 24.0
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "a-raycast-home",
+          "role": "link",
+          "rect": {
+            "x": 33.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 24.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation",
+          "role": "button",
+          "rect": {
+            "x": 711.0,
+            "y": 37.0,
+            "w": 24.0,
+            "h": 16.0
+          },
+          "parent_id": "div-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-your-shortcut-to-everything.-down",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 757.2
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "h1-root-your-shortcut-to-everything",
+          "role": "heading",
+          "rect": {
+            "x": 114.0,
+            "y": 306.8,
+            "w": 540.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-root-your-shortcut-to-everything.-down",
+          "fg": "rgba(255,255,255,0.66)",
+          "bg": "#07080a",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-download-for-mac-install-via-home",
+          "role": "container",
+          "rect": {
+            "x": 293.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 67.2
+          },
+          "parent_id": "div-root-your-shortcut-to-everything.-down"
+        },
+        {
+          "id": "a-root-download-for-mac",
+          "role": "link",
+          "rect": {
+            "x": 293.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 36.0
+          },
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "#2f3031",
+          "bg": "#e6e6e6",
+          "font_size_px": 14.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-install-via-homebrew",
+          "role": "button",
+          "rect": {
+            "x": 312.0,
+            "y": 606.0,
+            "w": 144.0,
+            "h": 19.2
+          },
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "rgba(156,156,157,0.26)",
+          "bg": "#07080a",
+          "font_size_px": 12.0,
+          "line_height_px": 19.2,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 9,
+        "collected_nodes": 9,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "root",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 14564.7
+          }
+        },
+        {
+          "id": "div-root-store-pro-agents-new-ios-teams-en",
+          "role": "container",
+          "rect": {
+            "x": 118.0,
+            "y": 16.0,
+            "w": 1204.0,
+            "h": 76.0
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "a-raycast-home",
+          "role": "link",
+          "rect": {
+            "x": 151.0,
+            "y": 42.0,
+            "w": 93.0,
+            "h": 24.0
+          },
+          "parent_id": "div-root-store-pro-agents-new-ios-teams-en",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 410.4,
+            "y": 33.0,
+            "w": 619.3,
+            "h": 42.0
+          },
+          "parent_id": "div-root-store-pro-agents-new-ios-teams-en"
+        },
+        {
+          "id": "a-nav-store",
+          "role": "link",
+          "rect": {
+            "x": 410.4,
+            "y": 33.5,
+            "w": 54.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pro",
+          "role": "link",
+          "rect": {
+            "x": 480.4,
+            "y": 33.5,
+            "w": 39.6,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-agents-new",
+          "role": "link",
+          "rect": {
+            "x": 536.0,
+            "y": 33.5,
+            "w": 106.8,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-ios",
+          "role": "link",
+          "rect": {
+            "x": 658.8,
+            "y": 33.5,
+            "w": 40.6,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-teams",
+          "role": "link",
+          "rect": {
+            "x": 715.4,
+            "y": 33.5,
+            "w": 64.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 795.4,
+            "y": 33.5,
+            "w": 89.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 900.4,
+            "y": 33.5,
+            "w": 47.8,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 964.2,
+            "y": 33.5,
+            "w": 65.4,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-your-shortcut-to-everything.-down",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 757.2
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "h1-root-your-shortcut-to-everything",
+          "role": "heading",
+          "rect": {
+            "x": 450.0,
+            "y": 308.5,
+            "w": 540.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-root-your-shortcut-to-everything.-down",
+          "fg": "rgba(255,255,255,0.58)",
+          "bg": "#07080a",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-download-for-mac-install-via-home",
+          "role": "container",
+          "rect": {
+            "x": 629.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 67.2
+          },
+          "parent_id": "div-root-your-shortcut-to-everything.-down"
+        },
+        {
+          "id": "a-root-download-for-mac",
+          "role": "link",
+          "rect": {
+            "x": 629.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 36.0
+          },
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "#2f3031",
+          "bg": "#e6e6e6",
+          "font_size_px": 14.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-install-via-homebrew",
+          "role": "button",
+          "rect": {
+            "x": 648.0,
+            "y": 606.0,
+            "w": 144.0,
+            "h": 19.2
+          },
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "rgba(156,156,157,0.74)",
+          "bg": "#07080a",
+          "font_size_px": 12.0,
+          "line_height_px": 19.2,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 17,
+        "collected_nodes": 17,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "root",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 14564.7
+          }
+        },
+        {
+          "id": "div-root-store-pro-agents-new-ios-teams-en",
+          "role": "container",
+          "rect": {
+            "x": 358.0,
+            "y": 16.0,
+            "w": 1204.0,
+            "h": 76.0
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "a-raycast-home",
+          "role": "link",
+          "rect": {
+            "x": 391.0,
+            "y": 42.0,
+            "w": 93.0,
+            "h": 24.0
+          },
+          "parent_id": "div-root-store-pro-agents-new-ios-teams-en",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 650.4,
+            "y": 33.0,
+            "w": 619.3,
+            "h": 42.0
+          },
+          "parent_id": "div-root-store-pro-agents-new-ios-teams-en"
+        },
+        {
+          "id": "a-nav-store",
+          "role": "link",
+          "rect": {
+            "x": 650.4,
+            "y": 33.5,
+            "w": 54.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pro",
+          "role": "link",
+          "rect": {
+            "x": 720.4,
+            "y": 33.5,
+            "w": 39.6,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-agents-new",
+          "role": "link",
+          "rect": {
+            "x": 776.0,
+            "y": 33.5,
+            "w": 106.8,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-ios",
+          "role": "link",
+          "rect": {
+            "x": 898.8,
+            "y": 33.5,
+            "w": 40.6,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-teams",
+          "role": "link",
+          "rect": {
+            "x": 955.4,
+            "y": 33.5,
+            "w": 64.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 1035.4,
+            "y": 33.5,
+            "w": 89.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 1140.4,
+            "y": 33.5,
+            "w": 47.8,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1204.2,
+            "y": 33.5,
+            "w": 65.4,
+            "h": 41.0
+          },
+          "parent_id": "nav-main",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root--download-mac",
+          "role": "link",
+          "rect": {
+            "x": 869.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 36.0
+          },
+          "parent_id": "root",
+          "bg": "#e6e6e6",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 13,
+        "collected_nodes": 13,
+        "truncated": false
+      }
+    }
+  ]
+}

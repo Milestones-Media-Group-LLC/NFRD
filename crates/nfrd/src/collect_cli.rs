@@ -37,6 +37,8 @@ struct CollectArgs<'a> {
     write_baseline: Option<&'a Path>,
     baseline: Option<&'a Path>,
     baseline_tolerance: f64,
+    curve: Option<&'a str>,
+    curve_file: Option<&'a Path>,
 }
 
 struct TempDirGuard(Option<PathBuf>);
@@ -187,8 +189,26 @@ fn map_collector_stderr(raw: &[u8]) -> String {
     {
         return PW_HINT.into();
     }
-    if text.contains("Executable doesn't exist") || text.contains("BrowserType.launch") {
+    let missing_exe = text.contains("Executable doesn't exist")
+        || text.contains("Please run the following command")
+        || text.contains("browser executable not found");
+    if missing_exe {
         return CR_HINT.into();
+    }
+    if text.contains("BrowserType.launch") {
+        let joined: String = text
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .collect::<Vec<_>>()
+            .join(" | ")
+            .chars()
+            .filter(|c| !c.is_control())
+            .take(360)
+            .collect();
+        return format!(
+            "{joined} (hint: run nfrd doctor --strict -v or playwright install --with-deps chromium)"
+        );
     }
     text.lines()
         .map(str::trim)
@@ -267,6 +287,7 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
         resolve_python(args.python)?,
     );
     let spec_json = args.matrix_spec.map(read_utf8_bounded).transpose()?;
+    let curve_json = crate::calibrate_cli::load_curve_json(args.curve_file)?;
     let (eff_preset, eff_profile) =
         if args.preset.is_none() && args.matrix_spec.is_none() && args.profile.is_none() {
             (Some("editorial-craft"), "editorial-longform")
@@ -294,6 +315,8 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
         matrix_spec_json: spec_json.as_deref(),
         matrix_preset: eff_preset,
         scope: Some(args.scope.as_str()),
+        curve_id: args.curve,
+        curve_json: curve_json.as_deref(),
         barbaric: matches!(args.tone, Some(ToneArg::Barbaric)),
         json_output,
     };
@@ -335,6 +358,8 @@ pub(crate) fn dispatch_ux_collect(
         write_baseline,
         baseline,
         baseline_tolerance,
+        curve,
+        curve_file,
     } = command
     else {
         return Ok(None);
@@ -358,6 +383,8 @@ pub(crate) fn dispatch_ux_collect(
         write_baseline: write_baseline.as_deref(),
         baseline: baseline.as_deref(),
         baseline_tolerance: *baseline_tolerance,
+        curve: curve.as_deref(),
+        curve_file: curve_file.as_deref(),
     })?;
     Ok(Some(()))
 }

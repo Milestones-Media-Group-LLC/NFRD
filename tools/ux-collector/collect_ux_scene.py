@@ -122,20 +122,24 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     }
     return (x1 - x0 <= 0.5 || y1 - y0 <= 0.5) ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0, clipped: clipped && docNoHScroll, sx, sy };
   };
-  const resolveBg = (startEl, box) => {
+  const resolveBgInfo = (startEl, box) => {
     let r = 0, g = 0, b = 0, rem = 1;
     for (let cur = startEl; cur && cur.nodeType === 1; cur = cur.parentElement) {
       const ccs = getComputedStyle(cur);
-      if (ccs.backgroundImage && ccs.backgroundImage !== 'none') return null;
-      for (const ch of cur.children) { if (['VIDEO','CANVAS','IMG','PICTURE'].includes(ch.tagName) && ch !== startEl && !ch.contains(startEl) && ovArea(ch.getBoundingClientRect(), box) > 0.25 * box.w * box.h) return null; }
+      if (ccs.backgroundImage && ccs.backgroundImage !== 'none') return { bg: null, bg_kind: /gradient\(/i.test(ccs.backgroundImage) ? 'gradient' : 'media' };
+      if (ccs.backdropFilter && ccs.backdropFilter !== 'none') return { bg: null, bg_kind: 'media' };
+      for (const ch of cur.children) { if (['VIDEO','CANVAS','IMG','PICTURE'].includes(ch.tagName) && ch !== startEl && !ch.contains(startEl) && ovArea(ch.getBoundingClientRect(), box) > 0.25 * box.w * box.h) return { bg: null, bg_kind: 'media' }; }
       const bg = parseRgba(ccs.backgroundColor), ea = bg ? bg.a * Math.max(0, Math.min(1, parseFloat(ccs.opacity) || 1)) : 0;
       if (ea > 0.001) {
         const w = rem * ea; r += bg.r * w; g += bg.g * w; b += bg.b * w; rem *= (1 - ea);
-        if (rem <= 0.01) { const inv = 1 / (1 - rem); return toHex(r * inv, g * inv, b * inv); }
+        if (rem <= 0.01) { const inv = 1 / (1 - rem); return { bg: toHex(r * inv, g * inv, b * inv), bg_kind: null }; }
       }
     }
-    return getComputedStyle(document.documentElement).colorScheme === 'dark' ? null : toHex(r + 255 * rem, g + 255 * rem, b + 255 * rem);
+    if (getComputedStyle(document.documentElement).colorScheme === 'dark') return { bg: null, bg_kind: rem > 0.05 ? 'translucent' : 'unknown' };
+    return { bg: toHex(r + 255 * rem, g + 255 * rem, b + 255 * rem), bg_kind: null };
   };
+  const effOpacity = (el) => { let o = 1; for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) { const v = parseFloat(getComputedStyle(cur).opacity); if (Number.isFinite(v)) o *= Math.max(0, Math.min(1, v)); } return o; };
+  const isAnim = (el, eo) => { for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) { const s = getComputedStyle(cur), td = parseFloat(s.transitionDuration) || 0, ad = parseFloat(s.animationDuration) || 0; if ((s.animationName && s.animationName !== 'none' && ad > 0 && s.animationPlayState !== 'paused') || (eo < 0.99 && td > 0)) return true; } return false; };
   const cands = [], els = document.querySelectorAll('*');
   for (let idx = 0; idx < els.length; idx++) {
     const el = els[idx], tag = el.tagName.toLowerCase();
@@ -144,51 +148,35 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse' || parseFloat(cs.opacity) === 0) continue;
     let raw = el.getBoundingClientRect();
     if (raw.width <= 0 || raw.height <= 0 || isSrOnly(el, raw, cs) || skipNested(el, tag)) continue;
-    const info = classify(el, tag, raw);
-    if (!info) continue;
+    const info = classify(el, tag, raw); if (!info) continue;
     if (info.role === 'label') raw = labelRect(el, raw);
     const visText = getVisText(el), noPtr = cs.pointerEvents === 'none';
     if ((['text','heading','label','badge'].includes(info.role) && !visText) || (noPtr && ['button','link'].includes(info.role) && !visText)) continue;
-    const box = clipBox(el, raw, cs);
-    if (!box || (viewportOnly && (box.y >= vh || box.y + box.h <= 0))) continue;
+    const box = clipBox(el, raw, cs); if (!box || (viewportOnly && (box.y >= vh || box.y + box.h <= 0))) continue;
     const ownSx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1, ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
     const inlineFlow = cs.display === 'inline', lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
     cands.push({ idx, el, tag, cs, rawW: raw.width, rawH: raw.height, box, visText, noPtr, ownSx, ownSy, inlineFlow, lineRects, ...info });
   }
   const candMap = new Map(cands.map((c) => [c.el, c])), branches = new Map(), keepSet = new Set();
   for (let i = cands.length - 1; i >= 0; i--) {
-    const c = cands[i];
-    if (c.plainDiv && !c.ownSx && !c.ownSy && !c.clickable_div && (branches.get(c.el)?.size || 0) < 2) continue;
-    keepSet.add(c.el);
-    let child = c.el;
-    for (let p = c.el.parentElement; p; p = p.parentElement) {
-      if (candMap.has(p)) { if (!branches.has(p)) branches.set(p, new Set()); branches.get(p).add(child); if (keepSet.has(p)) break; }
-      child = p;
-    }
+    const c = cands[i]; if (c.plainDiv && !c.ownSx && !c.ownSy && !c.clickable_div && (branches.get(c.el)?.size || 0) < 2) continue;
+    keepSet.add(c.el); let child = c.el;
+    for (let p = c.el.parentElement; p; p = p.parentElement) { if (candMap.has(p)) { if (!branches.has(p)) branches.set(p, new Set()); branches.get(p).add(child); if (keepSet.has(p)) break; } child = p; }
   }
-  let kept = cands.filter((c) => keepSet.has(c.el));
-  const eligibleNodes = kept.length;
-  if (kept.length > 256) {
-    const prio = (c) => (c.ownSx || c.ownSy ? 0 : (c.box.y < vh ? (c.role === 'container' ? 2 : 1) : (c.role === 'container' ? 4 : 3)));
-    kept = [...kept].sort((a, b) => prio(a) - prio(b) || a.idx - b.idx).slice(0, 256).sort((a, b) => a.idx - b.idx);
-  }
+  let kept = cands.filter((c) => keepSet.has(c.el)); const eligibleNodes = kept.length;
+  if (kept.length > 256) { const prio = (c) => (c.ownSx || c.ownSy ? 0 : (c.box.y < vh ? (c.role === 'container' ? 2 : 1) : (c.role === 'container' ? 4 : 3))); kept = [...kept].sort((a, b) => prio(a) - prio(b) || a.idx - b.idx).slice(0, 256).sort((a, b) => a.idx - b.idx); }
   const slug = (s, n) => { const v = (s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[._-]+|[._-]+$/g, ''); return ((!v || !/^[a-z0-9]/.test(v)) ? 'n' + (v ? '-' + v : '') : v).slice(0, n); };
   const counts = new Map(), elToId = new Map(), domToId = new Map();
   for (const c of kept) {
-    const lm = c.el.parentElement?.closest('header,nav,main,section,article,aside,footer,form')?.tagName.toLowerCase() || 'root';
-    const href = c.tag === 'a' ? (c.el.getAttribute('href') || '').split('?')[0].slice(0, 24) : '';
-    const hint = c.visText || c.el.getAttribute('alt') || c.el.getAttribute('placeholder') || c.el.getAttribute('name') || href || c.role;
-    const base = c.el.id ? slug(c.el.id, 42) : c.el.getAttribute('data-testid') ? slug(c.el.getAttribute('data-testid'), 42) : c.el.getAttribute('aria-label') ? slug(`${c.tag}-${c.el.getAttribute('aria-label')}`, 42) : slug(`${c.tag}-${lm}-${hint}`, 42);
-    const n = (counts.get(base) || 0) + 1; counts.set(base, n);
-    c.nodeId = n === 1 ? base : `${base.slice(0, 64 - String(n).length - 1)}-${n}`;
-    elToId.set(c.el, c.nodeId);
-    if (c.el.id && !domToId.has(c.el.id)) domToId.set(c.el.id, c.nodeId);
+    const lm = c.el.parentElement?.closest('header,nav,main,section,article,aside,footer,form')?.tagName.toLowerCase() || 'root', href = c.tag === 'a' ? (c.el.getAttribute('href') || '').split('?')[0].slice(0, 24) : '';
+    const base = c.el.id ? slug(c.el.id, 42) : c.el.getAttribute('data-testid') ? slug(c.el.getAttribute('data-testid'), 42) : c.el.getAttribute('aria-label') ? slug(`${c.tag}-${c.el.getAttribute('aria-label')}`, 42) : slug(`${c.tag}-${lm}-${c.visText || c.el.getAttribute('alt') || c.el.getAttribute('placeholder') || c.el.getAttribute('name') || href || c.role}`, 42);
+    const n = (counts.get(base) || 0) + 1; counts.set(base, n); c.nodeId = n === 1 ? base : `${base.slice(0, 64 - String(n).length - 1)}-${n}`;
+    elToId.set(c.el, c.nodeId); if (c.el.id && !domToId.has(c.el.id)) domToId.set(c.el.id, c.nodeId);
   }
   for (const c of kept) { c.pid = null; for (let p = c.el.parentElement; p; p = p.parentElement) { if (elToId.has(p)) { c.pid = elToId.get(p); break; } } }
   const decoSet = new Set();
   for (let i = 0; i < kept.length; i++) {
-    const a = kept[i];
-    if (cardLinks.has(a.el)) decoSet.add(a);
+    const a = kept[i]; if (cardLinks.has(a.el)) decoSet.add(a);
     if (a.inlineFlow && kept.slice(i + 1).some((b) => b.inlineFlow && a.pid === b.pid && boxOv(a.box, b.box) > 1 && !a.lineRects.some((ra) => b.lineRects.some((rb) => boxOv(ra, rb) > 2)))) decoSet.add(a);
     if (a.role === 'media' && kept.some((o) => o !== a && ((o.role === 'media' && o.pid === a.pid && boxOv(a.box, o.box) > 1) || (TEXT_ROLES.has(o.role) && o.box.w * o.box.h > 0 && a.box.w * a.box.h >= 3 * o.box.w * o.box.h && boxOv(a.box, o.box) >= 0.8 * o.box.w * o.box.h)))) decoSet.add(a);
   }
@@ -205,21 +193,20 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   };
   const ctas = kept.filter(isCta), foldCtas = ctas.filter((c) => c.box.y < vh), ctaSet = new Set(foldCtas.length > 0 ? foldCtas : ctas.slice(0, 1));
   const nodes = kept.map((c) => {
-    const wrapped = c.role === 'label' ? c.el.querySelector('input,select,textarea') : null;
-    const labelFor = c.role === 'label' ? ((c.el.htmlFor && domToId.get(c.el.htmlFor)) || (wrapped && elToId.get(wrapped)) || null) : null;
-    const overlay = cardLinks.has(c.el), nonText = overlay || (['button','link'].includes(c.role) && !c.visText);
-    let fg = null, bg = null;
+    const wrapped = c.role === 'label' ? c.el.querySelector('input,select,textarea') : null, labelFor = c.role === 'label' ? ((c.el.htmlFor && domToId.get(c.el.htmlFor)) || (wrapped && elToId.get(wrapped)) || null) : null;
+    const overlay = cardLinks.has(c.el), nonText = overlay || (['button','link'].includes(c.role) && !c.visText), eo = effOpacity(c.el), anim = isAnim(c.el, eo);
+    let fg = null, bg = null, bgKind = null;
     if (TEXT_ROLES.has(c.role) && !overlay) {
       if (nonText) {
         const ownBg = parseRgba(c.cs.backgroundColor);
         if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
           const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
-          if (svg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null; bg = resolveBg(svg, c.box); fg = bg ? fmtCol(sc) : null; }
-          else { bg = resolveBg(c.el, c.box); }
+          const bi = resolveBgInfo(svg || c.el, c.box); bg = bi.bg; bgKind = bi.bg_kind;
+          if (svg && bg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || null; fg = fmtCol(sc ? { ...sc, a: sc.a * eo } : null); }
         }
       } else {
-        const wtf = c.cs.webkitTextFillColor ? parseRgba(c.cs.webkitTextFillColor) : null;
-        if (!wtf || wtf.a > 0.01) { fg = fmtCol(wtf || parseRgba(c.cs.color)); bg = resolveBg(c.el, c.box); }
+        const wtf = c.cs.webkitTextFillColor ? parseRgba(c.cs.webkitTextFillColor) : null, baseFg = wtf || parseRgba(c.cs.color), bi = resolveBgInfo(c.el, c.box);
+        if (!wtf || wtf.a > 0.01) { fg = fmtCol(baseFg ? { ...baseFg, a: baseFg.a * eo } : null); bg = bi.bg; bgKind = bi.bg_kind; }
       }
     }
     const fsz = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.fontSize) || 0) : 0, lhv = TEXT_ROLES.has(c.role) && !nonText ? (parseFloat(c.cs.lineHeight) || 0) : 0;
@@ -227,7 +214,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     const rawNat = (c.tag === 'img' && c.cs.objectFit === 'fill' && !hasCropAttr(c.el) && c.el.naturalWidth > 0 && c.el.naturalHeight > 0) ? (c.el.naturalWidth / c.el.naturalHeight) : 0;
     const nat = (rawNat > 0 && !(c.box.clipped && c.rawH > 0 && Math.abs(Math.log((c.rawW / c.rawH) / rawNat)) <= 0.02)) ? +rawNat.toFixed(4) : 0;
     return {
-      id: c.nodeId, role: c.role, level: c.level || null, z_index: zi, parent_id: c.pid, label_for: labelFor, fg, bg,
+      id: c.nodeId, role: c.role, level: c.level || null, z_index: zi, parent_id: c.pid, label_for: labelFor, fg, bg, bg_kind: bgKind, animated: anim,
       rect: { x: +c.box.x.toFixed(1), y: +c.box.y.toFixed(1), w: +Math.max(0, c.box.w).toFixed(1), h: +Math.max(0, c.box.h).toFixed(1) },
       font_size_px: fsz > 0 ? +fsz.toFixed(1) : null, line_height_px: lhv > 0 ? +lhv.toFixed(1) : null, natural_aspect: nat > 0 ? nat : null,
       interactive: !c.noPtr && (['button','link','input'].includes(c.role) || Boolean(c.clickable_div)),
@@ -241,8 +228,8 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   return { eligible_nodes: eligibleNodes, nodes };
 }"""
 
-STR_KEYS, NUM_KEYS = ("parent_id", "label_for", "fg", "bg"), ("font_size_px", "line_height_px", "natural_aspect")
-BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", "scrollable_x", "scrollable_y", "overflow_x", "overflow_y", "clickable_div", "sr_only", "clipped_by_ancestor", "non_text", "responsive_crop")
+STR_KEYS, NUM_KEYS = ("parent_id", "label_for", "fg", "bg", "bg_kind"), ("font_size_px", "line_height_px", "natural_aspect")
+BOOL_KEYS = ("interactive", "primary_cta", "destructive", "decorative_overlap", "scrollable_x", "scrollable_y", "overflow_x", "overflow_y", "clickable_div", "sr_only", "clipped_by_ancestor", "non_text", "responsive_crop", "animated")
 
 
 @dataclass(frozen=True)
@@ -380,7 +367,10 @@ def capture_viewport(browser: Any, cfg: CollectorConfig, spec: tuple[str, int, i
     nodes = [compact_node(item) for item in res["nodes"][:MAX_NODES_PER_VIEWPORT]]
     collected, eligible = len(nodes), min(65_535, max(len(nodes), int(res["eligible_nodes"])))
     coverage = {"eligible_nodes": eligible, "collected_nodes": collected, "truncated": collected < eligible}
-    return {"tier": tier, "source": "dom", "width": float(width), "height": float(height), "nodes": nodes, "coverage": coverage}
+    vp: dict[str, Any] = {"tier": tier, "source": "dom", "width": float(width), "height": float(height), "nodes": nodes, "coverage": coverage}
+    if shot_path is not None:
+        vp["pixel_capture"] = {"width": int(width), "height": int(height), "dpr": 1.0, "full_page": False}
+    return vp
 
 
 def collect_bundle(cfg: CollectorConfig) -> bytes:

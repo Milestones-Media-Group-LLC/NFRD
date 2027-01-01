@@ -109,6 +109,8 @@ pub(crate) fn dispatch_ux_visual(
         write_baseline,
         baseline,
         baseline_tolerance,
+        curve,
+        curve_file,
     } = command
     else {
         return Ok(None);
@@ -116,6 +118,7 @@ pub(crate) fn dispatch_ux_visual(
     let loaded = load_viewports(viewports)?;
     let scene = load_scene_json(scene.as_deref())?;
     let spec_str = load_scene_json(matrix_spec.as_deref())?;
+    let curve_json = crate::calibrate_cli::load_curve_json(curve_file.as_deref())?;
     let shots: Vec<(&str, &[u8])> = loaded
         .iter()
         .map(|(tier, bytes)| (*tier, bytes.as_slice()))
@@ -127,6 +130,8 @@ pub(crate) fn dispatch_ux_visual(
         matrix_spec_json: spec_str.as_deref(),
         matrix_preset: preset.as_deref(),
         scope: scope.map(ScopeArg::as_str),
+        curve_id: curve.as_deref(),
+        curve_json: curve_json.as_deref(),
         barbaric: matches!(tone, Some(ToneArg::Barbaric)),
         json_output,
     };

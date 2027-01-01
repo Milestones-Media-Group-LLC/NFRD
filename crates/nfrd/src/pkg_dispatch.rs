@@ -243,6 +243,7 @@ fn dispatch_doctor_cmd(
         crate::doctor_cli::DoctorOpts {
             verbose: *verbose,
             json: matches!(format, crate::cli_types::RunEncoding::Json),
+            strict: *strict,
             collector: collector.as_deref(),
             python: python.as_deref(),
             browser_executable: browser_executable.as_deref(),

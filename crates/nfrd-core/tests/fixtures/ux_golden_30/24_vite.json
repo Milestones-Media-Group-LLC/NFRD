@@ -1,0 +1,1968 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 7621.5
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 81.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 20.0,
+            "w": 108.8,
+            "h": 40.0
+          },
+          "parent_id": "header-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 290.0,
+            "y": 20.0,
+            "w": 76.0,
+            "h": 40.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 290.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 334.0,
+            "y": 20.0,
+            "w": 40.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 390.0,
+            "h": 7540.5
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-3",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 390.0,
+            "h": 722.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "role": "container",
+          "rect": {
+            "x": 40.0,
+            "y": 121.0,
+            "w": 310.0,
+            "h": 298.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "a-root-by",
+          "role": "link",
+          "rect": {
+            "x": 153.4,
+            "y": 121.0,
+            "w": 83.3,
+            "h": 16.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-the-build-tool-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 40.0,
+            "y": 157.0,
+            "w": 310.0,
+            "h": 80.0
+          },
+          "level": 1,
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 36.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "p-root-vite-is-a-blazing-fast-frontend-bui",
+          "role": "text",
+          "rect": {
+            "x": 40.0,
+            "y": 257.0,
+            "w": 310.0,
+            "h": 72.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "div-root-get-started-view-on-github",
+          "role": "container",
+          "rect": {
+            "x": 52.0,
+            "y": 381.0,
+            "w": 286.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4"
+        },
+        {
+          "id": "a-root-get-started",
+          "role": "link",
+          "rect": {
+            "x": 52.0,
+            "y": 381.0,
+            "w": 118.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-root-view-on-github",
+          "role": "link",
+          "rect": {
+            "x": 190.0,
+            "y": 381.0,
+            "w": 148.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 40.0,
+            "y": 459.4,
+            "w": 310.0,
+            "h": 304.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3",
+          "responsive_crop": true
+        },
+        {
+          "id": "section-root-trusted-by-the-world-s-best-s",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 803.4,
+            "w": 390.0,
+            "h": 97.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "h6-section-trusted-by-the-world-s-best-sof",
+          "role": "heading",
+          "rect": {
+            "x": 40.0,
+            "y": 828.4,
+            "w": 310.0,
+            "h": 48.0
+          },
+          "level": 6,
+          "parent_id": "section-root-trusted-by-the-world-s-best-s",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 18,
+        "collected_nodes": 18,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 10675.5
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 0.0,
+            "w": 736.0,
+            "h": 81.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 33.0,
+            "y": 20.0,
+            "w": 108.8,
+            "h": 40.0
+          },
+          "parent_id": "header-root-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 651.0,
+            "y": 20.0,
+            "w": 76.0,
+            "h": 40.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 651.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-toggle-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 695.0,
+            "y": 20.0,
+            "w": 40.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 768.0,
+            "h": 10594.5
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-3",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 81.0,
+            "w": 736.0,
+            "h": 720.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "role": "container",
+          "rect": {
+            "x": 17.0,
+            "y": 81.0,
+            "w": 367.0,
+            "h": 720.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-5",
+          "role": "container",
+          "rect": {
+            "x": 57.0,
+            "y": 121.0,
+            "w": 286.0,
+            "h": 432.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4"
+        },
+        {
+          "id": "a-root-by",
+          "role": "link",
+          "rect": {
+            "x": 57.0,
+            "y": 121.0,
+            "w": 83.3,
+            "h": 16.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-5",
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-the-build-tool-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 57.0,
+            "y": 157.0,
+            "w": 286.0,
+            "h": 201.6
+          },
+          "level": 1,
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-5",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 60.0,
+          "line_height_px": 67.2
+        },
+        {
+          "id": "p-root-vite-is-a-blazing-fast-frontend-bui",
+          "role": "text",
+          "rect": {
+            "x": 57.0,
+            "y": 378.6,
+            "w": 286.0,
+            "h": 84.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-5",
+          "bg": "#16171d",
+          "font_size_px": 18.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "div-root-get-started-view-on-github",
+          "role": "container",
+          "rect": {
+            "x": 57.0,
+            "y": 514.6,
+            "w": 286.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-5"
+        },
+        {
+          "id": "a-root-get-started",
+          "role": "link",
+          "rect": {
+            "x": 57.0,
+            "y": 514.6,
+            "w": 118.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-root-view-on-github",
+          "role": "link",
+          "rect": {
+            "x": 195.0,
+            "y": 514.6,
+            "w": 148.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "role": "container",
+          "rect": {
+            "x": 57.0,
+            "y": 649.0,
+            "w": 286.0,
+            "h": 112.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4"
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno",
+          "role": "container",
+          "rect": {
+            "x": 57.0,
+            "y": 649.0,
+            "w": 286.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "scrollable_x": true
+        },
+        {
+          "id": "label-root-npm",
+          "role": "label",
+          "rect": {
+            "x": 69.0,
+            "y": 649.0,
+            "w": 54.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#ffffff",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0,
+          "scrollable_x": true
+        },
+        {
+          "id": "label-root-yarn",
+          "role": "label",
+          "rect": {
+            "x": 123.0,
+            "y": 649.0,
+            "w": 56.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0,
+          "scrollable_x": true
+        },
+        {
+          "id": "label-root-pnpm",
+          "role": "label",
+          "rect": {
+            "x": 179.0,
+            "y": 649.0,
+            "w": 63.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0,
+          "scrollable_x": true
+        },
+        {
+          "id": "label-root-bun",
+          "role": "label",
+          "rect": {
+            "x": 242.0,
+            "y": 649.0,
+            "w": 51.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0,
+          "scrollable_x": true
+        },
+        {
+          "id": "label-root-deno",
+          "role": "label",
+          "rect": {
+            "x": 293.0,
+            "y": 649.0,
+            "w": 61.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0,
+          "scrollable_x": true
+        },
+        {
+          "id": "pre-root--npm-create-vite-latest",
+          "role": "text",
+          "rect": {
+            "x": 57.0,
+            "y": 698.0,
+            "w": 286.0,
+            "h": 63.8
+          },
+          "z_index": 1,
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "fg": "#ffffff",
+          "bg": "#14121a",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 424.0,
+            "y": 300.9,
+            "w": 287.0,
+            "h": 281.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "section-root-trusted-by-the-world-s-best-s",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 801.8,
+            "w": 736.0,
+            "h": 93.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "h6-section-trusted-by-the-world-s-best-sof",
+          "role": "heading",
+          "rect": {
+            "x": 57.0,
+            "y": 834.8,
+            "w": 654.0,
+            "h": 28.0
+          },
+          "level": 6,
+          "parent_id": "section-root-trusted-by-the-world-s-best-s",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "section-root-container",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 894.8,
+            "w": 736.0,
+            "h": 74.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 17.0,
+            "y": 919.8,
+            "w": 734.0,
+            "h": 25.0
+          },
+          "parent_id": "section-root-container",
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "img-section-openai",
+          "role": "media",
+          "rect": {
+            "x": 17.0,
+            "y": 919.8,
+            "w": 90.5,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "img-section-shopify",
+          "role": "media",
+          "rect": {
+            "x": 219.3,
+            "y": 919.8,
+            "w": 84.2,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "img-section-stripe",
+          "role": "media",
+          "rect": {
+            "x": 431.4,
+            "y": 919.8,
+            "w": 60.1,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "img-section-linear",
+          "role": "media",
+          "rect": {
+            "x": 611.4,
+            "y": 919.8,
+            "w": 100.0,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "section-root-redefining-developer-experien",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 968.8,
+            "w": 736.0,
+            "h": 361.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 34,
+        "collected_nodes": 34,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-guide-config-plugins-resources-v8",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 7843.8
+          }
+        },
+        {
+          "id": "header-root-guide-config-plugins-resources",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 81.0
+          },
+          "parent_id": "div-root-guide-config-plugins-resources-v8"
+        },
+        {
+          "id": "div-header-guide-config-plugins-resources-",
+          "role": "container",
+          "rect": {
+            "x": 25.0,
+            "y": 20.0,
+            "w": 559.8,
+            "h": 40.0
+          },
+          "parent_id": "header-root-guide-config-plugins-resources"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 17.0,
+            "y": 20.0,
+            "w": 108.8,
+            "h": 40.0
+          },
+          "parent_id": "div-header-guide-config-plugins-resources-",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-guide-config-plugins-resources-",
+          "role": "nav",
+          "rect": {
+            "x": 157.8,
+            "y": 20.0,
+            "w": 427.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-guide-config-plugins-resources-"
+        },
+        {
+          "id": "a-nav-guide",
+          "role": "link",
+          "rect": {
+            "x": 157.8,
+            "y": 20.0,
+            "w": 68.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-config",
+          "role": "link",
+          "rect": {
+            "x": 225.8,
+            "y": 20.0,
+            "w": 73.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-plugins",
+          "role": "link",
+          "rect": {
+            "x": 298.8,
+            "y": 20.0,
+            "w": 78.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 376.8,
+            "y": 20.0,
+            "w": 119.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-v8.4.6",
+          "role": "button",
+          "rect": {
+            "x": 495.8,
+            "y": 20.0,
+            "w": 89.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-search",
+          "role": "container",
+          "rect": {
+            "x": 985.0,
+            "y": 21.0,
+            "w": 430.0,
+            "h": 38.0
+          },
+          "parent_id": "header-root-guide-config-plugins-resources"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 997.0,
+            "y": 21.0,
+            "w": 146.0,
+            "h": 38.0
+          },
+          "parent_id": "div-header-search",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1159.0,
+            "y": 22.0,
+            "w": 256.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-search"
+        },
+        {
+          "id": "button-change-language",
+          "role": "button",
+          "rect": {
+            "x": 1159.0,
+            "y": 24.0,
+            "w": 60.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1235.0,
+            "y": 22.0,
+            "w": 180.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "a-bluesky",
+          "role": "link",
+          "rect": {
+            "x": 1235.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-mastodon",
+          "role": "link",
+          "rect": {
+            "x": 1271.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-x",
+          "role": "link",
+          "rect": {
+            "x": 1307.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-discord",
+          "role": "link",
+          "rect": {
+            "x": 1343.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-github",
+          "role": "link",
+          "rect": {
+            "x": 1379.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 1440.0,
+            "h": 7762.8
+          },
+          "parent_id": "div-root-guide-config-plugins-resources-v8"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-2",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 1440.0,
+            "h": 707.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-3",
+          "role": "container",
+          "rect": {
+            "x": 1.0,
+            "y": 81.0,
+            "w": 719.0,
+            "h": 707.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "role": "container",
+          "rect": {
+            "x": 41.0,
+            "y": 121.0,
+            "w": 432.0,
+            "h": 336.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "a-root-by",
+          "role": "link",
+          "rect": {
+            "x": 41.0,
+            "y": 121.0,
+            "w": 83.3,
+            "h": 16.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-the-build-tool-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 41.0,
+            "y": 157.0,
+            "w": 400.0,
+            "h": 134.4
+          },
+          "level": 1,
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 60.0,
+          "line_height_px": 67.2
+        },
+        {
+          "id": "p-root-vite-is-a-blazing-fast-frontend-bui",
+          "role": "text",
+          "rect": {
+            "x": 41.0,
+            "y": 311.4,
+            "w": 432.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "bg": "#16171d",
+          "font_size_px": 18.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "div-root-get-started-view-on-github",
+          "role": "container",
+          "rect": {
+            "x": 41.0,
+            "y": 419.4,
+            "w": 286.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4"
+        },
+        {
+          "id": "a-root-get-started",
+          "role": "link",
+          "rect": {
+            "x": 41.0,
+            "y": 419.4,
+            "w": 118.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-root-view-on-github",
+          "role": "link",
+          "rect": {
+            "x": 179.0,
+            "y": 419.4,
+            "w": 148.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "role": "container",
+          "rect": {
+            "x": 41.0,
+            "y": 635.2,
+            "w": 638.0,
+            "h": 112.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno",
+          "role": "container",
+          "rect": {
+            "x": 41.0,
+            "y": 635.2,
+            "w": 638.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c"
+        },
+        {
+          "id": "label-root-npm",
+          "role": "label",
+          "rect": {
+            "x": 53.0,
+            "y": 635.2,
+            "w": 54.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#ffffff",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-yarn",
+          "role": "label",
+          "rect": {
+            "x": 107.0,
+            "y": 635.2,
+            "w": 56.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-pnpm",
+          "role": "label",
+          "rect": {
+            "x": 163.0,
+            "y": 635.2,
+            "w": 63.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-bun",
+          "role": "label",
+          "rect": {
+            "x": 226.0,
+            "y": 635.2,
+            "w": 51.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-deno",
+          "role": "label",
+          "rect": {
+            "x": 277.0,
+            "y": 635.2,
+            "w": 61.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "pre-root--npm-create-vite-latest",
+          "role": "text",
+          "rect": {
+            "x": 41.0,
+            "y": 684.2,
+            "w": 638.0,
+            "h": 63.8
+          },
+          "z_index": 1,
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "fg": "#ffffff",
+          "bg": "#14121a",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 760.0,
+            "y": 121.0,
+            "w": 639.0,
+            "h": 627.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "section-root-trusted-by-the-world-s-best-s",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 788.0,
+            "w": 1440.0,
+            "h": 93.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "h6-section-trusted-by-the-world-s-best-sof",
+          "role": "heading",
+          "rect": {
+            "x": 41.0,
+            "y": 821.0,
+            "w": 1358.0,
+            "h": 28.0
+          },
+          "level": 6,
+          "parent_id": "section-root-trusted-by-the-world-s-best-s",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "section-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 881.0,
+            "w": 1440.0,
+            "h": 74.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 42,
+        "collected_nodes": 42,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-guide-config-plugins-resources-v8",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 7843.0
+          }
+        },
+        {
+          "id": "header-root-guide-config-plugins-resources",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 81.0
+          },
+          "parent_id": "div-root-guide-config-plugins-resources-v8"
+        },
+        {
+          "id": "div-header-guide-config-plugins-resources-",
+          "role": "container",
+          "rect": {
+            "x": 265.0,
+            "y": 20.0,
+            "w": 559.8,
+            "h": 40.0
+          },
+          "parent_id": "header-root-guide-config-plugins-resources"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 257.0,
+            "y": 20.0,
+            "w": 108.8,
+            "h": 40.0
+          },
+          "parent_id": "div-header-guide-config-plugins-resources-",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-header-guide-config-plugins-resources-",
+          "role": "nav",
+          "rect": {
+            "x": 397.8,
+            "y": 20.0,
+            "w": 427.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-guide-config-plugins-resources-"
+        },
+        {
+          "id": "a-nav-guide",
+          "role": "link",
+          "rect": {
+            "x": 397.8,
+            "y": 20.0,
+            "w": 68.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-config",
+          "role": "link",
+          "rect": {
+            "x": 465.8,
+            "y": 20.0,
+            "w": 73.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-plugins",
+          "role": "link",
+          "rect": {
+            "x": 538.8,
+            "y": 20.0,
+            "w": 78.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 616.8,
+            "y": 20.0,
+            "w": 119.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-v8.4.6",
+          "role": "button",
+          "rect": {
+            "x": 735.8,
+            "y": 20.0,
+            "w": 89.0,
+            "h": 40.0
+          },
+          "parent_id": "nav-header-guide-config-plugins-resources-",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-search",
+          "role": "container",
+          "rect": {
+            "x": 1225.0,
+            "y": 21.0,
+            "w": 430.0,
+            "h": 38.0
+          },
+          "parent_id": "header-root-guide-config-plugins-resources"
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 1237.0,
+            "y": 21.0,
+            "w": 146.0,
+            "h": 38.0
+          },
+          "parent_id": "div-header-search",
+          "fg": "#98989f",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1399.0,
+            "y": 22.0,
+            "w": 256.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-search"
+        },
+        {
+          "id": "button-change-language",
+          "role": "button",
+          "rect": {
+            "x": 1399.0,
+            "y": 24.0,
+            "w": 60.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1475.0,
+            "y": 22.0,
+            "w": 180.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "a-bluesky",
+          "role": "link",
+          "rect": {
+            "x": 1475.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-mastodon",
+          "role": "link",
+          "rect": {
+            "x": 1511.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-x",
+          "role": "link",
+          "rect": {
+            "x": 1547.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-discord",
+          "role": "link",
+          "rect": {
+            "x": 1583.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-github",
+          "role": "link",
+          "rect": {
+            "x": 1619.0,
+            "y": 22.0,
+            "w": 36.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 81.0,
+            "w": 1920.0,
+            "h": 7762.0
+          },
+          "parent_id": "div-root-guide-config-plugins-resources-v8"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-2",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 81.0,
+            "w": 1440.0,
+            "h": 707.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-3",
+          "role": "container",
+          "rect": {
+            "x": 241.0,
+            "y": 81.0,
+            "w": 719.0,
+            "h": 707.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "role": "container",
+          "rect": {
+            "x": 281.0,
+            "y": 121.0,
+            "w": 432.0,
+            "h": 336.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "a-root-by",
+          "role": "link",
+          "rect": {
+            "x": 281.0,
+            "y": 121.0,
+            "w": 83.3,
+            "h": 16.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "h1-root-the-build-tool-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 281.0,
+            "y": 157.0,
+            "w": 400.0,
+            "h": 134.4
+          },
+          "level": 1,
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 60.0,
+          "line_height_px": 67.2
+        },
+        {
+          "id": "p-root-vite-is-a-blazing-fast-frontend-bui",
+          "role": "text",
+          "rect": {
+            "x": 281.0,
+            "y": 311.4,
+            "w": 432.0,
+            "h": 56.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4",
+          "bg": "#16171d",
+          "font_size_px": 18.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "div-root-get-started-view-on-github",
+          "role": "container",
+          "rect": {
+            "x": 281.0,
+            "y": 419.4,
+            "w": 286.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-4"
+        },
+        {
+          "id": "a-root-get-started",
+          "role": "link",
+          "rect": {
+            "x": 281.0,
+            "y": 419.4,
+            "w": 118.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-root-view-on-github",
+          "role": "link",
+          "rect": {
+            "x": 419.0,
+            "y": 419.4,
+            "w": 148.0,
+            "h": 38.4
+          },
+          "parent_id": "div-root-get-started-view-on-github",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "role": "container",
+          "rect": {
+            "x": 281.0,
+            "y": 635.2,
+            "w": 638.0,
+            "h": 112.8
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-3"
+        },
+        {
+          "id": "div-root-npm-yarn-pnpm-bun-deno",
+          "role": "container",
+          "rect": {
+            "x": 281.0,
+            "y": 635.2,
+            "w": 638.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c"
+        },
+        {
+          "id": "label-root-npm",
+          "role": "label",
+          "rect": {
+            "x": 293.0,
+            "y": 635.2,
+            "w": 54.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#fafafa",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-yarn",
+          "role": "label",
+          "rect": {
+            "x": 347.0,
+            "y": 635.2,
+            "w": 56.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#97979e",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-pnpm",
+          "role": "label",
+          "rect": {
+            "x": 403.0,
+            "y": 635.2,
+            "w": 63.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#97979e",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-bun",
+          "role": "label",
+          "rect": {
+            "x": 466.0,
+            "y": 635.2,
+            "w": 51.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#97979e",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "label-root-deno",
+          "role": "label",
+          "rect": {
+            "x": 517.0,
+            "y": 635.2,
+            "w": 61.0,
+            "h": 49.0
+          },
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno",
+          "fg": "#97979e",
+          "bg": "#14121a",
+          "font_size_px": 14.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "pre-root--npm-create-vite-latest",
+          "role": "text",
+          "rect": {
+            "x": 281.0,
+            "y": 684.2,
+            "w": 638.0,
+            "h": 63.8
+          },
+          "z_index": 1,
+          "parent_id": "div-root-npm-yarn-pnpm-bun-deno-bash-npm-c",
+          "fg": "#ffffff",
+          "bg": "#14121a",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "canvas-root-media",
+          "role": "media",
+          "rect": {
+            "x": 1000.0,
+            "y": 121.0,
+            "w": 639.0,
+            "h": 627.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit-2"
+        },
+        {
+          "id": "section-root-trusted-by-the-world-s-best-s",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 788.0,
+            "w": 1440.0,
+            "h": 93.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "h6-section-trusted-by-the-world-s-best-sof",
+          "role": "heading",
+          "rect": {
+            "x": 281.0,
+            "y": 821.0,
+            "w": 1358.0,
+            "h": 28.0
+          },
+          "level": 6,
+          "parent_id": "section-root-trusted-by-the-world-s-best-s",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 20.0,
+          "line_height_px": 28.0
+        },
+        {
+          "id": "section-root-container",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 881.0,
+            "w": 1440.0,
+            "h": 74.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 241.0,
+            "y": 906.0,
+            "w": 1438.0,
+            "h": 25.0
+          },
+          "parent_id": "section-root-container"
+        },
+        {
+          "id": "img-section-openai",
+          "role": "media",
+          "rect": {
+            "x": 314.3,
+            "y": 906.0,
+            "w": 92.2,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "img-section-shopify",
+          "role": "media",
+          "rect": {
+            "x": 558.1,
+            "y": 906.0,
+            "w": 84.2,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "img-section-stripe",
+          "role": "media",
+          "rect": {
+            "x": 810.0,
+            "y": 906.0,
+            "w": 60.1,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "img-section-linear",
+          "role": "media",
+          "rect": {
+            "x": 1029.9,
+            "y": 906.0,
+            "w": 100.0,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "img-section-clickup",
+          "role": "media",
+          "rect": {
+            "x": 1269.7,
+            "y": 906.0,
+            "w": 100.0,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "img-section-wiz",
+          "role": "media",
+          "rect": {
+            "x": 1534.2,
+            "y": 906.0,
+            "w": 50.7,
+            "h": 25.0
+          },
+          "parent_id": "div-section-container",
+          "responsive_crop": true
+        },
+        {
+          "id": "section-root-redefining-developer-experien",
+          "role": "container",
+          "rect": {
+            "x": 240.0,
+            "y": 955.0,
+            "w": 1440.0,
+            "h": 361.0
+          },
+          "parent_id": "div-root-by-the-build-tool-for-the-web-vit"
+        },
+        {
+          "id": "h2-section-redefining-developer-experience",
+          "role": "heading",
+          "rect": {
+            "x": 624.0,
+            "y": 1068.0,
+            "w": 672.0,
+            "h": 96.0
+          },
+          "level": 2,
+          "parent_id": "section-root-redefining-developer-experien",
+          "fg": "#ffffff",
+          "bg": "#16171d",
+          "font_size_px": 48.0,
+          "line_height_px": 48.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 51,
+        "collected_nodes": 51,
+        "truncated": false
+      }
+    }
+  ]
+}

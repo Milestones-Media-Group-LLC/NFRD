@@ -206,7 +206,13 @@ fn issue_158_hybrid_scope_escalation_and_complete_both() -> Res {
         },
     )?;
     let fj: Value = serde_json::from_str(&full_raw)?;
-    assert_eq!(fj["pixel_coverage_status"], "complete");
+    assert_eq!(fj["pixel_coverage_status"], "viewport_only");
+    assert!(
+        fj["coverage_warning"]
+            .as_str()
+            .is_some_and(|w| w.contains("VIEWPORT PIXEL SCOPE")),
+        "{fj}"
+    );
     assert_eq!(fj["coverage_status"], "insufficient_scope", "{fj}");
     assert_eq!(fj["collected_scope"], "viewport");
     assert_eq!(fj["scope"], "full_document");

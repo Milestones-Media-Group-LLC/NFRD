@@ -107,6 +107,16 @@ fn collect_type_buckets(nodes: &[SceneNode]) -> TypeBuckets {
     b
 }
 
+pub(super) fn max_type_clusters(nodes: &[SceneNode]) -> Option<f64> {
+    let mut b = collect_type_buckets(nodes);
+    if b.sized_ht < 2 {
+        return None;
+    }
+    let (h_cnt, _) = cluster_reps(&mut b.headings, 1.0);
+    let (t_cnt, _) = cluster_reps(&mut b.body_text, 1.0);
+    Some(h_cnt.max(t_cnt) as f64)
+}
+
 fn typography_scale_outcome(nodes: &[SceneNode], type_scale_max: u8) -> Option<CellOutcome> {
     let mut b = collect_type_buckets(nodes);
     if b.sized_ht < 2 {
@@ -258,118 +268,62 @@ fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
     }
 }
 
-fn with_meta(mut o: CellOutcome, dec: Option<f64>, meas: Option<f64>, conf: f64) -> CellOutcome {
-    o.declared_value = dec;
-    o.measured_value = meas;
-    o.confidence_override = Some(conf);
-    o
+fn is_harsh_pair(
+    node: &SceneNode,
+    bands: ProfileBands,
+    pair: Option<(
+        super::super::color::ColorRepr,
+        super::super::color::ColorRepr,
+    )>,
+) -> bool {
+    !node.non_text
+        && bands.anti_halation
+        && pair.is_some_and(|(f, b)| {
+            (is_pure_black(&f) && is_pure_white(&b)) || (is_pure_white(&f) && is_pure_black(&b))
+        })
 }
 
-fn ccell(score: i16, value: f64, floor: f64, nref: Vec<String>, harsh: bool) -> CellOutcome {
-    let (s, rel, act) = if harsh && score > -250 {
-        (
-            -250,
-            "anti_halation",
-            "Soften harsh #000000/#ffffff pairs with tinted charcoal ink and off-white surfaces.",
-        )
-    } else {
-        (
-            score,
-            "contrast",
-            "Raise foreground-to-background contrast to meet the active profile WCAG floor.",
-        )
+fn is_translucent_bg(node: &SceneNode, b: &super::super::color::ColorRepr) -> bool {
+    b.alpha < 0.95 || (node.bg_kind == Some(super::scene::BgKind::Translucent) && b.alpha < 0.999)
+}
+
+fn node_contrast_outcome(
+    idx: usize,
+    node: &SceneNode,
+    bands: ProfileBands,
+    src: super::scene::SceneSource,
+) -> Option<CellOutcome> {
+    use super::confidence::{
+        ContrastCtx, eval_css_with_pixel, eval_pixel_only, eval_rendered, eval_translucent,
     };
-    let o = cell(s, value, floor, rel, act).with_refs(nref);
-    if harsh && score > -250 {
-        o.mark_soft()
-    } else {
-        o
-    }
-}
-
-fn css_contrast_outcome(
-    cr: f64,
-    px: Option<f64>,
-    halo: f64,
-    floor: f64,
-    flags: (bool, Vec<String>),
-) -> CellOutcome {
-    let (harsh, nref) = flags;
-    let ramp = |r: f64| score_ramp_up(r, 1.5, floor, (floor + 2.5).max(7.0));
-    if let Some(pr) = px
-        && halo > 0.18
-        && pr < floor
-    {
-        if cr >= floor {
-            let mut o = with_meta(
-                ccell(ramp(pr).max(-499), pr, floor, nref, false),
-                Some(cr),
-                Some(pr),
-                0.55,
-            )
-            .mark_soft();
-            o.evidence_override = Some("conflicting_evidence");
-            o.conflicting_evidence = true;
-            return o;
-        }
-        let val = pr.min(cr);
-        return with_meta(
-            ccell(ramp(val), val, floor, nref, false),
-            Some(cr),
-            Some(pr),
-            0.90,
-        );
-    }
-    with_meta(ccell(ramp(cr), cr, floor, nref, harsh), Some(cr), px, 0.95)
-}
-
-fn pixel_contrast_outcome(pr: f64, halo: f64, floor: f64, nref: Vec<String>) -> CellOutcome {
-    let raw = score_ramp_up(pr, 1.5, floor, (floor + 2.5).max(7.0));
-    let (score, conf, ev, soft) = if halo <= 0.12 {
-        (raw, 0.85, "pixel", false)
-    } else {
-        (raw.max(-499), 0.60, "pixel_uncertain", true)
-    };
-    let mut o = with_meta(ccell(score, pr, floor, nref, false), None, Some(pr), conf);
-    o.evidence_override = Some(ev);
-    if soft { o.mark_soft() } else { o }
-}
-
-fn node_contrast_outcome(idx: usize, node: &SceneNode, bands: ProfileBands) -> Option<CellOutcome> {
     let pair = node
         .fg
         .as_deref()
         .zip(node.bg.as_deref())
         .and_then(|(f, b)| parse_color_expr(f).zip(parse_color_expr(b)));
-    let harsh = !node.non_text
-        && bands.anti_halation
-        && pair.is_some_and(|(f, b)| {
-            (is_pure_black(&f) && is_pure_white(&b)) || (is_pure_white(&f) && is_pure_black(&b))
-        });
-    let css_ratio = pair.and_then(|(f, b)| wcag_contrast_ratio(f, b));
-    let halo = node.halo_luma_sigma.unwrap_or(0.0);
-    let floor = node_contrast_floor(node, bands);
-    let nref = vec![node_ref(idx, &node.id)];
+    let ctx = ContrastCtx {
+        floor: node_contrast_floor(node, bands),
+        harsh: is_harsh_pair(node, bands, pair),
+        src,
+        halo: node.halo_luma_sigma.unwrap_or(0.0),
+        refs: vec![node_ref(idx, &node.id)],
+    };
     if let Some(r) = node.rendered_contrast {
-        let raw = score_ramp_up(r, 1.5, floor, (floor + 2.5).max(7.0));
-        return Some(with_meta(
-            ccell(raw, r, floor, nref, harsh),
-            css_ratio,
-            Some(r),
-            0.95,
+        return Some(eval_rendered(
+            r,
+            pair.and_then(|(f, b)| wcag_contrast_ratio(f, b)),
+            node,
+            ctx,
         ));
     }
-    if let Some(cr) = css_ratio {
-        return Some(css_contrast_outcome(
-            cr,
-            node.pixel_contrast,
-            halo,
-            floor,
-            (harsh, nref),
-        ));
+    if let Some((f, b)) = pair {
+        return if is_translucent_bg(node, &b) {
+            eval_translucent(f, b, node, ctx)
+        } else {
+            eval_css_with_pixel((f, b), node, ctx)
+        };
     }
-    node.pixel_contrast
-        .map(|pr| pixel_contrast_outcome(pr, halo, floor, nref))
+    node.pixel_contrast.map(|pr| eval_pixel_only(node, pr, ctx))
 }
 
 pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<CellOutcome> {
@@ -388,7 +342,7 @@ pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> Option<
         if node.is_sr_only() || !node.role.is_contrast_role() {
             continue;
         }
-        acc = min_outcome(acc, node_contrast_outcome(idx, node, bands));
+        acc = min_outcome(acc, node_contrast_outcome(idx, node, bands, vp.source));
         if let Some(sigma) = node.halo_luma_sigma {
             acc = min_outcome(acc, Some(halo(sigma, vec![node_ref(idx, &node.id)])));
         }

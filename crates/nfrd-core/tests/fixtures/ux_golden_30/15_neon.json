@@ -1,0 +1,2188 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "a-root-skip-the-dashboards-let-your-agent-",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 36.0
+          },
+          "z_index": 50,
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-root-neon-is-part-of-the-databricks-pl",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 390.0,
+            "h": 10609.2
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 390.0,
+            "h": 56.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 50.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 50.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ol-header-container",
+          "role": "container",
+          "rect": {
+            "x": 145.0,
+            "y": 794.0,
+            "w": 245.0,
+            "h": 50.0
+          },
+          "z_index": 100000,
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 342.0,
+            "y": 48.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 28.0,
+            "w": 390.0,
+            "h": 10280.7
+          },
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl"
+        },
+        {
+          "id": "section-main-neon-is-part-of-the-databrick",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 84.0,
+            "w": 390.0,
+            "h": 854.9
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-neon-is-part-of-the-databricks",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 84.0,
+            "w": 390.0,
+            "h": 854.9
+          },
+          "parent_id": "section-main-neon-is-part-of-the-databrick"
+        },
+        {
+          "id": "a-section-neon-is-part-of-the-databricks-p",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 144.0,
+            "w": 350.0,
+            "h": 10.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-section-the-backend-for-apps-and-agents",
+          "role": "heading",
+          "rect": {
+            "x": 20.0,
+            "y": 170.0,
+            "w": 350.0,
+            "h": 108.0
+          },
+          "level": 1,
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 32.0,
+          "line_height_px": 36.0
+        },
+        {
+          "id": "a-section-lakebase",
+          "role": "link",
+          "rect": {
+            "x": 63.2,
+            "y": 242.0,
+            "w": 132.8,
+            "h": 36.0
+          },
+          "parent_id": "h1-section-the-backend-for-apps-and-agents",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 32.0,
+          "line_height_px": 36.0,
+          "interactive": true
+        },
+        {
+          "id": "div-section-get-started-read-the-docs",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 306.0,
+            "w": 350.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 306.0,
+            "w": 111.9,
+            "h": 36.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#1a1a1a",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-read-the-docs",
+          "role": "link",
+          "rect": {
+            "x": 147.9,
+            "y": 306.0,
+            "w": 131.4,
+            "h": 36.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 402.0,
+            "w": 390.0,
+            "h": 443.9
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "scrollable_x": true
+        },
+        {
+          "id": "li-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 20.0,
+            "y": 402.0,
+            "w": 288.0,
+            "h": 396.1
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-database-.-lakebase-postgres-aut",
+          "role": "text",
+          "rect": {
+            "x": 20.0,
+            "y": 402.0,
+            "w": 256.0,
+            "h": 60.0
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0,
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-database",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 474.0,
+            "w": 288.0,
+            "h": 324.1
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "interactive": true,
+          "decorative_overlap": true,
+          "scrollable_x": true,
+          "non_text": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-authentication-.-fully-managed-",
+          "role": "container",
+          "rect": {
+            "x": 332.0,
+            "y": 402.0,
+            "w": 58.0,
+            "h": 326.8
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-authentication-.-fully-managed-u",
+          "role": "text",
+          "rect": {
+            "x": 332.0,
+            "y": 402.0,
+            "w": 58.0,
+            "h": 60.0
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0,
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-authentication",
+          "role": "link",
+          "rect": {
+            "x": 332.0,
+            "y": 474.0,
+            "w": 58.0,
+            "h": 254.8
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "a-root-skip-the-dashboards-let-your-agent-",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 36.0
+          },
+          "z_index": 50,
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-root-neon-is-part-of-the-databricks-pl",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 768.0,
+            "h": 9224.1
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 768.0,
+            "h": 56.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 50.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 50.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ol-header-container",
+          "role": "container",
+          "rect": {
+            "x": 523.0,
+            "y": 974.0,
+            "w": 245.0,
+            "h": 50.0
+          },
+          "z_index": 100000,
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 708.0,
+            "y": 48.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 28.0,
+            "w": 768.0,
+            "h": 8924.5
+          },
+          "parent_id": "div-root-neon-is-part-of-the-databricks-pl"
+        },
+        {
+          "id": "section-main-neon-is-part-of-the-databrick",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 84.0,
+            "w": 768.0,
+            "h": 902.9
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-neon-is-part-of-the-databricks",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 84.0,
+            "w": 768.0,
+            "h": 902.9
+          },
+          "parent_id": "section-main-neon-is-part-of-the-databrick"
+        },
+        {
+          "id": "a-section-neon-is-part-of-the-databricks-p",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 164.0,
+            "w": 704.0,
+            "h": 14.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-section-the-backend-for-apps-and-agents",
+          "role": "heading",
+          "rect": {
+            "x": 32.0,
+            "y": 198.0,
+            "w": 704.0,
+            "h": 90.0
+          },
+          "level": 1,
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 40.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "a-section-lakebase",
+          "role": "link",
+          "rect": {
+            "x": 316.2,
+            "y": 243.0,
+            "w": 172.2,
+            "h": 45.0
+          },
+          "parent_id": "h1-section-the-backend-for-apps-and-agents",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 40.0,
+          "line_height_px": 45.0,
+          "interactive": true
+        },
+        {
+          "id": "div-section-get-started-read-the-docs",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 316.0,
+            "w": 704.0,
+            "h": 36.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 316.0,
+            "w": 111.9,
+            "h": 36.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#1a1a1a",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-read-the-docs",
+          "role": "link",
+          "rect": {
+            "x": 159.9,
+            "y": 316.0,
+            "w": 131.4,
+            "h": 36.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 432.0,
+            "w": 744.0,
+            "h": 443.9
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "scrollable_x": true
+        },
+        {
+          "id": "li-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 432.0,
+            "w": 288.0,
+            "h": 396.1
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-database-.-lakebase-postgres-aut",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 432.0,
+            "w": 256.0,
+            "h": 60.0
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0,
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-database",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 504.0,
+            "w": 288.0,
+            "h": 324.1
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-authentication-.-fully-managed-",
+          "role": "container",
+          "rect": {
+            "x": 344.0,
+            "y": 432.0,
+            "w": 288.0,
+            "h": 326.8
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-authentication-.-fully-managed-u",
+          "role": "text",
+          "rect": {
+            "x": 344.0,
+            "y": 432.0,
+            "w": 256.0,
+            "h": 60.0
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0,
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-authentication",
+          "role": "link",
+          "rect": {
+            "x": 344.0,
+            "y": 504.0,
+            "w": 288.0,
+            "h": 254.8
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "scrollable_x": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-compute-.-functions-without-tim",
+          "role": "container",
+          "rect": {
+            "x": 656.0,
+            "y": 432.0,
+            "w": 112.0,
+            "h": 258.4
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "p-section-compute-.-functions-without-time",
+          "role": "text",
+          "rect": {
+            "x": 656.0,
+            "y": 432.0,
+            "w": 112.0,
+            "h": 60.0
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 20.0,
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-compute",
+          "role": "link",
+          "rect": {
+            "x": 656.0,
+            "y": 504.0,
+            "w": 112.0,
+            "h": 186.4
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "scrollable_x": true,
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "ul-section-container",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 956.9,
+            "w": 704.0,
+            "h": 22.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "clipped_by_ancestor": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 27,
+        "collected_nodes": 27,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "a-root-skip-the-dashboards-let-your-agent-",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 36.0
+          },
+          "z_index": 50,
+          "fg": "#ffffff",
+          "bg": "#18191b",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-root-product-solutions-docs-pricing-re",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1440.0,
+            "h": 10473.9
+          }
+        },
+        {
+          "id": "header-root-product-solutions-docs-pricing",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-product-solutions-docs-pricing-re"
+        },
+        {
+          "id": "div-header-product-solutions-docs-pricing-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 50.0,
+            "w": 1440.0,
+            "h": 36.0
+          },
+          "z_index": 10,
+          "parent_id": "header-root-product-solutions-docs-pricing"
+        },
+        {
+          "id": "div-header-product-solutions-docs-pricing--2",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 54.0,
+            "w": 630.6,
+            "h": 28.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 54.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing--2"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 54.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ol-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1195.0,
+            "y": 850.0,
+            "w": 245.0,
+            "h": 50.0
+          },
+          "z_index": 100000,
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "nav-header-product-solutions-docs-pricing-",
+          "role": "nav",
+          "rect": {
+            "x": 226.0,
+            "y": 56.8,
+            "w": 436.6,
+            "h": 22.5
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing--2"
+        },
+        {
+          "id": "ul-nav-product-solutions-docs-pricing-reso",
+          "role": "container",
+          "rect": {
+            "x": 226.0,
+            "y": 56.8,
+            "w": 436.6,
+            "h": 22.5
+          },
+          "parent_id": "nav-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 226.0,
+            "y": 56.8,
+            "w": 86.0,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-product",
+          "role": "button",
+          "rect": {
+            "x": 212.0,
+            "y": 56.8,
+            "w": 100.0,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-solutions",
+          "role": "container",
+          "rect": {
+            "x": 312.0,
+            "y": 56.8,
+            "w": 106.7,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-solutions",
+          "role": "button",
+          "rect": {
+            "x": 312.0,
+            "y": 56.8,
+            "w": 106.7,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-solutions",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 418.6,
+            "y": 56.8,
+            "w": 64.4,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 418.6,
+            "y": 56.8,
+            "w": 64.4,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 483.0,
+            "y": 56.8,
+            "w": 74.0,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 483.0,
+            "y": 56.8,
+            "w": 74.0,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 557.0,
+            "y": 56.8,
+            "w": 105.7,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 557.0,
+            "y": 56.8,
+            "w": 119.7,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "div-header-discord-23.6k-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1040.0,
+            "y": 50.0,
+            "w": 368.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "div-header-discord-23.6k",
+          "role": "container",
+          "rect": {
+            "x": 1040.0,
+            "y": 59.0,
+            "w": 155.7,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k-log-in-sign-up"
+        },
+        {
+          "id": "a-discord",
+          "role": "link",
+          "rect": {
+            "x": 1040.0,
+            "y": 59.0,
+            "w": 73.0,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-github",
+          "role": "link",
+          "rect": {
+            "x": 1137.0,
+            "y": 59.0,
+            "w": 58.6,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1227.6,
+            "y": 50.0,
+            "w": 180.4,
+            "h": 36.0
+          },
+          "parent_id": "div-header-discord-23.6k-log-in-sign-up"
+        },
+        {
+          "id": "a-header-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1227.6,
+            "y": 50.0,
+            "w": 79.3,
+            "h": 36.0
+          },
+          "parent_id": "div-header-log-in-sign-up",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-header-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1321.0,
+            "y": 50.0,
+            "w": 87.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-log-in-sign-up",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1440.0,
+            "h": 10020.9
+          },
+          "parent_id": "div-root-product-solutions-docs-pricing-re"
+        },
+        {
+          "id": "section-main-neon-is-part-of-the-databrick",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.0,
+            "w": 1440.0,
+            "h": 954.9
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-neon-is-part-of-the-databricks",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.0,
+            "w": 1440.0,
+            "h": 954.9
+          },
+          "parent_id": "section-main-neon-is-part-of-the-databrick"
+        },
+        {
+          "id": "a-section-neon-is-part-of-the-databricks-p",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 196.0,
+            "w": 1376.0,
+            "h": 14.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-section-the-backend-for-apps-and-agents",
+          "role": "heading",
+          "rect": {
+            "x": 32.0,
+            "y": 230.0,
+            "w": 1152.0,
+            "h": 126.0
+          },
+          "level": 1,
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 56.0,
+          "line_height_px": 63.0
+        },
+        {
+          "id": "a-section-lakebase",
+          "role": "link",
+          "rect": {
+            "x": 423.7,
+            "y": 293.0,
+            "w": 236.1,
+            "h": 63.0
+          },
+          "parent_id": "h1-section-the-backend-for-apps-and-agents",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 56.0,
+          "line_height_px": 63.0,
+          "interactive": true
+        },
+        {
+          "id": "div-section-get-started-read-the-docs",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 388.0,
+            "w": 1376.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 388.0,
+            "w": 136.5,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#1a1a1a",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-read-the-docs",
+          "role": "link",
+          "rect": {
+            "x": 188.5,
+            "y": 388.0,
+            "w": 161.8,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 512.0,
+            "w": 1376.0,
+            "h": 421.9
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "li-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 555.6,
+            "w": 262.4,
+            "h": 378.3
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-database-.-lakebase-postgres-aut",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 555.6,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-database",
+          "role": "link",
+          "rect": {
+            "x": 32.0,
+            "y": 635.1,
+            "w": 262.4,
+            "h": 298.8
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-authentication-.-fully-managed-",
+          "role": "container",
+          "rect": {
+            "x": 310.4,
+            "y": 618.7,
+            "w": 262.4,
+            "h": 315.2
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-authentication-.-fully-managed-u",
+          "role": "text",
+          "rect": {
+            "x": 310.4,
+            "y": 618.7,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-authentication",
+          "role": "link",
+          "rect": {
+            "x": 310.4,
+            "y": 698.2,
+            "w": 262.4,
+            "h": 235.7
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-compute-.-functions-without-tim",
+          "role": "container",
+          "rect": {
+            "x": 588.8,
+            "y": 681.0,
+            "w": 262.4,
+            "h": 252.9
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-compute-.-functions-without-time",
+          "role": "text",
+          "rect": {
+            "x": 588.8,
+            "y": 681.0,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-compute",
+          "role": "link",
+          "rect": {
+            "x": 588.8,
+            "y": 760.5,
+            "w": 262.4,
+            "h": 173.4
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-storage-.-s3-compatible-object-",
+          "role": "container",
+          "rect": {
+            "x": 867.2,
+            "y": 512.0,
+            "w": 262.4,
+            "h": 421.9
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-storage-.-s3-compatible-object-s",
+          "role": "text",
+          "rect": {
+            "x": 867.2,
+            "y": 512.0,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-storage-.-s3-compatible-object-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-storage",
+          "role": "link",
+          "rect": {
+            "x": 867.2,
+            "y": 591.5,
+            "w": 262.4,
+            "h": 342.4
+          },
+          "parent_id": "li-section-storage-.-s3-compatible-object-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "role": "container",
+          "rect": {
+            "x": 1145.6,
+            "y": 716.9,
+            "w": 262.4,
+            "h": 217.0
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-ai-gateway-.-one-api-for-all-fro",
+          "role": "text",
+          "rect": {
+            "x": 1145.6,
+            "y": 716.9,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-ai-gateway",
+          "role": "link",
+          "rect": {
+            "x": 1145.6,
+            "y": 796.4,
+            "w": 262.4,
+            "h": 137.5
+          },
+          "parent_id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 52,
+        "collected_nodes": 52,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "a-root-skip-the-dashboards-let-your-agent-",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 36.0
+          },
+          "z_index": 50,
+          "fg": "#ffffff",
+          "bg_kind": "media",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-root-product-solutions-docs-pricing-re",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1920.0,
+            "h": 11741.8
+          }
+        },
+        {
+          "id": "header-root-product-solutions-docs-pricing",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1920.0,
+            "h": 64.0
+          },
+          "z_index": 50,
+          "parent_id": "div-root-product-solutions-docs-pricing-re"
+        },
+        {
+          "id": "div-header-product-solutions-docs-pricing-",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 50.0,
+            "w": 1856.0,
+            "h": 36.0
+          },
+          "z_index": 10,
+          "parent_id": "header-root-product-solutions-docs-pricing"
+        },
+        {
+          "id": "div-header-product-solutions-docs-pricing--2",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 54.0,
+            "w": 630.6,
+            "h": 28.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 64.0,
+            "y": 54.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing--2"
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 64.0,
+            "y": 54.0,
+            "w": 102.0,
+            "h": 28.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ol-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1675.0,
+            "y": 1030.0,
+            "w": 245.0,
+            "h": 50.0
+          },
+          "z_index": 100000,
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "nav-header-product-solutions-docs-pricing-",
+          "role": "nav",
+          "rect": {
+            "x": 258.0,
+            "y": 56.8,
+            "w": 436.6,
+            "h": 22.5
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing--2"
+        },
+        {
+          "id": "ul-nav-product-solutions-docs-pricing-reso",
+          "role": "container",
+          "rect": {
+            "x": 258.0,
+            "y": 56.8,
+            "w": 436.6,
+            "h": 22.5
+          },
+          "parent_id": "nav-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 258.0,
+            "y": 56.8,
+            "w": 86.0,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-product",
+          "role": "button",
+          "rect": {
+            "x": 244.0,
+            "y": 56.8,
+            "w": 100.0,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-solutions",
+          "role": "container",
+          "rect": {
+            "x": 344.0,
+            "y": 56.8,
+            "w": 106.7,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-solutions",
+          "role": "button",
+          "rect": {
+            "x": 344.0,
+            "y": 56.8,
+            "w": 106.7,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-solutions",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 450.6,
+            "y": 56.8,
+            "w": 64.4,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 450.6,
+            "y": 56.8,
+            "w": 64.4,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 515.0,
+            "y": 56.8,
+            "w": 74.0,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 515.0,
+            "y": 56.8,
+            "w": 74.0,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 589.0,
+            "y": 56.8,
+            "w": 105.7,
+            "h": 22.5
+          },
+          "parent_id": "ul-nav-product-solutions-docs-pricing-reso"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 589.0,
+            "y": 56.8,
+            "w": 119.7,
+            "h": 22.5
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5,
+          "interactive": true
+        },
+        {
+          "id": "div-header-discord-23.6k-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1488.0,
+            "y": 50.0,
+            "w": 368.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-product-solutions-docs-pricing-"
+        },
+        {
+          "id": "div-header-discord-23.6k",
+          "role": "container",
+          "rect": {
+            "x": 1488.0,
+            "y": 59.0,
+            "w": 155.7,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k-log-in-sign-up"
+        },
+        {
+          "id": "a-discord",
+          "role": "link",
+          "rect": {
+            "x": 1488.0,
+            "y": 59.0,
+            "w": 73.0,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "a-github",
+          "role": "link",
+          "rect": {
+            "x": 1585.0,
+            "y": 59.0,
+            "w": 58.6,
+            "h": 18.0
+          },
+          "parent_id": "div-header-discord-23.6k",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1675.6,
+            "y": 50.0,
+            "w": 180.4,
+            "h": 36.0
+          },
+          "parent_id": "div-header-discord-23.6k-log-in-sign-up"
+        },
+        {
+          "id": "a-header-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1675.6,
+            "y": 50.0,
+            "w": 79.3,
+            "h": 36.0
+          },
+          "parent_id": "div-header-log-in-sign-up",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-header-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1769.0,
+            "y": 50.0,
+            "w": 87.0,
+            "h": 36.0
+          },
+          "parent_id": "div-header-log-in-sign-up",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "main-content",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 36.0,
+            "w": 1920.0,
+            "h": 11272.8
+          },
+          "parent_id": "div-root-product-solutions-docs-pricing-re"
+        },
+        {
+          "id": "section-main-neon-is-part-of-the-databrick",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.0,
+            "w": 1920.0,
+            "h": 1041.8
+          },
+          "parent_id": "main-content"
+        },
+        {
+          "id": "div-section-neon-is-part-of-the-databricks",
+          "role": "container",
+          "rect": {
+            "x": 160.0,
+            "y": 100.0,
+            "w": 1600.0,
+            "h": 1041.8
+          },
+          "parent_id": "section-main-neon-is-part-of-the-databrick"
+        },
+        {
+          "id": "a-section-neon-is-part-of-the-databricks-p",
+          "role": "link",
+          "rect": {
+            "x": 192.0,
+            "y": 196.0,
+            "w": 1536.0,
+            "h": 14.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "h1-section-the-backend-for-apps-and-agents",
+          "role": "heading",
+          "rect": {
+            "x": 192.0,
+            "y": 230.0,
+            "w": 1152.0,
+            "h": 144.0
+          },
+          "level": 1,
+          "parent_id": "div-section-neon-is-part-of-the-databricks",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 64.0,
+          "line_height_px": 72.0
+        },
+        {
+          "id": "a-section-lakebase",
+          "role": "link",
+          "rect": {
+            "x": 641.9,
+            "y": 302.0,
+            "w": 269.5,
+            "h": 72.0
+          },
+          "parent_id": "h1-section-the-backend-for-apps-and-agents",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 64.0,
+          "line_height_px": 72.0,
+          "interactive": true
+        },
+        {
+          "id": "div-section-get-started-read-the-docs",
+          "role": "container",
+          "rect": {
+            "x": 192.0,
+            "y": 406.0,
+            "w": 1536.0,
+            "h": 44.0
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "a-section-get-started",
+          "role": "link",
+          "rect": {
+            "x": 192.0,
+            "y": 406.0,
+            "w": 136.5,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#1a1a1a",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "a-section-read-the-docs",
+          "role": "link",
+          "rect": {
+            "x": 348.5,
+            "y": 406.0,
+            "w": 161.8,
+            "h": 44.0
+          },
+          "parent_id": "div-section-get-started-read-the-docs",
+          "fg": "#ffffff",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "ul-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 192.0,
+            "y": 562.0,
+            "w": 1536.0,
+            "h": 458.8
+          },
+          "parent_id": "div-section-neon-is-part-of-the-databricks"
+        },
+        {
+          "id": "li-section-database-.-lakebase-postgres-au",
+          "role": "container",
+          "rect": {
+            "x": 192.0,
+            "y": 610.9,
+            "w": 294.4,
+            "h": 409.9
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-database-.-lakebase-postgres-aut",
+          "role": "text",
+          "rect": {
+            "x": 192.0,
+            "y": 610.9,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-database",
+          "role": "link",
+          "rect": {
+            "x": 192.0,
+            "y": 690.4,
+            "w": 294.4,
+            "h": 330.4
+          },
+          "parent_id": "li-section-database-.-lakebase-postgres-au",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-authentication-.-fully-managed-",
+          "role": "container",
+          "rect": {
+            "x": 502.4,
+            "y": 681.8,
+            "w": 294.4,
+            "h": 339.0
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-authentication-.-fully-managed-u",
+          "role": "text",
+          "rect": {
+            "x": 502.4,
+            "y": 681.8,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-authentication",
+          "role": "link",
+          "rect": {
+            "x": 502.4,
+            "y": 761.3,
+            "w": 294.4,
+            "h": 259.5
+          },
+          "parent_id": "li-section-authentication-.-fully-managed-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-compute-.-functions-without-tim",
+          "role": "container",
+          "rect": {
+            "x": 812.8,
+            "y": 751.6,
+            "w": 294.4,
+            "h": 269.2
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-compute-.-functions-without-time",
+          "role": "text",
+          "rect": {
+            "x": 812.8,
+            "y": 751.6,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-compute",
+          "role": "link",
+          "rect": {
+            "x": 812.8,
+            "y": 831.1,
+            "w": 294.4,
+            "h": 189.7
+          },
+          "parent_id": "li-section-compute-.-functions-without-tim",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-storage-.-s3-compatible-object-",
+          "role": "container",
+          "rect": {
+            "x": 1123.2,
+            "y": 562.0,
+            "w": 294.4,
+            "h": 458.8
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-storage-.-s3-compatible-object-s",
+          "role": "text",
+          "rect": {
+            "x": 1123.2,
+            "y": 562.0,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-storage-.-s3-compatible-object-",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-storage",
+          "role": "link",
+          "rect": {
+            "x": 1123.2,
+            "y": 641.5,
+            "w": 294.4,
+            "h": 379.3
+          },
+          "parent_id": "li-section-storage-.-s3-compatible-object-",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        },
+        {
+          "id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "role": "container",
+          "rect": {
+            "x": 1433.6,
+            "y": 791.9,
+            "w": 294.4,
+            "h": 228.9
+          },
+          "parent_id": "ul-section-database-.-lakebase-postgres-au",
+          "animated": true
+        },
+        {
+          "id": "p-section-ai-gateway-.-one-api-for-all-fro",
+          "role": "text",
+          "rect": {
+            "x": 1433.6,
+            "y": 791.9,
+            "w": 256.0,
+            "h": 67.5
+          },
+          "parent_id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "fg": "rgba(148,151,158,0.8)",
+          "bg": "#000000",
+          "font_size_px": 18.0,
+          "line_height_px": 22.5,
+          "animated": true
+        },
+        {
+          "id": "a-learn-more-about-ai-gateway",
+          "role": "link",
+          "rect": {
+            "x": 1433.6,
+            "y": 871.4,
+            "w": 294.4,
+            "h": 149.4
+          },
+          "parent_id": "li-section-ai-gateway-.-one-api-for-all-fr",
+          "fg": "rgba(255,255,255,0.8)",
+          "bg": "#000000",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 52,
+        "collected_nodes": 52,
+        "truncated": false
+      }
+    }
+  ]
+}
