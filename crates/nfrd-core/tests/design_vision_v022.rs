@@ -147,6 +147,8 @@ fn issue_141_non_uniform_aspect_skips_misaligned_pixel_sampling() -> Res {
     )?;
     let parsed: Value = serde_json::from_str(&raw)?;
     assert_eq!(cell(&parsed, "DSN-024", "desktop"), json!(1.0), "{raw}");
+    assert_eq!(parsed["pixel_coverage_status"], "mismatched", "{raw}");
+    assert_eq!(parsed["coverage_status"], "partial", "{raw}");
     Ok(())
 }
 

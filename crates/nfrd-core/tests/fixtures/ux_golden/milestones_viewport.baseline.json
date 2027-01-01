@@ -1,0 +1,130 @@
+{
+  "baseline_version": 1,
+  "profile": "editorial-longform",
+  "matrix_preset": "editorial-craft",
+  "effective_bands": {
+    "source": "preset",
+    "profile_overridden_by_preset": true,
+    "contrast_floor": 4.5,
+    "touch_floor": 24.0,
+    "type_scale_max": 7,
+    "anti_halation": true,
+    "whitespace": [
+      0.14,
+      0.24,
+      0.32,
+      0.64,
+      0.8,
+      0.92
+    ],
+    "align_pass": 0.78,
+    "align_fail": 0.96,
+    "balance_pass": 0.22
+  },
+  "scope": "viewport",
+  "collected_scope": "viewport",
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
+  "pixel_coverage_status": "none",
+  "truncated": false,
+  "viewport_evidence": {
+    "desktop": "dom",
+    "phone": "dom"
+  },
+  "verdict": "Clean",
+  "bell_state": "healthy_bell",
+  "min_hard": 0.036,
+  "min_soft": 0.091,
+  "min_cell": 0.036,
+  "findings_count": 0,
+  "matrix": [
+    {
+      "rule": "DSN-015",
+      "category": "layout_collision",
+      "cells": {
+        "phone": 1.0,
+        "tablet": null,
+        "desktop": 1.0,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-017",
+      "category": "touch_ergonomics",
+      "cells": {
+        "phone": 0.167,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-018",
+      "category": "fitts_flow",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-020",
+      "category": "gestalt_proximity",
+      "cells": {
+        "phone": 1.0,
+        "tablet": null,
+        "desktop": 1.0,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-021",
+      "category": "grid_alignment",
+      "cells": {
+        "phone": 0.091,
+        "tablet": null,
+        "desktop": 0.455,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-023",
+      "category": "whitespace_balance",
+      "cells": {
+        "phone": 1.0,
+        "tablet": null,
+        "desktop": 0.914,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-024",
+      "category": "rendered_contrast",
+      "cells": {
+        "phone": 0.036,
+        "tablet": null,
+        "desktop": 0.036,
+        "ultrawide": null,
+        "cross": null
+      }
+    },
+    {
+      "rule": "DSN-026",
+      "category": "viewport_continuity",
+      "cells": {
+        "phone": null,
+        "tablet": null,
+        "desktop": null,
+        "ultrawide": null,
+        "cross": 1.0
+      }
+    }
+  ]
+}

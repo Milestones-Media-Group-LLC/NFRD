@@ -40,35 +40,35 @@ nfrd ux-collect \
   --require-complete
 ```
 
-When `--profile` is omitted, `nfrd ux-collect` picks a preset-matched default profile (`editorial-craft` -> `editorial-longform`, `material-3`/`apple-hig` -> `mobile-first-utility`, other presets/specs -> `universal-accessible`). Reports emit `effective_bands:` immediately after `matrix_preset:` in TSV (e.g. `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)`) and always include top-level `effective_bands` in JSON.
+When `--profile` is omitted, `nfrd ux-collect` picks a preset-matched default profile (`editorial-craft` -> `editorial-longform`, `material-3`/`apple-hig` -> `mobile-first-utility`, other presets/specs -> `universal-accessible`). Reports emit `profile_override:` whenever a preset overrides the scene profile's default bands and `effective_bands:` immediately after `matrix_preset:` in TSV (e.g. `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)`), and always include top-level `effective_bands` (with `profile_overridden_by_preset`) in JSON.
 
-Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` touch targets), `--browser-executable <path>` to pin a specific Chrome/Chromium binary, or `--save-dir /tmp/ux-artifacts` to retain the intermediate `scene.json` and `<prefix>_<tier>.png` captures. Run `nfrd doctor` (or `nfrd doctor --browser-executable <path>`) to verify whether Playwright Chromium or a system browser is detected.
+Use `--preset strict-wcag` for strict WCAG 2.2 AAA (`7.0:1` contrast, `44px` touch targets), `--curve golden-30` to project the scene onto the built-in 30-site linear-algebra UX curve, `--browser-executable <path>` to pin a specific Chrome/Chromium binary, or `--save-dir /tmp/ux-artifacts` to retain the intermediate `scene.json` and `<prefix>_<tier>.png` captures. Run `nfrd doctor --strict` (or `nfrd doctor --strict --browser-executable <path>`) to verify Playwright Chromium actually launches (not merely exists on disk) and preserve actionable launch failure details.
 
-## Committed Golden CI Regression Fixture
+## Committed Golden CI Regression Fixture & Locked Baseline
 
-For deterministic CI checks without launching a browser, the committed `milestones.media` golden viewport fixture lives at [`crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json`](../../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json) and is verified by `crates/nfrd-core/tests/ux_golden_v023.rs` (`Clean`/`healthy_bell` under `editorial-craft`, `High` under `strict-wcag`):
+For deterministic CI checks without launching a browser, the committed `milestones.media` golden viewport fixture lives at [`crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json`](../../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json) with its locked baseline at [`milestones_viewport.baseline.json`](../../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json) (gated in `.github/workflows/ci.yml`):
 
-```bash
+```sh
 nfrd --enable design run design.ux-matrix \
   --preset editorial-craft \
-  --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json \
-  --fail-on high \
-  --require-complete
+  --require-complete \
+  --baseline crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json \
+  --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
 ```
 
-## UX Regression Baselines (`#162`)
+## UX Regression Baselines (`#162` + `v0.2.5` Integrity)
 
-Record a frozen baseline JSON from a live capture or an existing audit JSON report, then fail CI (`exit 2`) on regressions:
+Record a frozen baseline JSON from a live capture or an existing audit JSON report, then fail CI (`exit 2`) on regressions or incompatible comparisons:
 
-```bash
-# Record directly from a live capture (or use --write-baseline on nfrd ux-visual)
+```sh
+# Record / intentionally update a locked baseline (2-line workflow)
 nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
-  --write-baseline .nfrd/ux-baseline.json
+  --require-complete --write-baseline .nfrd/ux-baseline.json
 
 # Or record from an existing design.ux-matrix JSON report
 nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
 
-# Enforce no regressions in CI (exits 2 on verdict drop, coverage downgrade, crossing < 0, dropped cell, mismatch, or > tolerance drop)
+# Enforce no regressions in CI (default tolerance: 0.05)
 nfrd ux-collect --url https://milestones.media --scope viewport --preset editorial-craft \
   --baseline .nfrd/ux-baseline.json --baseline-tolerance 0.05 --require-complete
 
@@ -76,11 +76,17 @@ nfrd ux-collect --url https://milestones.media --scope viewport --preset editori
 nfrd ux-baseline diff --baseline .nfrd/ux-baseline.json --current /tmp/curr.json --tolerance 0.05 --format tsv
 ```
 
-Diagnostic integrity invariants (`#158`–`#161`):
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Audit passed configured `--fail-on`, `--require-complete`, and `--baseline` checks. |
+| `2` | Gate breach: verdict exceeded `--fail-on`, incomplete/mismatched/truncated coverage under `--require-complete`, or baseline regression / incompatibility (verdict drop, crossing `< 0` even within tolerance, cell drop `> tolerance`, changed `profile`/`matrix_preset`/`effective_bands`/`scope`/`collected_scope`, missing `effective_bands`, or `hybrid`-to-`dom` / pixel coverage downgrade). |
+| `1` | Runtime or input error (missing browser, invalid JSON/spec/baseline, symlink rejected, or size limit exceeded). |
+
+Diagnostic integrity invariants (`#158`–`#161` + `v0.2.5`):
 
 - **No scope escalation (`#158`):** `collected_scope` stays immutable; requesting `full_document` on a `viewport`-collected scene reports `coverage_status: "insufficient_scope"` and `SCOPE ESCALATION`, exiting `2` under `--require-complete`.
-- **Separate DOM & pixel coverage (`#159`):** JSON exposes `dom_coverage_status`, `pixel_coverage_status`, and per-viewport `evidence_mode` / `has_pixels`; missing PNGs in hybrid mode set `pixel_coverage_status: "partial"` and fail `--require-complete`.
-- **Media collisions & contrast confidence (`#160`–`#161`):** same-`z_index` undecorated `Media`-on-`Media` overlaps require `>= 3x` backdrop containment (distinct `z_index` or `decorative_overlap: true` stay exempt); structural `nav` is excluded from contrast sampling; and findings carry measurement-derived `confidence`, `declared_value`, `measured_value`, and `conflicting_evidence`.
+- **Separate DOM & pixel coverage (`#159` + `v0.2.5`):** JSON exposes `dom_coverage_status`, `pixel_coverage_status` (`complete`, `partial`, `mismatched`, `viewport_only`, `none`), and per-viewport `evidence_mode` / `has_pixels`. Screenshot dimensions, aspect ratio, DPR (`[1.0, 1.25, 1.5, 2.0, 2.5, 3.0]`), and capture scope (`pixel_capture`) are validated; mismatched or viewport-only PNGs never qualify as full-document complete evidence.
+- **Media collisions & measurement confidence (`#160`–`#161` + `v0.2.5`):** same-`z_index` undecorated `Media`-on-`Media` overlaps require `>= 3x` backdrop containment; structural `nav` is excluded from contrast sampling; collector emits `bg_kind` (`solid`/`gradient`/`translucent`/`media`), `animated`, `effOpacity`, and `pixel_capture`; gamma-encoded sRGB alpha compositing runs before relative luminance (`rgba(0,0,0,0.8)` over `#ffffff` ≈ `12.63:1`); and uncertain failures (gradient, ambiguous translucent, animated, pixel-only) are capped at `Review` (`score >= -0.499`, `confidence <= 0.60`, `*_uncertain`).
 
 ## Direct Collector CLI Flags
 
