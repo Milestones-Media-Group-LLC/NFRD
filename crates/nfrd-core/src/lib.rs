@@ -36,6 +36,8 @@ pub mod trace;
 pub mod upstream_catalog;
 pub mod upstreams;
 #[cfg(feature = "package")]
+pub mod ux_config;
+#[cfg(feature = "package")]
 pub mod workspace_config;
 
 pub use catalog::{

@@ -194,6 +194,8 @@ pub(in crate::skills::design) struct SceneNode {
     #[serde(default)]
     pub animated: bool,
     #[serde(default)]
+    pub inline_prose: bool,
+    #[serde(default)]
     pub pixel_contrast: Option<f64>,
     #[serde(skip)]
     pub pixel_spread_uncertain: bool,

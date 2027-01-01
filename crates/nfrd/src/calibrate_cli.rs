@@ -82,18 +82,51 @@ pub(crate) fn apply_cli_curve(
     Ok(out)
 }
 
+fn resolve_golden_scenes(
+    dir: &Path,
+    tags: &[String],
+) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
+    let raw = load_scene_bundle(&dir.join("MANIFEST.tsv"))?;
+    let manifest = nfrd_core::skills::design::parse_golden_manifest(&raw)?;
+    let selected = nfrd_core::skills::design::filter_golden_entries(&manifest, tags, None, false);
+    if selected.is_empty() {
+        return Err("no non-heldout golden entries matched --goldens-dir / --tag filter".into());
+    }
+    Ok(selected
+        .into_iter()
+        .map(|e| dir.join(&e.scene_file))
+        .collect())
+}
+
 pub(crate) fn dispatch_ux_calibrate(
-    command: &Command,
+    cli: &crate::cli_args::Cli,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let Command::UxCalibrate {
         id,
         scenes,
+        goldens_dir,
+        tags,
         manifold,
-    } = command
+    } = &cli.command
     else {
         return Ok(None);
     };
-    let loaded = load_scene_bundles(scenes)?;
+    let paths = if !scenes.is_empty() {
+        scenes.clone()
+    } else {
+        let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
+        let dir = goldens_dir
+            .clone()
+            .or_else(|| defs.as_ref().and_then(|d| d.goldens_dir.clone()))
+            .ok_or("pass --scene <path.json>, --goldens-dir <dir>, or set [ux].goldens_dir")?;
+        let eff_tags = if !tags.is_empty() {
+            tags.clone()
+        } else {
+            defs.map_or_else(Vec::new, |d| d.default_tags)
+        };
+        resolve_golden_scenes(&dir, &eff_tags)?
+    };
+    let loaded = load_scene_bundles(&paths)?;
     let refs: Vec<&str> = loaded.iter().map(String::as_str).collect();
     let mut out = if *manifold {
         let m = distill_ux_manifold(id, &refs)?;

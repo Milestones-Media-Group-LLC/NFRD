@@ -353,8 +353,14 @@ pub(crate) enum Command {
         #[arg(long)]
         id: String,
         /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
-        #[arg(long = "scene", required = true)]
+        #[arg(long = "scene")]
         scenes: Vec<PathBuf>,
+        /// Goldens folder containing `MANIFEST.tsv` (automatically excludes `heldout` split; falls back to `[ux].goldens_dir`).
+        #[arg(long)]
+        goldens_dir: Option<PathBuf>,
+        /// Design-theory or surface tag filter when calibrating from `--goldens-dir` (repeatable).
+        #[arg(long = "tag")]
+        tags: Vec<String>,
         /// Distill a 6D linear-algebra UxManifold JSON curve instead of a MatrixSpec.
         #[arg(long)]
         manifold: bool,
@@ -364,6 +370,12 @@ pub(crate) enum Command {
     UxBaseline {
         #[command(subcommand)]
         action: UxBaselineCmd,
+    },
+    /// Record, verify, and list tagged UX golden baselines (org or public golden folders).
+    #[cfg(feature = "design")]
+    UxGolden {
+        #[command(subcommand)]
+        action: crate::ux_defaults_cli::UxGoldenCmd,
     },
     /// Start a local stdio MCP server with bounded 256 KiB JSON-RPC frame enforcement.
     #[cfg(feature = "mcp")]

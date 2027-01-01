@@ -139,6 +139,8 @@ pub struct WorkspaceConfig {
     pub upstreams: Vec<WorkspaceUpstream>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub llm_routes: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ux: Option<crate::ux_config::WorkspaceUxConfig>,
 }
 
 impl Default for WorkspaceConfig {
@@ -155,6 +157,7 @@ impl Default for WorkspaceConfig {
             scopes: Vec::new(),
             upstreams: Vec::new(),
             llm_routes: None,
+            ux: None,
         }
     }
 }
@@ -323,6 +326,9 @@ impl WorkspaceConfig {
             && !is_valid_local_path_str(routes)
         {
             return Err(WorkspaceConfigError::InvalidPath(routes.clone()));
+        }
+        if let Some(ux) = &self.ux {
+            crate::ux_config::validate_ux_config(ux)?;
         }
         validate_upstreams(&self.upstreams)
     }

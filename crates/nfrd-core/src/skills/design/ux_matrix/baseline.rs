@@ -3,7 +3,9 @@
 #![forbid(unsafe_code)]
 
 pub use super::baseline_check::render_baseline_diff_tsv;
-use super::baseline_check::{BaselineBands, valid_bands, valid_coverage_status};
+use super::baseline_check::{
+    BaselineBands, valid_bands, valid_baseline_tags, valid_coverage_status, valid_source_url,
+};
 pub use super::baseline_diff::compare_ux_baseline;
 pub use super::baseline_manifold::{
     BaselineCoverageEntry, BaselineManifold, BaselineViewportCurve,
@@ -56,6 +58,12 @@ pub struct BaselineRow {
 #[serde(deny_unknown_fields)]
 pub struct UxBaseline {
     pub baseline_version: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
     pub profile: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matrix_preset: Option<String>,
@@ -86,6 +94,23 @@ pub struct UxBaseline {
     pub matrix: Vec<BaselineRow>,
 }
 
+impl UxBaseline {
+    pub fn with_metadata(
+        mut self,
+        source_url: Option<String>,
+        captured_at: Option<String>,
+        mut tags: Vec<String>,
+    ) -> Result<Self, Error> {
+        tags.sort();
+        tags.dedup();
+        self.source_url = source_url;
+        self.captured_at = captured_at;
+        self.tags = tags;
+        validate_baseline(&self)?;
+        Ok(self)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct BaselineDelta {
     pub kind: &'static str,
@@ -104,6 +129,8 @@ pub struct BaselineDiffReport {
     pub current_verdict: String,
     pub tolerance: f64,
     pub mismatches: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub migration_hint: Option<String>,
     pub regressions: Vec<BaselineDelta>,
     pub improvements: Vec<BaselineDelta>,
 }
@@ -217,9 +244,19 @@ fn validate_matrix(rows: &[BaselineRow]) -> Result<(), Error> {
     Ok(())
 }
 
+fn valid_timestamp(raw: &str) -> bool {
+    (10..=40).contains(&raw.len())
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T' | b'Z' | b'+' | b'.'))
+}
+
 fn validate_baseline_meta(b: &UxBaseline) -> bool {
     let is_scope = |s: &str| matches!(s, "full_document" | "viewport");
     b.baseline_version == BASELINE_VERSION
+        && b.source_url.as_deref().is_none_or(valid_source_url)
+        && b.captured_at.as_deref().is_none_or(valid_timestamp)
+        && valid_baseline_tags(&b.tags)
         && valid_id(&b.profile)
         && b.matrix_preset.as_deref().is_none_or(valid_id)
         && b.effective_bands.as_ref().is_none_or(valid_bands)
@@ -318,6 +355,9 @@ pub fn baseline_from_report_json(report_json: &str) -> Result<UxBaseline, Error>
     let viewport_evidence = build_vp_evidence(&p.coverage, &p.matrix);
     let baseline = UxBaseline {
         baseline_version: BASELINE_VERSION,
+        source_url: None,
+        captured_at: None,
+        tags: Vec::new(),
         profile: p.profile,
         matrix_preset: p.matrix_preset,
         effective_bands: p.effective_bands,

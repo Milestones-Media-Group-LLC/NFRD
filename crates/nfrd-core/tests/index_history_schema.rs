@@ -18,6 +18,7 @@ use nfrd_core::registries::{REGISTRIES_VERSION, RegistryRecord, RegistryState};
 use nfrd_core::schema::{SchemaKind, all_schemas_json, schema_json, schema_value};
 use nfrd_core::security::{RULESET_VERSION, ScanTarget, scan_target};
 use nfrd_core::stamp::{Stamp, StampError, public_key_hex, stamp_package, verify_archive_stamp};
+use nfrd_core::ux_config::WorkspaceUxConfig;
 use nfrd_core::workspace_config::{
     ConfigFact, UpstreamTransport, WORKSPACE_CONFIG_VERSION, WorkspaceConfig, WorkspaceScope,
     WorkspaceUpstream,
@@ -1199,6 +1200,13 @@ fn schemas_are_draft_2020_12_closed_and_match_real_instances() {
             },
         ],
         llm_routes: None,
+        ux: Some(WorkspaceUxConfig {
+            goldens_dir: Some("goldens".into()),
+            default_preset: Some("editorial-craft".into()),
+            default_curve: Some("golden-30".into()),
+            default_scope: Some("viewport".into()),
+            default_tags: vec!["editorial".into(), "web-app".into()],
+        }),
     };
     assert_all_objects_closed(&ws_schema, "workspace-config");
     assert_eq!(

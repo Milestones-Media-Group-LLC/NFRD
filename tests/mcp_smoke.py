@@ -747,6 +747,22 @@ try:
     ms_scene = open("crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json", encoding="utf-8").read()
     ms_base_obj = json.load(open("crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json", encoding="utf-8"))
     ms_base_compact = json.dumps(ms_base_obj, separators=(",", ":"))
+    ms_match_in = f"matrix:editorial-craft\nscope:viewport\nbaseline-json:{ms_base_compact}\n" + ms_scene
+    ms_match_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": ms_match_in}))
+    ms_match_cli = subprocess.run(
+        [BIN, "--enable", "design", "run", "design.ux-matrix", "--stdin"],
+        input=ms_match_in,
+        text=True,
+        encoding="utf-8",
+        capture_output=True,
+        timeout=15,
+    )
+    assert ms_match_cli.returncode == 0, ms_match_cli
+    assert ms_match_cli.stdout.strip() == ms_match_mcp.strip(), (ms_match_cli.stdout, ms_match_mcp)
+    assert "profile_override: preset editorial-craft overrides profile editorial-longform" in ms_match_mcp
+    assert "regressed: false" in ms_match_mcp
+
+    # Symmetric manifold check: adding curve:golden-30 against a curve-less baseline must regress with migration_hint.
     ms_in = f"matrix:editorial-craft\nscope:viewport\ncurve:golden-30\nbaseline-json:{ms_base_compact}\n" + ms_scene
     ms_mcp = text(design_client.call("run", {"id": "design.ux-matrix", "input": ms_in}))
     ms_cli = subprocess.run(
@@ -759,8 +775,8 @@ try:
     )
     assert ms_cli.returncode == 0, ms_cli
     assert ms_cli.stdout.strip() == ms_mcp.strip(), (ms_cli.stdout, ms_mcp)
-    assert "profile_override: preset editorial-craft overrides profile editorial-longform" in ms_mcp
-    assert "curve_id: golden-30" in ms_mcp and "regressed: false" in ms_mcp
+    assert "curve_id: golden-30" in ms_mcp and "regressed: true" in ms_mcp
+    assert "manifold mismatch:" in ms_mcp and "migration_hint:" in ms_mcp
 
     # v0.2.6 parity 1: confirmed 4.3:1 contrast + unrelated animated uncertain element stays High.
     v026_mono = json.dumps({

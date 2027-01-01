@@ -103,6 +103,15 @@ fn is_intentional_media_layer(a: &SceneNode, b: &SceneNode) -> bool {
     }
 }
 
+fn is_sibling_overlap(a: &SceneNode, b: &SceneNode, vp: &ViewportSnapshot) -> bool {
+    overlap_eligible(b, vp)
+        && !(a.inline_prose && b.inline_prose)
+        && !is_intentional_media_layer(a, b)
+        && a.parent_id == b.parent_id
+        && a.z_index == b.z_index
+        && intersection_area(a.rect, b.rect) > 1.0
+}
+
 fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
     let (mut count, mut refs) = (0usize, Vec::new());
     for (i, a) in vp.nodes.iter().enumerate() {
@@ -110,12 +119,7 @@ fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
             continue;
         }
         for (j, b) in vp.nodes.iter().enumerate().skip(i + 1) {
-            if overlap_eligible(b, vp)
-                && !is_intentional_media_layer(a, b)
-                && a.parent_id == b.parent_id
-                && a.z_index == b.z_index
-                && intersection_area(a.rect, b.rect) > 1.0
-            {
+            if is_sibling_overlap(a, b, vp) {
                 count += 1;
                 push_ref(&mut refs, node_ref(i, &a.id));
                 push_ref(&mut refs, node_ref(j, &b.id));

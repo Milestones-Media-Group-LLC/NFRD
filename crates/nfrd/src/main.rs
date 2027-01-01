@@ -21,6 +21,8 @@ mod collect_cli;
 mod doctor_cli;
 #[cfg(feature = "package")]
 mod doctor_probe;
+#[cfg(feature = "design")]
+mod golden_cli;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
@@ -44,6 +46,8 @@ mod trace_cli;
 mod upstream_http;
 #[cfg(feature = "proxy")]
 mod upstream_stdio;
+#[cfg(feature = "design")]
+mod ux_defaults_cli;
 #[cfg(feature = "design-vision")]
 mod vision_cli;
 #[cfg(feature = "ast")]
@@ -212,7 +216,7 @@ fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>>
     }
 
     #[cfg(feature = "design-vision")]
-    if collect_cli::dispatch_ux_collect(&cli.command)?.is_some() {
+    if collect_cli::dispatch_ux_collect(cli)?.is_some() {
         return Ok(true);
     }
 
@@ -222,7 +226,12 @@ fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>>
     }
 
     #[cfg(feature = "design")]
-    if let Some(out) = calibrate_cli::dispatch_ux_calibrate(&cli.command)? {
+    if golden_cli::dispatch_ux_golden(cli)?.is_some() {
+        return Ok(true);
+    }
+
+    #[cfg(feature = "design")]
+    if let Some(out) = calibrate_cli::dispatch_ux_calibrate(cli)? {
         print!("{out}");
         return Ok(true);
     }
