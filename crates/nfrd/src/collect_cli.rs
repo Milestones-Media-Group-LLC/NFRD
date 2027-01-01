@@ -41,7 +41,7 @@ struct CollectArgs<'a> {
     curve_file: Option<&'a Path>,
 }
 
-struct TempDirGuard(Option<PathBuf>);
+pub(crate) struct TempDirGuard(Option<PathBuf>);
 impl Drop for TempDirGuard {
     fn drop(&mut self) {
         if let Some(dir) = self.0.take() {
@@ -54,7 +54,7 @@ fn is_regular_non_symlink(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|m| !m.file_type().is_symlink() && m.is_file())
 }
 
-fn default_profile_for_preset(preset: Option<&str>) -> &'static str {
+pub(crate) fn default_profile_for_preset(preset: Option<&str>) -> &'static str {
     match preset {
         Some("editorial-craft") => "editorial-longform",
         Some("material-3" | "apple-hig") => "mobile-first-utility",
@@ -62,7 +62,7 @@ fn default_profile_for_preset(preset: Option<&str>) -> &'static str {
     }
 }
 
-fn validate_url(raw: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) fn validate_url(raw: &str) -> Result<(), Box<dyn std::error::Error>> {
     if raw.is_empty() || raw.starts_with('-') || raw.chars().any(char::is_control) {
         return Err("invalid --url value".into());
     }
@@ -75,7 +75,9 @@ fn validate_url(raw: &str) -> Result<(), Box<dyn std::error::Error>> {
     Err("unsupported --url; use http://, https://, file://, data:text/html, or HTML file".into())
 }
 
-fn parse_viewports_csv(raw: &str) -> Result<Vec<&'static str>, Box<dyn std::error::Error>> {
+pub(crate) fn parse_viewports_csv(
+    raw: &str,
+) -> Result<Vec<&'static str>, Box<dyn std::error::Error>> {
     let mut tiers = Vec::new();
     for part in raw.split(',') {
         let name = part.trim().to_ascii_lowercase();
@@ -101,7 +103,9 @@ fn require_file(path: PathBuf, msg: &'static str) -> Result<PathBuf, Box<dyn std
         .ok_or_else(|| msg.into())
 }
 
-fn resolve_collector(explicit: Option<&Path>) -> Result<PathBuf, Box<dyn std::error::Error>> {
+pub(crate) fn resolve_collector(
+    explicit: Option<&Path>,
+) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(path) = explicit {
         return require_file(
             path.to_path_buf(),
@@ -144,7 +148,9 @@ fn probe_python(candidate: &Path) -> bool {
         .is_ok_and(|s| s.success())
 }
 
-fn resolve_python(explicit: Option<&Path>) -> Result<PathBuf, Box<dyn std::error::Error>> {
+pub(crate) fn resolve_python(
+    explicit: Option<&Path>,
+) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if let Some(path) = explicit {
         return probe_python(path)
             .then(|| path.to_path_buf())
@@ -161,7 +167,7 @@ fn resolve_python(explicit: Option<&Path>) -> Result<PathBuf, Box<dyn std::error
         .ok_or_else(|| PY_HINT.into())
 }
 
-fn prepare_work_dir(
+pub(crate) fn prepare_work_dir(
     save_dir: Option<&Path>,
 ) -> Result<(PathBuf, TempDirGuard), Box<dyn std::error::Error>> {
     if let Some(dir) = save_dir {
@@ -183,7 +189,7 @@ fn prepare_work_dir(
     Err("failed to create unique temporary directory for ux-collect".into())
 }
 
-fn map_collector_stderr(raw: &[u8]) -> String {
+pub(crate) fn map_collector_stderr(raw: &[u8]) -> String {
     let text = String::from_utf8_lossy(raw);
     if text.contains("No module named 'playwright'") || text.contains("playwright is not installed")
     {
@@ -250,7 +256,7 @@ fn run_collector(
     Ok(())
 }
 
-fn read_utf8_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn read_utf8_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
     if bytes.len() > MAX_SCAN_BYTES {
         return Err(nfrd_core::Error::InputLimit.into());
@@ -337,7 +343,7 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
 }
 
 pub(crate) fn dispatch_ux_collect(
-    command: &Command,
+    cli: &crate::cli_args::Cli,
 ) -> Result<Option<()>, Box<dyn std::error::Error>> {
     let Command::UxCollect {
         url,
@@ -360,15 +366,23 @@ pub(crate) fn dispatch_ux_collect(
         baseline_tolerance,
         curve,
         curve_file,
-    } = command
+    } = &cli.command
     else {
         return Ok(None);
     };
+    let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
+    let (p, c, cf) = crate::ux_defaults_cli::ResolvedUxDefaults::merge_collect(
+        defs.as_ref(),
+        preset.as_deref(),
+        matrix_spec.is_some(),
+        curve.as_deref(),
+        curve_file.as_deref(),
+    );
     execute_ux_collect(CollectArgs {
         url,
         viewports,
         scope: *scope,
-        preset: preset.as_deref(),
+        preset: p,
         profile: profile.as_deref(),
         matrix_spec: matrix_spec.as_deref(),
         tone: *tone,
@@ -383,8 +397,8 @@ pub(crate) fn dispatch_ux_collect(
         write_baseline: write_baseline.as_deref(),
         baseline: baseline.as_deref(),
         baseline_tolerance: *baseline_tolerance,
-        curve: curve.as_deref(),
-        curve_file: curve_file.as_deref(),
+        curve: c,
+        curve_file: cf,
     })?;
     Ok(Some(()))
 }

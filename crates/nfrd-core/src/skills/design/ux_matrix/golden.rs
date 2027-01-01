@@ -1,0 +1,268 @@
+//! Pure golden baseline catalog manifest (`MANIFEST.tsv`), design-theory / surface
+//! tag filtering, and held-out leakage protection.
+#![forbid(unsafe_code)]
+
+use super::baseline_check::{valid_baseline_tags, valid_source_url};
+use crate::Error;
+use crate::security::MAX_SCAN_BYTES;
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+
+pub const GOLDEN_MANIFEST_HEADER: &str = "slug\tsplit\tsurface\ttags\turl\tcaptured_at\tpreset\tscene_file\tbaseline_file\tscene_sha256\tbaseline_sha256";
+pub const MAX_GOLDEN_ENTRIES: usize = 256;
+
+const VALID_SURFACES: &[&str] = &[
+    "website",
+    "web-app",
+    "media",
+    "news",
+    "social",
+    "docs",
+    "civic",
+    "ecommerce",
+    "dashboard",
+    "controlled",
+];
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub enum GoldenSplit {
+    Reference,
+    Heldout,
+    Controlled,
+}
+
+impl GoldenSplit {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Reference => "reference",
+            Self::Heldout => "heldout",
+            Self::Controlled => "controlled",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim() {
+            "reference" => Some(Self::Reference),
+            "heldout" => Some(Self::Heldout),
+            "controlled" => Some(Self::Controlled),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GoldenManifestEntry {
+    pub slug: String,
+    pub split: GoldenSplit,
+    pub surface: String,
+    pub tags: Vec<String>,
+    pub url: String,
+    pub captured_at: String,
+    pub preset: String,
+    pub scene_file: String,
+    pub baseline_file: String,
+    pub scene_sha256: String,
+    pub baseline_sha256: String,
+}
+
+fn err(msg: &'static str) -> Error {
+    Error::InvalidCatalog(msg.into())
+}
+
+fn valid_slug(raw: &str) -> bool {
+    let b = raw.as_bytes();
+    (2..=64).contains(&b.len())
+        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
+        && b.iter()
+            .all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_'))
+}
+
+fn valid_hex64(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn valid_rel_file(raw: &str) -> bool {
+    !raw.is_empty()
+        && raw.len() <= 160
+        && !raw.starts_with('/')
+        && !raw.contains('\\')
+        && !raw.contains(':')
+        && !raw
+            .split('/')
+            .any(|seg| seg.is_empty() || seg == "." || seg == "..")
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'_' | b'.'))
+}
+
+fn valid_url_or_controlled(raw: &str) -> bool {
+    valid_source_url(raw) || (raw.starts_with("controlled:") && valid_slug(&raw[11..]))
+}
+
+fn valid_date(raw: &str) -> bool {
+    (10..=40).contains(&raw.len())
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T' | b'Z' | b'+' | b'.'))
+}
+
+pub fn validate_golden_entry(e: &GoldenManifestEntry) -> Result<(), Error> {
+    let preset_ok = super::spec::valid_spec_id(&e.preset);
+    let checks = [
+        (valid_slug(&e.slug), "invalid golden slug"),
+        (
+            VALID_SURFACES.contains(&e.surface.as_str()),
+            "invalid golden surface",
+        ),
+        (
+            !e.tags.is_empty() && valid_baseline_tags(&e.tags),
+            "invalid golden tags",
+        ),
+        (valid_url_or_controlled(&e.url), "invalid golden url"),
+        (valid_date(&e.captured_at), "invalid golden captured_at"),
+        (preset_ok, "invalid golden preset"),
+        (valid_rel_file(&e.scene_file), "invalid golden scene_file"),
+        (
+            valid_rel_file(&e.baseline_file),
+            "invalid golden baseline_file",
+        ),
+        (valid_hex64(&e.scene_sha256), "invalid golden scene_sha256"),
+        (
+            valid_hex64(&e.baseline_sha256),
+            "invalid golden baseline_sha256",
+        ),
+    ];
+    match checks.into_iter().find(|(ok, _)| !ok) {
+        Some((_, msg)) => Err(err(msg)),
+        None => Ok(()),
+    }
+}
+
+fn parse_entry_line(line: &str) -> Result<GoldenManifestEntry, Error> {
+    let cols: Vec<&str> = line.split('\t').collect();
+    if cols.len() != 11 {
+        return Err(err(
+            "golden manifest row must have 11 tab-separated columns",
+        ));
+    }
+    let split = GoldenSplit::parse(cols[1]).ok_or_else(|| err("invalid golden split"))?;
+    let mut tags: Vec<String> = cols[3]
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect();
+    tags.sort();
+    let entry = GoldenManifestEntry {
+        slug: cols[0].trim().into(),
+        split,
+        surface: cols[2].trim().into(),
+        tags,
+        url: cols[4].trim().into(),
+        captured_at: cols[5].trim().into(),
+        preset: cols[6].trim().into(),
+        scene_file: cols[7].trim().into(),
+        baseline_file: cols[8].trim().into(),
+        scene_sha256: cols[9].trim().into(),
+        baseline_sha256: cols[10].trim().into(),
+    };
+    validate_golden_entry(&entry)?;
+    Ok(entry)
+}
+
+pub fn parse_golden_manifest(tsv: &str) -> Result<Vec<GoldenManifestEntry>, Error> {
+    if tsv.len() > MAX_SCAN_BYTES {
+        return Err(Error::InputLimit);
+    }
+    let mut lines = tsv.lines().filter(|l| !l.trim().is_empty());
+    let Some(header) = lines.next() else {
+        return Err(err("empty golden manifest"));
+    };
+    if header.trim() != GOLDEN_MANIFEST_HEADER {
+        return Err(err("unexpected golden manifest header"));
+    }
+    let mut entries = Vec::new();
+    let mut seen = BTreeSet::new();
+    for line in lines {
+        if entries.len() >= MAX_GOLDEN_ENTRIES {
+            return Err(Error::InputLimit);
+        }
+        let entry = parse_entry_line(line)?;
+        if !seen.insert((entry.split, entry.slug.clone())) {
+            return Err(err("duplicate golden manifest entry"));
+        }
+        entries.push(entry);
+    }
+    Ok(entries)
+}
+
+pub fn render_golden_manifest(entries: &[GoldenManifestEntry]) -> String {
+    let mut sorted: Vec<&GoldenManifestEntry> = entries.iter().collect();
+    sorted.sort_by(|a, b| (a.split, a.slug.as_str()).cmp(&(b.split, b.slug.as_str())));
+    let mut out = format!("{GOLDEN_MANIFEST_HEADER}\n");
+    for e in sorted {
+        let mut tags = e.tags.clone();
+        tags.sort();
+        tags.dedup();
+        let _ = writeln!(
+            out,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            e.slug,
+            e.split.as_str(),
+            e.surface,
+            tags.join(","),
+            e.url,
+            e.captured_at,
+            e.preset,
+            e.scene_file,
+            e.baseline_file,
+            e.scene_sha256,
+            e.baseline_sha256,
+        );
+    }
+    out
+}
+
+pub fn upsert_golden_entry(
+    entries: &mut Vec<GoldenManifestEntry>,
+    mut entry: GoldenManifestEntry,
+) -> Result<(), Error> {
+    entry.tags.sort();
+    entry.tags.dedup();
+    validate_golden_entry(&entry)?;
+    if let Some(slot) = entries
+        .iter_mut()
+        .find(|e| e.split == entry.split && e.slug == entry.slug)
+    {
+        *slot = entry;
+    } else {
+        if entries.len() >= MAX_GOLDEN_ENTRIES {
+            return Err(Error::InputLimit);
+        }
+        entries.push(entry);
+    }
+    entries.sort_by(|a, b| (a.split, a.slug.as_str()).cmp(&(b.split, b.slug.as_str())));
+    Ok(())
+}
+
+/// Filter golden manifest entries by required tags (AND semantics) and optional split.
+/// When `include_heldout` is `false` (mandatory for calibration/fitting), `Heldout` entries
+/// are unconditionally excluded so held-out data never leaks into curve/threshold tuning.
+pub fn filter_golden_entries<'a>(
+    entries: &'a [GoldenManifestEntry],
+    tags: &[String],
+    split: Option<GoldenSplit>,
+    include_heldout: bool,
+) -> Vec<&'a GoldenManifestEntry> {
+    entries
+        .iter()
+        .filter(|e| include_heldout || e.split != GoldenSplit::Heldout)
+        .filter(|e| split.is_none_or(|s| e.split == s))
+        .filter(|e| {
+            tags.iter()
+                .all(|t| e.tags.iter().any(|et| et == t) || e.surface == *t)
+        })
+        .collect()
+}

@@ -59,8 +59,6 @@ fn v025_cli_help_baseline_curve_and_profile_override() -> Res {
             "design.ux-matrix",
             "--preset",
             "editorial-craft",
-            "--curve",
-            "golden-30",
             "--require-complete",
             "--baseline",
             base.to_str().ok_or("b")?,
@@ -76,8 +74,31 @@ fn v025_cli_help_baseline_curve_and_profile_override() -> Res {
         ),
         "{txt}"
     );
-    assert!(txt.contains("curve_id: golden-30"), "{txt}");
     assert!(txt.contains("regressed: false"), "{txt}");
+
+    // Adding --curve golden-30 against a baseline recorded without a manifold must fail symmetrically.
+    let curve_mismatch = Command::new(bin)
+        .args([
+            "--enable",
+            "design",
+            "run",
+            "design.ux-matrix",
+            "--preset",
+            "editorial-craft",
+            "--curve",
+            "golden-30",
+            "--require-complete",
+            "--baseline",
+            base.to_str().ok_or("b")?,
+            "--file",
+            scene.to_str().ok_or("s")?,
+        ])
+        .output()?;
+    assert_eq!(curve_mismatch.status.code(), Some(2), "{curve_mismatch:?}");
+    let curve_txt = String::from_utf8_lossy(&curve_mismatch.stdout);
+    assert!(curve_txt.contains("curve_id: golden-30"), "{curve_txt}");
+    assert!(curve_txt.contains("manifold mismatch:"), "{curve_txt}");
+    assert!(curve_txt.contains("migration_hint:"), "{curve_txt}");
 
     let tmp = TempDir::new("manifold-rt")?;
     let cal = Command::new(bin)

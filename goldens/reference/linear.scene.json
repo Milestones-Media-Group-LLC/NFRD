@@ -1,0 +1,1387 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-the-new-linear-learn-more-log-in-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 9495.4
+          }
+        },
+        {
+          "id": "aside-announcement",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "div-root-the-new-linear-learn-more-log-in-"
+        },
+        {
+          "id": "a-aside-the-new-linear-learn-more",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "aside-announcement",
+          "fg": "#282a30",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-log-in-sign-up-where-core-product",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 9431.4
+          },
+          "parent_id": "div-root-the-new-linear-learn-more-log-in-",
+          "overflow_x": true
+        },
+        {
+          "id": "header-root-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 65.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-log-in-sign-up-where-core-product"
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-log-in-sign-up"
+        },
+        {
+          "id": "ul-site-navigation",
+          "role": "container",
+          "rect": {
+            "x": 23.0,
+            "y": 64.0,
+            "w": 344.0,
+            "h": 64.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 23.0,
+            "y": 80.0,
+            "w": 150.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "a-navigate-to-home",
+          "role": "link",
+          "rect": {
+            "x": 15.0,
+            "y": 80.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 189.0,
+            "y": 80.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "ul-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 189.0,
+            "y": 80.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in-sign-up"
+        },
+        {
+          "id": "li-nav-log-in",
+          "role": "container",
+          "rect": {
+            "x": 189.0,
+            "y": 80.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 189.0,
+            "y": 80.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 259.0,
+            "y": 80.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 259.0,
+            "y": 80.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-sign-up",
+          "fg": "#08090a",
+          "bg": "#e5e5e6",
+          "font_size_px": 13.0,
+          "line_height_px": 32.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-container-2",
+          "role": "container",
+          "rect": {
+            "x": 331.0,
+            "y": 64.0,
+            "w": 36.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "base-ui-_r_tfpn9j6l5a",
+          "role": "button",
+          "rect": {
+            "x": 331.0,
+            "y": 64.0,
+            "w": 59.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-container-2",
+          "interactive": true,
+          "clipped_by_ancestor": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-where",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 129.0,
+            "w": 390.0,
+            "h": 8483.4
+          },
+          "parent_id": "div-root-log-in-sign-up-where-core-product"
+        },
+        {
+          "id": "div-main-where",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 225.0,
+            "w": 358.0,
+            "h": 168.8
+          },
+          "parent_id": "main-root-where"
+        },
+        {
+          "id": "h1-main-where",
+          "role": "heading",
+          "rect": {
+            "x": 23.0,
+            "y": 225.0,
+            "w": 343.0,
+            "h": 63.8
+          },
+          "level": 1,
+          "parent_id": "div-main-where",
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "font_size_px": 24.0,
+          "line_height_px": 31.9
+        },
+        {
+          "id": "a-main-https-linear.app-workb",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 370.8,
+            "w": 135.2,
+            "h": 20.0
+          },
+          "parent_id": "div-main-where",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 21,
+        "collected_nodes": 21,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-new-linear-the-pl",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 11198.5
+          }
+        },
+        {
+          "id": "aside-announcement",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "a-aside-introducing-the-new-linear-the-pla",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "parent_id": "aside-announcement",
+          "fg": "#282a30",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-log-in-sign-up-where-your-teams-c",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 11134.5
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "header-root-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 73.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-log-in-sign-up-where-your-teams-c"
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 72.0
+          },
+          "parent_id": "header-root-log-in-sign-up"
+        },
+        {
+          "id": "ul-site-navigation",
+          "role": "container",
+          "rect": {
+            "x": 35.0,
+            "y": 64.0,
+            "w": 698.0,
+            "h": 72.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 35.0,
+            "y": 84.0,
+            "w": 496.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "a-navigate-to-home",
+          "role": "link",
+          "rect": {
+            "x": 27.0,
+            "y": 84.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 547.0,
+            "y": 84.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "ul-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 547.0,
+            "y": 84.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in-sign-up"
+        },
+        {
+          "id": "li-nav-log-in",
+          "role": "container",
+          "rect": {
+            "x": 547.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 547.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 617.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 617.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-sign-up",
+          "fg": "#08090a",
+          "bg": "#e5e5e6",
+          "font_size_px": 13.0,
+          "line_height_px": 32.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-container-2",
+          "role": "container",
+          "rect": {
+            "x": 689.0,
+            "y": 64.0,
+            "w": 44.0,
+            "h": 72.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "base-ui-_r_tfpn9j6l5a",
+          "role": "button",
+          "rect": {
+            "x": 689.0,
+            "y": 64.0,
+            "w": 72.0,
+            "h": 72.0
+          },
+          "parent_id": "li-nav-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 137.0,
+            "w": 768.0,
+            "h": 10344.5
+          },
+          "parent_id": "div-root-log-in-sign-up-where-your-teams-c"
+        },
+        {
+          "id": "div-main-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 28.0,
+            "y": 229.0,
+            "w": 712.0,
+            "h": 197.0
+          },
+          "parent_id": "main-root-where-your-teams"
+        },
+        {
+          "id": "h1-main-where-your-teams",
+          "role": "heading",
+          "rect": {
+            "x": 34.0,
+            "y": 229.0,
+            "w": 698.0,
+            "h": 88.0
+          },
+          "level": 1,
+          "parent_id": "div-main-where-your-teams",
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "font_size_px": 44.0,
+          "line_height_px": 44.0
+        },
+        {
+          "id": "a-main-https-linear.app-workb",
+          "role": "link",
+          "rect": {
+            "x": 36.0,
+            "y": 403.0,
+            "w": 135.2,
+            "h": 20.0
+          },
+          "parent_id": "div-main-where-your-teams",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 21,
+        "collected_nodes": 21,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-new-linear-the-pl",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 8819.3
+          }
+        },
+        {
+          "id": "aside-announcement",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "a-aside-introducing-the-new-linear-the-pla",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "parent_id": "aside-announcement",
+          "fg": "#282a30",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-product-resources-customers-prici",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 8755.3
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "header-root-product-resources-customers-pr",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 73.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-product-resources-customers-prici"
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 72.0
+          },
+          "parent_id": "header-root-product-resources-customers-pr"
+        },
+        {
+          "id": "ul-site-navigation",
+          "role": "container",
+          "rect": {
+            "x": 79.0,
+            "y": 64.0,
+            "w": 1282.0,
+            "h": 72.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 79.0,
+            "y": 84.0,
+            "w": 654.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "a-navigate-to-home",
+          "role": "link",
+          "rect": {
+            "x": 71.0,
+            "y": 84.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-product-resources-customers-pricing",
+          "role": "container",
+          "rect": {
+            "x": 741.0,
+            "y": 84.0,
+            "w": 620.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "ul-nav-product-resources-customers-pricing",
+          "role": "container",
+          "rect": {
+            "x": 741.0,
+            "y": 84.0,
+            "w": 449.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 741.0,
+            "y": 84.0,
+            "w": 73.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "button-nav-product",
+          "role": "button",
+          "rect": {
+            "x": 741.0,
+            "y": 84.0,
+            "w": 73.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 814.0,
+            "y": 84.0,
+            "w": 91.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 814.0,
+            "y": 84.0,
+            "w": 91.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-customers",
+          "role": "container",
+          "rect": {
+            "x": 905.0,
+            "y": 84.0,
+            "w": 92.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 905.0,
+            "y": 84.0,
+            "w": 92.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-customers",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 997.0,
+            "y": 84.0,
+            "w": 67.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 997.0,
+            "y": 84.0,
+            "w": 67.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-now",
+          "role": "container",
+          "rect": {
+            "x": 1064.0,
+            "y": 84.0,
+            "w": 52.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-now",
+          "role": "link",
+          "rect": {
+            "x": 1064.0,
+            "y": 84.0,
+            "w": 52.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-now",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-contact",
+          "role": "container",
+          "rect": {
+            "x": 1116.0,
+            "y": 84.0,
+            "w": 74.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-contact",
+          "role": "link",
+          "rect": {
+            "x": 1116.0,
+            "y": 84.0,
+            "w": 74.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-contact",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "ul-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1219.0,
+            "y": 84.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "li-nav-log-in",
+          "role": "container",
+          "rect": {
+            "x": 1219.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1219.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1289.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1289.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-sign-up",
+          "fg": "#08090a",
+          "bg": "#e5e5e6",
+          "font_size_px": 13.0,
+          "line_height_px": 32.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 137.0,
+            "w": 1440.0,
+            "h": 8215.8
+          },
+          "parent_id": "div-root-product-resources-customers-prici"
+        },
+        {
+          "id": "div-main-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 48.0,
+            "y": 297.0,
+            "w": 1344.0,
+            "h": 168.0
+          },
+          "parent_id": "main-root-where-your-teams"
+        },
+        {
+          "id": "h1-main-where-your-teams",
+          "role": "heading",
+          "rect": {
+            "x": 78.0,
+            "y": 297.0,
+            "w": 1282.0,
+            "h": 88.0
+          },
+          "level": 1,
+          "parent_id": "div-main-where-your-teams",
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "font_size_px": 44.0,
+          "line_height_px": 44.0
+        },
+        {
+          "id": "a-main-https-linear.app-workb",
+          "role": "link",
+          "rect": {
+            "x": 1195.8,
+            "y": 431.0,
+            "w": 164.2,
+            "h": 20.0
+          },
+          "parent_id": "div-main-where-your-teams",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 32,
+        "collected_nodes": 32,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-introducing-the-new-linear-the-pl",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 8819.3
+          }
+        },
+        {
+          "id": "aside-announcement",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 64.0
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "a-aside-introducing-the-new-linear-the-pla",
+          "role": "link",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 64.0
+          },
+          "parent_id": "aside-announcement",
+          "fg": "#282a30",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "div-root-product-resources-customers-prici",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1920.0,
+            "h": 8755.3
+          },
+          "parent_id": "div-root-introducing-the-new-linear-the-pl"
+        },
+        {
+          "id": "header-root-product-resources-customers-pr",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1920.0,
+            "h": 73.0
+          },
+          "z_index": 100,
+          "parent_id": "div-root-product-resources-customers-prici"
+        },
+        {
+          "id": "nav-main",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1920.0,
+            "h": 72.0
+          },
+          "parent_id": "header-root-product-resources-customers-pr"
+        },
+        {
+          "id": "ul-site-navigation",
+          "role": "container",
+          "rect": {
+            "x": 319.0,
+            "y": 64.0,
+            "w": 1282.0,
+            "h": 72.0
+          },
+          "parent_id": "nav-main"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 319.0,
+            "y": 84.0,
+            "w": 654.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "a-navigate-to-home",
+          "role": "link",
+          "rect": {
+            "x": 311.0,
+            "y": 84.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-product-resources-customers-pricing",
+          "role": "container",
+          "rect": {
+            "x": 981.0,
+            "y": 84.0,
+            "w": 620.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-site-navigation"
+        },
+        {
+          "id": "ul-nav-product-resources-customers-pricing",
+          "role": "container",
+          "rect": {
+            "x": 981.0,
+            "y": 84.0,
+            "w": 449.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "li-nav-product",
+          "role": "container",
+          "rect": {
+            "x": 981.0,
+            "y": 84.0,
+            "w": 73.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "button-nav-product",
+          "role": "button",
+          "rect": {
+            "x": 981.0,
+            "y": 84.0,
+            "w": 73.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-resources",
+          "role": "container",
+          "rect": {
+            "x": 1054.0,
+            "y": 84.0,
+            "w": 91.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 1054.0,
+            "y": 84.0,
+            "w": 91.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-resources",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-customers",
+          "role": "container",
+          "rect": {
+            "x": 1145.0,
+            "y": 84.0,
+            "w": 92.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-customers",
+          "role": "link",
+          "rect": {
+            "x": 1145.0,
+            "y": 84.0,
+            "w": 92.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-customers",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-pricing",
+          "role": "container",
+          "rect": {
+            "x": 1237.0,
+            "y": 84.0,
+            "w": 67.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 1237.0,
+            "y": 84.0,
+            "w": 67.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-pricing",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-now",
+          "role": "container",
+          "rect": {
+            "x": 1304.0,
+            "y": 84.0,
+            "w": 52.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-now",
+          "role": "link",
+          "rect": {
+            "x": 1304.0,
+            "y": 84.0,
+            "w": 52.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-now",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-contact",
+          "role": "container",
+          "rect": {
+            "x": 1356.0,
+            "y": 84.0,
+            "w": 74.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "a-nav-contact",
+          "role": "link",
+          "rect": {
+            "x": 1356.0,
+            "y": 84.0,
+            "w": 74.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-contact",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "ul-nav-log-in-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1459.0,
+            "y": 84.0,
+            "w": 142.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-product-resources-customers-pricing"
+        },
+        {
+          "id": "li-nav-log-in",
+          "role": "container",
+          "rect": {
+            "x": 1459.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1459.0,
+            "y": 84.0,
+            "w": 62.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-log-in",
+          "fg": "#8a8f98",
+          "bg_kind": "gradient",
+          "font_size_px": 13.0,
+          "line_height_px": 19.5,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-sign-up",
+          "role": "container",
+          "rect": {
+            "x": 1529.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "ul-nav-log-in-sign-up"
+        },
+        {
+          "id": "a-nav-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1529.0,
+            "y": 84.0,
+            "w": 72.0,
+            "h": 32.0
+          },
+          "parent_id": "li-nav-sign-up",
+          "fg": "#08090a",
+          "bg": "#e5e5e6",
+          "font_size_px": 13.0,
+          "line_height_px": 32.0,
+          "interactive": true
+        },
+        {
+          "id": "main-root-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 137.0,
+            "w": 1920.0,
+            "h": 8215.8
+          },
+          "parent_id": "div-root-product-resources-customers-prici"
+        },
+        {
+          "id": "div-main-where-your-teams",
+          "role": "container",
+          "rect": {
+            "x": 288.0,
+            "y": 297.0,
+            "w": 1344.0,
+            "h": 168.0
+          },
+          "parent_id": "main-root-where-your-teams"
+        },
+        {
+          "id": "h1-main-where-your-teams",
+          "role": "heading",
+          "rect": {
+            "x": 318.0,
+            "y": 297.0,
+            "w": 1282.0,
+            "h": 88.0
+          },
+          "level": 1,
+          "parent_id": "div-main-where-your-teams",
+          "fg": "#f7f8f8",
+          "bg": "#08090a",
+          "font_size_px": 44.0,
+          "line_height_px": 44.0
+        },
+        {
+          "id": "a-main-https-linear.app-workb",
+          "role": "link",
+          "rect": {
+            "x": 1435.8,
+            "y": 431.0,
+            "w": 164.2,
+            "h": 20.0
+          },
+          "parent_id": "div-main-where-your-teams",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 32,
+        "collected_nodes": 32,
+        "truncated": false
+      }
+    }
+  ]
+}

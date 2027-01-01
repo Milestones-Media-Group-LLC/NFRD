@@ -1,0 +1,1413 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 5037.0
+          }
+        },
+        {
+          "id": "marketing-header",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "z_index": 75,
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "marketing-header"
+        },
+        {
+          "id": "marketing-header-logo",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 332.0,
+            "y": 10.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-the-state-of-production-ai-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 4363.0
+          },
+          "parent_id": "div-root-new-the-state-of-production-ai-in",
+          "overflow_x": true
+        },
+        {
+          "id": "div-main-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 342.0,
+            "h": 64.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "p-main-the-state-of-production-ai-in-2026",
+          "role": "text",
+          "rect": {
+            "x": 110.0,
+            "y": 66.0,
+            "w": 226.0,
+            "h": 20.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-main-read-the-report",
+          "role": "link",
+          "rect": {
+            "x": 121.5,
+            "y": 96.0,
+            "w": 147.0,
+            "h": 32.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "section-main-agentic-infrastructure-deploy",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 80.0,
+            "w": 342.0,
+            "h": 780.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "header-section-agentic-infrastructure-depl",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 390.0,
+            "w": 342.0,
+            "h": 272.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "h1-header-agentic-infrastructure",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 390.0,
+            "w": 342.0,
+            "h": 112.0
+          },
+          "level": 1,
+          "parent_id": "header-section-agentic-infrastructure-depl",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "div-header-deploy-now-talk-to-sales",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 570.0,
+            "w": 342.0,
+            "h": 92.0
+          },
+          "parent_id": "header-section-agentic-infrastructure-depl"
+        },
+        {
+          "id": "a-header-deploy-now",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 570.0,
+            "w": 342.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 622.0,
+            "w": 342.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 772.0,
+            "w": 390.0,
+            "h": 40.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy",
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "svg-meta",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 784.0,
+            "w": 75.2,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "svg-doordash",
+          "role": "media",
+          "rect": {
+            "x": 131.2,
+            "y": 784.5,
+            "w": 130.0,
+            "h": 15.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        },
+        {
+          "id": "svg-openai",
+          "role": "media",
+          "rect": {
+            "x": 317.2,
+            "y": 783.0,
+            "w": 67.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 19,
+        "collected_nodes": 19,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 5728.0
+          }
+        },
+        {
+          "id": "marketing-header",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "z_index": 75,
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "parent_id": "marketing-header"
+        },
+        {
+          "id": "marketing-header-logo",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 710.0,
+            "y": 10.0,
+            "w": 44.0,
+            "h": 44.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-new-the-state-of-production-ai-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 5054.0
+          },
+          "parent_id": "div-root-new-the-state-of-production-ai-in",
+          "overflow_x": true
+        },
+        {
+          "id": "div-main-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 72.0,
+            "w": 720.0,
+            "h": 32.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "p-main-the-state-of-production-ai-in-2026",
+          "role": "text",
+          "rect": {
+            "x": 221.5,
+            "y": 78.0,
+            "w": 226.0,
+            "h": 20.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-main-read-the-report",
+          "role": "link",
+          "rect": {
+            "x": 455.5,
+            "y": 72.0,
+            "w": 147.0,
+            "h": 32.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "section-main-agentic-infrastructure-deploy",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 720.0,
+            "h": 960.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "header-section-agentic-infrastructure-depl",
+          "role": "container",
+          "rect": {
+            "x": 162.0,
+            "y": 577.0,
+            "w": 444.0,
+            "h": 180.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "h1-header-agentic-infrastructure",
+          "role": "heading",
+          "rect": {
+            "x": 174.2,
+            "y": 593.0,
+            "w": 419.6,
+            "h": 56.0
+          },
+          "level": 1,
+          "parent_id": "header-section-agentic-infrastructure-depl",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 48.0,
+          "line_height_px": 56.0
+        },
+        {
+          "id": "div-header-deploy-now-talk-to-sales",
+          "role": "container",
+          "rect": {
+            "x": 249.5,
+            "y": 717.0,
+            "w": 269.0,
+            "h": 40.0
+          },
+          "parent_id": "header-section-agentic-infrastructure-depl"
+        },
+        {
+          "id": "a-header-deploy-now",
+          "role": "link",
+          "rect": {
+            "x": 249.5,
+            "y": 717.0,
+            "w": 124.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 385.5,
+            "y": 717.0,
+            "w": 133.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 944.0,
+            "w": 768.0,
+            "h": 40.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy",
+          "clipped_by_ancestor": true,
+          "animated": true
+        },
+        {
+          "id": "svg-meta",
+          "role": "media",
+          "rect": {
+            "x": 0.0,
+            "y": 956.0,
+            "w": 73.3,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true,
+          "animated": true
+        },
+        {
+          "id": "svg-doordash",
+          "role": "media",
+          "rect": {
+            "x": 129.3,
+            "y": 956.5,
+            "w": 130.0,
+            "h": 15.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        },
+        {
+          "id": "svg-openai",
+          "role": "media",
+          "rect": {
+            "x": 315.3,
+            "y": 955.0,
+            "w": 67.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        },
+        {
+          "id": "svg-spacexai",
+          "role": "media",
+          "rect": {
+            "x": 438.3,
+            "y": 957.0,
+            "w": 116.0,
+            "h": 14.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        },
+        {
+          "id": "svg-the-weather-company",
+          "role": "media",
+          "rect": {
+            "x": 610.3,
+            "y": 944.0,
+            "w": 51.0,
+            "h": 40.0
+          },
+          "parent_id": "div-section-container",
+          "animated": true
+        },
+        {
+          "id": "svg-polymarket",
+          "role": "media",
+          "rect": {
+            "x": 717.3,
+            "y": 951.0,
+            "w": 50.7,
+            "h": 26.0
+          },
+          "parent_id": "div-section-container",
+          "clipped_by_ancestor": true,
+          "responsive_crop": true,
+          "animated": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 22,
+        "collected_nodes": 22,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 5389.3
+          }
+        },
+        {
+          "id": "marketing-header",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "z_index": 75,
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "parent_id": "marketing-header"
+        },
+        {
+          "id": "marketing-header-logo",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 65.0,
+            "y": 0.0,
+            "w": 353.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 65.0,
+            "y": 16.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 159.0,
+            "y": 16.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 263.0,
+            "y": 16.0,
+            "w": 87.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 350.0,
+            "y": 16.0,
+            "w": 68.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-header-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 1152.0,
+            "y": 16.0,
+            "w": 100.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1264.0,
+            "y": 16.0,
+            "w": 64.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1340.0,
+            "y": 16.0,
+            "w": 76.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "main-root-new-the-state-of-production-ai-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 4715.3
+          },
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-main-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 239.5,
+            "y": 80.0,
+            "w": 961.0,
+            "h": 32.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "p-main-the-state-of-production-ai-in-2026",
+          "role": "text",
+          "rect": {
+            "x": 557.5,
+            "y": 86.0,
+            "w": 226.0,
+            "h": 20.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-main-read-the-report",
+          "role": "link",
+          "rect": {
+            "x": 791.5,
+            "y": 80.0,
+            "w": 147.0,
+            "h": 32.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "section-main-agentic-infrastructure-deploy",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 1392.0,
+            "h": 836.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "div-section-agentic-infrastructure-deploy-",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 1392.0,
+            "h": 728.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "header-section-agentic-infrastructure-depl",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 328.0,
+            "w": 444.0,
+            "h": 200.0
+          },
+          "z_index": 10,
+          "parent_id": "div-section-agentic-infrastructure-deploy-"
+        },
+        {
+          "id": "h1-header-agentic-infrastructure",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 328.0,
+            "w": 444.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "header-section-agentic-infrastructure-depl",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "div-header-deploy-now-talk-to-sales",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 488.0,
+            "w": 269.0,
+            "h": 40.0
+          },
+          "parent_id": "header-section-agentic-infrastructure-depl"
+        },
+        {
+          "id": "a-header-deploy-now",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 488.0,
+            "w": 124.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 160.0,
+            "y": 488.0,
+            "w": 133.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-platform-capabilities",
+          "role": "nav",
+          "rect": {
+            "x": 1052.0,
+            "y": 352.0,
+            "w": 364.0,
+            "h": 152.0
+          },
+          "parent_id": "div-section-agentic-infrastructure-deploy-"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 816.0,
+            "w": 1392.0,
+            "h": 44.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "svg-meta",
+          "role": "media",
+          "rect": {
+            "x": 24.0,
+            "y": 829.0,
+            "w": 88.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-doordash",
+          "role": "media",
+          "rect": {
+            "x": 263.8,
+            "y": 829.5,
+            "w": 147.0,
+            "h": 17.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-openai",
+          "role": "media",
+          "rect": {
+            "x": 562.6,
+            "y": 827.5,
+            "w": 78.0,
+            "h": 21.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-spacexai",
+          "role": "media",
+          "rect": {
+            "x": 792.4,
+            "y": 830.0,
+            "w": 132.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-the-weather-company",
+          "role": "media",
+          "rect": {
+            "x": 1076.2,
+            "y": 815.5,
+            "w": 58.0,
+            "h": 45.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-polymarket",
+          "role": "media",
+          "rect": {
+            "x": 1286.0,
+            "y": 823.0,
+            "w": 130.0,
+            "h": 30.0
+          },
+          "parent_id": "div-section-container"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 31,
+        "collected_nodes": 31,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 5574.7
+          }
+        },
+        {
+          "id": "marketing-header",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 64.0
+          },
+          "z_index": 75,
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 236.0,
+            "y": 0.0,
+            "w": 1448.0,
+            "h": 64.0
+          },
+          "parent_id": "marketing-header"
+        },
+        {
+          "id": "marketing-header-logo",
+          "role": "link",
+          "rect": {
+            "x": 252.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-main-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 301.0,
+            "y": 0.0,
+            "w": 353.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-nav-products",
+          "role": "button",
+          "rect": {
+            "x": 301.0,
+            "y": 16.0,
+            "w": 94.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-nav-resources",
+          "role": "button",
+          "rect": {
+            "x": 395.0,
+            "y": 16.0,
+            "w": 104.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-enterprise",
+          "role": "link",
+          "rect": {
+            "x": 499.0,
+            "y": 16.0,
+            "w": 87.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-pricing",
+          "role": "link",
+          "rect": {
+            "x": 586.0,
+            "y": 16.0,
+            "w": 68.0,
+            "h": 32.0
+          },
+          "parent_id": "nav-main-navigation",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "a-header-get-a-demo",
+          "role": "link",
+          "rect": {
+            "x": 1396.0,
+            "y": 16.0,
+            "w": 100.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1508.0,
+            "y": 16.0,
+            "w": 64.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-sign-up",
+          "role": "link",
+          "rect": {
+            "x": 1584.0,
+            "y": 16.0,
+            "w": 76.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "main-root-new-the-state-of-production-ai-i",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1920.0,
+            "h": 4900.7
+          },
+          "parent_id": "div-root-new-the-state-of-production-ai-in"
+        },
+        {
+          "id": "div-main-new-the-state-of-production-ai-in",
+          "role": "container",
+          "rect": {
+            "x": 479.5,
+            "y": 80.0,
+            "w": 961.0,
+            "h": 32.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "p-main-the-state-of-production-ai-in-2026",
+          "role": "text",
+          "rect": {
+            "x": 797.5,
+            "y": 86.0,
+            "w": 226.0,
+            "h": 20.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0
+        },
+        {
+          "id": "a-main-read-the-report",
+          "role": "link",
+          "rect": {
+            "x": 1031.5,
+            "y": 80.0,
+            "w": 147.0,
+            "h": 32.0
+          },
+          "parent_id": "div-main-new-the-state-of-production-ai-in",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 21.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "section-main-agentic-infrastructure-deploy",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 64.0,
+            "w": 1400.0,
+            "h": 1016.0
+          },
+          "parent_id": "main-root-new-the-state-of-production-ai-i"
+        },
+        {
+          "id": "div-section-agentic-infrastructure-deploy-",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 64.0,
+            "w": 1400.0,
+            "h": 908.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "header-section-agentic-infrastructure-depl",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 418.0,
+            "w": 444.0,
+            "h": 200.0
+          },
+          "z_index": 10,
+          "parent_id": "div-section-agentic-infrastructure-deploy-"
+        },
+        {
+          "id": "h1-header-agentic-infrastructure",
+          "role": "heading",
+          "rect": {
+            "x": 260.0,
+            "y": 418.0,
+            "w": 444.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "header-section-agentic-infrastructure-depl",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "div-header-deploy-now-talk-to-sales",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 578.0,
+            "w": 269.0,
+            "h": 40.0
+          },
+          "parent_id": "header-section-agentic-infrastructure-depl"
+        },
+        {
+          "id": "a-header-deploy-now",
+          "role": "link",
+          "rect": {
+            "x": 260.0,
+            "y": 578.0,
+            "w": 124.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#ffffff",
+          "bg": "#171717",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "a-header-talk-to-sales",
+          "role": "link",
+          "rect": {
+            "x": 396.0,
+            "y": 578.0,
+            "w": 133.0,
+            "h": 40.0
+          },
+          "parent_id": "div-header-deploy-now-talk-to-sales",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 24.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "nav-platform-capabilities",
+          "role": "nav",
+          "rect": {
+            "x": 1296.0,
+            "y": 442.0,
+            "w": 364.0,
+            "h": 152.0
+          },
+          "parent_id": "div-section-agentic-infrastructure-deploy-"
+        },
+        {
+          "id": "div-section-container",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 996.0,
+            "w": 1400.0,
+            "h": 44.0
+          },
+          "parent_id": "section-main-agentic-infrastructure-deploy"
+        },
+        {
+          "id": "svg-meta",
+          "role": "media",
+          "rect": {
+            "x": 260.0,
+            "y": 1009.0,
+            "w": 88.0,
+            "h": 18.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-doordash",
+          "role": "media",
+          "rect": {
+            "x": 501.4,
+            "y": 1009.5,
+            "w": 147.0,
+            "h": 17.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-openai",
+          "role": "media",
+          "rect": {
+            "x": 801.8,
+            "y": 1007.5,
+            "w": 78.0,
+            "h": 21.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-spacexai",
+          "role": "media",
+          "rect": {
+            "x": 1033.2,
+            "y": 1010.0,
+            "w": 132.0,
+            "h": 16.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-the-weather-company",
+          "role": "media",
+          "rect": {
+            "x": 1318.6,
+            "y": 995.5,
+            "w": 58.0,
+            "h": 45.0
+          },
+          "parent_id": "div-section-container"
+        },
+        {
+          "id": "svg-polymarket",
+          "role": "media",
+          "rect": {
+            "x": 1530.0,
+            "y": 1003.0,
+            "w": 130.0,
+            "h": 30.0
+          },
+          "parent_id": "div-section-container"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 31,
+        "collected_nodes": 31,
+        "truncated": false
+      }
+    }
+  ]
+}

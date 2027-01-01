@@ -1,0 +1,1351 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 10440.0
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "z_index": 40,
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-vercel-open-source",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 85.0,
+            "y": 24.0,
+            "w": 79.0,
+            "h": 15.9
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 256.0,
+            "y": 0.0,
+            "w": 110.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-header-ask-ai",
+          "role": "button",
+          "rect": {
+            "x": 256.0,
+            "y": 16.0,
+            "w": 70.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 23.1,
+          "interactive": true
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 334.0,
+            "y": 16.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-the-react-framework-for-the-web-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 9036.0
+          },
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-main-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 390.0,
+            "h": 9036.0
+          },
+          "parent_id": "main-root-the-react-framework-for-the-web-"
+        },
+        {
+          "id": "section-main-the-react-framework-for-the-w",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 342.0,
+            "h": 560.0
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-section-the-react-framework-for-the-we",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 200.0,
+            "w": 342.0,
+            "h": 360.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-the-react-framework-for-the-w"
+        },
+        {
+          "id": "h1-section-the-react-framework-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 18.0,
+            "y": 200.0,
+            "w": 354.0,
+            "h": 144.0
+          },
+          "level": 1,
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 40.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "button-copy-command",
+          "role": "button",
+          "rect": {
+            "x": 297.0,
+            "y": 526.0,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-everything-you-need-to-build-",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 624.0,
+            "w": 342.0,
+            "h": 2988.8
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "h2-section-everything-you-need-to-build-gr",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 688.0,
+            "w": 342.0,
+            "h": 120.0
+          },
+          "level": 2,
+          "parent_id": "section-main-everything-you-need-to-build-",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 32.0,
+          "line_height_px": 40.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 16,
+        "collected_nodes": 16,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 9934.3
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "z_index": 40,
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "a-vercel-open-source",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-header",
+          "role": "link",
+          "rect": {
+            "x": 85.0,
+            "y": 24.0,
+            "w": 79.0,
+            "h": 15.9
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 634.0,
+            "y": 0.0,
+            "w": 110.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-header-ask-ai",
+          "role": "button",
+          "rect": {
+            "x": 634.0,
+            "y": 16.0,
+            "w": 70.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 23.1,
+          "interactive": true
+        },
+        {
+          "id": "button-open-menu",
+          "role": "button",
+          "rect": {
+            "x": 712.0,
+            "y": 16.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-the-react-framework-for-the-web-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 8970.3
+          },
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-main-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 768.0,
+            "h": 8970.3
+          },
+          "parent_id": "main-root-the-react-framework-for-the-web-"
+        },
+        {
+          "id": "section-main-the-react-framework-for-the-w",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 720.0,
+            "h": 640.0
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-section-the-react-framework-for-the-we",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 352.0,
+            "w": 720.0,
+            "h": 288.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-the-react-framework-for-the-w"
+        },
+        {
+          "id": "h1-section-the-react-framework-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 60.0,
+            "y": 352.0,
+            "w": 648.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "button-copy-command",
+          "role": "button",
+          "rect": {
+            "x": 486.0,
+            "y": 606.0,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-everything-you-need-to-build-",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 704.0,
+            "w": 720.0,
+            "h": 4344.0
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "h2-section-everything-you-need-to-build-gr",
+          "role": "heading",
+          "rect": {
+            "x": 24.0,
+            "y": 800.0,
+            "w": 720.0,
+            "h": 80.0
+          },
+          "level": 2,
+          "parent_id": "section-main-everything-you-need-to-build-",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 32.0,
+          "line_height_px": 40.0
+        },
+        {
+          "id": "ul-section-built-in-optimizations-automati",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 944.0,
+            "w": 720.0,
+            "h": 4008.0
+          },
+          "parent_id": "section-main-everything-you-need-to-build-"
+        },
+        {
+          "id": "li-section-built-in-optimizations-automati",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 944.0,
+            "w": 720.0,
+            "h": 684.0
+          },
+          "parent_id": "ul-section-built-in-optimizations-automati"
+        },
+        {
+          "id": "a-section-built-in-optimizations-automatic",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 944.0,
+            "w": 720.0,
+            "h": 684.0
+          },
+          "parent_id": "li-section-built-in-optimizations-automati",
+          "interactive": true,
+          "decorative_overlap": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 19,
+        "collected_nodes": 19,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 6313.3
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "z_index": 40,
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-header-docs-learn-showcase-blog-templa",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "div-header-docs-learn-showcase-blog-templa-2",
+          "role": "container",
+          "rect": {
+            "x": 8.0,
+            "y": 0.0,
+            "w": 649.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa"
+        },
+        {
+          "id": "a-vercel-open-source",
+          "role": "link",
+          "rect": {
+            "x": 16.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-primary-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 75.0,
+            "y": 0.0,
+            "w": 582.0,
+            "h": 64.0
+          },
+          "z_index": 10,
+          "parent_id": "div-header-docs-learn-showcase-blog-templa-2"
+        },
+        {
+          "id": "ul-nav-docs-learn-showcase-blog-templates-",
+          "role": "container",
+          "rect": {
+            "x": 75.0,
+            "y": 0.0,
+            "w": 582.0,
+            "h": 64.0
+          },
+          "parent_id": "nav-primary-navigation"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 85.0,
+            "y": 0.0,
+            "w": 119.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 85.0,
+            "y": 0.0,
+            "w": 79.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "radix-_r_cll2qlb_-trigger-oss-products",
+          "role": "button",
+          "rect": {
+            "x": 164.0,
+            "y": 0.0,
+            "w": 40.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 192.0,
+            "y": 0.0,
+            "w": 69.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 192.0,
+            "y": 0.0,
+            "w": 69.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 261.0,
+            "y": 0.0,
+            "w": 59.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 261.0,
+            "y": 0.0,
+            "w": 59.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-showcase",
+          "role": "container",
+          "rect": {
+            "x": 320.0,
+            "y": 0.0,
+            "w": 91.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-showcase",
+          "role": "link",
+          "rect": {
+            "x": 320.0,
+            "y": 0.0,
+            "w": 91.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-showcase",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 411.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 411.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-templates",
+          "role": "container",
+          "rect": {
+            "x": 465.0,
+            "y": 0.0,
+            "w": 106.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-templates",
+          "role": "link",
+          "rect": {
+            "x": 465.0,
+            "y": 0.0,
+            "w": 106.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-templates",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-deploy",
+          "role": "container",
+          "rect": {
+            "x": 571.0,
+            "y": 0.0,
+            "w": 86.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-deploy",
+          "role": "link",
+          "rect": {
+            "x": 571.0,
+            "y": 0.0,
+            "w": 86.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-deploy",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-search-k",
+          "role": "container",
+          "rect": {
+            "x": 1154.0,
+            "y": 0.0,
+            "w": 262.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa"
+        },
+        {
+          "id": "button-header-search-k",
+          "role": "button",
+          "rect": {
+            "x": 1154.0,
+            "y": 16.0,
+            "w": 144.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-header-ask-ai",
+          "role": "button",
+          "rect": {
+            "x": 1306.0,
+            "y": 16.0,
+            "w": 70.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 23.1,
+          "interactive": true
+        },
+        {
+          "id": "a-github-repository",
+          "role": "link",
+          "rect": {
+            "x": 1384.0,
+            "y": 16.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-the-react-framework-for-the-web-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 5697.3
+          },
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-main-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1440.0,
+            "h": 5697.3
+          },
+          "parent_id": "main-root-the-react-framework-for-the-web-"
+        },
+        {
+          "id": "section-main-the-react-framework-for-the-w",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 64.0,
+            "w": 1392.0,
+            "h": 694.0
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-section-the-react-framework-for-the-we",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 398.0,
+            "w": 1392.0,
+            "h": 288.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-the-react-framework-for-the-w"
+        },
+        {
+          "id": "h1-section-the-react-framework-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 398.0,
+            "w": 648.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "button-copy-command",
+          "role": "button",
+          "rect": {
+            "x": 822.0,
+            "y": 652.0,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-everything-you-need-to-build-",
+          "role": "container",
+          "rect": {
+            "x": 24.0,
+            "y": 758.0,
+            "w": 1392.0,
+            "h": 1550.4
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 33,
+        "collected_nodes": 33,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 6327.0
+          }
+        },
+        {
+          "id": "header-root-container",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 64.0
+          },
+          "z_index": 40,
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-header-docs-learn-showcase-blog-templa",
+          "role": "container",
+          "rect": {
+            "x": 236.0,
+            "y": 0.0,
+            "w": 1448.0,
+            "h": 64.0
+          },
+          "parent_id": "header-root-container"
+        },
+        {
+          "id": "div-header-docs-learn-showcase-blog-templa-2",
+          "role": "container",
+          "rect": {
+            "x": 244.0,
+            "y": 0.0,
+            "w": 649.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa"
+        },
+        {
+          "id": "a-vercel-open-source",
+          "role": "link",
+          "rect": {
+            "x": 252.0,
+            "y": 15.0,
+            "w": 37.0,
+            "h": 34.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa-2",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "nav-primary-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 311.0,
+            "y": 0.0,
+            "w": 582.0,
+            "h": 64.0
+          },
+          "z_index": 10,
+          "parent_id": "div-header-docs-learn-showcase-blog-templa-2"
+        },
+        {
+          "id": "ul-nav-docs-learn-showcase-blog-templates-",
+          "role": "container",
+          "rect": {
+            "x": 311.0,
+            "y": 0.0,
+            "w": 582.0,
+            "h": 64.0
+          },
+          "parent_id": "nav-primary-navigation"
+        },
+        {
+          "id": "li-nav-container",
+          "role": "container",
+          "rect": {
+            "x": 321.0,
+            "y": 0.0,
+            "w": 119.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 321.0,
+            "y": 0.0,
+            "w": 79.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "radix-_r_cll2qlb_-trigger-oss-products",
+          "role": "button",
+          "rect": {
+            "x": 400.0,
+            "y": 0.0,
+            "w": 40.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "li-nav-docs",
+          "role": "container",
+          "rect": {
+            "x": 428.0,
+            "y": 0.0,
+            "w": 69.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-docs",
+          "role": "link",
+          "rect": {
+            "x": 428.0,
+            "y": 0.0,
+            "w": 69.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-docs",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 497.0,
+            "y": 0.0,
+            "w": 59.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 497.0,
+            "y": 0.0,
+            "w": 59.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-showcase",
+          "role": "container",
+          "rect": {
+            "x": 556.0,
+            "y": 0.0,
+            "w": 91.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-showcase",
+          "role": "link",
+          "rect": {
+            "x": 556.0,
+            "y": 0.0,
+            "w": 91.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-showcase",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 647.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 647.0,
+            "y": 0.0,
+            "w": 54.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-templates",
+          "role": "container",
+          "rect": {
+            "x": 701.0,
+            "y": 0.0,
+            "w": 106.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-templates",
+          "role": "link",
+          "rect": {
+            "x": 701.0,
+            "y": 0.0,
+            "w": 106.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-templates",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-deploy",
+          "role": "container",
+          "rect": {
+            "x": 807.0,
+            "y": 0.0,
+            "w": 86.0,
+            "h": 64.0
+          },
+          "parent_id": "ul-nav-docs-learn-showcase-blog-templates-"
+        },
+        {
+          "id": "a-nav-deploy",
+          "role": "link",
+          "rect": {
+            "x": 807.0,
+            "y": 0.0,
+            "w": 86.0,
+            "h": 64.0
+          },
+          "parent_id": "li-nav-deploy",
+          "fg": "#4d4d4d",
+          "bg": "#fafafa",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "div-header-search-k",
+          "role": "container",
+          "rect": {
+            "x": 1398.0,
+            "y": 0.0,
+            "w": 262.0,
+            "h": 64.0
+          },
+          "parent_id": "div-header-docs-learn-showcase-blog-templa"
+        },
+        {
+          "id": "button-header-search-k",
+          "role": "button",
+          "rect": {
+            "x": 1398.0,
+            "y": 16.0,
+            "w": 144.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true
+        },
+        {
+          "id": "button-header-ask-ai",
+          "role": "button",
+          "rect": {
+            "x": 1550.0,
+            "y": 16.0,
+            "w": 70.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "fg": "#171717",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 23.1,
+          "interactive": true
+        },
+        {
+          "id": "a-github-repository",
+          "role": "link",
+          "rect": {
+            "x": 1628.0,
+            "y": 16.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-search-k",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main-root-the-react-framework-for-the-web-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 64.0,
+            "w": 1920.0,
+            "h": 5703.0
+          },
+          "parent_id": "div-root-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-main-the-react-framework-for-the-web-u",
+          "role": "container",
+          "rect": {
+            "x": 236.0,
+            "y": 64.0,
+            "w": 1448.0,
+            "h": 5703.0
+          },
+          "parent_id": "main-root-the-react-framework-for-the-web-"
+        },
+        {
+          "id": "section-main-the-react-framework-for-the-w",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 64.0,
+            "w": 1400.0,
+            "h": 694.0
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "div-section-the-react-framework-for-the-we",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 398.0,
+            "w": 1400.0,
+            "h": 288.0
+          },
+          "z_index": 10,
+          "parent_id": "section-main-the-react-framework-for-the-w"
+        },
+        {
+          "id": "h1-section-the-react-framework-for-the-web",
+          "role": "heading",
+          "rect": {
+            "x": 636.0,
+            "y": 398.0,
+            "w": 648.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0
+        },
+        {
+          "id": "button-copy-command",
+          "role": "button",
+          "rect": {
+            "x": 1062.0,
+            "y": 652.0,
+            "w": 28.0,
+            "h": 28.0
+          },
+          "parent_id": "div-section-the-react-framework-for-the-we",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "section-main-everything-you-need-to-build-",
+          "role": "container",
+          "rect": {
+            "x": 260.0,
+            "y": 758.0,
+            "w": 1400.0,
+            "h": 1552.5
+          },
+          "parent_id": "div-main-the-react-framework-for-the-web-u"
+        },
+        {
+          "id": "h2-section-everything-you-need-to-build-gr",
+          "role": "heading",
+          "rect": {
+            "x": 260.0,
+            "y": 902.0,
+            "w": 872.0,
+            "h": 112.0
+          },
+          "level": 2,
+          "parent_id": "section-main-everything-you-need-to-build-",
+          "fg": "#171717",
+          "bg": "#fafafa",
+          "font_size_px": 56.0,
+          "line_height_px": 56.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 34,
+        "collected_nodes": 34,
+        "truncated": false
+      }
+    }
+  ]
+}

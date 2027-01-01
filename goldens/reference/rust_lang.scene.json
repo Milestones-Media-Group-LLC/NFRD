@@ -1,0 +1,2302 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "nav-root-install-learn-playground-tools-go",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 262.0
+          }
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 155.0,
+            "y": 18.8,
+            "w": 80.0,
+            "h": 41.0
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-install-learn-playground-tools-gove",
+          "role": "container",
+          "rect": {
+            "x": 5.0,
+            "y": 95.0,
+            "w": 380.0,
+            "h": 78.0
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go"
+        },
+        {
+          "id": "li-nav-install",
+          "role": "container",
+          "rect": {
+            "x": 37.0,
+            "y": 100.0,
+            "w": 76.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-install",
+          "role": "link",
+          "rect": {
+            "x": 54.5,
+            "y": 108.0,
+            "w": 41.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-install",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 113.0,
+            "y": 100.0,
+            "w": 76.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 132.0,
+            "y": 108.0,
+            "w": 38.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 189.0,
+            "y": 100.0,
+            "w": 88.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 194.0,
+            "y": 108.0,
+            "w": 78.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 277.0,
+            "y": 100.0,
+            "w": 76.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-tools",
+          "role": "link",
+          "rect": {
+            "x": 297.0,
+            "y": 108.0,
+            "w": 36.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-governance",
+          "role": "container",
+          "rect": {
+            "x": 30.5,
+            "y": 134.0,
+            "w": 90.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-governance",
+          "role": "link",
+          "rect": {
+            "x": 35.5,
+            "y": 142.0,
+            "w": 80.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-governance",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-funding",
+          "role": "container",
+          "rect": {
+            "x": 120.5,
+            "y": 134.0,
+            "w": 76.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-funding",
+          "role": "link",
+          "rect": {
+            "x": 131.0,
+            "y": 142.0,
+            "w": 55.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-funding",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 196.5,
+            "y": 134.0,
+            "w": 87.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 201.5,
+            "y": 142.0,
+            "w": 77.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 283.5,
+            "y": 134.0,
+            "w": 76.0,
+            "h": 34.0
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 306.5,
+            "y": 142.0,
+            "w": 30.0,
+            "h": 18.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "language-nav",
+          "role": "input",
+          "rect": {
+            "x": 137.0,
+            "y": 211.0,
+            "w": 116.0,
+            "h": 20.4
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 12.5,
+          "line_height_px": 14.4,
+          "interactive": true
+        },
+        {
+          "id": "main-root-rust-a-language-empowering-every",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 262.0,
+            "w": 390.0,
+            "h": 4324.3
+          }
+        },
+        {
+          "id": "header-main-rust-a-language-empowering-eve",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 272.0,
+            "w": 390.0,
+            "h": 281.3
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever",
+          "role": "container",
+          "rect": {
+            "x": 10.0,
+            "y": 272.0,
+            "w": 370.0,
+            "h": 281.3
+          },
+          "parent_id": "header-main-rust-a-language-empowering-eve"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever-2",
+          "role": "container",
+          "rect": {
+            "x": 10.0,
+            "y": 272.0,
+            "w": 370.0,
+            "h": 124.3
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "h1-header-rust",
+          "role": "heading",
+          "rect": {
+            "x": 10.0,
+            "y": 272.0,
+            "w": 370.0,
+            "h": 48.0
+          },
+          "level": 1,
+          "z_index": 100000,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 40.0,
+          "line_height_px": 48.0
+        },
+        {
+          "id": "h2-header-a-language-empowering-everyone-t",
+          "role": "heading",
+          "rect": {
+            "x": 10.0,
+            "y": 340.0,
+            "w": 370.0,
+            "h": 56.3
+          },
+          "level": 2,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 22.5,
+          "line_height_px": 28.1
+        },
+        {
+          "id": "div-header-get-started-version-1.101.0",
+          "role": "container",
+          "rect": {
+            "x": 10.0,
+            "y": 396.3,
+            "w": 370.0,
+            "h": 157.0
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "a-header-get-started",
+          "role": "link",
+          "rect": {
+            "x": 20.0,
+            "y": 416.3,
+            "w": 350.0,
+            "h": 78.0
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffc832",
+          "font_size_px": 22.5,
+          "line_height_px": 36.0,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "p-header-version-1.101.0",
+          "role": "text",
+          "rect": {
+            "x": 20.0,
+            "y": 504.3,
+            "w": 350.0,
+            "h": 24.0
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0
+        },
+        {
+          "id": "a-header-version-1.101.0",
+          "role": "link",
+          "rect": {
+            "x": 146.0,
+            "y": 507.3,
+            "w": 98.0,
+            "h": 18.0
+          },
+          "parent_id": "p-header-version-1.101.0",
+          "fg": "#4299bf",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 24.0,
+          "interactive": true
+        },
+        {
+          "id": "language-values",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 633.3,
+            "w": 390.0,
+            "h": 777.3
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-section-why-rust-performance-rust-is-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 663.3,
+            "w": 390.0,
+            "h": 687.3
+          },
+          "parent_id": "language-values"
+        },
+        {
+          "id": "header-section-why-rust",
+          "role": "container",
+          "rect": {
+            "x": 10.0,
+            "y": 663.3,
+            "w": 153.0,
+            "h": 59.5
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h2-header-why-rust",
+          "role": "heading",
+          "rect": {
+            "x": 10.0,
+            "y": 673.3,
+            "w": 153.0,
+            "h": 37.5
+          },
+          "level": 2,
+          "z_index": 100000,
+          "parent_id": "header-section-why-rust",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 30.0,
+          "line_height_px": 37.5
+        },
+        {
+          "id": "section-section-performance-rust-is-blazin",
+          "role": "container",
+          "rect": {
+            "x": 10.0,
+            "y": 742.8,
+            "w": 370.0,
+            "h": 181.8
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h3-section-performance",
+          "role": "heading",
+          "rect": {
+            "x": 10.0,
+            "y": 747.8,
+            "w": 370.0,
+            "h": 29.3
+          },
+          "level": 3,
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 22.5,
+          "line_height_px": 29.3
+        },
+        {
+          "id": "p-section-rust-is-blazingly-fast-and-memor",
+          "role": "text",
+          "rect": {
+            "x": 10.0,
+            "y": 799.5,
+            "w": 370.0,
+            "h": 90.0
+          },
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 15.0,
+          "line_height_px": 22.5
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 37,
+        "collected_nodes": 37,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "nav-root-install-learn-playground-tools-go",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 298.4
+          }
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 344.0,
+            "y": 14.5,
+            "w": 80.0,
+            "h": 49.0
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-install-learn-playground-tools-gove",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 98.0,
+            "w": 744.0,
+            "h": 93.6
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go"
+        },
+        {
+          "id": "li-nav-install",
+          "role": "container",
+          "rect": {
+            "x": 40.5,
+            "y": 104.0,
+            "w": 99.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-install",
+          "role": "link",
+          "rect": {
+            "x": 64.5,
+            "y": 113.0,
+            "w": 51.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-install",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 139.5,
+            "y": 104.0,
+            "w": 95.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 163.5,
+            "y": 113.0,
+            "w": 47.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 234.5,
+            "y": 104.0,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 258.5,
+            "y": 113.0,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 375.5,
+            "y": 104.0,
+            "w": 91.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-tools",
+          "role": "link",
+          "rect": {
+            "x": 399.5,
+            "y": 113.0,
+            "w": 43.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-governance",
+          "role": "container",
+          "rect": {
+            "x": 466.5,
+            "y": 104.0,
+            "w": 147.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-governance",
+          "role": "link",
+          "rect": {
+            "x": 490.5,
+            "y": 113.0,
+            "w": 99.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-governance",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-funding",
+          "role": "container",
+          "rect": {
+            "x": 613.5,
+            "y": 104.0,
+            "w": 114.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-funding",
+          "role": "link",
+          "rect": {
+            "x": 637.5,
+            "y": 113.0,
+            "w": 66.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-funding",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 271.5,
+            "y": 144.8,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 295.5,
+            "y": 153.8,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 412.5,
+            "y": 144.8,
+            "w": 84.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 436.5,
+            "y": 153.8,
+            "w": 36.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "language-nav",
+          "role": "input",
+          "rect": {
+            "x": 316.0,
+            "y": 237.6,
+            "w": 136.0,
+            "h": 23.3
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 17.3,
+          "interactive": true
+        },
+        {
+          "id": "main-root-rust-a-language-empowering-every",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 298.4,
+            "w": 768.0,
+            "h": 4439.5
+          }
+        },
+        {
+          "id": "header-main-rust-a-language-empowering-eve",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 310.4,
+            "w": 768.0,
+            "h": 405.2
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 310.4,
+            "w": 744.0,
+            "h": 405.2
+          },
+          "parent_id": "header-main-rust-a-language-empowering-eve"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever-2",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 310.4,
+            "w": 744.0,
+            "h": 229.2
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "h1-header-rust",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 310.4,
+            "w": 744.0,
+            "h": 115.2
+          },
+          "level": 1,
+          "z_index": 100000,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 96.0,
+          "line_height_px": 115.2
+        },
+        {
+          "id": "h2-header-a-language-empowering-everyone-t",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 449.6,
+            "w": 744.0,
+            "h": 90.0
+          },
+          "level": 2,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "div-header-get-started-version-1.101.0",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 539.6,
+            "w": 744.0,
+            "h": 176.0
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "a-header-get-started",
+          "role": "link",
+          "rect": {
+            "x": 24.0,
+            "y": 559.6,
+            "w": 720.0,
+            "h": 85.2
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffc832",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "p-header-version-1.101.0",
+          "role": "text",
+          "rect": {
+            "x": 24.0,
+            "y": 656.8,
+            "w": 720.0,
+            "h": 28.8
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8
+        },
+        {
+          "id": "a-header-version-1.101.0",
+          "role": "link",
+          "rect": {
+            "x": 326.0,
+            "y": 659.8,
+            "w": 116.0,
+            "h": 22.0
+          },
+          "parent_id": "p-header-version-1.101.0",
+          "fg": "#4299bf",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "language-values",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 811.6,
+            "w": 768.0,
+            "h": 757.3
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-section-why-rust-performance-rust-is-b",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 841.6,
+            "w": 768.0,
+            "h": 667.3
+          },
+          "parent_id": "language-values"
+        },
+        {
+          "id": "header-section-why-rust",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 841.6,
+            "w": 180.0,
+            "h": 67.0
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h2-header-why-rust",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 851.6,
+            "w": 180.0,
+            "h": 45.0
+          },
+          "level": 2,
+          "z_index": 100000,
+          "parent_id": "header-section-why-rust",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "section-section-performance-rust-is-blazin",
+          "role": "container",
+          "rect": {
+            "x": 12.0,
+            "y": 932.6,
+            "w": 744.0,
+            "h": 185.1
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h3-section-performance",
+          "role": "heading",
+          "rect": {
+            "x": 12.0,
+            "y": 938.6,
+            "w": 744.0,
+            "h": 35.1
+          },
+          "level": 3,
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 27.0,
+          "line_height_px": 35.1
+        },
+        {
+          "id": "p-section-rust-is-blazingly-fast-and-memor",
+          "role": "text",
+          "rect": {
+            "x": 12.0,
+            "y": 1000.7,
+            "w": 744.0,
+            "h": 81.0
+          },
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 37,
+        "collected_nodes": 37,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "nav-root-install-learn-playground-tools-go",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 100.8
+          }
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 14.5,
+            "w": 80.0,
+            "h": 49.0
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-install-learn-playground-tools-gove",
+          "role": "container",
+          "rect": {
+            "x": 332.0,
+            "y": 18.0,
+            "w": 960.0,
+            "h": 52.8
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go"
+        },
+        {
+          "id": "li-nav-install",
+          "role": "container",
+          "rect": {
+            "x": 356.0,
+            "y": 24.0,
+            "w": 99.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-install",
+          "role": "link",
+          "rect": {
+            "x": 380.0,
+            "y": 33.0,
+            "w": 51.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-install",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 455.0,
+            "y": 24.0,
+            "w": 95.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 479.0,
+            "y": 33.0,
+            "w": 47.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 550.0,
+            "y": 24.0,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 574.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 691.0,
+            "y": 24.0,
+            "w": 91.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-tools",
+          "role": "link",
+          "rect": {
+            "x": 715.0,
+            "y": 33.0,
+            "w": 43.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-governance",
+          "role": "container",
+          "rect": {
+            "x": 782.0,
+            "y": 24.0,
+            "w": 147.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-governance",
+          "role": "link",
+          "rect": {
+            "x": 806.0,
+            "y": 33.0,
+            "w": 99.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-governance",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-funding",
+          "role": "container",
+          "rect": {
+            "x": 929.0,
+            "y": 24.0,
+            "w": 114.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-funding",
+          "role": "link",
+          "rect": {
+            "x": 953.0,
+            "y": 33.0,
+            "w": 66.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-funding",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 1043.0,
+            "y": 24.0,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 1067.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 1184.0,
+            "y": 24.0,
+            "w": 84.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 1208.0,
+            "y": 33.0,
+            "w": 36.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "language-nav",
+          "role": "input",
+          "rect": {
+            "x": 1292.0,
+            "y": 34.0,
+            "w": 136.0,
+            "h": 23.3
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 17.3,
+          "interactive": true
+        },
+        {
+          "id": "main-root-rust-a-language-empowering-every",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.8,
+            "w": 1440.0,
+            "h": 2908.2
+          }
+        },
+        {
+          "id": "header-main-rust-a-language-empowering-eve",
+          "role": "container",
+          "rect": {
+            "x": 144.0,
+            "y": 112.8,
+            "w": 1152.0,
+            "h": 229.2
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever",
+          "role": "container",
+          "rect": {
+            "x": 156.0,
+            "y": 112.8,
+            "w": 1128.0,
+            "h": 229.2
+          },
+          "parent_id": "header-main-rust-a-language-empowering-eve"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever-2",
+          "role": "container",
+          "rect": {
+            "x": 156.0,
+            "y": 112.8,
+            "w": 768.0,
+            "h": 229.2
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "h1-header-rust",
+          "role": "heading",
+          "rect": {
+            "x": 156.0,
+            "y": 112.8,
+            "w": 768.0,
+            "h": 115.2
+          },
+          "level": 1,
+          "z_index": 100000,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 96.0,
+          "line_height_px": 115.2
+        },
+        {
+          "id": "h2-header-a-language-empowering-everyone-t",
+          "role": "heading",
+          "rect": {
+            "x": 156.0,
+            "y": 252.0,
+            "w": 768.0,
+            "h": 90.0
+          },
+          "level": 2,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "div-header-get-started-version-1.101.0",
+          "role": "container",
+          "rect": {
+            "x": 924.0,
+            "y": 112.8,
+            "w": 338.4,
+            "h": 229.2
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "a-header-get-started",
+          "role": "link",
+          "rect": {
+            "x": 924.0,
+            "y": 132.8,
+            "w": 338.4,
+            "h": 85.2
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffc832",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "p-header-version-1.101.0",
+          "role": "text",
+          "rect": {
+            "x": 924.0,
+            "y": 230.0,
+            "w": 338.4,
+            "h": 43.2
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2
+        },
+        {
+          "id": "a-header-version-1.101.0",
+          "role": "link",
+          "rect": {
+            "x": 1006.2,
+            "y": 235.0,
+            "w": 174.0,
+            "h": 32.0
+          },
+          "parent_id": "p-header-version-1.101.0",
+          "fg": "#4299bf",
+          "bg": "#ffffff",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2,
+          "interactive": true
+        },
+        {
+          "id": "language-values",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 438.0,
+            "w": 1440.0,
+            "h": 482.8
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-section-why-rust-performance-rust-is-b",
+          "role": "container",
+          "rect": {
+            "x": 144.0,
+            "y": 468.0,
+            "w": 1152.0,
+            "h": 392.8
+          },
+          "parent_id": "language-values"
+        },
+        {
+          "id": "header-section-why-rust",
+          "role": "container",
+          "rect": {
+            "x": 156.0,
+            "y": 468.0,
+            "w": 180.0,
+            "h": 67.0
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h2-header-why-rust",
+          "role": "heading",
+          "rect": {
+            "x": 156.0,
+            "y": 478.0,
+            "w": 180.0,
+            "h": 45.0
+          },
+          "level": 2,
+          "z_index": 100000,
+          "parent_id": "header-section-why-rust",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "div-section-performance-rust-is-blazingly-",
+          "role": "container",
+          "rect": {
+            "x": 156.0,
+            "y": 535.0,
+            "w": 1128.0,
+            "h": 325.8
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "section-section-performance-rust-is-blazin",
+          "role": "container",
+          "rect": {
+            "x": 156.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-performance",
+          "role": "heading",
+          "rect": {
+            "x": 156.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-is-blazingly-fast-and-memor",
+          "role": "text",
+          "rect": {
+            "x": 156.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 162.0
+          },
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "section-section-reliability-rust-s-rich-ty",
+          "role": "container",
+          "rect": {
+            "x": 548.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-reliability",
+          "role": "heading",
+          "rect": {
+            "x": 548.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-reliability-rust-s-rich-ty",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-s-rich-type-system-and-owne",
+          "role": "text",
+          "rect": {
+            "x": 548.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 135.0
+          },
+          "parent_id": "section-section-reliability-rust-s-rich-ty",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "section-section-productivity-rust-has-grea",
+          "role": "container",
+          "rect": {
+            "x": 940.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-productivity",
+          "role": "heading",
+          "rect": {
+            "x": 940.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-productivity-rust-has-grea",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-has-great-documentation-a-f",
+          "role": "text",
+          "rect": {
+            "x": 940.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 189.0
+          },
+          "parent_id": "section-section-productivity-rust-has-grea",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 44,
+        "collected_nodes": 44,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "nav-root-install-learn-playground-tools-go",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 100.8
+          }
+        },
+        {
+          "id": "a-nav",
+          "role": "link",
+          "rect": {
+            "x": 12.0,
+            "y": 14.5,
+            "w": 80.0,
+            "h": 49.0
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "ul-nav-install-learn-playground-tools-gove",
+          "role": "container",
+          "rect": {
+            "x": 812.0,
+            "y": 18.0,
+            "w": 960.0,
+            "h": 52.8
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go"
+        },
+        {
+          "id": "li-nav-install",
+          "role": "container",
+          "rect": {
+            "x": 836.0,
+            "y": 24.0,
+            "w": 99.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-install",
+          "role": "link",
+          "rect": {
+            "x": 860.0,
+            "y": 33.0,
+            "w": 51.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-install",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-learn",
+          "role": "container",
+          "rect": {
+            "x": 935.0,
+            "y": 24.0,
+            "w": 95.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-learn",
+          "role": "link",
+          "rect": {
+            "x": 959.0,
+            "y": 33.0,
+            "w": 47.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-learn",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-playground",
+          "role": "container",
+          "rect": {
+            "x": 1030.0,
+            "y": 24.0,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-playground",
+          "role": "link",
+          "rect": {
+            "x": 1054.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-playground",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-tools",
+          "role": "container",
+          "rect": {
+            "x": 1171.0,
+            "y": 24.0,
+            "w": 91.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-tools",
+          "role": "link",
+          "rect": {
+            "x": 1195.0,
+            "y": 33.0,
+            "w": 43.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-tools",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-governance",
+          "role": "container",
+          "rect": {
+            "x": 1262.0,
+            "y": 24.0,
+            "w": 147.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-governance",
+          "role": "link",
+          "rect": {
+            "x": 1286.0,
+            "y": 33.0,
+            "w": 99.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-governance",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-funding",
+          "role": "container",
+          "rect": {
+            "x": 1409.0,
+            "y": 24.0,
+            "w": 114.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-funding",
+          "role": "link",
+          "rect": {
+            "x": 1433.0,
+            "y": 33.0,
+            "w": 66.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-funding",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-community",
+          "role": "container",
+          "rect": {
+            "x": 1523.0,
+            "y": 24.0,
+            "w": 141.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-community",
+          "role": "link",
+          "rect": {
+            "x": 1547.0,
+            "y": 33.0,
+            "w": 93.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-community",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "li-nav-blog",
+          "role": "container",
+          "rect": {
+            "x": 1664.0,
+            "y": 24.0,
+            "w": 84.0,
+            "h": 40.8
+          },
+          "parent_id": "ul-nav-install-learn-playground-tools-gove"
+        },
+        {
+          "id": "a-nav-blog",
+          "role": "link",
+          "rect": {
+            "x": 1688.0,
+            "y": 33.0,
+            "w": 36.0,
+            "h": 22.0
+          },
+          "parent_id": "li-nav-blog",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        },
+        {
+          "id": "language-nav",
+          "role": "input",
+          "rect": {
+            "x": 1772.0,
+            "y": 34.0,
+            "w": 136.0,
+            "h": 23.3
+          },
+          "parent_id": "nav-root-install-learn-playground-tools-go",
+          "fg": "#2a3439",
+          "bg": "#ffffff",
+          "font_size_px": 15.0,
+          "line_height_px": 17.3,
+          "interactive": true
+        },
+        {
+          "id": "main-root-rust-a-language-empowering-every",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 100.8,
+            "w": 1920.0,
+            "h": 2908.2
+          }
+        },
+        {
+          "id": "header-main-rust-a-language-empowering-eve",
+          "role": "container",
+          "rect": {
+            "x": 384.0,
+            "y": 112.8,
+            "w": 1152.0,
+            "h": 229.2
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 112.8,
+            "w": 1128.0,
+            "h": 229.2
+          },
+          "parent_id": "header-main-rust-a-language-empowering-eve"
+        },
+        {
+          "id": "div-header-rust-a-language-empowering-ever-2",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 112.8,
+            "w": 768.0,
+            "h": 229.2
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "h1-header-rust",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 112.8,
+            "w": 768.0,
+            "h": 115.2
+          },
+          "level": 1,
+          "z_index": 100000,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 96.0,
+          "line_height_px": 115.2
+        },
+        {
+          "id": "h2-header-a-language-empowering-everyone-t",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 252.0,
+            "w": 768.0,
+            "h": 90.0
+          },
+          "level": 2,
+          "parent_id": "div-header-rust-a-language-empowering-ever-2",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "div-header-get-started-version-1.101.0",
+          "role": "container",
+          "rect": {
+            "x": 1164.0,
+            "y": 112.8,
+            "w": 338.4,
+            "h": 229.2
+          },
+          "parent_id": "div-header-rust-a-language-empowering-ever"
+        },
+        {
+          "id": "a-header-get-started",
+          "role": "link",
+          "rect": {
+            "x": 1164.0,
+            "y": 132.8,
+            "w": 338.4,
+            "h": 85.2
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffc832",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "p-header-version-1.101.0",
+          "role": "text",
+          "rect": {
+            "x": 1164.0,
+            "y": 230.0,
+            "w": 338.4,
+            "h": 43.2
+          },
+          "parent_id": "div-header-get-started-version-1.101.0",
+          "fg": "#000000",
+          "bg": "#ffffff",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2
+        },
+        {
+          "id": "a-header-version-1.101.0",
+          "role": "link",
+          "rect": {
+            "x": 1246.2,
+            "y": 235.0,
+            "w": 174.0,
+            "h": 32.0
+          },
+          "parent_id": "p-header-version-1.101.0",
+          "fg": "#4299bf",
+          "bg": "#ffffff",
+          "font_size_px": 27.0,
+          "line_height_px": 43.2,
+          "interactive": true
+        },
+        {
+          "id": "language-values",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 438.0,
+            "w": 1920.0,
+            "h": 482.8
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-section-why-rust-performance-rust-is-b",
+          "role": "container",
+          "rect": {
+            "x": 384.0,
+            "y": 468.0,
+            "w": 1152.0,
+            "h": 392.8
+          },
+          "parent_id": "language-values"
+        },
+        {
+          "id": "header-section-why-rust",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 468.0,
+            "w": 180.0,
+            "h": 67.0
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "h2-header-why-rust",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 478.0,
+            "w": 180.0,
+            "h": 45.0
+          },
+          "level": 2,
+          "z_index": 100000,
+          "parent_id": "header-section-why-rust",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "div-section-performance-rust-is-blazingly-",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 535.0,
+            "w": 1128.0,
+            "h": 325.8
+          },
+          "parent_id": "div-section-why-rust-performance-rust-is-b"
+        },
+        {
+          "id": "section-section-performance-rust-is-blazin",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-performance",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-is-blazingly-fast-and-memor",
+          "role": "text",
+          "rect": {
+            "x": 396.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 162.0
+          },
+          "parent_id": "section-section-performance-rust-is-blazin",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "section-section-reliability-rust-s-rich-ty",
+          "role": "container",
+          "rect": {
+            "x": 788.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-reliability",
+          "role": "heading",
+          "rect": {
+            "x": 788.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-reliability-rust-s-rich-ty",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-s-rich-type-system-and-owne",
+          "role": "text",
+          "rect": {
+            "x": 788.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 135.0
+          },
+          "parent_id": "section-section-reliability-rust-s-rich-ty",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "section-section-productivity-rust-has-grea",
+          "role": "container",
+          "rect": {
+            "x": 1180.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 301.8
+          },
+          "parent_id": "div-section-performance-rust-is-blazingly-"
+        },
+        {
+          "id": "h3-section-productivity",
+          "role": "heading",
+          "rect": {
+            "x": 1180.0,
+            "y": 559.0,
+            "w": 344.0,
+            "h": 46.8
+          },
+          "level": 3,
+          "parent_id": "section-section-productivity-rust-has-grea",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 36.0,
+          "line_height_px": 46.8
+        },
+        {
+          "id": "p-section-rust-has-great-documentation-a-f",
+          "role": "text",
+          "rect": {
+            "x": 1180.0,
+            "y": 641.8,
+            "w": 344.0,
+            "h": 189.0
+          },
+          "parent_id": "section-section-productivity-rust-has-grea",
+          "fg": "#ffffff",
+          "bg": "#0b7261",
+          "font_size_px": 18.0,
+          "line_height_px": 27.0
+        },
+        {
+          "id": "section-main-build-it-in-rust-in-2018-the-",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 920.8,
+            "w": 1920.0,
+            "h": 680.5
+          },
+          "parent_id": "main-root-rust-a-language-empowering-every"
+        },
+        {
+          "id": "div-section-build-it-in-rust-in-2018-the-r",
+          "role": "container",
+          "rect": {
+            "x": 384.0,
+            "y": 950.8,
+            "w": 1152.0,
+            "h": 590.5
+          },
+          "parent_id": "section-main-build-it-in-rust-in-2018-the-"
+        },
+        {
+          "id": "header-section-build-it-in-rust",
+          "role": "container",
+          "rect": {
+            "x": 396.0,
+            "y": 950.8,
+            "w": 254.0,
+            "h": 97.0
+          },
+          "parent_id": "div-section-build-it-in-rust-in-2018-the-r"
+        },
+        {
+          "id": "h2-header-build-it-in-rust",
+          "role": "heading",
+          "rect": {
+            "x": 396.0,
+            "y": 960.8,
+            "w": 254.0,
+            "h": 45.0
+          },
+          "level": 2,
+          "z_index": 100000,
+          "parent_id": "header-section-build-it-in-rust",
+          "fg": "#ffffff",
+          "bg": "#2e2459",
+          "font_size_px": 36.0,
+          "line_height_px": 45.0
+        },
+        {
+          "id": "p-section-in-2018-the-rust-community-decid",
+          "role": "text",
+          "rect": {
+            "x": 396.0,
+            "y": 1047.8,
+            "w": 1128.0,
+            "h": 63.6
+          },
+          "parent_id": "div-section-build-it-in-rust-in-2018-the-r",
+          "fg": "#ffffff",
+          "bg": "#2e2459",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8
+        },
+        {
+          "id": "a-section-the-2018-roadmap",
+          "role": "link",
+          "rect": {
+            "x": 1308.0,
+            "y": 1050.8,
+            "w": 150.0,
+            "h": 22.0
+          },
+          "parent_id": "p-section-in-2018-the-rust-community-decid",
+          "fg": "#ffffff",
+          "bg": "#2e2459",
+          "font_size_px": 18.0,
+          "line_height_px": 28.8,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 50,
+        "collected_nodes": 50,
+        "truncated": false
+      }
+    }
+  ]
+}

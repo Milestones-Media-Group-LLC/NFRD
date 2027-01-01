@@ -798,6 +798,7 @@ fn workspace_config_roundtrip_verification_and_adversarial_rejections() {
         scopes: Vec::new(),
         upstreams: Vec::new(),
         llm_routes: None,
+        ux: None,
     };
     let toml = cfg.to_toml().unwrap();
     let parsed = WorkspaceConfig::parse(&toml).unwrap();

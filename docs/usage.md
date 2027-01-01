@@ -177,24 +177,41 @@ rule	severity	category	viewport	score	value	threshold	relation	refs	action
 
 Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform`, prints `profile_override: preset editorial-craft overrides profile editorial-longform` whenever a preset overrides a profile's default bands, and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` with `profile_overridden_by_preset` in JSON).
 
-For offline CI regression testing without launching a browser, replay the committed `milestones.media` golden fixture against its locked baseline ([`milestones_viewport.baseline.json`](../crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json)):
+For offline CI regression testing without launching a browser, replay the entire committed multi-archetype `goldens/` corpus (66 entries across reference websites, web apps, news, media, social, held-out sites, and controlled ground-truth fixtures; see [`goldens/README.md`](../goldens/README.md)):
 
 ```sh
-nfrd --enable design run design.ux-matrix \
-  --preset editorial-craft \
-  --require-complete \
-  --baseline crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.baseline.json \
-  --file crates/nfrd-core/tests/fixtures/ux_golden/milestones_viewport.json
+nfrd ux-golden verify --dir goldens
+nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, truncated/mismatched coverage, coverage count/truncation invariant tampering, removed or incompatible curve manifolds including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance):
+Record your own organization's golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from tagged non-heldout entries (`split=heldout` is always excluded from calibration):
+
+```toml
+# nfrd.toml (loaded only via explicit --config or --workspace)
+config_version = 1
+
+[ux]
+goldens_dir = ".nfrd/goldens"
+default_preset = "editorial-craft"
+default_curve = "golden-30"
+default_scope = "viewport"
+default_tags = ["web-app", "swiss-grid"]
+```
+
+```sh
+nfrd --config nfrd.toml ux-golden record --slug checkout --url https://app.example/checkout --surface web-app --tag web-app --tag swiss-grid
+nfrd --config nfrd.toml ux-golden verify
+nfrd --config nfrd.toml ux-calibrate --id org-web-app --manifold --goldens-dir .nfrd/goldens --tag web-app > .nfrd/org-manifold.json
+```
+
+Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, legacy baselines missing per-viewport coverage metadata, truncated/mismatched coverage, coverage count/truncation invariant tampering, removed **or newly added** curve manifolds symmetrically including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance, with an explicit `migration_hint:`):
 
 ```sh
 nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --curve golden-30 --require-complete --write-baseline .nfrd/ux-baseline.json
 nfrd ux-baseline record --report /tmp/audit.json --out .nfrd/ux-baseline.json
 ```
 
-Project any scene onto the built-in external-only 30-site linear-algebra UX curve (`golden-30`, or a custom manifold generated via `nfrd ux-calibrate --manifold`). Passing `--curve` with `--write-baseline` locks the manifold `id`, 64-hex SHA-256 `config_digest`, `viewport_knots_px`, and per-viewport trajectory targets into the baseline; omitting `--curve` or modifying the manifold fails comparison (`exit 2`). Hybrid `"source": "hybrid"` scenes require decoder-verified PNG pixel provenance (`nfrd ux-visual` / `nfrd ux-collect`); forged or pre-stuffed pixel claims fail closed as `Incomplete`:
+Project any scene onto the built-in external-only 30-site linear-algebra UX curve (`golden-30`, or a custom manifold generated via `nfrd ux-calibrate --manifold`). Passing `--curve` with `--write-baseline` locks the manifold `id`, 64-hex SHA-256 `config_digest`, `viewport_knots_px`, and per-viewport trajectory targets into the baseline; omitting `--curve`, adding `--curve` against a curve-less baseline, or modifying the manifold fails comparison (`exit 2`). Hybrid `"source": "hybrid"` scenes require decoder-verified PNG pixel provenance (`nfrd ux-visual` / `nfrd ux-collect`); forged or pre-stuffed pixel claims fail closed as `Incomplete`:
 
 ```sh
 nfrd ux-collect --url https://milestones.media --viewports phone,tablet,desktop,ultrawide --scope viewport --preset editorial-craft --curve golden-30 --require-complete
@@ -208,7 +225,7 @@ Run an opt-in strict WCAG 2.2 AAA accessibility check (`7.0:1` contrast, `44px` 
 nfrd ux-collect --url https://milestones.media --scope viewport --preset strict-wcag --fail-on high --require-complete
 ```
 
-Expected exit codes for `ux-collect`, `ux-visual`, `ux-baseline`, and `run --fail-on` / `--require-complete` / `--baseline`:
+Expected exit codes for `ux-collect`, `ux-visual`, `ux-baseline`, `ux-golden`, and `run --fail-on` / `--require-complete` / `--baseline`:
 
 | Exit code | Meaning |
 | --- | --- |
@@ -235,9 +252,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.6/nfrd-v0.2.6-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.6-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.6-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.7/nfrd-v0.2.7-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.7-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.7-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

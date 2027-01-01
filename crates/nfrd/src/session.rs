@@ -20,7 +20,6 @@ pub(crate) fn default_store_dir(explicit: Option<&PathBuf>) -> Result<PathBuf, S
 pub(crate) struct LoadedWorkspaceConfig {
     pub(crate) config: WorkspaceConfig,
     pub(crate) resolved_store: Option<PathBuf>,
-    #[cfg(any(feature = "ast", feature = "proxy"))]
     pub(crate) repo_root: PathBuf,
 }
 
@@ -83,7 +82,6 @@ pub(crate) fn load_workspace_config(
     let clean_cfg = store::clean_non_empty_path(config_path)?;
     let cfg_base = validate_config_parent(&clean_cfg)?;
 
-    #[cfg(any(feature = "ast", feature = "proxy"))]
     let repo_root = if cfg_base.file_name() == Some(std::ffi::OsStr::new(memory_cli::NFRD_DIRNAME))
     {
         cfg_base
@@ -103,7 +101,6 @@ pub(crate) fn load_workspace_config(
     Ok(LoadedWorkspaceConfig {
         config,
         resolved_store,
-        #[cfg(any(feature = "ast", feature = "proxy"))]
         repo_root,
     })
 }
@@ -231,10 +228,74 @@ fn read_trace_text(file: Option<&Path>) -> Result<String, Box<dyn std::error::Er
     Ok(String::from_utf8(bytes)?)
 }
 
+fn run_memory_trace_action(
+    paths: &memory_cli::WorkspacePaths,
+    action: &MemoryCmd,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    let out = match action {
+        MemoryCmd::ImportJunie {
+            sessions_dir,
+            project,
+            max_sessions,
+            dry_run,
+        } => crate::trace_cli::import_junie(
+            paths,
+            sessions_dir.as_deref(),
+            project.as_deref(),
+            *max_sessions,
+            *dry_run,
+        )?,
+        MemoryCmd::ImportTrace {
+            file,
+            source,
+            format,
+            dry_run,
+        } => run_import_trace(paths, file.as_deref(), source, (*format).into(), *dry_run)?,
+        MemoryCmd::TraceReport {
+            file,
+            format,
+            min_sessions,
+        } => crate::assist_cli::trace_report(
+            paths,
+            (*format).into(),
+            &read_trace_text(file.as_deref())?,
+            *min_sessions,
+        )?,
+        MemoryCmd::AssistDossier {
+            file,
+            format,
+            min_sessions,
+        } => crate::assist_cli::assist_dossier(
+            paths,
+            (*format).into(),
+            &read_trace_text(file.as_deref())?,
+            *min_sessions,
+        )?,
+        #[cfg(feature = "assist")]
+        MemoryCmd::Distill {
+            file,
+            format,
+            routes,
+            dry_run,
+        } => crate::assist_cli::distill_proposals(
+            paths,
+            (*format).into(),
+            &read_trace_text(file.as_deref())?,
+            routes.as_deref(),
+            *dry_run,
+        )?,
+        _ => return Ok(None),
+    };
+    Ok(Some(out))
+}
+
 fn run_memory_action(
     paths: &memory_cli::WorkspacePaths,
     action: &MemoryCmd,
 ) -> Result<String, Box<dyn std::error::Error>> {
+    if let Some(out) = run_memory_trace_action(paths, action)? {
+        return Ok(out);
+    }
     let out = match action {
         MemoryCmd::Propose {
             id,
@@ -268,56 +329,7 @@ fn run_memory_action(
             memory_cli::check(paths, snapshot.as_deref(), *write)?
         }
         MemoryCmd::Prune { proposed } => memory_cli::prune(paths, *proposed)?,
-        MemoryCmd::ImportJunie {
-            sessions_dir,
-            project,
-            max_sessions,
-            dry_run,
-        } => crate::trace_cli::import_junie(
-            paths,
-            sessions_dir.as_deref(),
-            project.as_deref(),
-            *max_sessions,
-            *dry_run,
-        )?,
-        MemoryCmd::ImportTrace {
-            file,
-            source,
-            format,
-            dry_run,
-        } => run_import_trace(paths, file.as_deref(), source, (*format).into(), *dry_run)?,
-        MemoryCmd::TraceReport {
-            file,
-            format,
-            min_sessions,
-        } => {
-            let text = read_trace_text(file.as_deref())?;
-            crate::assist_cli::trace_report(paths, (*format).into(), &text, *min_sessions)?
-        }
-        MemoryCmd::AssistDossier {
-            file,
-            format,
-            min_sessions,
-        } => {
-            let text = read_trace_text(file.as_deref())?;
-            crate::assist_cli::assist_dossier(paths, (*format).into(), &text, *min_sessions)?
-        }
-        #[cfg(feature = "assist")]
-        MemoryCmd::Distill {
-            file,
-            format,
-            routes,
-            dry_run,
-        } => {
-            let text = read_trace_text(file.as_deref())?;
-            crate::assist_cli::distill_proposals(
-                paths,
-                (*format).into(),
-                &text,
-                routes.as_deref(),
-                *dry_run,
-            )?
-        }
+        _ => unreachable!(),
     };
     Ok(out)
 }

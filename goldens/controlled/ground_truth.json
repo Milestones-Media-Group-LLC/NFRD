@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "oracle": "axe-core 4.14.1 (wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa) + manual WCAG 2.2 AA math",
+  "policy": "Independent ground truth is strictly separate from NFRD engine observations; never regenerate expected_ground_truth merely to pass CI.",
+  "cases": [
+    {
+      "slug": "gt_01_clean_light",
+      "html_file": "controlled/html/gt_01_clean_light.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_02_clean_dark",
+      "html_file": "controlled/html/gt_02_clean_dark.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_03_contrast_fail_subtle",
+      "html_file": "controlled/html/gt_03_contrast_fail_subtle.html",
+      "expected_ground_truth": {
+        "contrast": "fail",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [
+        "color-contrast"
+      ],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_04_contrast_pass_alpha80",
+      "html_file": "controlled/html/gt_04_contrast_pass_alpha80.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_05_contrast_fail_alpha30",
+      "html_file": "controlled/html/gt_05_contrast_fail_alpha30.html",
+      "expected_ground_truth": {
+        "contrast": "fail",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [
+        "color-contrast"
+      ],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_06_contrast_large_text_pass",
+      "html_file": "controlled/html/gt_06_contrast_large_text_pass.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_07_target_size_fail",
+      "html_file": "controlled/html/gt_07_target_size_fail.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "fail",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [
+        "target-size"
+      ],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_08_target_size_pass_28px",
+      "html_file": "controlled/html/gt_08_target_size_pass_28px.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_09_collision_overlap",
+      "html_file": "controlled/html/gt_09_collision_overlap.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "fail",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_10_mobile_overflow_only",
+      "html_file": "controlled/html/gt_10_mobile_overflow_only.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "fail",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_11_defect_plus_animated",
+      "html_file": "controlled/html/gt_11_defect_plus_animated.html",
+      "expected_ground_truth": {
+        "contrast": "fail",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [
+        "color-contrast"
+      ],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_12_sr_only_hidden_text",
+      "html_file": "controlled/html/gt_12_sr_only_hidden_text.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_13_inherited_bg_transparent",
+      "html_file": "controlled/html/gt_13_inherited_bg_transparent.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "pass"
+      },
+      "independent_oracle_axe_4_14_1": [],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    },
+    {
+      "slug": "gt_14_semantic_a11y_missing",
+      "html_file": "controlled/html/gt_14_semantic_a11y_missing.html",
+      "expected_ground_truth": {
+        "contrast": "pass",
+        "target": "pass",
+        "collision": "pass",
+        "semantic": "fail"
+      },
+      "independent_oracle_axe_4_14_1": [
+        "button-name",
+        "html-has-lang",
+        "image-alt"
+      ],
+      "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
+    }
+  ]
+}

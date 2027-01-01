@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod llm_routes;
+mod ux_config;
 mod ux_matrix_spec;
 mod ux_scene;
 
@@ -676,7 +677,8 @@ pub fn schema_value(kind: SchemaKind) -> Value {
                     "type": ["string", "null"],
                     "minLength": 1,
                     "maxLength": MAX_PATH_STR_LEN
-                }
+                },
+                "ux": ux_config::ux_config_schema()
             }
         }),
         SchemaKind::Memory => memory_schema(schema_id),

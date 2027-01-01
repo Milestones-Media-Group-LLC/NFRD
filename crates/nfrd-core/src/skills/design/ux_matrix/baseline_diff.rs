@@ -302,12 +302,14 @@ pub fn compare_ux_baseline(
             }
         }
     }
+    let migration_hint = super::baseline_check::build_migration_hint(&mismatches);
     Ok(BaselineDiffReport {
         regressed: !mismatches.is_empty() || !regressions.is_empty(),
         baseline_verdict: baseline.verdict.clone(),
         current_verdict: current.verdict.clone(),
         tolerance,
         mismatches,
+        migration_hint,
         regressions,
         improvements,
     })

@@ -1,0 +1,863 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "main-root-run-debug-stable-share-tools-con",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 354.0,
+            "h": 844.0
+          }
+        },
+        {
+          "id": "div-main-run-debug-stable-share-tools-conf",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 354.0,
+            "h": 74.3
+          },
+          "parent_id": "main-root-run-debug-stable-share-tools-con"
+        },
+        {
+          "id": "div-main-run-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 376.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "div-main-run",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 123.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-run",
+          "role": "button",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 82.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "fg": "#ffffff",
+          "bg": "#aa4422",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-main-button",
+          "role": "button",
+          "rect": {
+            "x": 100.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 246.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-debug",
+          "role": "button",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 100.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-stable",
+          "role": "button",
+          "rect": {
+            "x": 249.3,
+            "y": 16.9,
+            "w": 103.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-button-2",
+          "role": "button",
+          "rect": {
+            "x": 353.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-share-tools-config",
+          "role": "container",
+          "rect": {
+            "x": 401.0,
+            "y": 16.9,
+            "w": 369.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "button-main-share",
+          "role": "button",
+          "rect": {
+            "x": 401.0,
+            "y": 16.9,
+            "w": 83.0,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-tools",
+          "role": "button",
+          "rect": {
+            "x": 490.8,
+            "y": 16.9,
+            "w": 98.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-config",
+          "role": "button",
+          "rect": {
+            "x": 596.3,
+            "y": 16.9,
+            "w": 126.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "a-main--help",
+          "role": "link",
+          "rect": {
+            "x": 729.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "main-root-run-debug-stable-share-tools-con",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 732.0,
+            "h": 1024.0
+          }
+        },
+        {
+          "id": "div-main-run-debug-stable-share-tools-conf",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 732.0,
+            "h": 74.3
+          },
+          "parent_id": "main-root-run-debug-stable-share-tools-con"
+        },
+        {
+          "id": "div-main-run-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 376.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "div-main-run",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 123.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-run",
+          "role": "button",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 82.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "fg": "#ffffff",
+          "bg": "#aa4422",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-main-button",
+          "role": "button",
+          "rect": {
+            "x": 100.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 246.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-debug",
+          "role": "button",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 100.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-stable",
+          "role": "button",
+          "rect": {
+            "x": 249.3,
+            "y": 16.9,
+            "w": 103.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-button-2",
+          "role": "button",
+          "rect": {
+            "x": 353.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-share-tools-config",
+          "role": "container",
+          "rect": {
+            "x": 401.0,
+            "y": 16.9,
+            "w": 369.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "button-main-share",
+          "role": "button",
+          "rect": {
+            "x": 401.0,
+            "y": 16.9,
+            "w": 83.0,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-tools",
+          "role": "button",
+          "rect": {
+            "x": 490.8,
+            "y": 16.9,
+            "w": 98.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-config",
+          "role": "button",
+          "rect": {
+            "x": 596.3,
+            "y": 16.9,
+            "w": 126.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "a-main--help",
+          "role": "link",
+          "rect": {
+            "x": 729.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "main-root-run-debug-stable-share-tools-con",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 1404.0,
+            "h": 900.0
+          }
+        },
+        {
+          "id": "div-main-run-debug-stable-share-tools-conf",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 1404.0,
+            "h": 74.3
+          },
+          "parent_id": "main-root-run-debug-stable-share-tools-con"
+        },
+        {
+          "id": "div-main-run-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 376.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "div-main-run",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 123.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-run",
+          "role": "button",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 82.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "fg": "#ffffff",
+          "bg": "#aa4422",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-main-button",
+          "role": "button",
+          "rect": {
+            "x": 100.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 246.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-debug",
+          "role": "button",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 100.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-stable",
+          "role": "button",
+          "rect": {
+            "x": 249.3,
+            "y": 16.9,
+            "w": 103.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-button-2",
+          "role": "button",
+          "rect": {
+            "x": 353.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-share-tools-config",
+          "role": "container",
+          "rect": {
+            "x": 1052.7,
+            "y": 16.9,
+            "w": 369.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "button-main-share",
+          "role": "button",
+          "rect": {
+            "x": 1052.7,
+            "y": 16.9,
+            "w": 83.0,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-tools",
+          "role": "button",
+          "rect": {
+            "x": 1142.5,
+            "y": 16.9,
+            "w": 98.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-config",
+          "role": "button",
+          "rect": {
+            "x": 1248.0,
+            "y": 16.9,
+            "w": 126.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "a-main--help",
+          "role": "link",
+          "rect": {
+            "x": 1381.5,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "main-root-run-debug-stable-share-tools-con",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 1884.0,
+            "h": 1080.0
+          }
+        },
+        {
+          "id": "div-main-run-debug-stable-share-tools-conf",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 0.0,
+            "w": 1884.0,
+            "h": 74.3
+          },
+          "parent_id": "main-root-run-debug-stable-share-tools-con"
+        },
+        {
+          "id": "div-main-run-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 376.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "div-main-run",
+          "role": "container",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 123.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-run",
+          "role": "button",
+          "rect": {
+            "x": 18.0,
+            "y": 16.9,
+            "w": 82.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "fg": "#ffffff",
+          "bg": "#aa4422",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true,
+          "primary_cta": true
+        },
+        {
+          "id": "button-main-button",
+          "role": "button",
+          "rect": {
+            "x": 100.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-debug-stable",
+          "role": "container",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 246.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable"
+        },
+        {
+          "id": "button-main-debug",
+          "role": "button",
+          "rect": {
+            "x": 148.0,
+            "y": 16.9,
+            "w": 100.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-stable",
+          "role": "button",
+          "rect": {
+            "x": 249.3,
+            "y": 16.9,
+            "w": 103.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-button-2",
+          "role": "button",
+          "rect": {
+            "x": 353.8,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-debug-stable",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-main-share-tools-config",
+          "role": "container",
+          "rect": {
+            "x": 1532.7,
+            "y": 16.9,
+            "w": 369.3,
+            "h": 40.5
+          },
+          "parent_id": "div-main-run-debug-stable-share-tools-conf"
+        },
+        {
+          "id": "button-main-share",
+          "role": "button",
+          "rect": {
+            "x": 1532.7,
+            "y": 16.9,
+            "w": 83.0,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-tools",
+          "role": "button",
+          "rect": {
+            "x": 1622.5,
+            "y": 16.9,
+            "w": 98.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "button-main-config",
+          "role": "button",
+          "rect": {
+            "x": 1728.0,
+            "y": 16.9,
+            "w": 126.8,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "fg": "#444444",
+          "bg_kind": "gradient",
+          "font_size_px": 13.5,
+          "line_height_px": 15.5,
+          "interactive": true
+        },
+        {
+          "id": "a-main--help",
+          "role": "link",
+          "rect": {
+            "x": 1861.5,
+            "y": 16.9,
+            "w": 40.5,
+            "h": 40.5
+          },
+          "parent_id": "div-main-share-tools-config",
+          "interactive": true,
+          "non_text": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 15,
+        "collected_nodes": 15,
+        "truncated": false
+      }
+    }
+  ]
+}

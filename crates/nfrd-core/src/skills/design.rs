@@ -16,6 +16,11 @@ mod ux_matrix;
 pub mod vision;
 
 pub use profiles::recommend_ui_ux;
+pub use ux_matrix::golden::{
+    GOLDEN_MANIFEST_HEADER, GoldenManifestEntry, GoldenSplit, MAX_GOLDEN_ENTRIES,
+    filter_golden_entries, parse_golden_manifest, render_golden_manifest, upsert_golden_entry,
+    validate_golden_entry,
+};
 pub use ux_matrix::{
     BASELINE_VERSION, BaselineCells, BaselineCoverageEntry, BaselineDelta, BaselineDiffReport,
     BaselineManifold, BaselineRow, BaselineViewportCurve, CRAFT_AXES, DEFAULT_BASELINE_TOLERANCE,
