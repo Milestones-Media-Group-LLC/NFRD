@@ -7,7 +7,7 @@
     "civic-accessible",
     "editorial-typography"
   ],
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "matrix_preset": "golden-30",
   "effective_bands": {
     "source": "preset",
@@ -91,8 +91,8 @@
     ],
     "distance": 1.247,
     "score": 0.326,
-    "hard_gate_passed": false,
-    "normative_status": "fail",
+    "hard_gate_passed": true,
+    "normative_status": "pass",
     "conformity_status": "drifting",
     "max_viewport_distance": 1.368,
     "worst_viewport": "tablet",
@@ -195,21 +195,21 @@
       }
     ]
   },
-  "verdict": "High",
+  "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": -1.0,
+  "min_hard": 0.228,
   "min_soft": -1.0,
   "min_cell": -1.0,
-  "findings_count": 15,
+  "findings_count": 7,
   "matrix": [
     {
       "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
-        "phone": -1.0,
-        "tablet": -1.0,
-        "desktop": -1.0,
-        "ultrawide": -1.0,
+        "phone": 1.0,
+        "tablet": 1.0,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -228,10 +228,10 @@
       "rule": "DSN-018",
       "category": "fitts_flow",
       "cells": {
-        "phone": 0.363,
-        "tablet": 0.119,
-        "desktop": 0.119,
-        "ultrawide": 0.119,
+        "phone": 0.423,
+        "tablet": 0.619,
+        "desktop": 1.0,
+        "ultrawide": 1.0,
         "cross": null
       }
     },
@@ -272,10 +272,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": -0.196,
-        "tablet": -0.196,
-        "desktop": -0.196,
-        "ultrawide": -0.196,
+        "phone": 0.228,
+        "tablet": 0.228,
+        "desktop": 0.228,
+        "ultrawide": 0.228,
         "cross": null
       }
     },

@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -61,7 +61,7 @@
           "interactive": true
         },
         {
-          "id": "base-ui-_r_i",
+          "id": "base-ui-_r_7r9mivb",
           "role": "button",
           "rect": {
             "x": 332.0,
@@ -74,7 +74,7 @@
           "non_text": true
         },
         {
-          "id": "base-ui-_r_k",
+          "id": "base-ui-_r_fpmivb",
           "role": "button",
           "rect": {
             "x": 322.0,
@@ -82,7 +82,8 @@
             "w": 52.0,
             "h": 52.0
           },
-          "bg_kind": "media",
+          "fg": "#ffffff",
+          "bg": "#242424",
           "interactive": true,
           "non_text": true
         },
@@ -93,7 +94,7 @@
             "x": 0.0,
             "y": 72.0,
             "w": 390.0,
-            "h": 19180.3
+            "h": 19436.3
           }
         },
         {
@@ -103,7 +104,7 @@
             "x": 0.0,
             "y": 72.0,
             "w": 390.0,
-            "h": 19180.3
+            "h": 19436.3
           },
           "parent_id": "main-root-new-1-agentic-scheduling-platfor"
         },
@@ -133,6 +134,23 @@
           "font_size_px": 14.0,
           "line_height_px": 20.0,
           "interactive": true
+        },
+        {
+          "id": "h1-where-people-find-the-time-to-meet",
+          "role": "heading",
+          "rect": {
+            "x": 22.0,
+            "y": 238.0,
+            "w": 346.0,
+            "h": 136.1
+          },
+          "level": 1,
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 42.0,
+          "line_height_px": 45.4,
+          "animated": true
         },
         {
           "id": "p-section-making-time-for-millions-of-peop",
@@ -233,7 +251,8 @@
           "bg": "#ffffff",
           "font_size_px": 14.0,
           "line_height_px": 21.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-section-cal.com-auth.md",
@@ -287,7 +306,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_m",
+          "id": "base-ui-_r_f685bqmivb",
           "role": "link",
           "rect": {
             "x": 105.0,
@@ -311,7 +330,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_o",
+          "id": "base-ui-_r_fa85bqmivb",
           "role": "link",
           "rect": {
             "x": 153.0,
@@ -335,7 +354,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_q",
+          "id": "base-ui-_r_fe85bqmivb",
           "role": "link",
           "rect": {
             "x": 201.0,
@@ -359,7 +378,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_s",
+          "id": "base-ui-_r_fi85bqmivb",
           "role": "link",
           "rect": {
             "x": 249.0,
@@ -395,8 +414,8 @@
         }
       ],
       "coverage": {
-        "eligible_nodes": 30,
-        "collected_nodes": 30,
+        "eligible_nodes": 31,
+        "collected_nodes": 31,
         "truncated": false
       }
     },
@@ -575,7 +594,7 @@
           },
           "level": 1,
           "parent_id": "section-main-new-1-agentic-scheduling-plat",
-          "fg": "#242424",
+          "fg": "rgba(36,36,36,0.97)",
           "bg": "#ffffff",
           "font_size_px": 42.0,
           "line_height_px": 45.4,
@@ -680,7 +699,8 @@
           "bg": "#ffffff",
           "font_size_px": 14.0,
           "line_height_px": 21.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-section-cal.com-auth.md",
@@ -1325,7 +1345,8 @@
           "bg": "#ffffff",
           "font_size_px": 14.0,
           "line_height_px": 21.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-section-cal.com-auth.md",
@@ -1793,7 +1814,7 @@
           "interactive": true
         },
         {
-          "id": "base-ui-_r_k",
+          "id": "base-ui-_r_fpmivb",
           "role": "button",
           "rect": {
             "x": 1840.0,
@@ -1801,7 +1822,8 @@
             "w": 56.0,
             "h": 56.0
           },
-          "bg_kind": "media",
+          "fg": "#ffffff",
+          "bg": "#242424",
           "interactive": true,
           "non_text": true
         },
@@ -1852,6 +1874,23 @@
           "font_size_px": 14.0,
           "line_height_px": 20.0,
           "interactive": true
+        },
+        {
+          "id": "h1-where-people-find-the-time-to-meet",
+          "role": "heading",
+          "rect": {
+            "x": 470.0,
+            "y": 300.0,
+            "w": 980.0,
+            "h": 172.8
+          },
+          "level": 1,
+          "parent_id": "section-main-new-1-agentic-scheduling-plat",
+          "fg": "#242424",
+          "bg": "#ffffff",
+          "font_size_px": 80.0,
+          "line_height_px": 86.4,
+          "animated": true
         },
         {
           "id": "p-section-making-time-for-millions-of-peop",
@@ -1952,7 +1991,8 @@
           "bg": "#ffffff",
           "font_size_px": 14.0,
           "line_height_px": 21.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "a-section-cal.com-auth.md",
@@ -2006,7 +2046,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_m",
+          "id": "base-ui-_r_f685bqmivb",
           "role": "link",
           "rect": {
             "x": 870.0,
@@ -2030,7 +2070,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_o",
+          "id": "base-ui-_r_fa85bqmivb",
           "role": "link",
           "rect": {
             "x": 918.0,
@@ -2054,7 +2094,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_q",
+          "id": "base-ui-_r_fe85bqmivb",
           "role": "link",
           "rect": {
             "x": 966.0,
@@ -2078,7 +2118,7 @@
           "parent_id": "ul-section-container"
         },
         {
-          "id": "base-ui-_r_s",
+          "id": "base-ui-_r_fi85bqmivb",
           "role": "link",
           "rect": {
             "x": 1014.0,
@@ -2114,8 +2154,8 @@
         }
       ],
       "coverage": {
-        "eligible_nodes": 47,
-        "collected_nodes": 47,
+        "eligible_nodes": 48,
+        "collected_nodes": 48,
         "truncated": false
       }
     }

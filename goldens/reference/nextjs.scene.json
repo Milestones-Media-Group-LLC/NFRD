@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -911,7 +911,7 @@
             "x": 0.0,
             "y": 0.0,
             "w": 1920.0,
-            "h": 6327.0
+            "h": 6319.0
           }
         },
         {

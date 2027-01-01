@@ -2,18 +2,22 @@
 
 use crate::cli_args::Command;
 use crate::cli_io::read_bounded_cli_bytes;
+use nfrd_core::hash::sha256_hex;
 use nfrd_core::security::MAX_SCAN_BYTES;
-use nfrd_core::skills::design::{calibrate_matrix_spec, distill_ux_manifold, parse_ux_manifold};
+use nfrd_core::skills::design::{
+    calibrate_matrix_spec, distill_ux_manifold, parse_golden_manifest, parse_ux_manifold,
+    select_reference_for_calibration,
+};
 use std::path::{Path, PathBuf};
 
-const MAX_CALIBRATE_BUNDLES: usize = 32;
+const MAX_CALIBRATE_BUNDLES: usize = 64;
 
 fn load_scene_bundle(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
     if bytes.len() > MAX_SCAN_BYTES {
         return Err(nfrd_core::Error::InputLimit.into());
     }
-    Ok(String::from_utf8(bytes)?)
+    Ok(String::from_utf8(bytes)?.replace("\r\n", "\n"))
 }
 
 fn load_scene_bundles(paths: &[PathBuf]) -> Result<Vec<String>, Box<dyn std::error::Error>> {
@@ -21,7 +25,7 @@ fn load_scene_bundles(paths: &[PathBuf]) -> Result<Vec<String>, Box<dyn std::err
         return Err("at least one --scene <path.json> is required".into());
     }
     if paths.len() > MAX_CALIBRATE_BUNDLES {
-        return Err("too many --scene entries (max 32)".into());
+        return Err("too many --scene entries (max 64)".into());
     }
     let mut loaded = Vec::with_capacity(paths.len());
     for path in paths {
@@ -82,20 +86,32 @@ pub(crate) fn apply_cli_curve(
     Ok(out)
 }
 
-fn resolve_golden_scenes(
+fn load_verified_golden_scenes(
     dir: &Path,
     tags: &[String],
-) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let raw = load_scene_bundle(&dir.join("MANIFEST.tsv"))?;
-    let manifest = nfrd_core::skills::design::parse_golden_manifest(&raw)?;
-    let selected = nfrd_core::skills::design::filter_golden_entries(&manifest, tags, None, false);
+    let manifest = parse_golden_manifest(&raw)?;
+    let selected = select_reference_for_calibration(&manifest, tags);
     if selected.is_empty() {
-        return Err("no non-heldout golden entries matched --goldens-dir / --tag filter".into());
+        return Err("no reference golden entries matched --goldens-dir / --tag filter (heldout and controlled splits are excluded)".into());
     }
-    Ok(selected
-        .into_iter()
-        .map(|e| dir.join(&e.scene_file))
-        .collect())
+    if selected.len() > MAX_CALIBRATE_BUNDLES {
+        return Err("too many reference golden entries matched (max 64)".into());
+    }
+    let mut loaded = Vec::with_capacity(selected.len());
+    for entry in selected {
+        let scene = load_scene_bundle(&dir.join(&entry.scene_file))?;
+        if sha256_hex(scene.as_bytes()) != entry.scene_sha256 {
+            return Err(format!("golden scene sha256 mismatch for {}", entry.slug).into());
+        }
+        let base = load_scene_bundle(&dir.join(&entry.baseline_file))?;
+        if sha256_hex(base.as_bytes()) != entry.baseline_sha256 {
+            return Err(format!("golden baseline sha256 mismatch for {}", entry.slug).into());
+        }
+        loaded.push(scene);
+    }
+    Ok(loaded)
 }
 
 pub(crate) fn dispatch_ux_calibrate(
@@ -111,8 +127,8 @@ pub(crate) fn dispatch_ux_calibrate(
     else {
         return Ok(None);
     };
-    let paths = if !scenes.is_empty() {
-        scenes.clone()
+    let loaded = if !scenes.is_empty() {
+        load_scene_bundles(scenes)?
     } else {
         let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
         let dir = goldens_dir
@@ -124,9 +140,8 @@ pub(crate) fn dispatch_ux_calibrate(
         } else {
             defs.map_or_else(Vec::new, |d| d.default_tags)
         };
-        resolve_golden_scenes(&dir, &eff_tags)?
+        load_verified_golden_scenes(&dir, &eff_tags)?
     };
-    let loaded = load_scene_bundles(&paths)?;
     let refs: Vec<&str> = loaded.iter().map(String::as_str).collect();
     let mut out = if *manifold {
         let m = distill_ux_manifold(id, &refs)?;

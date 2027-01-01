@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -61,13 +61,13 @@
           "role": "heading",
           "rect": {
             "x": 16.0,
-            "y": 217.9,
+            "y": 217.4,
             "w": 358.0,
             "h": 72.0
           },
           "level": 1,
           "parent_id": "root",
-          "fg": "rgba(255,255,255,0.6)",
+          "fg": "rgba(255,255,255,0.63)",
           "bg": "#07080a",
           "font_size_px": 36.0,
           "line_height_px": 36.0,
@@ -149,13 +149,13 @@
           "role": "heading",
           "rect": {
             "x": 114.0,
-            "y": 306.8,
+            "y": 306.3,
             "w": 540.0,
             "h": 128.0
           },
           "level": 1,
           "parent_id": "div-root-your-shortcut-to-everything.-down",
-          "fg": "rgba(255,255,255,0.66)",
+          "fg": "rgba(255,255,255,0.68)",
           "bg": "#07080a",
           "font_size_px": 64.0,
           "line_height_px": 64.0,
@@ -198,7 +198,7 @@
             "h": 19.2
           },
           "parent_id": "div-root-download-for-mac-install-via-home",
-          "fg": "rgba(156,156,157,0.26)",
+          "fg": "rgba(156,156,157,0.34)",
           "bg": "#07080a",
           "font_size_px": 12.0,
           "line_height_px": 19.2,
@@ -384,6 +384,48 @@
           "interactive": true
         },
         {
+          "id": "div-root-log-in-download",
+          "role": "container",
+          "rect": {
+            "x": 1084.2,
+            "y": 33.5,
+            "w": 204.8,
+            "h": 41.0
+          },
+          "parent_id": "div-root-store-pro-agents-new-ios-teams-en"
+        },
+        {
+          "id": "a-root-log-in",
+          "role": "link",
+          "rect": {
+            "x": 1084.2,
+            "y": 33.5,
+            "w": 60.2,
+            "h": 41.0
+          },
+          "parent_id": "div-root-log-in-download",
+          "fg": "#9c9c9d",
+          "bg_kind": "gradient",
+          "font_size_px": 14.0,
+          "interactive": true
+        },
+        {
+          "id": "a-root-download",
+          "role": "link",
+          "rect": {
+            "x": 1168.4,
+            "y": 36.0,
+            "w": 120.6,
+            "h": 36.0
+          },
+          "parent_id": "div-root-log-in-download",
+          "fg": "#2f3031",
+          "bg": "#e6e6e6",
+          "font_size_px": 14.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
           "id": "div-root-your-shortcut-to-everything.-down",
           "role": "container",
           "rect": {
@@ -399,13 +441,13 @@
           "role": "heading",
           "rect": {
             "x": 450.0,
-            "y": 308.5,
+            "y": 305.9,
             "w": 540.0,
             "h": 128.0
           },
           "level": 1,
           "parent_id": "div-root-your-shortcut-to-everything.-down",
-          "fg": "rgba(255,255,255,0.58)",
+          "fg": "rgba(255,255,255,0.71)",
           "bg": "#07080a",
           "font_size_px": 64.0,
           "line_height_px": 64.0,
@@ -448,7 +490,7 @@
             "h": 19.2
           },
           "parent_id": "div-root-download-for-mac-install-via-home",
-          "fg": "rgba(156,156,157,0.74)",
+          "fg": "rgba(156,156,157,0.56)",
           "bg": "#07080a",
           "font_size_px": 12.0,
           "line_height_px": 19.2,
@@ -457,8 +499,8 @@
         }
       ],
       "coverage": {
-        "eligible_nodes": 17,
-        "collected_nodes": 17,
+        "eligible_nodes": 20,
+        "collected_nodes": 20,
         "truncated": false
       }
     },
@@ -634,7 +676,46 @@
           "interactive": true
         },
         {
-          "id": "a-root--download-mac",
+          "id": "div-root-your-shortcut-to-everything.-down",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 757.2
+          },
+          "parent_id": "root"
+        },
+        {
+          "id": "h1-root-your-shortcut-to-everything",
+          "role": "heading",
+          "rect": {
+            "x": 690.0,
+            "y": 306.3,
+            "w": 540.0,
+            "h": 128.0
+          },
+          "level": 1,
+          "parent_id": "div-root-your-shortcut-to-everything.-down",
+          "fg": "rgba(255,255,255,0.68)",
+          "bg": "#07080a",
+          "font_size_px": 64.0,
+          "line_height_px": 64.0,
+          "animated": true
+        },
+        {
+          "id": "div-root-download-for-mac-install-via-home",
+          "role": "container",
+          "rect": {
+            "x": 869.9,
+            "y": 558.0,
+            "w": 180.2,
+            "h": 67.2
+          },
+          "parent_id": "div-root-your-shortcut-to-everything.-down"
+        },
+        {
+          "id": "a-root-download-for-mac",
           "role": "link",
           "rect": {
             "x": 869.9,
@@ -642,15 +723,34 @@
             "w": 180.2,
             "h": 36.0
           },
-          "parent_id": "root",
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "#2f3031",
           "bg": "#e6e6e6",
+          "font_size_px": 14.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-root-install-via-homebrew",
+          "role": "button",
+          "rect": {
+            "x": 888.0,
+            "y": 606.0,
+            "w": 144.0,
+            "h": 19.2
+          },
+          "parent_id": "div-root-download-for-mac-install-via-home",
+          "fg": "rgba(156,156,157,0.26)",
+          "bg": "#07080a",
+          "font_size_px": 12.0,
+          "line_height_px": 19.2,
           "interactive": true,
-          "non_text": true
+          "animated": true
         }
       ],
       "coverage": {
-        "eligible_nodes": 13,
-        "collected_nodes": 13,
+        "eligible_nodes": 17,
+        "collected_nodes": 17,
         "truncated": false
       }
     }

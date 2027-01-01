@@ -17,7 +17,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn read_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
+pub(crate) fn read_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
     if bytes.len() > MAX_SCAN_BYTES {
         return Err(nfrd_core::Error::InputLimit.into());
@@ -223,6 +223,13 @@ fn run_record(
         Some(captured_at),
         resolve_tags(args, defs),
     )?;
+    if baseline.coverage_status != "complete" || baseline.truncated {
+        return Err(format!(
+            "refusing to record golden '{}': incomplete coverage (status={}, truncated={})",
+            args.slug, baseline.coverage_status, baseline.truncated
+        )
+        .into());
+    }
     write_golden_pair(&dir, args, preset, &scene_raw, &baseline)
 }
 
@@ -278,8 +285,20 @@ fn run_verify(
     if selected.is_empty() {
         return Err("no golden entries matched the requested filter".into());
     }
+    let ref_n = selected
+        .iter()
+        .filter(|e| e.split == GoldenSplit::Reference)
+        .count();
+    let held_n = selected
+        .iter()
+        .filter(|e| e.split == GoldenSplit::Heldout)
+        .count();
+    let ctrl_n = selected
+        .iter()
+        .filter(|e| e.split == GoldenSplit::Controlled)
+        .count();
     let mut out = format!(
-        "skill: design.ux-golden\nchecked: {}\nslug\tsplit\tsurface\ttags\tverdict\tregressed\tdetail\n",
+        "skill: design.ux-golden\ncheck_kind: baseline_reproducibility\nscope_note: verifies deterministic engine/hash reproducibility against recorded baselines; does not measure defect-detection accuracy\nchecked: {} (reference={ref_n}, heldout={held_n}, controlled={ctrl_n})\nslug\tsplit\tsurface\ttags\tverdict\tregressed\tdetail\n",
         selected.len()
     );
     let mut any_fail = false;
@@ -355,6 +374,15 @@ pub(crate) fn dispatch_ux_golden(cli: &Cli) -> Result<Option<()>, Box<dyn std::e
                 split.map(GoldenSplitArg::to_core),
                 *tolerance,
             )?;
+            print!("{out}");
+            if failed {
+                std::process::exit(2);
+            }
+        }
+        UxGoldenCmd::EvalAccuracy { dir, ground_truth } => {
+            let resolved = resolve_dir(dir.as_deref(), defs.as_ref())?;
+            let (out, failed) =
+                crate::ux_defaults_cli::run_eval_accuracy(&resolved, ground_truth.as_deref())?;
             print!("{out}");
             if failed {
                 std::process::exit(2);

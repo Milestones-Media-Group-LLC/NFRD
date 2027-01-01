@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -226,7 +226,7 @@
           "rect": {
             "x": 0.0,
             "y": 784.0,
-            "w": 75.2,
+            "w": 74.5,
             "h": 16.0
           },
           "parent_id": "div-section-container",
@@ -238,7 +238,7 @@
           "id": "svg-doordash",
           "role": "media",
           "rect": {
-            "x": 131.2,
+            "x": 130.5,
             "y": 784.5,
             "w": 130.0,
             "h": 15.0
@@ -250,7 +250,7 @@
           "id": "svg-openai",
           "role": "media",
           "rect": {
-            "x": 317.2,
+            "x": 316.5,
             "y": 783.0,
             "w": 67.0,
             "h": 18.0
@@ -488,7 +488,7 @@
           "rect": {
             "x": 0.0,
             "y": 956.0,
-            "w": 73.3,
+            "w": 78.2,
             "h": 16.0
           },
           "parent_id": "div-section-container",
@@ -500,7 +500,7 @@
           "id": "svg-doordash",
           "role": "media",
           "rect": {
-            "x": 129.3,
+            "x": 134.2,
             "y": 956.5,
             "w": 130.0,
             "h": 15.0
@@ -512,7 +512,7 @@
           "id": "svg-openai",
           "role": "media",
           "rect": {
-            "x": 315.3,
+            "x": 320.2,
             "y": 955.0,
             "w": 67.0,
             "h": 18.0
@@ -524,7 +524,7 @@
           "id": "svg-spacexai",
           "role": "media",
           "rect": {
-            "x": 438.3,
+            "x": 443.2,
             "y": 957.0,
             "w": 116.0,
             "h": 14.0
@@ -536,7 +536,7 @@
           "id": "svg-the-weather-company",
           "role": "media",
           "rect": {
-            "x": 610.3,
+            "x": 615.2,
             "y": 944.0,
             "w": 51.0,
             "h": 40.0
@@ -548,9 +548,9 @@
           "id": "svg-polymarket",
           "role": "media",
           "rect": {
-            "x": 717.3,
+            "x": 722.2,
             "y": 951.0,
-            "w": 50.7,
+            "w": 45.8,
             "h": 26.0
           },
           "parent_id": "div-section-container",

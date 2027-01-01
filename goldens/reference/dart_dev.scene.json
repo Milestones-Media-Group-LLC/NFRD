@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -49,7 +49,8 @@
           "bg": "#f9fafb",
           "font_size_px": 16.0,
           "line_height_px": 24.9,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "button-root-ok-got-it",
@@ -196,7 +197,8 @@
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "section-main-an-approachable-portable-and-",
@@ -336,7 +338,8 @@
           "bg": "#f9fafb",
           "font_size_px": 16.0,
           "line_height_px": 24.9,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "button-root-ok-got-it",
@@ -497,7 +500,8 @@
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "section-main-an-approachable-portable-and-",
@@ -696,7 +700,8 @@
           "bg": "#f9fafb",
           "font_size_px": 16.0,
           "line_height_px": 24.9,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "button-root-ok-got-it",
@@ -790,7 +795,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-docs",
@@ -817,7 +823,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -844,7 +851,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -871,7 +879,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -898,7 +907,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-try-dart",
@@ -925,7 +935,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-get-dart",
@@ -952,7 +963,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-nav-container",
@@ -1044,7 +1056,8 @@
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "section-main-an-approachable-portable-and-",
@@ -1208,7 +1221,8 @@
           "bg": "#f9fafb",
           "font_size_px": 16.0,
           "line_height_px": 24.9,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "button-root-ok-got-it",
@@ -1302,7 +1316,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-docs",
@@ -1329,7 +1344,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-blog",
@@ -1356,7 +1372,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-community",
@@ -1383,7 +1400,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-learn",
@@ -1410,7 +1428,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-try-dart",
@@ -1437,7 +1456,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "li-nav-get-dart",
@@ -1464,7 +1484,8 @@
           "bg": "#1c2834",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "div-nav-container",
@@ -1556,7 +1577,8 @@
           "bg_kind": "gradient",
           "font_size_px": 16.0,
           "line_height_px": 24.0,
-          "interactive": true
+          "interactive": true,
+          "inline_prose": true
         },
         {
           "id": "section-main-an-approachable-portable-and-",

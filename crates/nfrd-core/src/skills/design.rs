@@ -18,8 +18,13 @@ pub mod vision;
 pub use profiles::recommend_ui_ux;
 pub use ux_matrix::golden::{
     GOLDEN_MANIFEST_HEADER, GoldenManifestEntry, GoldenSplit, MAX_GOLDEN_ENTRIES,
-    filter_golden_entries, parse_golden_manifest, render_golden_manifest, upsert_golden_entry,
-    validate_golden_entry,
+    filter_golden_entries, parse_golden_manifest, render_golden_manifest,
+    select_reference_for_calibration, upsert_golden_entry, validate_golden_entry,
+};
+pub use ux_matrix::golden_accuracy::{
+    AccuracyCaseResult, ConfusionMatrix, ExpectedGroundTruth, GROUND_TRUTH_SCHEMA_VERSION,
+    GroundTruthAccuracyReport, GroundTruthCase, GroundTruthSuite, evaluate_ground_truth_accuracy,
+    parse_ground_truth_suite, render_ground_truth_accuracy_tsv,
 };
 pub use ux_matrix::{
     BASELINE_VERSION, BaselineCells, BaselineCoverageEntry, BaselineDelta, BaselineDiffReport,

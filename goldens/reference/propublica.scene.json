@@ -1,0 +1,1772 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "source": "dom",
+      "width": 390.0,
+      "height": 844.0,
+      "nodes": [
+        {
+          "id": "div-root-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 10856.5
+          }
+        },
+        {
+          "id": "header-root-investigative-journalism-in-th",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 390.0,
+            "h": 144.4
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 0.0,
+            "w": 332.4,
+            "h": 62.4
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "p-header-investigative-journalism-in-the-p",
+          "role": "text",
+          "rect": {
+            "x": 28.8,
+            "y": 12.0,
+            "w": 246.4,
+            "h": 38.4
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2
+        },
+        {
+          "id": "a-header-donate",
+          "role": "link",
+          "rect": {
+            "x": 275.2,
+            "y": 15.2,
+            "w": 86.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "fg": "#ffffff",
+          "bg": "#ff4c3c",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 63.4,
+            "w": 332.4,
+            "h": 81.0
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "a-propublica",
+          "role": "link",
+          "rect": {
+            "x": 28.8,
+            "y": 79.4,
+            "w": 239.7,
+            "h": 41.0
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 285.2,
+            "y": 79.4,
+            "w": 76.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 285.2,
+            "y": 79.4,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 329.2,
+            "y": 79.4,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 168.4,
+            "w": 332.4,
+            "h": 9377.3
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "section-main-michael-macor-the-san-francis",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 168.4,
+            "w": 390.0,
+            "h": 703.3
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-section-michael-macor-the-san-francisc",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 168.4,
+            "w": 332.4,
+            "h": 703.3
+          },
+          "parent_id": "section-main-michael-macor-the-san-francis"
+        },
+        {
+          "id": "figure-section-michael-macor-the-san-franc",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 168.4,
+            "w": 332.4,
+            "h": 260.8
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "figcaption-section-michael-macor-the-san-f",
+          "role": "text",
+          "rect": {
+            "x": 28.8,
+            "y": 390.0,
+            "w": 332.4,
+            "h": 39.2
+          },
+          "parent_id": "figure-section-michael-macor-the-san-franc",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6
+        },
+        {
+          "id": "div-section-support-for-capital-punishment",
+          "role": "container",
+          "rect": {
+            "x": 28.8,
+            "y": 437.2,
+            "w": 332.4,
+            "h": 434.5
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "h2-section-support-for-capital-punishment-",
+          "role": "heading",
+          "rect": {
+            "x": 28.8,
+            "y": 437.2,
+            "w": 332.4,
+            "h": 168.0
+          },
+          "level": 2,
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "a-section-support-for-capital-punishment-i",
+          "role": "link",
+          "rect": {
+            "x": 28.8,
+            "y": 435.2,
+            "w": 314.6,
+            "h": 171.4
+          },
+          "parent_id": "h2-section-support-for-capital-punishment-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "p-section-nearly-2-000-prisoners-await-the",
+          "role": "text",
+          "rect": {
+            "x": 28.8,
+            "y": 621.2,
+            "w": 332.4,
+            "h": 134.3
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "p-section-6-months-ago-florida-is-executin",
+          "role": "text",
+          "rect": {
+            "x": 28.8,
+            "y": 779.5,
+            "w": 332.4,
+            "h": 92.2
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-6-months-ago-florida-is-executin",
+          "role": "link",
+          "rect": {
+            "x": 56.8,
+            "y": 804.5,
+            "w": 304.4,
+            "h": 67.2
+          },
+          "parent_id": "p-section-6-months-ago-florida-is-executin",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 21,
+        "collected_nodes": 21,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "tablet",
+      "source": "dom",
+      "width": 768.0,
+      "height": 1024.0,
+      "nodes": [
+        {
+          "id": "div-root-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 11176.4
+          }
+        },
+        {
+          "id": "header-root-investigative-journalism-in-th",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 768.0,
+            "h": 134.8
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 0.0,
+            "w": 652.8,
+            "h": 56.0
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "p-header-investigative-journalism-in-the-p",
+          "role": "text",
+          "rect": {
+            "x": 57.6,
+            "y": 18.4,
+            "w": 310.5,
+            "h": 19.2
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2
+        },
+        {
+          "id": "a-header-donate",
+          "role": "link",
+          "rect": {
+            "x": 624.4,
+            "y": 12.0,
+            "w": 86.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "fg": "#ffffff",
+          "bg": "#ff4c3c",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 57.0,
+            "w": 652.8,
+            "h": 77.8
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "a-propublica",
+          "role": "link",
+          "rect": {
+            "x": 57.6,
+            "y": 73.0,
+            "w": 220.8,
+            "h": 37.8
+          },
+          "parent_id": "div-header-container",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 634.4,
+            "y": 73.0,
+            "w": 76.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-navigation-menu",
+          "role": "button",
+          "rect": {
+            "x": 634.4,
+            "y": 73.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 678.4,
+            "y": 73.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 158.8,
+            "w": 652.8,
+            "h": 9783.3
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-main-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 158.8,
+            "w": 652.8,
+            "h": 9783.3
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "section-main-michael-macor-the-san-francis",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 158.8,
+            "w": 768.0,
+            "h": 748.5
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-section-michael-macor-the-san-francisc",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 158.8,
+            "w": 652.8,
+            "h": 748.5
+          },
+          "parent_id": "section-main-michael-macor-the-san-francis"
+        },
+        {
+          "id": "figure-section-michael-macor-the-san-franc",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 158.8,
+            "w": 652.8,
+            "h": 454.8
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "figcaption-section-michael-macor-the-san-f",
+          "role": "text",
+          "rect": {
+            "x": 57.6,
+            "y": 594.0,
+            "w": 652.8,
+            "h": 19.6
+          },
+          "parent_id": "figure-section-michael-macor-the-san-franc",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6
+        },
+        {
+          "id": "div-section-support-for-capital-punishment",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 629.6,
+            "w": 652.8,
+            "h": 277.7
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "h2-section-support-for-capital-punishment-",
+          "role": "heading",
+          "rect": {
+            "x": 57.6,
+            "y": 629.6,
+            "w": 652.8,
+            "h": 100.8
+          },
+          "level": 2,
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "a-section-support-for-capital-punishment-i",
+          "role": "link",
+          "rect": {
+            "x": 57.6,
+            "y": 627.6,
+            "w": 602.1,
+            "h": 104.2
+          },
+          "parent_id": "h2-section-support-for-capital-punishment-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        },
+        {
+          "id": "p-section-nearly-2-000-prisoners-await-the",
+          "role": "text",
+          "rect": {
+            "x": 57.6,
+            "y": 746.4,
+            "w": 652.8,
+            "h": 67.2
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "p-section-6-months-ago-florida-is-executin",
+          "role": "text",
+          "rect": {
+            "x": 57.6,
+            "y": 837.5,
+            "w": 652.8,
+            "h": 69.8
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-6-months-ago-florida-is-executin",
+          "role": "link",
+          "rect": {
+            "x": 85.6,
+            "y": 862.5,
+            "w": 624.8,
+            "h": 44.8
+          },
+          "parent_id": "p-section-6-months-ago-florida-is-executin",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "section-main-illustration-by-shoshana-gord",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 947.3,
+            "w": 768.0,
+            "h": 476.5
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-section-illustration-by-shoshana-gordo",
+          "role": "container",
+          "rect": {
+            "x": 57.6,
+            "y": 988.3,
+            "w": 652.8,
+            "h": 435.5
+          },
+          "parent_id": "section-main-illustration-by-shoshana-gord"
+        },
+        {
+          "id": "figure-section-illustration-by-shoshana-go",
+          "role": "container",
+          "rect": {
+            "x": 489.6,
+            "y": 988.3,
+            "w": 220.8,
+            "h": 186.4
+          },
+          "parent_id": "div-section-illustration-by-shoshana-gordo"
+        },
+        {
+          "id": "h2-section-i-investigated-child-deaths-in-",
+          "role": "heading",
+          "rect": {
+            "x": 57.6,
+            "y": 988.3,
+            "w": 393.6,
+            "h": 134.4
+          },
+          "level": 2,
+          "parent_id": "div-section-illustration-by-shoshana-gordo",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "a-section-i-investigated-child-deaths-in-a",
+          "role": "link",
+          "rect": {
+            "x": 57.6,
+            "y": 986.3,
+            "w": 379.0,
+            "h": 137.8
+          },
+          "parent_id": "h2-section-i-investigated-child-deaths-in-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 27,
+        "collected_nodes": 27,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "desktop",
+      "source": "dom",
+      "width": 1440.0,
+      "height": 900.0,
+      "nodes": [
+        {
+          "id": "div-root-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 9721.9
+          }
+        },
+        {
+          "id": "header-root-investigative-journalism-in-th",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1440.0,
+            "h": 278.4
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 0.0,
+            "w": 1348.8,
+            "h": 223.0
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "a-propublica",
+          "role": "link",
+          "rect": {
+            "x": 45.6,
+            "y": 40.0,
+            "w": 952.0,
+            "h": 163.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the-2",
+          "role": "container",
+          "rect": {
+            "x": 1037.6,
+            "y": 40.0,
+            "w": 356.8,
+            "h": 163.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1037.6,
+            "y": 40.0,
+            "w": 356.8,
+            "h": 32.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the-2"
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1037.6,
+            "y": 40.0,
+            "w": 140.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-header-menu",
+          "role": "button",
+          "rect": {
+            "x": 1037.6,
+            "y": 40.0,
+            "w": 100.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 1145.6,
+            "y": 40.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-header-donate",
+          "role": "link",
+          "rect": {
+            "x": 1236.0,
+            "y": 40.0,
+            "w": 158.4,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#ffffff",
+          "bg": "#ff4c3c",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "p-header-investigative-journalism-in-the-p",
+          "role": "text",
+          "rect": {
+            "x": 1037.6,
+            "y": 135.8,
+            "w": 356.8,
+            "h": 67.2
+          },
+          "parent_id": "div-header-investigative-journalism-in-the-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "nav-site-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 223.0,
+            "w": 1440.0,
+            "h": 55.4
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "div-nav-reporting-on-democracy-citizens-de",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 224.0,
+            "w": 1348.8,
+            "h": 54.4
+          },
+          "parent_id": "nav-site-navigation"
+        },
+        {
+          "id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 241.6,
+            "w": 489.2,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de"
+        },
+        {
+          "id": "a-nav-democracy",
+          "role": "link",
+          "rect": {
+            "x": 165.8,
+            "y": 241.6,
+            "w": 84.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-citizens-detained",
+          "role": "link",
+          "rect": {
+            "x": 273.8,
+            "y": 241.6,
+            "w": 130.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sports-betting",
+          "role": "link",
+          "rect": {
+            "x": 427.8,
+            "y": 241.6,
+            "w": 107.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-about-newsletters-podcast-have-a-t",
+          "role": "container",
+          "rect": {
+            "x": 1041.4,
+            "y": 240.0,
+            "w": 353.0,
+            "h": 22.4
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de"
+        },
+        {
+          "id": "a-nav-about",
+          "role": "link",
+          "rect": {
+            "x": 1041.4,
+            "y": 240.0,
+            "w": 45.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-newsletters",
+          "role": "link",
+          "rect": {
+            "x": 1110.4,
+            "y": 240.0,
+            "w": 89.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-podcast",
+          "role": "link",
+          "rect": {
+            "x": 1223.4,
+            "y": 240.0,
+            "w": 62.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-have-a-tip",
+          "role": "link",
+          "rect": {
+            "x": 1309.4,
+            "y": 240.0,
+            "w": 85.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 8257.0
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-main-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 8257.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "section-main-michael-macor-the-san-francis",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 506.0
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-section-michael-macor-the-san-francisc",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 506.0
+          },
+          "parent_id": "section-main-michael-macor-the-san-francis"
+        },
+        {
+          "id": "figure-section-michael-macor-the-san-franc",
+          "role": "container",
+          "rect": {
+            "x": 640.8,
+            "y": 318.4,
+            "w": 753.6,
+            "h": 522.0
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "figcaption-section-michael-macor-the-san-f",
+          "role": "text",
+          "rect": {
+            "x": 640.8,
+            "y": 820.8,
+            "w": 753.6,
+            "h": 19.6
+          },
+          "parent_id": "figure-section-michael-macor-the-san-franc",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6
+        },
+        {
+          "id": "div-section-support-for-capital-punishment",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 555.2,
+            "h": 314.5
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "h2-section-support-for-capital-punishment-",
+          "role": "heading",
+          "rect": {
+            "x": 45.6,
+            "y": 318.4,
+            "w": 555.2,
+            "h": 115.2
+          },
+          "level": 2,
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-section-support-for-capital-punishment-i",
+          "role": "link",
+          "rect": {
+            "x": 45.6,
+            "y": 316.4,
+            "w": 532.8,
+            "h": 118.8
+          },
+          "parent_id": "h2-section-support-for-capital-punishment-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4,
+          "interactive": true
+        },
+        {
+          "id": "p-section-nearly-2-000-prisoners-await-the",
+          "role": "text",
+          "rect": {
+            "x": 45.6,
+            "y": 449.6,
+            "w": 555.2,
+            "h": 89.6
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "p-section-6-months-ago-florida-is-executin",
+          "role": "text",
+          "rect": {
+            "x": 45.6,
+            "y": 563.1,
+            "w": 555.2,
+            "h": 69.8
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-6-months-ago-florida-is-executin",
+          "role": "link",
+          "rect": {
+            "x": 73.6,
+            "y": 588.1,
+            "w": 527.2,
+            "h": 44.8
+          },
+          "parent_id": "p-section-6-months-ago-florida-is-executin",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "section-main-illustration-by-shoshana-gord",
+          "role": "container",
+          "rect": {
+            "x": 45.6,
+            "y": 864.4,
+            "w": 1348.8,
+            "h": 282.5
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 35,
+        "collected_nodes": 35,
+        "truncated": false
+      }
+    },
+    {
+      "tier": "ultrawide",
+      "source": "dom",
+      "width": 1920.0,
+      "height": 1080.0,
+      "nodes": [
+        {
+          "id": "div-root-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 9721.9
+          }
+        },
+        {
+          "id": "header-root-investigative-journalism-in-th",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1920.0,
+            "h": 278.4
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 0.0,
+            "w": 1348.8,
+            "h": 223.0
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "a-propublica",
+          "role": "link",
+          "rect": {
+            "x": 285.6,
+            "y": 40.0,
+            "w": 952.0,
+            "h": 163.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "div-header-investigative-journalism-in-the-2",
+          "role": "container",
+          "rect": {
+            "x": 1277.6,
+            "y": 40.0,
+            "w": 356.8,
+            "h": 163.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the"
+        },
+        {
+          "id": "div-header-container",
+          "role": "container",
+          "rect": {
+            "x": 1277.6,
+            "y": 40.0,
+            "w": 356.8,
+            "h": 32.0
+          },
+          "parent_id": "div-header-investigative-journalism-in-the-2"
+        },
+        {
+          "id": "div-header-container-2",
+          "role": "container",
+          "rect": {
+            "x": 1277.6,
+            "y": 40.0,
+            "w": 140.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container"
+        },
+        {
+          "id": "button-header-menu",
+          "role": "button",
+          "rect": {
+            "x": 1277.6,
+            "y": 40.0,
+            "w": 100.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 16.0,
+          "interactive": true
+        },
+        {
+          "id": "button-search",
+          "role": "button",
+          "rect": {
+            "x": 1385.6,
+            "y": 40.0,
+            "w": 32.0,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "interactive": true,
+          "non_text": true
+        },
+        {
+          "id": "a-header-donate",
+          "role": "link",
+          "rect": {
+            "x": 1476.0,
+            "y": 40.0,
+            "w": 158.4,
+            "h": 32.0
+          },
+          "parent_id": "div-header-container",
+          "fg": "#ffffff",
+          "bg": "#ff4c3c",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "p-header-investigative-journalism-in-the-p",
+          "role": "text",
+          "rect": {
+            "x": 1277.6,
+            "y": 135.8,
+            "w": 356.8,
+            "h": 67.2
+          },
+          "parent_id": "div-header-investigative-journalism-in-the-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 28.0,
+          "line_height_px": 33.6
+        },
+        {
+          "id": "nav-site-navigation",
+          "role": "nav",
+          "rect": {
+            "x": 0.0,
+            "y": 223.0,
+            "w": 1920.0,
+            "h": 55.4
+          },
+          "parent_id": "header-root-investigative-journalism-in-th"
+        },
+        {
+          "id": "div-nav-reporting-on-democracy-citizens-de",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 224.0,
+            "w": 1348.8,
+            "h": 54.4
+          },
+          "parent_id": "nav-site-navigation"
+        },
+        {
+          "id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 241.6,
+            "w": 489.2,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de"
+        },
+        {
+          "id": "a-nav-democracy",
+          "role": "link",
+          "rect": {
+            "x": 405.8,
+            "y": 241.6,
+            "w": 84.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-citizens-detained",
+          "role": "link",
+          "rect": {
+            "x": 513.8,
+            "y": 241.6,
+            "w": 130.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-sports-betting",
+          "role": "link",
+          "rect": {
+            "x": 667.8,
+            "y": 241.6,
+            "w": 107.0,
+            "h": 19.2
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de-2",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 19.2,
+          "interactive": true
+        },
+        {
+          "id": "div-nav-about-newsletters-podcast-have-a-t",
+          "role": "container",
+          "rect": {
+            "x": 1281.4,
+            "y": 240.0,
+            "w": 353.0,
+            "h": 22.4
+          },
+          "parent_id": "div-nav-reporting-on-democracy-citizens-de"
+        },
+        {
+          "id": "a-nav-about",
+          "role": "link",
+          "rect": {
+            "x": 1281.4,
+            "y": 240.0,
+            "w": 45.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-newsletters",
+          "role": "link",
+          "rect": {
+            "x": 1350.4,
+            "y": 240.0,
+            "w": 89.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-podcast",
+          "role": "link",
+          "rect": {
+            "x": 1463.4,
+            "y": 240.0,
+            "w": 62.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "a-nav-have-a-tip",
+          "role": "link",
+          "rect": {
+            "x": 1549.4,
+            "y": 240.0,
+            "w": 85.0,
+            "h": 22.0
+          },
+          "parent_id": "div-nav-about-newsletters-podcast-have-a-t",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "main",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 8257.0
+          },
+          "parent_id": "div-root-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-main-michael-macor-the-san-francisco-c",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 8257.0
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "section-main-michael-macor-the-san-francis",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 506.0
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-section-michael-macor-the-san-francisc",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 1348.8,
+            "h": 506.0
+          },
+          "parent_id": "section-main-michael-macor-the-san-francis"
+        },
+        {
+          "id": "figure-section-michael-macor-the-san-franc",
+          "role": "container",
+          "rect": {
+            "x": 880.8,
+            "y": 318.4,
+            "w": 753.6,
+            "h": 522.0
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "figcaption-section-michael-macor-the-san-f",
+          "role": "text",
+          "rect": {
+            "x": 880.8,
+            "y": 820.8,
+            "w": 753.6,
+            "h": 19.6
+          },
+          "parent_id": "figure-section-michael-macor-the-san-franc",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 14.0,
+          "line_height_px": 19.6
+        },
+        {
+          "id": "div-section-support-for-capital-punishment",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 555.2,
+            "h": 314.5
+          },
+          "parent_id": "div-section-michael-macor-the-san-francisc"
+        },
+        {
+          "id": "h2-section-support-for-capital-punishment-",
+          "role": "heading",
+          "rect": {
+            "x": 285.6,
+            "y": 318.4,
+            "w": 555.2,
+            "h": 115.2
+          },
+          "level": 2,
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-section-support-for-capital-punishment-i",
+          "role": "link",
+          "rect": {
+            "x": 285.6,
+            "y": 316.4,
+            "w": 532.8,
+            "h": 118.8
+          },
+          "parent_id": "h2-section-support-for-capital-punishment-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4,
+          "interactive": true
+        },
+        {
+          "id": "p-section-nearly-2-000-prisoners-await-the",
+          "role": "text",
+          "rect": {
+            "x": 285.6,
+            "y": 449.6,
+            "w": 555.2,
+            "h": 89.6
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "p-section-6-months-ago-florida-is-executin",
+          "role": "text",
+          "rect": {
+            "x": 285.6,
+            "y": 563.1,
+            "w": 555.2,
+            "h": 69.8
+          },
+          "parent_id": "div-section-support-for-capital-punishment",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-6-months-ago-florida-is-executin",
+          "role": "link",
+          "rect": {
+            "x": 313.6,
+            "y": 588.1,
+            "w": 527.2,
+            "h": 44.8
+          },
+          "parent_id": "p-section-6-months-ago-florida-is-executin",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "section-main-illustration-by-shoshana-gord",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 864.4,
+            "w": 1348.8,
+            "h": 282.5
+          },
+          "parent_id": "div-main-michael-macor-the-san-francisco-c"
+        },
+        {
+          "id": "div-section-illustration-by-shoshana-gordo",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 905.4,
+            "w": 1348.8,
+            "h": 241.5
+          },
+          "parent_id": "section-main-illustration-by-shoshana-gord"
+        },
+        {
+          "id": "figure-section-illustration-by-shoshana-go",
+          "role": "container",
+          "rect": {
+            "x": 880.8,
+            "y": 905.4,
+            "w": 356.8,
+            "h": 257.5
+          },
+          "parent_id": "div-section-illustration-by-shoshana-gordo"
+        },
+        {
+          "id": "div-section-i-investigated-child-deaths-in",
+          "role": "container",
+          "rect": {
+            "x": 285.6,
+            "y": 905.4,
+            "w": 555.2,
+            "h": 220.7
+          },
+          "parent_id": "div-section-illustration-by-shoshana-gordo"
+        },
+        {
+          "id": "h2-section-i-investigated-child-deaths-in-",
+          "role": "heading",
+          "rect": {
+            "x": 285.6,
+            "y": 905.4,
+            "w": 555.2,
+            "h": 115.2
+          },
+          "level": 2,
+          "parent_id": "div-section-i-investigated-child-deaths-in",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4
+        },
+        {
+          "id": "a-section-i-investigated-child-deaths-in-a",
+          "role": "link",
+          "rect": {
+            "x": 285.6,
+            "y": 903.4,
+            "w": 526.5,
+            "h": 118.8
+          },
+          "parent_id": "h2-section-i-investigated-child-deaths-in-",
+          "fg": "#111110",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "line_height_px": 38.4,
+          "interactive": true
+        },
+        {
+          "id": "p-section-propublica-reporter-audrey-dutto",
+          "role": "text",
+          "rect": {
+            "x": 285.6,
+            "y": 1036.5,
+            "w": 555.2,
+            "h": 89.6
+          },
+          "parent_id": "div-section-i-investigated-child-deaths-in",
+          "fg": "#5f5e59",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "div-section-3-weeks-ago-13-stillbirths-sta",
+          "role": "container",
+          "rect": {
+            "x": 1277.6,
+            "y": 905.4,
+            "w": 356.8,
+            "h": 241.5
+          },
+          "parent_id": "div-section-illustration-by-shoshana-gordo"
+        },
+        {
+          "id": "p-section-3-weeks-ago-13-stillbirths-stand",
+          "role": "text",
+          "rect": {
+            "x": 1277.6,
+            "y": 905.4,
+            "w": 356.8,
+            "h": 67.2
+          },
+          "parent_id": "div-section-3-weeks-ago-13-stillbirths-sta",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-3-weeks-ago-13-stillbirths-stand",
+          "role": "link",
+          "rect": {
+            "x": 1305.6,
+            "y": 905.4,
+            "w": 328.8,
+            "h": 67.2
+          },
+          "parent_id": "p-section-3-weeks-ago-13-stillbirths-stand",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        },
+        {
+          "id": "p-section-4-months-ago-children-in-a-faith",
+          "role": "text",
+          "rect": {
+            "x": 1277.6,
+            "y": 996.5,
+            "w": 356.8,
+            "h": 69.8
+          },
+          "parent_id": "div-section-3-weeks-ago-13-stillbirths-sta",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4
+        },
+        {
+          "id": "a-section-4-months-ago-children-in-a-faith",
+          "role": "link",
+          "rect": {
+            "x": 1305.6,
+            "y": 1021.5,
+            "w": 328.8,
+            "h": 44.8
+          },
+          "parent_id": "p-section-4-months-ago-children-in-a-faith",
+          "fg": "#31302d",
+          "bg": "#ffffff",
+          "font_size_px": 16.0,
+          "line_height_px": 22.4,
+          "interactive": true
+        }
+      ],
+      "coverage": {
+        "eligible_nodes": 46,
+        "collected_nodes": 46,
+        "truncated": false
+      }
+    }
+  ]
+}

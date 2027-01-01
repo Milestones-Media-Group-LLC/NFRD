@@ -1,6 +1,6 @@
 {
   "scene_version": 1,
-  "profile": "editorial-longform",
+  "profile": "universal-accessible",
   "scope": "viewport",
   "viewports": [
     {
@@ -263,7 +263,7 @@
           "parent_id": "div-root-deno-is-joining-cloudflare-learn-"
         },
         {
-          "id": "div-main-v2.9-what-s-new-in-deno-install-d",
+          "id": "div-main-v2.9-what-s-new-in-deno-better-fa",
           "role": "container",
           "rect": {
             "x": 0.0,
@@ -274,20 +274,49 @@
           "parent_id": "main"
         },
         {
+          "id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 32.0,
+            "y": 212.0,
+            "w": 320.0,
+            "h": 571.9
+          },
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa"
+        },
+        {
           "id": "a-main-v2.9-what-s-new-in-deno",
           "role": "link",
           "rect": {
             "x": 32.0,
-            "y": 252.5,
+            "y": 247.6,
             "w": 220.5,
             "h": 34.0
           },
-          "parent_id": "div-main-v2.9-what-s-new-in-deno-install-d",
-          "fg": "rgba(0,0,0,0.47)",
-          "bg": "#081318",
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "fg": "rgba(0,0,0,0.77)",
+          "bg": "#0e1417",
           "font_size_px": 14.0,
           "line_height_px": 20.0,
           "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "h1-main-better-faster-javascript",
+          "role": "heading",
+          "rect": {
+            "x": 32.0,
+            "y": 301.0,
+            "w": 320.0,
+            "h": 85.9
+          },
+          "level": 1,
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "fg": "rgba(255,255,255,0.57)",
+          "bg": "#001319",
+          "font_size_px": 39.0,
+          "line_height_px": 42.9,
           "animated": true
         },
         {
@@ -299,7 +328,7 @@
             "w": 672.0,
             "h": 255.3
           },
-          "parent_id": "div-main-v2.9-what-s-new-in-deno-install-d"
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa"
         },
         {
           "id": "div-main-install-deno-2.9.10-release-notes-2",
@@ -389,8 +418,8 @@
         }
       ],
       "coverage": {
-        "eligible_nodes": 17,
-        "collected_nodes": 17,
+        "eligible_nodes": 19,
+        "collected_nodes": 19,
         "truncated": false
       }
     },
@@ -614,57 +643,11 @@
             "h": 14916.9
           },
           "parent_id": "div-root-deno-is-joining-cloudflare-learn-"
-        },
-        {
-          "id": "div-main-v2.9-what-s-new-in-deno-better-fa",
-          "role": "container",
-          "rect": {
-            "x": 136.0,
-            "y": 308.0,
-            "w": 624.0,
-            "h": 486.4
-          },
-          "parent_id": "main"
-        },
-        {
-          "id": "a-main-v2.9-what-s-new-in-deno",
-          "role": "link",
-          "rect": {
-            "x": 136.0,
-            "y": 346.1,
-            "w": 220.5,
-            "h": 34.0
-          },
-          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa",
-          "fg": "rgba(0,0,0,0.62)",
-          "bg": "#0b1418",
-          "font_size_px": 14.0,
-          "line_height_px": 20.0,
-          "interactive": true,
-          "primary_cta": true,
-          "animated": true
-        },
-        {
-          "id": "h1-main-better-faster-javascript",
-          "role": "heading",
-          "rect": {
-            "x": 136.0,
-            "y": 405.3,
-            "w": 624.0,
-            "h": 158.4
-          },
-          "level": 1,
-          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa",
-          "fg": "rgba(255,255,255,0.05)",
-          "bg": "#001319",
-          "font_size_px": 72.0,
-          "line_height_px": 79.2,
-          "animated": true
         }
       ],
       "coverage": {
-        "eligible_nodes": 19,
-        "collected_nodes": 19,
+        "eligible_nodes": 16,
+        "collected_nodes": 16,
         "truncated": false
       }
     },
@@ -890,6 +873,63 @@
           "parent_id": "div-root-deno-is-joining-cloudflare-learn-"
         },
         {
+          "id": "div-main-v2.9-what-s-new-in-deno-better-fa",
+          "role": "container",
+          "rect": {
+            "x": 0.0,
+            "y": 164.0,
+            "w": 1920.0,
+            "h": 14916.9
+          },
+          "parent_id": "main"
+        },
+        {
+          "id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "role": "container",
+          "rect": {
+            "x": 376.0,
+            "y": 308.0,
+            "w": 624.0,
+            "h": 486.4
+          },
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa"
+        },
+        {
+          "id": "a-main-v2.9-what-s-new-in-deno",
+          "role": "link",
+          "rect": {
+            "x": 376.0,
+            "y": 346.1,
+            "w": 220.5,
+            "h": 34.0
+          },
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "fg": "rgba(0,0,0,0.62)",
+          "bg": "#0b1418",
+          "font_size_px": 14.0,
+          "line_height_px": 20.0,
+          "interactive": true,
+          "primary_cta": true,
+          "animated": true
+        },
+        {
+          "id": "h1-main-better-faster-javascript",
+          "role": "heading",
+          "rect": {
+            "x": 376.0,
+            "y": 405.3,
+            "w": 624.0,
+            "h": 158.4
+          },
+          "level": 1,
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa-2",
+          "fg": "rgba(255,255,255,0.05)",
+          "bg": "#001319",
+          "font_size_px": 72.0,
+          "line_height_px": 79.2,
+          "animated": true
+        },
+        {
           "id": "div-main-install-deno-2.9.10-release-notes",
           "role": "container",
           "rect": {
@@ -898,7 +938,7 @@
             "w": 672.0,
             "h": 62.0
           },
-          "parent_id": "main"
+          "parent_id": "div-main-v2.9-what-s-new-in-deno-better-fa"
         },
         {
           "id": "h2-main-install-deno-2.9.10",
@@ -934,8 +974,8 @@
         }
       ],
       "coverage": {
-        "eligible_nodes": 19,
-        "collected_nodes": 19,
+        "eligible_nodes": 23,
+        "collected_nodes": 23,
         "truncated": false
       }
     }

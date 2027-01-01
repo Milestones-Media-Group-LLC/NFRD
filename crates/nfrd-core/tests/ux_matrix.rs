@@ -1234,9 +1234,21 @@ fn matrix_preset_directive_overrides_thresholds_and_validates_headers() {
 
 #[test]
 fn calibrate_matrix_spec_derives_valid_bands_and_rejects_bad_inputs() {
-    let s1 = clean_four_vp_scene("saas-dashboard").to_string();
-    let s2 = clean_desktop_base("editorial-longform").to_string();
-    let s3 = clean_phone_base("mobile-first-utility").to_string();
+    let with_cov = |mut v: Value| -> String {
+        for vp in v["viewports"].as_array_mut().unwrap() {
+            let n = vp["nodes"].as_array().unwrap().len();
+            vp["coverage"] = json!({"eligible_nodes": n, "collected_nodes": n, "truncated": false});
+        }
+        v.to_string()
+    };
+    let s2_uncovered = clean_desktop_base("editorial-longform").to_string();
+    assert_eq!(
+        calibrate_matrix_spec("brand-golden", &[&s2_uncovered]),
+        Err("incomplete_evidence")
+    );
+    let s1 = with_cov(clean_four_vp_scene("saas-dashboard"));
+    let s2 = with_cov(clean_desktop_base("editorial-longform"));
+    let s3 = with_cov(clean_phone_base("mobile-first-utility"));
     let spec = calibrate_matrix_spec("brand-golden", &[&s1, &s2, &s3]).unwrap();
     assert_eq!(spec.spec_version, MATRIX_SPEC_VERSION);
     assert_eq!(spec.id, "brand-golden");
@@ -1254,7 +1266,7 @@ fn calibrate_matrix_spec_derives_valid_bands_and_rejects_bad_inputs() {
         calibrate_matrix_spec("brand-golden", &[]),
         Err("invalid_bundle_count")
     );
-    let too_many: Vec<&str> = vec![s2.as_str(); 33];
+    let too_many: Vec<&str> = vec![s2.as_str(); 65];
     assert_eq!(
         calibrate_matrix_spec("brand-golden", &too_many),
         Err("invalid_bundle_count")
