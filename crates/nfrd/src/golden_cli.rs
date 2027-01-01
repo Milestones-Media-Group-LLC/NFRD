@@ -22,7 +22,7 @@ fn read_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     if bytes.len() > MAX_SCAN_BYTES {
         return Err(nfrd_core::Error::InputLimit.into());
     }
-    Ok(String::from_utf8(bytes)?)
+    Ok(String::from_utf8(bytes)?.replace("\r\n", "\n"))
 }
 
 fn write_regular(path: &Path, content: &str) -> Result<(), Box<dyn std::error::Error>> {
@@ -34,7 +34,7 @@ fn write_regular(path: &Path, content: &str) -> Result<(), Box<dyn std::error::E
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(path, content)?;
+    std::fs::write(path, content.replace("\r\n", "\n"))?;
     Ok(())
 }
 
@@ -153,11 +153,12 @@ fn write_golden_pair(
     scene_raw: &str,
     baseline: &nfrd_core::skills::design::UxBaseline,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let baseline_json = render_ux_baseline_json(baseline)?;
+    let scene_lf = scene_raw.replace("\r\n", "\n");
+    let baseline_json = render_ux_baseline_json(baseline)?.replace("\r\n", "\n");
     let split = args.split.to_core();
     let scene_rel = format!("{}/{}.scene.json", split.as_str(), args.slug);
     let base_rel = format!("{}/{}.baseline.json", split.as_str(), args.slug);
-    write_regular(&dir.join(&scene_rel), scene_raw)?;
+    write_regular(&dir.join(&scene_rel), &scene_lf)?;
     write_regular(&dir.join(&base_rel), &baseline_json)?;
     let entry = GoldenManifestEntry {
         slug: args.slug.clone(),
@@ -169,7 +170,7 @@ fn write_golden_pair(
         preset: preset.into(),
         scene_file: scene_rel.clone(),
         baseline_file: base_rel.clone(),
-        scene_sha256: sha256_hex(scene_raw.as_bytes()),
+        scene_sha256: sha256_hex(scene_lf.as_bytes()),
         baseline_sha256: sha256_hex(baseline_json.as_bytes()),
     };
     let mut manifest = load_or_empty_manifest(dir)?;

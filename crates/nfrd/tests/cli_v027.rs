@@ -195,8 +195,26 @@ fn cli_org_workflow_record_verify_tamper_and_calibrate_excluding_heldout() -> Re
     assert_eq!(m["id"], "acme-org");
     assert_eq!(m["sample_bundles"], 1);
 
-    // Tampering a committed baseline fails verification with exit 2 (hash mismatch).
+    // Windows core.autocrlf=true simulation: CRLF line endings must preserve SHA-256 verification.
+    let sc_path = goldens.join("reference/acme_ref.scene.json");
     let bl_path = goldens.join("reference/acme_ref.baseline.json");
+    let mf_path = goldens.join("MANIFEST.tsv");
+    for p in [&sc_path, &bl_path, &mf_path] {
+        let crlf = std::fs::read_to_string(p)?.replace('\n', "\r\n");
+        std::fs::write(p, crlf)?;
+    }
+    let crlf_ver = Command::new(nfrd_bin())
+        .arg("--config")
+        .arg(&cfg_path)
+        .args(["ux-golden", "verify"])
+        .output()?;
+    assert!(
+        crlf_ver.status.success(),
+        "CRLF verify failed: {}",
+        String::from_utf8_lossy(&crlf_ver.stdout)
+    );
+
+    // Tampering a committed baseline fails verification with exit 2 (hash mismatch).
     let mut bl_txt = std::fs::read_to_string(&bl_path)?;
     bl_txt.push(' ');
     std::fs::write(&bl_path, bl_txt)?;
