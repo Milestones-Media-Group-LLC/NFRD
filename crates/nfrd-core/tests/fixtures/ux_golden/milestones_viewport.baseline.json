@@ -52,6 +52,11 @@
       "has_pixels": false
     }
   ],
+  "measurements": {
+    "contrast": "MeasuredPass",
+    "target": "MeasuredPass",
+    "collision": "MeasuredPass"
+  },
   "verdict": "Clean",
   "bell_state": "healthy_bell",
   "min_hard": 0.036,

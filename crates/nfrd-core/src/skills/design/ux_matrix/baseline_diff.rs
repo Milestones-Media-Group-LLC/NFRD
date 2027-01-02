@@ -263,6 +263,18 @@ fn row_cells(rows: &[BaselineRow], rule: &str) -> [Option<f64>; 5] {
         .map_or([None; 5], |r| r.cells.as_array())
 }
 
+fn measurement_status_str(m: super::measurement::BaselineMeasurements) -> String {
+    use super::measurement::RuleMeasurementState as S;
+    let states = [m.contrast, m.target, m.collision];
+    if states.contains(&S::InsufficientEvidence) {
+        "insufficient".into()
+    } else if states.contains(&S::PartialMeasurement) {
+        "partial".into()
+    } else {
+        "complete".into()
+    }
+}
+
 fn check_measurement_deltas(
     bm: Option<super::measurement::BaselineMeasurements>,
     cm: Option<super::measurement::BaselineMeasurements>,
@@ -270,6 +282,15 @@ fn check_measurement_deltas(
 ) {
     use super::measurement::RuleMeasurementState as State;
     let (Some(b), Some(c)) = (bm, cm) else {
+        if bm.is_some() {
+            regs.push(make_delta(
+                "measurement_degraded",
+                "measurements",
+                "overall",
+                (None, None),
+                "High",
+            ));
+        }
         return;
     };
     for (rule, bs, cs) in [
@@ -342,6 +363,8 @@ pub fn compare_ux_baseline(
         regressed: !mismatches.is_empty() || !regressions.is_empty(),
         baseline_verdict: baseline.verdict.clone(),
         current_verdict: current.verdict.clone(),
+        baseline_measurement_status: baseline.measurements.map(measurement_status_str),
+        current_measurement_status: current.measurements.map(measurement_status_str),
         tolerance,
         mismatches,
         migration_hint,

@@ -191,24 +191,32 @@ fn soft_if_stat(o: Option<CellOutcome>, stat: bool) -> Option<CellOutcome> {
     o.map(|c| if stat { c.mark_soft() } else { c })
 }
 
-pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
+pub(super) fn eval_dsn017_with_evidence(
+    vp: &ViewportSnapshot,
+    bands: ProfileBands,
+) -> (
+    super::fit::DualOutcome,
+    super::measurement::RuleMeasurement,
+    super::evidence_model::ReasonBreakdown,
+) {
     let mut out = super::fit::DualOutcome::default();
     if !vp.tier.is_mobile() {
-        return out;
+        return (
+            out,
+            super::measurement::RuleMeasurement::empty_na(),
+            super::evidence_model::ReasonBreakdown::empty(),
+        );
     }
-    let mut clickables: Vec<(usize, &SceneNode)> = vp
-        .nodes
-        .iter()
-        .enumerate()
-        .filter(|(_, n)| !n.is_sr_only() && n.clickable_div)
-        .collect();
-    clickables.sort_by(|(_, a), (_, b)| super::continuity::node_order_cmp(a, b));
-    let clickable_refs: Vec<String> = clickables
-        .into_iter()
-        .take(4)
-        .map(|(i, n)| node_ref(i, &n.id))
-        .collect();
-    if !clickable_refs.is_empty() {
+    let mut scan = super::evidence_model::scan_mobile_targets(vp);
+    if !scan.clickables.is_empty() {
+        scan.clickables
+            .sort_by(|(_, a), (_, b)| super::continuity::node_order_cmp(a, b));
+        let refs = scan
+            .clickables
+            .iter()
+            .take(4)
+            .map(|(i, n)| node_ref(*i, &n.id))
+            .collect();
         out.push(Some(
             cell(
                 -1000,
@@ -217,32 +225,21 @@ pub(super) fn eval_dsn017(vp: &ViewportSnapshot, bands: ProfileBands) -> super::
                 "clickable_div",
                 "Replace clickable non-semantic container elements with native button or link controls.",
             )
-            .with_refs(clickable_refs),
+            .with_refs(refs),
         ));
-        return out;
+    } else if !scan.interactive.is_empty() {
+        let (vp_area, stat) = (vp.width * vp.height, bands.statistical_conformity);
+        out.push(soft_if_stat(
+            interactive_gap_outcome(&scan.interactive, bands.touch_floor),
+            stat,
+        ));
+        out.push(soft_if_stat(thumb_energy_outcome(vp), stat));
+        for &target in &scan.interactive {
+            push_target_bounds(&mut out, target, &scan.interactive, bands, vp_area);
+        }
     }
-    let interactive: Vec<(usize, &SceneNode)> = vp
-        .nodes
-        .iter()
-        .enumerate()
-        .filter(|(_, n)| {
-            !n.is_sr_only() && !n.inline_prose && (n.interactive || n.role.is_interactive_role())
-        })
-        .collect();
-    if interactive.is_empty() {
-        return out;
-    }
-    let vp_area = vp.width * vp.height;
-    let stat = bands.statistical_conformity;
-    out.push(soft_if_stat(
-        interactive_gap_outcome(&interactive, bands.touch_floor),
-        stat,
-    ));
-    out.push(soft_if_stat(thumb_energy_outcome(vp), stat));
-    for &target in &interactive {
-        push_target_bounds(&mut out, target, &interactive, bands, vp_area);
-    }
-    out
+    let (meas, reasons) = scan.finalize(&out);
+    (out, meas, reasons)
 }
 
 fn hick_cta_outcome(vp: &ViewportSnapshot) -> Option<CellOutcome> {

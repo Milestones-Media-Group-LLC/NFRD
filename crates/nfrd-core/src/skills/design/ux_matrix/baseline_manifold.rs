@@ -13,6 +13,10 @@ const VP_TIERS: [&str; 4] = ["phone", "tablet", "desktop", "ultrawide"];
 #[serde(deny_unknown_fields)]
 pub struct BaselineCoverageEntry {
     pub viewport: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height: Option<f64>,
     pub eligible_nodes: u32,
     pub collected_nodes: u32,
     pub analyzed_nodes: u32,
@@ -127,8 +131,13 @@ fn check_coverage_entry<'a>(
     .into_iter()
     .all(|ok| ok);
     let px_expected = matches!(c.evidence_mode.as_str(), "hybrid" | "pixel");
+    let dims_ok = [c.width, c.height]
+        .into_iter()
+        .flatten()
+        .all(|v| v.is_finite() && (1.0..=16_384.0).contains(&v));
     let checks = [
         (tier_ok, "invalid coverage viewport entry"),
+        (dims_ok, "invalid coverage viewport dimensions"),
         (counts_ok, "coverage counts violate truncation invariant"),
         (
             valid_ev_mode(&c.evidence_mode) && c.has_pixels == px_expected,

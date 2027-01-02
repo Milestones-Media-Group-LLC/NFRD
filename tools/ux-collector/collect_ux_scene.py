@@ -222,16 +222,23 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     if (TEXT_ROLES.has(c.role) && !overlay) {
       if (nonText) {
         const ownBg = parseRgba(c.cs.backgroundColor);
-        if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
-          const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
-          if (svg) {
-            const bi = resolveBgInfo(svg, c.box); bg = bi.bg; bgKind = bi.bg_kind;
-            if (bg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || parseRgba(scs.color) || null; fg = fmtCol(sc ? { ...sc, a: sc.a * eo } : null); }
-          } else {
-            const pbi = c.el.parentElement ? resolveBgInfo(c.el.parentElement, c.box) : { bg: null, bg_kind: null };
-            bg = pbi.bg; bgKind = pbi.bg_kind;
-            if (bg) { fg = fmtCol({ ...ownBg, a: ownBg.a * eo }); }
+        const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
+        const pbi = () => (c.el.parentElement ? resolveBgInfo(c.el.parentElement, c.box) : { bg: null, bg_kind: null });
+        if (svg) {
+          const bi = resolveBgInfo(svg, c.box); bg = bi.bg; bgKind = bi.bg_kind;
+          if (bg) {
+            const paint = (el) => { const s = getComputedStyle(el), st = s.stroke && s.stroke !== 'none' ? parseRgba(s.stroke) : null, fl = s.fill && s.fill !== 'none' ? parseRgba(s.fill) : null; return (st && st.a > 0.01) ? st : ((fl && fl.a > 0.01) ? fl : null); };
+            const parts = [...svg.querySelectorAll('path,circle,rect,line,polyline,polygon,g')].filter((p) => { const pr = p.getBoundingClientRect(), pcs = getComputedStyle(p); return (pr.width > 0 || pr.height > 0) && !p.closest('defs,clippath,mask,pattern') && pcs.display !== 'none' && pcs.visibility !== 'hidden' && parseFloat(pcs.opacity) > 0; });
+            let sc = null; for (const p of parts) { sc = paint(p); if (sc) break; }
+            sc = sc || paint(svg) || parseRgba(getComputedStyle(svg).color);
+            fg = fmtCol(sc ? { ...sc, a: sc.a * eo } : null);
           }
+        } else if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
+          const bi = pbi(); bg = bi.bg; bgKind = bi.bg_kind;
+          if (bg) fg = fmtCol({ ...ownBg, a: ownBg.a * eo });
+        } else if ((parseFloat(c.cs.borderTopWidth) || 0) >= 1 && c.cs.borderTopStyle !== 'none') {
+          const bdCol = parseRgba(c.cs.borderTopColor);
+          if (bdCol && bdCol.a > 0.05) { const bi = pbi(); bg = bi.bg; bgKind = bi.bg_kind; if (bg) fg = fmtCol({ ...bdCol, a: bdCol.a * eo }); }
         }
       } else {
         const wtf = c.cs.webkitTextFillColor ? parseRgba(c.cs.webkitTextFillColor) : null, baseFg = wtf || parseRgba(c.cs.color), bi = resolveBgInfo(c.el, c.box);

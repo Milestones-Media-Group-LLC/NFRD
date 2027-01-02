@@ -304,6 +304,9 @@ pub(super) fn validate_complete_evidence_scene(
     if sc.viewports.is_empty() {
         return Err("empty_viewports");
     }
+    if !super::evidence_model::scene_has_canonical_tier_dims(sc) {
+        return Err("viewport_tier_dims_mismatch");
+    }
     let complete_dom = sc.viewports.iter().all(|vp| {
         !vp.nodes.is_empty()
             && vp.coverage.is_some_and(|c| {
