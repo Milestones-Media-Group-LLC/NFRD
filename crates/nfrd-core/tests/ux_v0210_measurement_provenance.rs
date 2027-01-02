@@ -56,8 +56,10 @@ fn stripped_contrast_and_interactive_adversarial_goldens_never_return_clean() ->
     let rep_p = eval_json(&partial_c)?;
     assert_eq!(
         rep_p["measurements"]["contrast"]["state"],
-        "InsufficientEvidence"
+        "PartialMeasurement"
     );
+    assert_eq!(rep_p["measurement_status"], "partial");
+    assert_eq!(rep_p["evidence_complete"], false);
     assert_ne!(rep_p["verdict"], "Clean");
     Ok(())
 }

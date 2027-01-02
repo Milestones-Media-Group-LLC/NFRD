@@ -4,7 +4,7 @@
 
 use super::super::color::parse_color_expr;
 use super::fit::RULES;
-use super::scene::{BgKind, NodeRole, SceneNode, ValidatedScene};
+use super::scene::{NodeRole, SceneNode, ValidatedScene};
 use super::{FindingEntry, UxReport};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -13,8 +13,9 @@ use serde_json::{Map, Value, json};
 pub enum RuleMeasurementState {
     MeasuredPass,
     MeasuredFail,
-    NotApplicable,
+    PartialMeasurement,
     InsufficientEvidence,
+    NotApplicable,
 }
 
 impl RuleMeasurementState {
@@ -22,8 +23,9 @@ impl RuleMeasurementState {
         match self {
             Self::MeasuredPass => "MeasuredPass",
             Self::MeasuredFail => "MeasuredFail",
-            Self::NotApplicable => "NotApplicable",
+            Self::PartialMeasurement => "PartialMeasurement",
             Self::InsufficientEvidence => "InsufficientEvidence",
+            Self::NotApplicable => "NotApplicable",
         }
     }
 
@@ -31,8 +33,9 @@ impl RuleMeasurementState {
         match raw.trim() {
             "MeasuredPass" => Some(Self::MeasuredPass),
             "MeasuredFail" => Some(Self::MeasuredFail),
-            "NotApplicable" => Some(Self::NotApplicable),
+            "PartialMeasurement" => Some(Self::PartialMeasurement),
             "InsufficientEvidence" => Some(Self::InsufficientEvidence),
+            "NotApplicable" => Some(Self::NotApplicable),
             _ => None,
         }
     }
@@ -97,22 +100,33 @@ impl SceneMeasurementSummary {
         }
     }
 
-    pub(super) const fn has_insufficient_evidence(&self) -> bool {
-        matches!(
-            self.contrast.state,
-            RuleMeasurementState::InsufficientEvidence
-        ) || matches!(
-            self.target.state,
-            RuleMeasurementState::InsufficientEvidence
-        ) || matches!(
-            self.collision.state,
-            RuleMeasurementState::InsufficientEvidence
-        )
+    pub(super) fn has_insufficient_evidence(&self) -> bool {
+        [self.contrast, self.target, self.collision]
+            .iter()
+            .any(|d| {
+                matches!(d.state, RuleMeasurementState::InsufficientEvidence)
+                    || (d.applicable_items > 0 && d.measured_items == 0)
+            })
     }
 
-    pub(super) const fn status_str(&self) -> &'static str {
+    pub(super) fn has_partial_measurement(&self) -> bool {
+        [self.contrast, self.target, self.collision]
+            .iter()
+            .any(|d| {
+                matches!(d.state, RuleMeasurementState::PartialMeasurement)
+                    || d.unmeasured_items > 0
+            })
+    }
+
+    pub(super) fn is_complete(&self) -> bool {
+        !self.has_insufficient_evidence() && !self.has_partial_measurement()
+    }
+
+    pub(super) fn status_str(&self) -> &'static str {
         if self.has_insufficient_evidence() {
             "insufficient"
+        } else if self.has_partial_measurement() {
+            "partial"
         } else {
             "complete"
         }
@@ -130,19 +144,11 @@ fn node_has_contrast_evidence(node: &SceneNode) -> bool {
         .is_some()
 }
 
-fn is_uncertain_bg(bg_kind: Option<BgKind>) -> bool {
-    matches!(
-        bg_kind,
-        Some(BgKind::Media | BgKind::Gradient | BgKind::Translucent)
-    )
-}
-
 #[derive(Default)]
 struct EvidenceCounts {
     collision_nodes: u32,
     text_applicable: u32,
     text_measured: u32,
-    text_unmeasured_solid: u32,
     extra_contrast_measured: u32,
     mobile_interactive: u32,
     mobile_nav_or_cta: u32,
@@ -162,8 +168,6 @@ fn tally_node_contrast(n: &SceneNode, c: &mut EvidenceCounts) {
     c.text_applicable = c.text_applicable.saturating_add(1);
     if measured {
         c.text_measured = c.text_measured.saturating_add(1);
-    } else if !is_uncertain_bg(n.bg_kind) {
-        c.text_unmeasured_solid = c.text_unmeasured_solid.saturating_add(1);
     }
 }
 
@@ -200,20 +204,23 @@ fn has_high(findings: &[FindingEntry], rule: &str) -> bool {
 }
 
 fn classify_contrast(c: &EvidenceCounts, failed: bool) -> RuleMeasurement {
+    let applicable = c.text_applicable.saturating_add(c.extra_contrast_measured);
     let measured = c.text_measured.saturating_add(c.extra_contrast_measured);
     let unmeasured = c.text_applicable.saturating_sub(c.text_measured);
     let state = if failed {
         RuleMeasurementState::MeasuredFail
-    } else if c.text_applicable == 0 && c.extra_contrast_measured == 0 {
+    } else if applicable == 0 {
         RuleMeasurementState::NotApplicable
-    } else if c.text_applicable > 0 && (c.text_measured == 0 || c.text_unmeasured_solid > 0) {
+    } else if c.text_applicable > 0 && c.text_measured == 0 {
         RuleMeasurementState::InsufficientEvidence
+    } else if unmeasured > 0 {
+        RuleMeasurementState::PartialMeasurement
     } else {
         RuleMeasurementState::MeasuredPass
     };
     RuleMeasurement {
         state,
-        applicable_items: c.text_applicable,
+        applicable_items: applicable,
         measured_items: measured,
         unmeasured_items: unmeasured,
     }
@@ -323,28 +330,50 @@ pub(super) fn validate_scene_rule_evidence(sc: &ValidatedScene) -> Result<(), &'
     Ok(())
 }
 
+/// Strict full-measurement evidence contract for controlled ground-truth scenes:
+/// rejects partial contrast coverage (`0 < measured < applicable`) in addition to missing evidence.
+pub(super) fn validate_strict_scene_rule_evidence(sc: &ValidatedScene) -> Result<(), &'static str> {
+    validate_scene_rule_evidence(sc)?;
+    let c = tally_scene_evidence(sc);
+    if c.text_applicable > 0 && c.text_measured < c.text_applicable {
+        return Err("partial_contrast_evidence");
+    }
+    Ok(())
+}
+
 pub(super) fn apply_verdict(
     verdict: super::UxVerdict,
     reason: Option<&'static str>,
     bell_state: &'static str,
     m: &SceneMeasurementSummary,
 ) -> (super::UxVerdict, Option<&'static str>, &'static str) {
-    if verdict == super::UxVerdict::Clean && m.has_insufficient_evidence() {
-        (
+    if verdict == super::UxVerdict::High {
+        return (verdict, reason, bell_state);
+    }
+    if m.has_insufficient_evidence() {
+        return (
             super::UxVerdict::Incomplete,
             Some("insufficient_rule_evidence"),
             "incomplete",
-        )
-    } else {
-        (verdict, reason, bell_state)
+        );
     }
+    if verdict == super::UxVerdict::Clean && m.has_partial_measurement() {
+        return (super::UxVerdict::Review, reason, bell_state);
+    }
+    (verdict, reason, bell_state)
 }
 
-pub(super) fn write_measurement_tsv(out: &mut String, m: &SceneMeasurementSummary) {
+pub(super) fn report_evidence_complete(r: &UxReport) -> bool {
+    !r.truncated && r.coverage_status == "complete" && r.measurements.is_complete()
+}
+
+pub(super) fn write_measurement_tsv(out: &mut String, r: &UxReport) {
     use std::fmt::Write as _;
+    let m = &r.measurements;
     let _ = writeln!(
         out,
-        "measurement_status: {}\nmeasurements: contrast={} target={} collision={}",
+        "evidence_complete: {}\nmeasurement_status: {}\nmeasurements: contrast={} target={} collision={}",
+        report_evidence_complete(r),
         m.status_str(),
         m.contrast.state.as_str(),
         m.target.state.as_str(),
@@ -358,6 +387,10 @@ pub(super) fn insert_measurement_json(obj: &mut Map<String, Value>, r: &UxReport
     for (idx, state) in m.rules.iter().enumerate() {
         rules_map.insert(RULES[idx].rule.into(), json!(state.as_str()));
     }
+    obj.insert(
+        "evidence_complete".into(),
+        json!(report_evidence_complete(r)),
+    );
     obj.insert("measurement_status".into(), json!(m.status_str()));
     obj.insert(
         "measurements".into(),

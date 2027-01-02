@@ -12,7 +12,6 @@ use nfrd_core::skills::design::{
     GoldenManifestEntry, GoldenSplit, audit_ux_matrix, baseline_from_report_json,
     compare_ux_baseline, filter_golden_entries, parse_golden_manifest, parse_ux_baseline,
     render_golden_manifest, render_ux_baseline_json, upsert_golden_entry,
-    validate_complete_ux_scene_json,
 };
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -193,9 +192,10 @@ fn run_record(
     let prepared_manifold = crate::golden_manifold_cli::prepare_custom_manifold(curve_file)?;
     let curve_json = prepared_manifold.as_ref().map(|m| m.compact_json.as_str());
     let scene_raw = capture_or_read_scene(args, preset, scope)?;
-    validate_complete_ux_scene_json(&scene_raw).map_err(|reason| {
+    let is_ctrl = matches!(args.split, GoldenSplitArg::Controlled);
+    crate::golden_manifold_cli::validate_scene_for_split(is_ctrl, &scene_raw).map_err(|r| {
         format!(
-            "refusing to record golden '{}': incomplete coverage / invalid evidence ({reason})",
+            "refusing to record golden '{}': incomplete coverage / invalid evidence ({r})",
             args.slug
         )
     })?;
@@ -240,7 +240,10 @@ fn verify_one(
             Some("scene sha256 mismatch".into()),
         ));
     }
-    if let Err(reason) = validate_complete_ux_scene_json(&scene_raw) {
+    if let Err(reason) = crate::golden_manifold_cli::validate_scene_for_split(
+        entry.split == GoldenSplit::Controlled,
+        &scene_raw,
+    ) {
         return Ok((
             "IncompleteEvidence".into(),
             true,
