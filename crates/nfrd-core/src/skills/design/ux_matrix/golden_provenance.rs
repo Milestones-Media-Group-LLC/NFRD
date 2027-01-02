@@ -5,10 +5,7 @@
 
 mod report;
 
-pub(super) use report::{
-    validate_complete_report_evidence, validate_report_capture_contract,
-    validate_report_state_consistency,
-};
+pub(super) use report::{validate_complete_report_evidence, validate_report_capture_contract};
 
 use super::evidence_model::{scene_has_canonical_tier_dims, tier_matches_dims};
 use super::golden_accuracy::{ExpectedGroundTruth, GroundTruthCase, GroundTruthSuite};
@@ -215,6 +212,11 @@ fn valid_provenance_viewports(vps: &[String]) -> bool {
             .all(|v| parse_vp_tier(v).is_some() && seen.insert(v.as_str()))
 }
 
+pub(super) fn has_exact_viewport_specs(p: &GroundTruthProvenance) -> bool {
+    p.viewport_specs.len() == p.viewports.len()
+        && p.viewports.iter().all(|v| p.viewport_specs.contains_key(v))
+}
+
 fn valid_provenance_meta(p: &GroundTruthProvenance, suite_oracle: &str) -> bool {
     let basic_ok = p.oracle == suite_oracle
         && !p.oracle_version.trim().is_empty()
@@ -222,6 +224,7 @@ fn valid_provenance_meta(p: &GroundTruthProvenance, suite_oracle: &str) -> bool 
         && p.captured_at.len() >= 10
         && matches!(p.scope.as_str(), "viewport" | "full_document")
         && valid_provenance_viewports(&p.viewports)
+        && has_exact_viewport_specs(p)
         && super::spec::valid_spec_id(&p.preset);
     basic_ok
         && p.viewport_specs.iter().all(|(k, sp)| {
@@ -229,8 +232,7 @@ fn valid_provenance_meta(p: &GroundTruthProvenance, suite_oracle: &str) -> bool 
                 matches!(
                     sp.source.as_str(),
                     "dom" | "hybrid" | "screenshot" | "flutter"
-                ) && p.viewports.iter().any(|v| v == k)
-                    && tier_matches_dims(t, f64::from(sp.width), f64::from(sp.height))
+                ) && tier_matches_dims(t, f64::from(sp.width), f64::from(sp.height))
             })
         })
 }
@@ -276,18 +278,21 @@ pub fn validate_scene_capture_contract(
     parse_capture_scene(scene_json, declared_viewports, declared_scope).map(|_| ())
 }
 
-/// Verify raw scene JSON against declared viewports, scope, tier bands, and `viewport_specs`.
+/// Verify raw scene JSON against declared viewports, scope, tier bands, and exact `viewport_specs`.
 pub fn validate_scene_provenance_contract(
     scene_json: &str,
     prov: &GroundTruthProvenance,
 ) -> Result<(), &'static str> {
+    if !has_exact_viewport_specs(prov) {
+        return Err("missing_viewport_spec");
+    }
     let sc = parse_capture_scene(scene_json, &prov.viewports, &prov.scope)?;
     for vp in &sc.viewports {
         let Some(sp) = prov
             .viewport_specs
             .get(super::measurement_vp::tier_name(vp.tier))
         else {
-            continue;
+            return Err("missing_viewport_spec");
         };
         if (vp.width - f64::from(sp.width)).abs() > 0.5
             || (vp.height - f64::from(sp.height)).abs() > 0.5

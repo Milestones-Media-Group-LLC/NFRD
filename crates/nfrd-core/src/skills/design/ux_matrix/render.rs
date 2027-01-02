@@ -300,12 +300,9 @@ fn json_coverage(r: &UxReport) -> Value {
             json!({
                 "viewport": COL_NAMES[c.tier.column_idx()],
                 "width": metric_json(c.width), "height": metric_json(c.height),
-                "eligible_nodes": c.eligible_nodes,
-                "collected_nodes": c.collected_nodes,
-                "analyzed_nodes": c.analyzed_nodes,
-                "truncated": c.truncated,
-                "evidence_mode": c.evidence_mode,
-                "has_pixels": c.has_pixels,
+                "eligible_nodes": c.eligible_nodes, "collected_nodes": c.collected_nodes,
+                "analyzed_nodes": c.analyzed_nodes, "truncated": c.truncated,
+                "evidence_mode": c.evidence_mode, "has_pixels": c.has_pixels,
             })
         })
         .collect();
@@ -378,7 +375,13 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     obj.insert("bell_state".into(), json!(r.bell_state));
     obj.insert("matrix".into(), json_matrix(r));
     obj.insert("findings".into(), json_findings(r));
-    serde_json::to_string_pretty(&Value::Object(obj))
+    let val = Value::Object(obj);
+    super::report_contract::validate_report_invariants(
+        &val,
+        "audit",
+        super::report_contract::ReportValidationMode::AuditSelfCheck,
+    )?;
+    serde_json::to_string_pretty(&val)
         .map_err(|_| Error::InvalidCatalog("ux matrix serialization failed".into()))
 }
 

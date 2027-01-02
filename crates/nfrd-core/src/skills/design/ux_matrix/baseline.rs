@@ -284,13 +284,11 @@ fn validate_baseline_coverage_and_scores(b: &UxBaseline) -> bool {
     let cov_ok = ok_cov(&b.coverage_status)
         && b.dom_coverage_status.as_deref().is_none_or(ok_cov)
         && b.pixel_coverage_status.as_deref().is_none_or(ok_cov);
-    let scores_ok = verdict_rank(&b.verdict).is_some()
-        && valid_id(&b.bell_state)
-        && [b.min_hard, b.min_soft, b.min_cell]
-            .into_iter()
-            .flatten()
-            .all(valid_score);
-    cov_ok && scores_ok
+    let sum_ok = [b.min_hard, b.min_soft, b.min_cell]
+        .into_iter()
+        .flatten()
+        .all(valid_score);
+    cov_ok && verdict_rank(&b.verdict).is_some() && valid_id(&b.bell_state) && sum_ok
 }
 
 pub(super) fn validate_baseline(b: &UxBaseline) -> Result<(), Error> {
@@ -303,6 +301,7 @@ pub(super) fn validate_baseline(b: &UxBaseline) -> Result<(), Error> {
     {
         return Err(invalid("invalid ux baseline manifold block"));
     }
+    super::baseline_check::validate_baseline_measurements(b)?;
     validate_matrix(&b.matrix)
 }
 

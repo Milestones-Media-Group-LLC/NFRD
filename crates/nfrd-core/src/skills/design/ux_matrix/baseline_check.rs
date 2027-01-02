@@ -363,11 +363,33 @@ pub fn render_baseline_diff_tsv(diff: &super::baseline::BaselineDiffReport) -> S
     out
 }
 
+pub(super) fn validate_baseline_measurements(b: &UxBaseline) -> Result<(), crate::Error> {
+    use super::measurement::RuleMeasurementState as S;
+    let Some(m) = b.measurements else {
+        return Ok(());
+    };
+    let states = [m.contrast, m.target, m.collision];
+    let bad = (states.contains(&S::InsufficientEvidence)
+        && !matches!(b.verdict.as_str(), "High" | "Incomplete"))
+        || (states.contains(&S::PartialMeasurement) && b.verdict == "Clean")
+        || (states.contains(&S::MeasuredFail) && b.verdict != "High");
+    if bad {
+        return Err(crate::Error::InvalidCatalog(
+            "invalid ux baseline measurement verdict consistency".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub(super) fn check_report_state_consistency(report_json: &str) -> Result<(), crate::Error> {
     let v: serde_json::Value = serde_json::from_str(report_json)
         .map_err(|_| crate::Error::InvalidCatalog("invalid ux matrix report json".into()))?;
     if v.get("measurements").is_some() {
-        super::golden_provenance::validate_report_state_consistency(&v, "report", false)?;
+        super::report_contract::validate_report_invariants(
+            &v,
+            "report",
+            super::report_contract::ReportValidationMode::BaselineIngestion,
+        )?;
     }
     Ok(())
 }
