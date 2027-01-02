@@ -212,6 +212,22 @@ pub(super) fn build_migration_hint(mismatches: &[String]) -> Option<String> {
     Some(msg.into())
 }
 
+fn check_coverage_dims_mismatches(b: &UxBaseline, c: &UxBaseline, out: &mut Vec<String>) {
+    for bc in &b.coverage {
+        let Some(cc) = c.coverage.iter().find(|e| e.viewport == bc.viewport) else {
+            continue;
+        };
+        if let (Some(bw), Some(bh), Some(cw), Some(ch)) = (bc.width, bc.height, cc.width, cc.height)
+            && ((bw - cw).abs() > 0.5 || (bh - ch).abs() > 0.5)
+        {
+            out.push(format!(
+                "viewport_dims mismatch: {} baseline={bw:.0}x{bh:.0} current={cw:.0}x{ch:.0}",
+                bc.viewport
+            ));
+        }
+    }
+}
+
 pub(super) fn collect_strict_mismatches(b: &UxBaseline, c: &UxBaseline) -> Vec<String> {
     let mut out = Vec::new();
     check_identity_mismatches(b, c, &mut out);
@@ -225,6 +241,7 @@ pub(super) fn collect_strict_mismatches(b: &UxBaseline, c: &UxBaseline) -> Vec<S
                 .into(),
         );
     }
+    check_coverage_dims_mismatches(b, c, &mut out);
     if b.pixel_coverage_status.as_deref() == Some("complete")
         && c.pixel_coverage_status.as_deref() != Some("complete")
     {
@@ -335,9 +352,24 @@ pub fn render_baseline_diff_tsv(diff: &super::baseline::BaselineDiffReport) -> S
     if let Some(hint) = &diff.migration_hint {
         let _ = writeln!(out, "migration_hint: {hint}");
     }
+    if let Some(s) = &diff.baseline_measurement_status {
+        let _ = writeln!(out, "baseline_measurement_status: {s}");
+    }
+    if let Some(s) = &diff.current_measurement_status {
+        let _ = writeln!(out, "current_measurement_status: {s}");
+    }
     write_delta_table(&mut out, "regressions", &diff.regressions);
     write_delta_table(&mut out, "improvements", &diff.improvements);
     out
+}
+
+pub(super) fn check_report_state_consistency(report_json: &str) -> Result<(), crate::Error> {
+    let v: serde_json::Value = serde_json::from_str(report_json)
+        .map_err(|_| crate::Error::InvalidCatalog("invalid ux matrix report json".into()))?;
+    if v.get("measurements").is_some() {
+        super::golden_provenance::validate_report_state_consistency(&v, "report", false)?;
+    }
+    Ok(())
 }
 
 pub(super) fn attach_baseline_diff(

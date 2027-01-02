@@ -129,6 +129,10 @@ pub struct BaselineDiffReport {
     pub regressed: bool,
     pub baseline_verdict: String,
     pub current_verdict: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub baseline_measurement_status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_measurement_status: Option<String>,
     pub tolerance: f64,
     pub mismatches: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -276,13 +280,10 @@ fn validate_baseline_meta(b: &UxBaseline) -> bool {
 }
 
 fn validate_baseline_coverage_and_scores(b: &UxBaseline) -> bool {
-    let cov_ok = valid_coverage_status(&b.coverage_status)
-        && b.dom_coverage_status
-            .as_deref()
-            .is_none_or(valid_coverage_status)
-        && b.pixel_coverage_status
-            .as_deref()
-            .is_none_or(valid_coverage_status);
+    let ok_cov = valid_coverage_status;
+    let cov_ok = ok_cov(&b.coverage_status)
+        && b.dom_coverage_status.as_deref().is_none_or(ok_cov)
+        && b.pixel_coverage_status.as_deref().is_none_or(ok_cov);
     let scores_ok = verdict_rank(&b.verdict).is_some()
         && valid_id(&b.bell_state)
         && [b.min_hard, b.min_soft, b.min_cell]
@@ -363,6 +364,7 @@ pub fn baseline_from_report_json(report_json: &str) -> Result<UxBaseline, Error>
     if p.skill != "design.ux-matrix" {
         return Err(invalid("report json is not a design.ux-matrix payload"));
     }
+    super::baseline_check::check_report_state_consistency(report_json)?;
     let viewport_evidence = build_vp_evidence(&p.coverage, &p.matrix);
     let baseline = UxBaseline {
         baseline_version: BASELINE_VERSION,

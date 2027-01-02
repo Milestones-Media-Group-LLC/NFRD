@@ -240,6 +240,8 @@ pub(super) fn classify_finding_diag(
 #[derive(Clone, Copy, Debug)]
 pub(in crate::skills::design) struct CoverageEntry {
     pub tier: super::scene::ViewportTier,
+    pub width: f64,
+    pub height: f64,
     pub eligible_nodes: u32,
     pub collected_nodes: u32,
     pub analyzed_nodes: u32,
@@ -325,6 +327,8 @@ fn collect_entries(
             let (evidence_mode, has_pixels) = super::pixel_gate::vp_evidence_mode(vp);
             entries.push(CoverageEntry {
                 tier: vp.tier,
+                width: vp.width,
+                height: vp.height,
                 eligible_nodes: c.eligible_nodes,
                 collected_nodes: c.collected_nodes,
                 analyzed_nodes: ana as u32,

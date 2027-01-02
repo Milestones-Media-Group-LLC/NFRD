@@ -30,8 +30,8 @@ pub use ux_matrix::golden_accuracy::{
 };
 pub use ux_matrix::golden_provenance::{
     ExpectedMeasurementStates, GROUND_TRUTH_SCHEMA_VERSION_V2, GroundTruthProvenance,
-    compute_ground_truth_provenance_sha256, expected_measurement_for_case,
-    validate_scene_capture_contract,
+    ViewportCaptureSpec, compute_ground_truth_provenance_sha256, expected_measurement_for_case,
+    validate_scene_capture_contract, validate_scene_provenance_contract,
 };
 pub use ux_matrix::{
     BASELINE_VERSION, BaselineCells, BaselineCoverageEntry, BaselineDelta, BaselineDiffReport,

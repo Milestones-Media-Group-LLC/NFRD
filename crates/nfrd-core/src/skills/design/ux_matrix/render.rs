@@ -299,6 +299,7 @@ fn json_coverage(r: &UxReport) -> Value {
         .map(|c| {
             json!({
                 "viewport": COL_NAMES[c.tier.column_idx()],
+                "width": metric_json(c.width), "height": metric_json(c.height),
                 "eligible_nodes": c.eligible_nodes,
                 "collected_nodes": c.collected_nodes,
                 "analyzed_nodes": c.analyzed_nodes,

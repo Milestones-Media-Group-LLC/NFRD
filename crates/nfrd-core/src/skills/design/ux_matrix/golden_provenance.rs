@@ -1,13 +1,23 @@
 //! Cryptographic benchmark provenance for controlled ground-truth suites (schema v2).
-//! Binds canonical HTML fixtures, captured scenes, independent oracle labels, and
-//! expected rule measurement applicability (`MeasuredPass` / `MeasuredFail` / `NotApplicable`).
+//! Binds canonical HTML fixtures, captured scenes, viewport specs, independent oracle labels,
+//! and expected rule measurement applicability (`MeasuredPass` / `MeasuredFail` / `NotApplicable`).
 #![forbid(unsafe_code)]
 
+mod report;
+
+pub(super) use report::{
+    validate_complete_report_evidence, validate_report_capture_contract,
+    validate_report_state_consistency,
+};
+
+use super::evidence_model::{scene_has_canonical_tier_dims, tier_matches_dims};
 use super::golden_accuracy::{ExpectedGroundTruth, GroundTruthCase, GroundTruthSuite};
 use super::measurement::RuleMeasurementState;
+use super::scene::{SceneSource, ViewportTier};
 use crate::Error;
 use crate::hash::sha256_hex;
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 pub const GROUND_TRUTH_SCHEMA_VERSION_V2: u32 = 2;
@@ -22,28 +32,45 @@ pub struct ExpectedMeasurementStates {
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct ViewportCaptureSpec {
+    pub width: u32,
+    pub height: u32,
+    pub source: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct GroundTruthProvenance {
     pub oracle: String,
     pub oracle_version: String,
     pub collector_version: String,
     pub captured_at: String,
     pub viewports: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub viewport_specs: BTreeMap<String, ViewportCaptureSpec>,
     pub preset: String,
     pub scope: String,
     pub labels_sha256: String,
 }
 
+pub(super) fn bad(msg: &str, slug: &str) -> Error {
+    Error::InvalidCatalog(format!("{msg} for {slug}"))
+}
+
+fn cat_err(msg: &str) -> Error {
+    Error::InvalidCatalog(msg.into())
+}
+
 fn valid_hex64(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
 fn valid_rel_controlled(raw: &str) -> bool {
     raw.starts_with("controlled/")
         && raw.len() <= 160
-        && !raw.contains('\\')
-        && !raw.contains(':')
+        && !raw.contains(['\\', ':'])
         && !raw
             .split('/')
             .any(|seg| seg.is_empty() || seg == "." || seg == "..")
@@ -52,13 +79,32 @@ fn valid_rel_controlled(raw: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'_' | b'.'))
 }
 
+pub(super) fn parse_vp_tier(s: &str) -> Option<ViewportTier> {
+    match s {
+        "phone" => Some(ViewportTier::Phone),
+        "tablet" => Some(ViewportTier::Tablet),
+        "desktop" => Some(ViewportTier::Desktop),
+        "ultrawide" => Some(ViewportTier::Ultrawide),
+        _ => None,
+    }
+}
+
+fn vp_source_name(s: SceneSource) -> &'static str {
+    match s {
+        SceneSource::Dom => "dom",
+        SceneSource::Flutter => "flutter",
+        SceneSource::Screenshot => "screenshot",
+        SceneSource::Hybrid => "hybrid",
+    }
+}
+
 fn label_to_state(label: &str) -> Result<RuleMeasurementState, Error> {
     match label {
         "pass" => Ok(RuleMeasurementState::MeasuredPass),
         "fail" => Ok(RuleMeasurementState::MeasuredFail),
         "na" => Ok(RuleMeasurementState::NotApplicable),
-        _ => Err(Error::InvalidCatalog(
-            "invalid expected_ground_truth label (expected pass|fail|na)".into(),
+        _ => Err(cat_err(
+            "invalid expected_ground_truth label (expected pass|fail|na)",
         )),
     }
 }
@@ -72,49 +118,56 @@ pub fn expected_measurement_for_case(
         target: label_to_state(&e.target)?,
         collision: label_to_state(&e.collision)?,
     };
-    if let Some(explicit) = case.expected_measurement {
-        if explicit != derived {
-            return Err(Error::InvalidCatalog(format!(
-                "expected_measurement disagrees with expected_ground_truth for {}",
-                case.slug
-            )));
-        }
-        return Ok(explicit);
+    match case.expected_measurement {
+        Some(exp) if exp != derived => Err(bad(
+            "expected_measurement disagrees with expected_ground_truth",
+            &case.slug,
+        )),
+        Some(exp) => Ok(exp),
+        None => Ok(derived),
     }
-    Ok(derived)
 }
 
 /// Compute the deterministic SHA-256 provenance digest binding oracle metadata,
-/// canonical HTML fixture hashes, captured scene hashes, expected measurement states,
-/// and independent oracle labels.
+/// viewport specs, canonical HTML fixture hashes, captured scene hashes, expected
+/// measurement states, and independent oracle labels.
 pub fn compute_ground_truth_provenance_sha256(suite: &GroundTruthSuite) -> Result<String, Error> {
-    let prov = suite.provenance.as_ref().ok_or_else(|| {
-        Error::InvalidCatalog("ground_truth.json schema v2 requires provenance block".into())
-    })?;
-    let mut canonical = String::new();
-    let _ = writeln!(canonical, "schema_version={}", suite.schema_version);
-    let _ = writeln!(canonical, "oracle={}", prov.oracle);
-    let _ = writeln!(canonical, "oracle_version={}", prov.oracle_version);
-    let _ = writeln!(canonical, "collector_version={}", prov.collector_version);
-    let _ = writeln!(canonical, "captured_at={}", prov.captured_at);
-    let _ = writeln!(canonical, "viewports={}", prov.viewports.join(","));
-    let _ = writeln!(canonical, "preset={}", prov.preset);
-    let _ = writeln!(canonical, "scope={}", prov.scope);
-    for c in &suite.cases {
-        let em = expected_measurement_for_case(c)?;
-        let html_sha = c.html_sha256.as_deref().unwrap_or("");
-        let scene_file = c.scene_file.as_deref().unwrap_or("");
-        let scene_sha = c.scene_sha256.as_deref().unwrap_or("");
-        let mut axe = c.independent_oracle_axe_4_14_1.clone();
-        axe.sort();
+    let p = suite
+        .provenance
+        .as_ref()
+        .ok_or_else(|| cat_err("ground_truth.json schema v2 requires provenance block"))?;
+    let mut canonical = format!(
+        "schema_version={}\noracle={}\noracle_version={}\ncollector_version={}\ncaptured_at={}\nviewports={}\npreset={}\nscope={}\n",
+        suite.schema_version,
+        p.oracle,
+        p.oracle_version,
+        p.collector_version,
+        p.captured_at,
+        p.viewports.join(","),
+        p.preset,
+        p.scope
+    );
+    for (tier, sp) in &p.viewport_specs {
         let _ = writeln!(
             canonical,
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "viewport_spec.{tier}={}x{}:{}",
+            sp.width, sp.height, sp.source
+        );
+    }
+    for c in &suite.cases {
+        let em = expected_measurement_for_case(c)?;
+        let mut axe = c.independent_oracle_axe_4_14_1.clone();
+        axe.sort();
+        let (hs, sf, ss) = (
+            c.html_sha256.as_deref().unwrap_or(""),
+            c.scene_file.as_deref().unwrap_or(""),
+            c.scene_sha256.as_deref().unwrap_or(""),
+        );
+        let _ = writeln!(
+            canonical,
+            "{}\t{}\t{hs}\t{sf}\t{ss}\t{}\t{}\t{}\t{}\t{}",
             c.slug,
             c.html_file,
-            html_sha,
-            scene_file,
-            scene_sha,
             em.contrast.as_str(),
             em.target.as_str(),
             em.collision.as_str(),
@@ -126,75 +179,71 @@ pub fn compute_ground_truth_provenance_sha256(suite: &GroundTruthSuite) -> Resul
 }
 
 fn validate_v2_case(c: &GroundTruthCase) -> Result<(), Error> {
-    if !valid_rel_controlled(&c.html_file) {
-        return Err(Error::InvalidCatalog(format!(
-            "invalid controlled html_file path for {}",
-            c.slug
-        )));
+    let checks = [
+        (
+            valid_rel_controlled(&c.html_file),
+            "invalid controlled html_file path",
+        ),
+        (
+            c.html_sha256.as_deref().is_some_and(valid_hex64),
+            "missing or invalid html_sha256",
+        ),
+        (
+            c.scene_file.as_deref().is_some_and(valid_rel_controlled),
+            "missing or invalid scene_file",
+        ),
+        (
+            c.scene_sha256.as_deref().is_some_and(valid_hex64),
+            "missing or invalid scene_sha256",
+        ),
+        (
+            c.expected_measurement.is_some(),
+            "missing expected_measurement",
+        ),
+    ];
+    if let Some((_, msg)) = checks.into_iter().find(|(ok, _)| !ok) {
+        return Err(bad(msg, &c.slug));
     }
-    if !c.html_sha256.as_deref().is_some_and(valid_hex64) {
-        return Err(Error::InvalidCatalog(format!(
-            "missing or invalid html_sha256 for {}",
-            c.slug
-        )));
-    }
-    if !c.scene_file.as_deref().is_some_and(valid_rel_controlled) {
-        return Err(Error::InvalidCatalog(format!(
-            "missing or invalid scene_file for {}",
-            c.slug
-        )));
-    }
-    if !c.scene_sha256.as_deref().is_some_and(valid_hex64) {
-        return Err(Error::InvalidCatalog(format!(
-            "missing or invalid scene_sha256 for {}",
-            c.slug
-        )));
-    }
-    if c.expected_measurement.is_none() {
-        return Err(Error::InvalidCatalog(format!(
-            "missing expected_measurement for {}",
-            c.slug
-        )));
-    }
-    let _ = expected_measurement_for_case(c)?;
-    Ok(())
-}
-
-fn valid_vp_tier_name(s: &str) -> bool {
-    matches!(s, "phone" | "tablet" | "desktop" | "ultrawide")
+    expected_measurement_for_case(c).map(|_| ())
 }
 
 fn valid_provenance_viewports(vps: &[String]) -> bool {
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     !vps.is_empty()
         && vps
             .iter()
-            .all(|v| valid_vp_tier_name(v) && seen.insert(v.as_str()))
+            .all(|v| parse_vp_tier(v).is_some() && seen.insert(v.as_str()))
 }
 
-fn valid_provenance_meta(prov: &GroundTruthProvenance, suite_oracle: &str) -> bool {
-    let basic_ok = prov.oracle == suite_oracle
-        && !prov.oracle_version.trim().is_empty()
-        && !prov.collector_version.trim().is_empty()
-        && prov.captured_at.len() >= 10;
-    let scope_ok = matches!(prov.scope.as_str(), "viewport" | "full_document");
+fn valid_provenance_meta(p: &GroundTruthProvenance, suite_oracle: &str) -> bool {
+    let basic_ok = p.oracle == suite_oracle
+        && !p.oracle_version.trim().is_empty()
+        && !p.collector_version.trim().is_empty()
+        && p.captured_at.len() >= 10
+        && matches!(p.scope.as_str(), "viewport" | "full_document")
+        && valid_provenance_viewports(&p.viewports)
+        && super::spec::valid_spec_id(&p.preset);
     basic_ok
-        && scope_ok
-        && valid_provenance_viewports(&prov.viewports)
-        && super::spec::valid_spec_id(&prov.preset)
+        && p.viewport_specs.iter().all(|(k, sp)| {
+            parse_vp_tier(k).is_some_and(|t| {
+                matches!(
+                    sp.source.as_str(),
+                    "dom" | "hybrid" | "screenshot" | "flutter"
+                ) && p.viewports.iter().any(|v| v == k)
+                    && tier_matches_dims(t, f64::from(sp.width), f64::from(sp.height))
+            })
+        })
 }
 
-/// Verify that a raw controlled `UxSceneBundle` JSON payload satisfies the declared
-/// benchmark provenance capture contract (exact viewport tier set and analysis scope).
-pub fn validate_scene_capture_contract(
+fn parse_capture_scene(
     scene_json: &str,
-    declared_viewports: &[String],
+    declared_vps: &[String],
     declared_scope: &str,
-) -> Result<(), &'static str> {
+) -> Result<super::scene::ValidatedScene, &'static str> {
     if scene_json.len() > crate::security::MAX_SCAN_BYTES {
         return Err("input_limit");
     }
-    if !valid_provenance_viewports(declared_viewports) {
+    if !valid_provenance_viewports(declared_vps) {
         return Err("invalid_declared_viewports");
     }
     let sc = super::parse_scene_bundle(scene_json)
@@ -203,153 +252,93 @@ pub fn validate_scene_capture_contract(
     if sc.scope.as_str() != declared_scope {
         return Err("declared_scope_mismatch");
     }
-    let got: std::collections::BTreeSet<&str> = sc
+    let got: BTreeSet<&str> = sc
         .viewports
         .iter()
-        .map(|vp| super::measurement_vp::tier_name(vp.tier))
+        .map(|v| super::measurement_vp::tier_name(v.tier))
         .collect();
-    let expected: std::collections::BTreeSet<&str> =
-        declared_viewports.iter().map(String::as_str).collect();
-    if got != expected {
+    let exp: BTreeSet<&str> = declared_vps.iter().map(String::as_str).collect();
+    if got != exp {
         return Err("declared_viewports_mismatch");
     }
-    Ok(())
-}
-
-/// Verify that an evaluated `design.ux-matrix` JSON report has complete non-truncated
-/// viewport coverage with positive analyzed node counts before accuracy scoring.
-pub(super) fn validate_complete_report_evidence(
-    v: &serde_json::Value,
-    slug: &str,
-) -> Result<(), Error> {
-    let cov_status = v.get("coverage_status").and_then(serde_json::Value::as_str);
-    let truncated = v
-        .get("truncated")
-        .and_then(serde_json::Value::as_bool)
-        .unwrap_or(true);
-    let cov = v.get("coverage").and_then(serde_json::Value::as_array);
-    let non_empty_vps = cov.is_some_and(|arr| {
-        !arr.is_empty()
-            && arr.iter().all(|e| {
-                e.get("analyzed_nodes")
-                    .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0)
-                    > 0
-                    && !e
-                        .get("truncated")
-                        .and_then(serde_json::Value::as_bool)
-                        .unwrap_or(true)
-            })
-    });
-    if cov_status != Some("complete") || truncated || !non_empty_vps {
-        return Err(Error::InvalidCatalog(format!(
-            "incomplete controlled evidence in report for {slug}"
-        )));
+    if !scene_has_canonical_tier_dims(&sc) {
+        return Err("viewport_tier_dims_mismatch");
     }
-    Ok(())
+    Ok(sc)
 }
 
-/// Verify that an evaluated `design.ux-matrix` JSON report matches the declared
-/// benchmark provenance contract (`viewports`, `scope`, `preset`).
-pub(super) fn validate_report_capture_contract(
-    v: &serde_json::Value,
+/// Verify raw scene JSON against declared viewport tier set, canonical dims, and scope.
+pub fn validate_scene_capture_contract(
+    scene_json: &str,
+    declared_viewports: &[String],
+    declared_scope: &str,
+) -> Result<(), &'static str> {
+    parse_capture_scene(scene_json, declared_viewports, declared_scope).map(|_| ())
+}
+
+/// Verify raw scene JSON against declared viewports, scope, tier bands, and `viewport_specs`.
+pub fn validate_scene_provenance_contract(
+    scene_json: &str,
     prov: &GroundTruthProvenance,
-    slug: &str,
-) -> Result<(), Error> {
-    let scope = v.get("scope").and_then(serde_json::Value::as_str);
-    if scope != Some(prov.scope.as_str()) {
-        return Err(Error::InvalidCatalog(format!(
-            "declared provenance scope mismatch for {slug}"
-        )));
-    }
-    if let Some(preset) = v.get("matrix_preset").and_then(serde_json::Value::as_str)
-        && preset != prov.preset
-    {
-        return Err(Error::InvalidCatalog(format!(
-            "declared provenance preset mismatch for {slug}"
-        )));
-    }
-    let expected: std::collections::BTreeSet<&str> =
-        prov.viewports.iter().map(String::as_str).collect();
-    let cov_vps: std::collections::BTreeSet<&str> = v
-        .get("coverage")
-        .and_then(serde_json::Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|e| e.get("viewport").and_then(serde_json::Value::as_str))
-        .collect();
-    if cov_vps != expected {
-        return Err(Error::InvalidCatalog(format!(
-            "declared provenance viewports mismatch for {slug}"
-        )));
-    }
-    if let Some(meas_vps) = v
-        .get("measurements")
-        .and_then(|m| m.get("viewports"))
-        .and_then(serde_json::Value::as_array)
-    {
-        let got_meas: std::collections::BTreeSet<&str> = meas_vps
-            .iter()
-            .filter_map(|e| e.get("viewport").and_then(serde_json::Value::as_str))
-            .collect();
-        if got_meas != expected {
-            return Err(Error::InvalidCatalog(format!(
-                "declared provenance measurement viewports mismatch for {slug}"
-            )));
+) -> Result<(), &'static str> {
+    let sc = parse_capture_scene(scene_json, &prov.viewports, &prov.scope)?;
+    for vp in &sc.viewports {
+        let Some(sp) = prov
+            .viewport_specs
+            .get(super::measurement_vp::tier_name(vp.tier))
+        else {
+            continue;
+        };
+        if (vp.width - f64::from(sp.width)).abs() > 0.5
+            || (vp.height - f64::from(sp.height)).abs() > 0.5
+        {
+            return Err("declared_viewport_dims_mismatch");
+        }
+        if vp_source_name(vp.source) != sp.source {
+            return Err("declared_capture_source_mismatch");
         }
     }
     Ok(())
 }
 
 pub(super) fn validate_v2_provenance(suite: &GroundTruthSuite) -> Result<(), Error> {
-    let prov = suite.provenance.as_ref().ok_or_else(|| {
-        Error::InvalidCatalog("ground_truth.json schema v2 requires provenance block".into())
-    })?;
+    let prov = suite
+        .provenance
+        .as_ref()
+        .ok_or_else(|| cat_err("ground_truth.json schema v2 requires provenance block"))?;
     if !valid_provenance_meta(prov, &suite.oracle) {
-        return Err(Error::InvalidCatalog(
-            "invalid ground_truth.json v2 provenance metadata".into(),
-        ));
+        return Err(cat_err("invalid ground_truth.json v2 provenance metadata"));
     }
     if !valid_hex64(&prov.labels_sha256) {
-        return Err(Error::InvalidCatalog(
-            "invalid provenance.labels_sha256 digest format".into(),
-        ));
+        return Err(cat_err("invalid provenance.labels_sha256 digest format"));
     }
     for c in &suite.cases {
         validate_v2_case(c)?;
     }
-    let expected = compute_ground_truth_provenance_sha256(suite)?;
-    if expected != prov.labels_sha256 {
-        return Err(Error::InvalidCatalog(
-            "ground_truth.json provenance.labels_sha256 mismatch".into(),
+    if compute_ground_truth_provenance_sha256(suite)? != prov.labels_sha256 {
+        return Err(cat_err(
+            "ground_truth.json provenance.labels_sha256 mismatch",
         ));
     }
     Ok(())
-}
-
-fn valid_gt_slug(raw: &str) -> bool {
-    let b = raw.as_bytes();
-    (2..=64).contains(&b.len())
-        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
-        && b.iter()
-            .all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_'))
 }
 
 pub(super) fn validate_ground_truth_case<'a>(
     c: &'a GroundTruthCase,
-    seen: &mut std::collections::BTreeSet<&'a str>,
+    seen: &mut BTreeSet<&'a str>,
 ) -> Result<(), Error> {
-    if !valid_gt_slug(&c.slug) || !c.html_file.starts_with("controlled/") {
-        return Err(Error::InvalidCatalog(
-            "invalid controlled case slug or html_file in ground_truth.json".into(),
+    let b = c.slug.as_bytes();
+    let ok = (2..=64).contains(&b.len())
+        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
+        && b.iter()
+            .all(|&x| x.is_ascii_lowercase() || x.is_ascii_digit() || matches!(x, b'-' | b'_'));
+    if !ok || !c.html_file.starts_with("controlled/") {
+        return Err(cat_err(
+            "invalid controlled case slug or html_file in ground_truth.json",
         ));
     }
     if !seen.insert(c.slug.as_str()) {
-        return Err(Error::InvalidCatalog(format!(
-            "duplicate ground_truth.json label for {}",
-            c.slug
-        )));
+        return Err(bad("duplicate ground_truth.json label", &c.slug));
     }
-    let _ = expected_measurement_for_case(c)?;
-    Ok(())
+    expected_measurement_for_case(c).map(|_| ())
 }
