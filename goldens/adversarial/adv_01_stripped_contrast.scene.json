@@ -1,0 +1,59 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 2,
+        "collected_nodes": 2,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "h1",
+          "role": "heading",
+          "level": 1,
+          "rect": { "x": 16.0, "y": 24.0, "w": 358.0, "h": 48.0 },
+          "font_size_px": 32.0
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "rect": { "x": 16.0, "y": 112.0, "w": 180.0, "h": 48.0 },
+          "font_size_px": 16.0,
+          "interactive": true
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "width": 1440.0,
+      "height": 900.0,
+      "coverage": {
+        "eligible_nodes": 2,
+        "collected_nodes": 2,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "h1",
+          "role": "heading",
+          "level": 1,
+          "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 },
+          "font_size_px": 40.0
+        },
+        {
+          "id": "cta",
+          "role": "button",
+          "rect": { "x": 120.0, "y": 140.0, "w": 180.0, "h": 48.0 },
+          "font_size_px": 16.0,
+          "interactive": true
+        }
+      ]
+    }
+  ]
+}

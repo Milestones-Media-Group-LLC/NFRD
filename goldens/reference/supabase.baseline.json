@@ -1,7 +1,7 @@
 {
   "baseline_version": 1,
   "source_url": "https://supabase.com",
-  "captured_at": "2027-01-01",
+  "captured_at": "2027-01-02",
   "tags": [
     "component-system",
     "dark-studio",
@@ -82,41 +82,41 @@
   "manifold": {
     "id": "golden-30",
     "manifold_version": 1,
-    "config_digest": "a84926de37cfdcfce25b06e72db71aba5089644b7322593b924b5fb926b402b4",
+    "config_digest": "81f0c6332b4c0d394f5192dad21f6266249d1d3ab9b9d8e016bba5933b2e4e83",
     "viewport_knots_px": [
       390.0,
       768.0,
       1440.0,
       1920.0
     ],
-    "distance": 0.983,
-    "score": 0.469,
+    "distance": 1.013,
+    "score": 0.452,
     "hard_gate_passed": true,
     "normative_status": "pass",
     "conformity_status": "on_curve",
-    "max_viewport_distance": 1.101,
+    "max_viewport_distance": 1.134,
     "worst_viewport": "phone",
     "residuals": {
       "align_complexity": -0.4,
       "centroid_drift": 0.47,
-      "ergonomic_margin": 0.83,
+      "ergonomic_margin": 0.9,
       "rhythm_residual": -0.83,
       "type_clusters": 0.67,
-      "whitespace": -0.54
+      "whitespace": -0.55
     },
     "viewports": [
       {
         "viewport": "phone",
         "width": 390.0,
-        "distance": 1.101,
-        "score": 0.405,
+        "distance": 1.134,
+        "score": 0.387,
         "target": [
           0.487,
           0.689,
           0.5,
           0.006,
           1.0,
-          0.833
+          0.813
         ],
         "residuals": [
           -0.79,
@@ -124,21 +124,21 @@
           -1.16,
           0.35,
           1.33,
-          1.67
+          1.75
         ]
       },
       {
         "viewport": "tablet",
         "width": 768.0,
-        "distance": 1.08,
-        "score": 0.416,
+        "distance": 1.133,
+        "score": 0.387,
         "target": [
           0.636,
           0.692,
           0.367,
           0.01,
           1.0,
-          0.833
+          0.792
         ],
         "residuals": [
           0.1,
@@ -146,21 +146,21 @@
           -0.85,
           1.35,
           1.33,
-          1.67
+          1.83
         ]
       },
       {
         "viewport": "desktop",
         "width": 1440.0,
-        "distance": 0.55,
-        "score": 0.703,
+        "distance": 0.552,
+        "score": 0.702,
         "target": [
           0.69,
           0.593,
           0.417,
           0.02,
           2.0,
-          0.833
+          0.792
         ],
         "residuals": [
           -0.75,
@@ -174,15 +174,15 @@
       {
         "viewport": "ultrawide",
         "width": 1920.0,
-        "distance": 0.552,
-        "score": 0.701,
+        "distance": 0.554,
+        "score": 0.7,
         "target": [
           0.782,
           0.596,
           0.411,
           0.014,
           2.0,
-          0.833
+          0.792
         ],
         "residuals": [
           -0.74,
@@ -195,9 +195,14 @@
       }
     ]
   },
+  "measurements": {
+    "contrast": "MeasuredPass",
+    "target": "MeasuredPass",
+    "collision": "MeasuredPass"
+  },
   "verdict": "Review",
   "bell_state": "skew_negative",
-  "min_hard": 1.0,
+  "min_hard": 0.359,
   "min_soft": -1.0,
   "min_cell": -1.0,
   "findings_count": 2,
@@ -272,10 +277,10 @@
       "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
-        "phone": null,
-        "tablet": null,
-        "desktop": null,
-        "ultrawide": null,
+        "phone": 0.359,
+        "tablet": 0.359,
+        "desktop": 0.359,
+        "ultrawide": 0.359,
         "cross": null
       }
     },

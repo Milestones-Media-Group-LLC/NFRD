@@ -26,11 +26,19 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
   const IGNORE = new Set(['html','head','meta','link','script','style','noscript','template','title','base','br','hr','wbr','source','track','colgroup','col','defs','clippath','mask','pattern','symbol','lineargradient','radialgradient','stop','path','circle','rect','line','polyline','polygon','g','use','text','tspan']);
   const PRES = new Set(['span','strong','em','b','i','small','code','abbr','mark','sub','sup','u','s','time','svg']), TEXT_ROLES = new Set(['heading','text','label','button','link','input','badge']);
   const CONTAINERS = new Set(['header','main','section','article','aside','footer','form','fieldset','dialog','figure','details','ul','ol','dl','table','tr']);
+  const _cv = document.createElement('canvas'); _cv.width = 1; _cv.height = 1;
+  const _cx = _cv.getContext('2d', { willReadFrequently: true });
   const parseRgba = (s) => {
-    const m = s && s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.%]+))?\s*\)/i);
-    if (!m) return null;
-    const a = m[4] === undefined ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
-    return { r: +m[1], g: +m[2], b: +m[3], a: Math.max(0, Math.min(1, Number.isFinite(a) ? a : 1)) };
+    if (!s || s === 'transparent' || s === 'none') return null;
+    const m = s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.%]+))?\s*\)/i);
+    if (m) {
+      const a = m[4] === undefined ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+      return { r: +m[1], g: +m[2], b: +m[3], a: Math.max(0, Math.min(1, Number.isFinite(a) ? a : 1)) };
+    }
+    if (!_cx) return null;
+    _cx.clearRect(0, 0, 1, 1); _cx.fillStyle = 'rgba(0,0,0,0)'; _cx.fillStyle = s; _cx.fillRect(0, 0, 1, 1);
+    const d = _cx.getImageData(0, 0, 1, 1).data;
+    return d[3] === 0 ? null : { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
   };
   const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   const fmtCol = (c) => (!c || c.a <= 0.01) ? null : (c.a >= 0.99 ? toHex(c.r, c.g, c.b) : `rgba(${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)},${+c.a.toFixed(2)})`);

@@ -77,11 +77,67 @@ fn write_org_config(dir: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
     Ok(cfg)
 }
 
+fn write_v2_single_gt(dir: &Path, html_raw: &str, scene_raw: &str, target_state: &str) -> Res {
+    use nfrd_core::skills::design::{
+        ExpectedGroundTruth, ExpectedMeasurementStates, GroundTruthCase, GroundTruthProvenance,
+        GroundTruthSuite, RuleMeasurementState, compute_ground_truth_provenance_sha256,
+    };
+    let html_sha = sha256_hex(html_raw.as_bytes());
+    let scene_sha = sha256_hex(scene_raw.as_bytes());
+    let target_label = if target_state == "NotApplicable" {
+        "na"
+    } else {
+        "pass"
+    };
+    let mut suite = GroundTruthSuite {
+        schema_version: 2,
+        oracle: "axe-core 4.14.1".into(),
+        provenance: Some(GroundTruthProvenance {
+            oracle: "axe-core 4.14.1".into(),
+            oracle_version: "4.14.1".into(),
+            collector_version: "nfrd-ux-collector/1".into(),
+            captured_at: "2027-01-01".into(),
+            viewports: vec!["desktop".into()],
+            preset: "wcag-2.2-aa".into(),
+            scope: "viewport".into(),
+            labels_sha256: String::new(),
+        }),
+        cases: vec![GroundTruthCase {
+            slug: "c_empty".into(),
+            html_file: "controlled/html/c_empty.html".into(),
+            html_sha256: Some(html_sha.clone()),
+            scene_file: Some("controlled/c_empty.scene.json".into()),
+            scene_sha256: Some(scene_sha.clone()),
+            expected_ground_truth: ExpectedGroundTruth {
+                contrast: "pass".into(),
+                target: target_label.into(),
+                collision: "pass".into(),
+                semantic: "pass".into(),
+            },
+            expected_measurement: Some(ExpectedMeasurementStates {
+                contrast: RuleMeasurementState::MeasuredPass,
+                target: RuleMeasurementState::parse(target_state).expect("state"),
+                collision: RuleMeasurementState::MeasuredPass,
+            }),
+            independent_oracle_axe_4_14_1: vec![],
+        }],
+    };
+    let digest = compute_ground_truth_provenance_sha256(&suite)?;
+    suite.provenance.as_mut().expect("prov").labels_sha256 = digest;
+    std::fs::write(
+        dir.join("controlled/ground_truth.json"),
+        serde_json::to_string(&suite)?,
+    )?;
+    Ok(())
+}
+
 #[test]
 fn cli_eval_accuracy_rejects_empty_hash_valid_scene_and_zero_positives() -> Res {
     let tmp = unique_tmp("eval-empty");
     let ctrl_dir = tmp.join("controlled");
-    std::fs::create_dir_all(&ctrl_dir)?;
+    std::fs::create_dir_all(ctrl_dir.join("html"))?;
+    let html_raw = "<!doctype html><html><body><h1>Clean</h1></body></html>\n";
+    std::fs::write(ctrl_dir.join("html/c_empty.html"), html_raw)?;
     let empty_scene = empty_scene_json();
     let fake_base = "{\"baseline_version\":1}\n";
     std::fs::write(ctrl_dir.join("c_empty.scene.json"), &empty_scene)?;
@@ -90,11 +146,7 @@ fn cli_eval_accuracy_rejects_empty_hash_valid_scene_and_zero_positives() -> Res 
         tmp.join("MANIFEST.tsv"),
         controlled_manifest(&empty_scene, fake_base),
     )?;
-    let gt = json!({
-        "schema_version": 1, "oracle": "axe-core 4.14.1",
-        "cases": [{ "slug": "c_empty", "html_file": "controlled/html/c_empty.html", "expected_ground_truth": { "contrast": "pass", "target": "pass", "collision": "pass" } }]
-    });
-    std::fs::write(ctrl_dir.join("ground_truth.json"), gt.to_string())?;
+    write_v2_single_gt(&tmp, html_raw, &empty_scene, "NotApplicable")?;
 
     let empty_out = Command::new(NFRD_BIN)
         .args(["ux-golden", "eval-accuracy", "--dir"])
@@ -109,6 +161,7 @@ fn cli_eval_accuracy_rejects_empty_hash_valid_scene_and_zero_positives() -> Res 
         tmp.join("MANIFEST.tsv"),
         controlled_manifest(&clean_scene, fake_base),
     )?;
+    write_v2_single_gt(&tmp, html_raw, &clean_scene, "NotApplicable")?;
     let zero_pos = Command::new(NFRD_BIN)
         .args(["ux-golden", "eval-accuracy", "--dir"])
         .arg(&tmp)

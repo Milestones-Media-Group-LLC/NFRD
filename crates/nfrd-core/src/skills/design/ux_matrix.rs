@@ -14,8 +14,10 @@ mod fit;
 mod geometry;
 pub(super) mod golden;
 pub(super) mod golden_accuracy;
+pub(super) mod golden_provenance;
 pub(super) mod manifold;
 mod manifold_linalg;
+pub(super) mod measurement;
 mod perception;
 pub(super) mod pixel_gate;
 mod rect_math;
@@ -35,6 +37,7 @@ pub use manifold::{
     ViewportCurveFit, builtin_ux_manifold, distill_ux_manifold, manifold_config_digest,
     parse_ux_manifold, phi_basis,
 };
+pub use measurement::{BaselineMeasurements, RuleMeasurement, RuleMeasurementState};
 #[cfg(feature = "design-vision")]
 pub(super) use spec::canonical_preset_id;
 pub use spec::{
@@ -137,6 +140,7 @@ pub(super) struct UxReport {
     pub min_cell: Option<i16>,
     pub bell_state: &'static str,
     pub curve: Option<manifold::ManifoldProjection>,
+    pub(in crate::skills::design::ux_matrix) measurements: measurement::SceneMeasurementSummary,
     pub cells: [[Option<i16>; 5]; 8],
     pub findings: Vec<FindingEntry>,
 }
@@ -238,16 +242,6 @@ impl EvalState {
 
 use render::summarize_cells;
 
-fn collect_sources(scene: &ValidatedScene) -> ([Option<(SceneSource, bool)>; 4], Vec<usize>) {
-    let mut vp_sources = [None; 4];
-    let mut pre_counts = Vec::with_capacity(scene.viewports.len());
-    for vp in &scene.viewports {
-        vp_sources[vp.tier.column_idx()] = Some((vp.source, pixel_gate::has_verified_pixels(vp)));
-        pre_counts.push(vp.nodes.len());
-    }
-    (vp_sources, pre_counts)
-}
-
 fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut EvalState) {
     for vp in &scene.viewports {
         let col = vp.tier.column_idx();
@@ -282,7 +276,7 @@ struct SceneEvalParams<'a> {
 fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxReport {
     let collected_scope = scene.scope;
     let eff_scope = p.scope_override.unwrap_or(collected_scope);
-    let (vp_sources, pre_counts) = collect_sources(scene);
+    let (vp_sources, pre_counts) = pixel_gate::collect_vp_sources(scene);
     if eff_scope == AnalysisScope::Viewport {
         apply_viewport_scope(&mut scene.viewports);
     }
@@ -299,13 +293,16 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
     let mut st = EvalState::new(p.tone, eff_scope, vp_sources);
     run_eval_rules(scene, bands, &mut st);
     let sum = summarize_cells(&st.ch);
-    let curve_proj = p.curve.map(|m| {
+    let measurements = measurement::summarize_measurements(scene, &st.ch.cells, &st.findings);
+    let (verdict, incomplete_reason, bell_state) =
+        measurement::apply_verdict(sum.verdict, sum.reason, sum.bell_state, &measurements);
+    let curve = p.curve.map(|m| {
         manifold::project_scene_onto_manifold(
             scene,
             bands,
             m,
             sum.min_hard,
-            sum.verdict == UxVerdict::High,
+            verdict == UxVerdict::High,
         )
     });
     UxReport {
@@ -320,14 +317,15 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
         pixel_coverage_status: meta.pixel_status,
         coverage_warning: meta.warning,
         coverage: meta.entries,
-        verdict: sum.verdict,
+        verdict,
         tone: st.tone,
-        incomplete_reason: sum.reason,
+        incomplete_reason,
         min_hard: sum.min_hard,
         min_soft: sum.min_soft,
         min_cell: sum.min_cell,
-        bell_state: sum.bell_state,
-        curve: curve_proj,
+        bell_state,
+        curve,
+        measurements,
         cells: st.ch.cells,
         findings: st.findings,
     }

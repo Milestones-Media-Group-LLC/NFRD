@@ -1,16 +1,22 @@
 //! Pure defect-detection accuracy evaluation against independent controlled ground truth.
 //! Strictly separate from baseline reproducibility (`ux-golden verify`).
+//! Never counts `NotApplicable` or `InsufficientEvidence` as true negatives.
 #![forbid(unsafe_code)]
 
+use super::golden_provenance::{
+    ExpectedMeasurementStates, GROUND_TRUTH_SCHEMA_VERSION_V2, GroundTruthProvenance,
+    expected_measurement_for_case, validate_v2_provenance,
+};
+use super::measurement::RuleMeasurementState;
 use crate::Error;
 use crate::security::MAX_SCAN_BYTES;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 pub const GROUND_TRUTH_SCHEMA_VERSION: u32 = 1;
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ExpectedGroundTruth {
     pub contrast: String,
     pub target: String,
@@ -19,17 +25,29 @@ pub struct ExpectedGroundTruth {
     pub semantic: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct GroundTruthCase {
     pub slug: String,
     pub html_file: String,
+    #[serde(default)]
+    pub html_sha256: Option<String>,
+    #[serde(default)]
+    pub scene_file: Option<String>,
+    #[serde(default)]
+    pub scene_sha256: Option<String>,
     pub expected_ground_truth: ExpectedGroundTruth,
+    #[serde(default)]
+    pub expected_measurement: Option<ExpectedMeasurementStates>,
+    #[serde(default)]
+    pub independent_oracle_axe_4_14_1: Vec<String>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct GroundTruthSuite {
     pub schema_version: u32,
     pub oracle: String,
+    #[serde(default)]
+    pub provenance: Option<GroundTruthProvenance>,
     pub cases: Vec<GroundTruthCase>,
 }
 
@@ -39,15 +57,47 @@ pub struct ConfusionMatrix {
     pub fp: usize,
     pub fn_count: usize,
     pub tn: usize,
+    pub not_applicable: usize,
+    pub insufficient_evidence: usize,
 }
 
 impl ConfusionMatrix {
-    fn record(&mut self, expected_fail: bool, observed_fail: bool) {
-        match (expected_fail, observed_fail) {
-            (true, true) => self.tp += 1,
-            (false, true) => self.fp += 1,
-            (true, false) => self.fn_count += 1,
-            (false, false) => self.tn += 1,
+    /// Record an evaluated `(expected, observed)` measurement state pair.
+    /// Never counts `NotApplicable` or `InsufficientEvidence` as true negatives (`tn`).
+    fn record_state(
+        &mut self,
+        expected: RuleMeasurementState,
+        observed: RuleMeasurementState,
+    ) -> bool {
+        use RuleMeasurementState as S;
+        match (expected, observed) {
+            (S::MeasuredFail, S::MeasuredFail) => {
+                self.tp += 1;
+                true
+            }
+            (S::MeasuredPass, S::MeasuredFail) => {
+                self.fp += 1;
+                false
+            }
+            (S::MeasuredFail, S::MeasuredPass) => {
+                self.fn_count += 1;
+                false
+            }
+            (S::MeasuredPass, S::MeasuredPass) => {
+                self.tn += 1;
+                true
+            }
+            (S::NotApplicable, S::NotApplicable) => {
+                self.not_applicable += 1;
+                true
+            }
+            (_, S::InsufficientEvidence)
+            | (S::MeasuredPass | S::MeasuredFail, S::NotApplicable)
+            | (S::InsufficientEvidence, _) => {
+                self.insufficient_evidence += 1;
+                false
+            }
+            (S::NotApplicable, S::MeasuredPass | S::MeasuredFail) => false,
         }
     }
 
@@ -83,11 +133,14 @@ pub struct AccuracyCaseResult {
     pub contrast_ok: bool,
     pub target_ok: bool,
     pub collision_ok: bool,
+    pub observed: ExpectedMeasurementStates,
     pub detail: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct GroundTruthAccuracyReport {
+    pub schema_version: u32,
+    pub provenance_verified: bool,
     pub oracle: String,
     pub total_cases: usize,
     pub matched_cases: usize,
@@ -104,47 +157,18 @@ impl GroundTruthAccuracyReport {
             && self.collision.positives() > 0
     }
 
+    pub const fn total_insufficient_evidence(&self) -> usize {
+        self.contrast.insufficient_evidence
+            + self.target.insufficient_evidence
+            + self.collision.insufficient_evidence
+    }
+
     pub fn all_matched(&self) -> bool {
         self.total_cases > 0
             && self.matched_cases == self.total_cases
             && self.has_positive_coverage()
+            && self.total_insufficient_evidence() == 0
     }
-}
-
-fn valid_label(raw: &str) -> bool {
-    matches!(raw, "pass" | "fail")
-}
-
-fn valid_gt_slug(raw: &str) -> bool {
-    let b = raw.as_bytes();
-    (2..=64).contains(&b.len())
-        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
-        && b.iter()
-            .all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'-' | b'_'))
-}
-
-fn validate_ground_truth_case<'a>(
-    c: &'a GroundTruthCase,
-    seen: &mut BTreeSet<&'a str>,
-) -> Result<(), Error> {
-    if !valid_gt_slug(&c.slug) || !c.html_file.starts_with("controlled/") {
-        return Err(Error::InvalidCatalog(
-            "invalid controlled case slug or html_file in ground_truth.json".into(),
-        ));
-    }
-    if !seen.insert(c.slug.as_str()) {
-        return Err(Error::InvalidCatalog(format!(
-            "duplicate ground_truth.json label for {}",
-            c.slug
-        )));
-    }
-    let e = &c.expected_ground_truth;
-    if !valid_label(&e.contrast) || !valid_label(&e.target) || !valid_label(&e.collision) {
-        return Err(Error::InvalidCatalog(
-            "invalid expected_ground_truth label (expected pass|fail)".into(),
-        ));
-    }
-    Ok(())
 }
 
 pub fn parse_ground_truth_suite(json: &str) -> Result<GroundTruthSuite, Error> {
@@ -153,20 +177,26 @@ pub fn parse_ground_truth_suite(json: &str) -> Result<GroundTruthSuite, Error> {
     }
     let suite: GroundTruthSuite = serde_json::from_str(json)
         .map_err(|_| Error::InvalidCatalog("invalid ground_truth.json".into()))?;
-    if suite.schema_version != GROUND_TRUTH_SCHEMA_VERSION || suite.cases.is_empty() {
+    let version_ok = matches!(
+        suite.schema_version,
+        GROUND_TRUTH_SCHEMA_VERSION | GROUND_TRUTH_SCHEMA_VERSION_V2
+    );
+    if !version_ok || suite.cases.is_empty() {
         return Err(Error::InvalidCatalog(
             "unsupported ground_truth.json schema or empty cases".into(),
         ));
     }
     let mut seen = BTreeSet::new();
     for c in &suite.cases {
-        validate_ground_truth_case(c, &mut seen)?;
+        super::golden_provenance::validate_ground_truth_case(c, &mut seen)?;
+    }
+    if suite.schema_version == GROUND_TRUTH_SCHEMA_VERSION_V2 {
+        validate_v2_provenance(&suite)?;
     }
     Ok(suite)
 }
 
 fn validate_complete_report_evidence(v: &serde_json::Value, slug: &str) -> Result<(), Error> {
-    let verdict = v.get("verdict").and_then(serde_json::Value::as_str);
     let cov_status = v.get("coverage_status").and_then(serde_json::Value::as_str);
     let truncated = v
         .get("truncated")
@@ -186,11 +216,7 @@ fn validate_complete_report_evidence(v: &serde_json::Value, slug: &str) -> Resul
                         .unwrap_or(true)
             })
     });
-    if verdict == Some("Incomplete")
-        || cov_status != Some("complete")
-        || truncated
-        || !non_empty_vps
-    {
+    if cov_status != Some("complete") || truncated || !non_empty_vps {
         return Err(Error::InvalidCatalog(format!(
             "incomplete controlled evidence in report for {slug}"
         )));
@@ -198,33 +224,49 @@ fn validate_complete_report_evidence(v: &serde_json::Value, slug: &str) -> Resul
     Ok(())
 }
 
-fn observed_high_rules(report_json: &str, slug: &str) -> Result<(bool, bool, bool), Error> {
+fn parse_dim_state(
+    meas: &serde_json::Value,
+    dim: &str,
+    slug: &str,
+) -> Result<RuleMeasurementState, Error> {
+    meas.get(dim)
+        .and_then(|d| d.get("state"))
+        .and_then(serde_json::Value::as_str)
+        .and_then(RuleMeasurementState::parse)
+        .ok_or_else(|| {
+            Error::InvalidCatalog(format!(
+                "missing measurements.{dim}.state in report for {slug}"
+            ))
+        })
+}
+
+fn observed_measurement_states(
+    report_json: &str,
+    slug: &str,
+) -> Result<ExpectedMeasurementStates, Error> {
     let v: serde_json::Value = serde_json::from_str(report_json)
         .map_err(|_| Error::InvalidCatalog("invalid ux-matrix report json".into()))?;
     validate_complete_report_evidence(&v, slug)?;
-    let findings = v
-        .get("findings")
-        .and_then(serde_json::Value::as_array)
-        .ok_or_else(|| Error::InvalidCatalog("missing findings array in report json".into()))?;
-    let has = |rule: &str| {
-        findings.iter().any(|f| {
-            f.get("rule").and_then(serde_json::Value::as_str) == Some(rule)
-                && f.get("severity").and_then(serde_json::Value::as_str) == Some("High")
-        })
-    };
-    Ok((has("DSN-024"), has("DSN-017"), has("DSN-015")))
+    let meas = v.get("measurements").ok_or_else(|| {
+        Error::InvalidCatalog(format!("missing measurements object in report for {slug}"))
+    })?;
+    Ok(ExpectedMeasurementStates {
+        contrast: parse_dim_state(meas, "contrast", slug)?,
+        target: parse_dim_state(meas, "target", slug)?,
+        collision: parse_dim_state(meas, "collision", slug)?,
+    })
 }
 
-fn mismatch_detail(c_ok: bool, t_ok: bool, col_ok: bool) -> String {
+fn mismatch_detail(ok: (bool, bool, bool), obs: ExpectedMeasurementStates) -> String {
     let mut parts = Vec::new();
-    if !c_ok {
-        parts.push("contrast(DSN-024)");
+    if !ok.0 {
+        parts.push(format!("contrast(DSN-024={})", obs.contrast.as_str()));
     }
-    if !t_ok {
-        parts.push("target(DSN-017)");
+    if !ok.1 {
+        parts.push(format!("target(DSN-017={})", obs.target.as_str()));
     }
-    if !col_ok {
-        parts.push("collision(DSN-015)");
+    if !ok.2 {
+        parts.push(format!("collision(DSN-015={})", obs.collision.as_str()));
     }
     if parts.is_empty() {
         "-".into()
@@ -262,8 +304,9 @@ fn verify_one_to_one_correspondence(
     Ok(())
 }
 
-/// Evaluate controlled `design.ux-matrix` JSON reports against independent ground-truth labels.
-/// Enforces strict 1-to-1 bijection between fixtures and labels and complete non-empty evidence.
+/// Evaluate controlled `design.ux-matrix` JSON reports against independent ground-truth labels
+/// using explicit discriminated `RuleMeasurementState` values (`MeasuredPass`, `MeasuredFail`,
+/// `NotApplicable`, `InsufficientEvidence`). Never credits unmeasured rules as true negatives.
 pub fn evaluate_ground_truth_accuracy(
     suite: &GroundTruthSuite,
     reports_by_slug: &BTreeMap<String, String>,
@@ -277,17 +320,11 @@ pub fn evaluate_ground_truth_accuracy(
     let mut rows = Vec::with_capacity(suite.cases.len());
     let mut matched_cases = 0usize;
     for case in &suite.cases {
-        let rep = &reports_by_slug[&case.slug];
-        let (obs_c, obs_t, obs_col) = observed_high_rules(rep, &case.slug)?;
-        let (exp_c, exp_t, exp_col) = (
-            case.expected_ground_truth.contrast == "fail",
-            case.expected_ground_truth.target == "fail",
-            case.expected_ground_truth.collision == "fail",
-        );
-        contrast.record(exp_c, obs_c);
-        target.record(exp_t, obs_t);
-        collision.record(exp_col, obs_col);
-        let (c_ok, t_ok, col_ok) = (exp_c == obs_c, exp_t == obs_t, exp_col == obs_col);
+        let exp = expected_measurement_for_case(case)?;
+        let obs = observed_measurement_states(&reports_by_slug[&case.slug], &case.slug)?;
+        let c_ok = contrast.record_state(exp.contrast, obs.contrast);
+        let t_ok = target.record_state(exp.target, obs.target);
+        let col_ok = collision.record_state(exp.collision, obs.collision);
         let matched = c_ok && t_ok && col_ok;
         if matched {
             matched_cases += 1;
@@ -298,10 +335,14 @@ pub fn evaluate_ground_truth_accuracy(
             contrast_ok: c_ok,
             target_ok: t_ok,
             collision_ok: col_ok,
-            detail: mismatch_detail(c_ok, t_ok, col_ok),
+            observed: obs,
+            detail: mismatch_detail((c_ok, t_ok, col_ok), obs),
         });
     }
     Ok(GroundTruthAccuracyReport {
+        schema_version: suite.schema_version,
+        provenance_verified: suite.schema_version == GROUND_TRUTH_SCHEMA_VERSION_V2
+            && suite.provenance.is_some(),
         oracle: suite.oracle.clone(),
         total_cases: suite.cases.len(),
         matched_cases,
@@ -318,11 +359,13 @@ fn fmt_opt_rate(v: Option<f64>) -> String {
 
 fn fmt_dim(name: &str, m: ConfusionMatrix) -> String {
     format!(
-        "{name}: tp={} fp={} fn={} tn={} precision={} recall={}",
+        "{name}: tp={} fp={} fn={} tn={} na={} insuf={} precision={} recall={}",
         m.tp,
         m.fp,
         m.fn_count,
         m.tn,
+        m.not_applicable,
+        m.insufficient_evidence,
         fmt_opt_rate(m.precision()),
         fmt_opt_rate(m.recall())
     )
@@ -334,9 +377,19 @@ pub fn render_ground_truth_accuracy_tsv(rep: &GroundTruthAccuracyReport, gt_labe
     let _ = writeln!(out, "check_kind: defect_detection_accuracy");
     let _ = writeln!(
         out,
-        "scope_note: evaluates controlled scene High findings against independent ground-truth labels; separate from baseline reproducibility"
+        "scope_note: evaluates controlled scene discriminated RuleMeasurementState against independent ground-truth labels; separate from baseline reproducibility"
     );
     let _ = writeln!(out, "ground_truth: {gt_label}");
+    let _ = writeln!(
+        out,
+        "provenance: {} (schema v{})",
+        if rep.provenance_verified {
+            "verified"
+        } else {
+            "unverified"
+        },
+        rep.schema_version
+    );
     let _ = writeln!(out, "oracle: {}", rep.oracle);
     let _ = writeln!(
         out,
@@ -350,6 +403,11 @@ pub fn render_ground_truth_accuracy_tsv(rep: &GroundTruthAccuracyReport, gt_labe
         } else {
             "insufficient"
         }
+    );
+    let _ = writeln!(
+        out,
+        "insufficient_evidence: {}",
+        rep.total_insufficient_evidence()
     );
     let _ = writeln!(out, "matched: {}/{}", rep.matched_cases, rep.total_cases);
     let _ = writeln!(out, "{}", fmt_dim("contrast", rep.contrast));

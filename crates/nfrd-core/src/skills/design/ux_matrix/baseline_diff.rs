@@ -263,6 +263,34 @@ fn row_cells(rows: &[BaselineRow], rule: &str) -> [Option<f64>; 5] {
         .map_or([None; 5], |r| r.cells.as_array())
 }
 
+fn check_measurement_deltas(
+    bm: Option<super::measurement::BaselineMeasurements>,
+    cm: Option<super::measurement::BaselineMeasurements>,
+    regs: &mut Vec<BaselineDelta>,
+) {
+    use super::measurement::RuleMeasurementState as State;
+    let (Some(b), Some(c)) = (bm, cm) else {
+        return;
+    };
+    for (rule, bs, cs) in [
+        ("DSN-024", b.contrast, c.contrast),
+        ("DSN-017", b.target, c.target),
+        ("DSN-015", b.collision, c.collision),
+    ] {
+        let degraded = (bs.is_measured() && !cs.is_measured())
+            || (bs == State::MeasuredPass && cs == State::MeasuredFail);
+        if degraded {
+            regs.push(make_delta(
+                "measurement_degraded",
+                rule,
+                "overall",
+                (None, None),
+                "High",
+            ));
+        }
+    }
+}
+
 pub fn compare_ux_baseline(
     baseline: &UxBaseline,
     current: &UxBaseline,
@@ -287,6 +315,11 @@ pub fn compare_ux_baseline(
         tolerance,
         &mut regressions,
         &mut improvements,
+    );
+    check_measurement_deltas(
+        baseline.measurements,
+        current.measurements,
+        &mut regressions,
     );
     for spec in RULES {
         let bc = row_cells(&baseline.matrix, spec.rule);

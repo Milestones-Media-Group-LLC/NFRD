@@ -27,15 +27,19 @@ pub use ux_matrix::golden_accuracy::{
     GroundTruthAccuracyReport, GroundTruthCase, GroundTruthSuite, evaluate_ground_truth_accuracy,
     parse_ground_truth_suite, render_ground_truth_accuracy_tsv,
 };
+pub use ux_matrix::golden_provenance::{
+    ExpectedMeasurementStates, GROUND_TRUTH_SCHEMA_VERSION_V2, GroundTruthProvenance,
+    compute_ground_truth_provenance_sha256, expected_measurement_for_case,
+};
 pub use ux_matrix::{
     BASELINE_VERSION, BaselineCells, BaselineCoverageEntry, BaselineDelta, BaselineDiffReport,
-    BaselineManifold, BaselineRow, BaselineViewportCurve, CRAFT_AXES, DEFAULT_BASELINE_TOLERANCE,
-    MANIFOLD_VERSION, MATRIX_SPEC_VERSION, ManifoldProjection, MatrixSpec, UxBaseline, UxManifold,
-    VIEWPORT_KNOTS_PX, ViewportCurveFit, audit_ux_matrix, baseline_from_report_json,
-    builtin_matrix_preset, builtin_ux_manifold, calibrate_matrix_spec, compare_ux_baseline,
-    distill_ux_manifold, manifold_config_digest, parse_matrix_spec, parse_ux_baseline,
-    parse_ux_manifold, phi_basis, render_baseline_diff_json, render_baseline_diff_tsv,
-    render_ux_baseline_json,
+    BaselineManifold, BaselineMeasurements, BaselineRow, BaselineViewportCurve, CRAFT_AXES,
+    DEFAULT_BASELINE_TOLERANCE, MANIFOLD_VERSION, MATRIX_SPEC_VERSION, ManifoldProjection,
+    MatrixSpec, RuleMeasurement, RuleMeasurementState, UxBaseline, UxManifold, VIEWPORT_KNOTS_PX,
+    ViewportCurveFit, audit_ux_matrix, baseline_from_report_json, builtin_matrix_preset,
+    builtin_ux_manifold, calibrate_matrix_spec, compare_ux_baseline, distill_ux_manifold,
+    manifold_config_digest, parse_matrix_spec, parse_ux_baseline, parse_ux_manifold, phi_basis,
+    render_baseline_diff_json, render_baseline_diff_tsv, render_ux_baseline_json,
 };
 
 use super::normalize_newlines;

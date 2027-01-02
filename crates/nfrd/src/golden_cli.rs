@@ -26,7 +26,7 @@ pub(crate) fn read_bounded(path: &Path) -> Result<String, Box<dyn std::error::Er
     Ok(String::from_utf8(bytes)?.replace("\r\n", "\n"))
 }
 
-fn write_regular(path: &Path, content: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) fn write_regular(path: &Path, content: &str) -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(m) = std::fs::symlink_metadata(path)
         && m.file_type().is_symlink()
     {
@@ -190,7 +190,8 @@ fn run_record(
     );
     let preset = eff_preset.unwrap_or("wcag-2.2-aa");
     let scope = eff_scope.unwrap_or(ScopeArg::Viewport);
-    let curve_json = crate::calibrate_cli::load_curve_json(curve_file)?;
+    let prepared_manifold = crate::golden_manifold_cli::prepare_custom_manifold(curve_file)?;
+    let curve_json = prepared_manifold.as_ref().map(|m| m.compact_json.as_str());
     let scene_raw = capture_or_read_scene(args, preset, scope)?;
     validate_complete_ux_scene_json(&scene_raw).map_err(|reason| {
         format!(
@@ -203,7 +204,7 @@ fn run_record(
         Some(preset),
         scope.as_str(),
         curve_id,
-        curve_json.as_deref(),
+        curve_json,
     );
     let report_json = audit_ux_matrix(&input)?;
     let captured_at = args.captured_at.clone().unwrap_or_else(utc_today);
@@ -219,6 +220,9 @@ fn run_record(
             args.slug, baseline.coverage_status, baseline.truncated
         )
         .into());
+    }
+    if let Some(ref pm) = prepared_manifold {
+        crate::golden_manifold_cli::persist_custom_manifold(&dir, pm)?;
     }
     write_golden_pair(&dir, args, preset, &scene_raw, &baseline)
 }
@@ -252,13 +256,19 @@ fn verify_one(
         ));
     }
     let base = parse_ux_baseline(&base_raw)?;
-    let curve_id = base.manifold.as_ref().map(|m| m.id.as_str());
+    let (curve_id, curve_json) = match base.manifold.as_ref() {
+        Some(bm) => match crate::golden_manifold_cli::resolve_verified_manifold(dir, bm) {
+            Ok(pair) => pair,
+            Err((verdict, msg)) => return Ok((verdict.into(), true, Some(msg))),
+        },
+        None => (None, None),
+    };
     let input = build_audit_input(
         &scene_raw,
         base.matrix_preset.as_deref(),
         &base.scope,
         curve_id,
-        None,
+        curve_json.as_deref(),
     );
     let report = audit_ux_matrix(&input)?;
     let curr = baseline_from_report_json(&report)?;
@@ -370,7 +380,7 @@ pub(crate) fn dispatch_ux_golden(cli: &Cli) -> Result<Option<()>, Box<dyn std::e
         UxGoldenCmd::EvalAccuracy { dir, ground_truth } => {
             let resolved = resolve_dir(dir.as_deref(), defs.as_ref())?;
             let (out, failed) =
-                crate::ux_defaults_cli::run_eval_accuracy(&resolved, ground_truth.as_deref())?;
+                crate::golden_manifold_cli::run_eval_accuracy(&resolved, ground_truth.as_deref())?;
             print!("{out}");
             if failed {
                 std::process::exit(2);
