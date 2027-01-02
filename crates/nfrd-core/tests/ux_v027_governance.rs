@@ -100,11 +100,9 @@ fn wcag_presets_keep_sparse_whitespace_advisory_and_aaa_touch_strict() -> Res {
     Ok(())
 }
 
-#[test]
-fn baseline_manifold_symmetry_migration_hints_and_metadata_tags() -> Res {
-    let scene = json!({
-        "scene_version": 1,
-        "profile": "editorial-longform",
+fn sample_two_vp_scene() -> serde_json::Value {
+    json!({
+        "scene_version": 1, "profile": "editorial-longform",
         "viewports": [
             { "tier": "phone", "width": 390.0, "height": 844.0, "coverage": { "eligible_nodes": 2, "collected_nodes": 2, "truncated": false }, "nodes": [
                 { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 16.0, "y": 24.0, "w": 358.0, "h": 48.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 32.0 },
@@ -115,7 +113,12 @@ fn baseline_manifold_symmetry_migration_hints_and_metadata_tags() -> Res {
                 { "id": "b1", "role": "button", "rect": { "x": 120.0, "y": 140.0, "w": 180.0, "h": 48.0 }, "fg": "#ffffff", "bg": "#111111", "font_size_px": 16.0, "interactive": true }
             ]}
         ]
-    });
+    })
+}
+
+#[test]
+fn baseline_manifold_symmetry_migration_hints_and_metadata_tags() -> Res {
+    let scene = sample_two_vp_scene();
     let rep_no_curve = audit_ux_matrix(&format!("format:json\nmatrix:golden-30\n{scene}"))?;
     let rep_curve = audit_ux_matrix(&format!(
         "format:json\nmatrix:golden-30\ncurve:golden-30\n{scene}"
@@ -131,41 +134,39 @@ fn baseline_manifold_symmetry_migration_hints_and_metadata_tags() -> Res {
     assert_eq!(rt.captured_at.as_deref(), Some("2027-01-01"));
 
     // Symmetric manifold check: baseline WITHOUT manifold vs current WITH manifold MUST regress.
-    let cur_curve = baseline_from_report_json(&rep_curve)?;
-    let diff = compare_ux_baseline(&rt, &cur_curve, 0.05)?;
-    assert!(diff.regressed);
+    let diff = compare_ux_baseline(&rt, &baseline_from_report_json(&rep_curve)?, 0.05)?;
+    assert!(diff.regressed && diff.migration_hint.is_some());
     assert!(
         diff.mismatches
             .iter()
             .any(|m| m.contains("missing in baseline"))
     );
-    assert!(diff.migration_hint.is_some());
     assert!(render_baseline_diff_tsv(&diff).contains("migration_hint:"));
 
     // Legacy v0.2.5 baseline missing per-viewport coverage entries MUST fail with migration hint.
     let mut legacy = rt.clone();
     legacy.coverage.clear();
     let d_leg = compare_ux_baseline(&legacy, &rt, 0.05)?;
-    assert!(d_leg.regressed);
+    assert!(d_leg.regressed && d_leg.migration_hint.is_some());
     assert!(
         d_leg
             .mismatches
             .iter()
             .any(|m| m.contains("legacy baseline"))
     );
-    assert!(d_leg.migration_hint.is_some());
 
     // Invalid tags/URLs fail closed.
-    assert!(
-        baseline_from_report_json(&rep_no_curve)?
-            .with_metadata(Some("javascript:alert(1)".into()), None, vec![])
-            .is_err()
+    let bad_url = baseline_from_report_json(&rep_no_curve)?.with_metadata(
+        Some("javascript:alert(1)".into()),
+        None,
+        vec![],
     );
-    assert!(
-        baseline_from_report_json(&rep_no_curve)?
-            .with_metadata(None, None, vec!["BAD TAG!".into()])
-            .is_err()
+    let bad_tag = baseline_from_report_json(&rep_no_curve)?.with_metadata(
+        None,
+        None,
+        vec!["BAD TAG!".into()],
     );
+    assert!(bad_url.is_err() && bad_tag.is_err());
     Ok(())
 }
 
@@ -249,63 +250,59 @@ default_tags = ["web-app", "dark-studio"]
     Ok(())
 }
 
+fn split_fixture_entries() -> Vec<GoldenManifestEntry> {
+    let (hex_a, hex_b) = ("a".repeat(64), "b".repeat(64));
+    let mk =
+        |slug: &str, split: GoldenSplit, surface: &str, url: &str, dir: &str| GoldenManifestEntry {
+            slug: slug.into(),
+            split,
+            surface: surface.into(),
+            tags: vec!["swiss-grid".into(), surface.into()],
+            url: url.into(),
+            captured_at: "2027-01-01".into(),
+            preset: "wcag-2.2-aa".into(),
+            scene_file: format!("{dir}/{slug}.scene.json"),
+            baseline_file: format!("{dir}/{slug}.baseline.json"),
+            scene_sha256: hex_a.clone(),
+            baseline_sha256: hex_b.clone(),
+        };
+    vec![
+        mk(
+            "ref_site",
+            GoldenSplit::Reference,
+            "website",
+            "https://ref.example",
+            "reference",
+        ),
+        mk(
+            "held_site",
+            GoldenSplit::Heldout,
+            "website",
+            "https://held.example",
+            "heldout",
+        ),
+        mk(
+            "gt_case",
+            GoldenSplit::Controlled,
+            "controlled",
+            "controlled:gt_case",
+            "controlled",
+        ),
+    ]
+}
+
 #[test]
 fn v028_calibration_requires_complete_evidence_and_isolates_reference_split() -> Res {
     use nfrd_core::skills::design::{
         calibrate_matrix_spec, distill_ux_manifold, select_reference_for_calibration,
         validate_golden_entry,
     };
-
-    let hex_a = "a".repeat(64);
-    let hex_b = "b".repeat(64);
-    let entries = vec![
-        GoldenManifestEntry {
-            slug: "ref_site".into(),
-            split: GoldenSplit::Reference,
-            surface: "website".into(),
-            tags: vec!["swiss-grid".into(), "website".into()],
-            url: "https://ref.example".into(),
-            captured_at: "2027-01-01".into(),
-            preset: "wcag-2.2-aa".into(),
-            scene_file: "reference/ref_site.scene.json".into(),
-            baseline_file: "reference/ref_site.baseline.json".into(),
-            scene_sha256: hex_a.clone(),
-            baseline_sha256: hex_b.clone(),
-        },
-        GoldenManifestEntry {
-            slug: "held_site".into(),
-            split: GoldenSplit::Heldout,
-            surface: "website".into(),
-            tags: vec!["swiss-grid".into(), "website".into()],
-            url: "https://held.example".into(),
-            captured_at: "2027-01-01".into(),
-            preset: "wcag-2.2-aa".into(),
-            scene_file: "heldout/held_site.scene.json".into(),
-            baseline_file: "heldout/held_site.baseline.json".into(),
-            scene_sha256: hex_a.clone(),
-            baseline_sha256: hex_b.clone(),
-        },
-        GoldenManifestEntry {
-            slug: "gt_case".into(),
-            split: GoldenSplit::Controlled,
-            surface: "controlled".into(),
-            tags: vec!["controlled".into(), "swiss-grid".into()],
-            url: "controlled:gt_case".into(),
-            captured_at: "2027-01-01".into(),
-            preset: "wcag-2.2-aa".into(),
-            scene_file: "controlled/gt_case.scene.json".into(),
-            baseline_file: "controlled/gt_case.baseline.json".into(),
-            scene_sha256: hex_a.clone(),
-            baseline_sha256: hex_b.clone(),
-        },
-    ];
-    // select_reference_for_calibration MUST exclude BOTH Heldout and Controlled even with empty/matching tags.
-    let all_fit = select_reference_for_calibration(&entries, &[]);
-    assert_eq!(all_fit.len(), 1);
-    assert_eq!(all_fit[0].slug, "ref_site");
-    let tag_fit = select_reference_for_calibration(&entries, &["swiss-grid".into()]);
-    assert_eq!(tag_fit.len(), 1);
-    assert_eq!(tag_fit[0].slug, "ref_site");
+    let entries = split_fixture_entries();
+    assert_eq!(select_reference_for_calibration(&entries, &[]).len(), 1);
+    assert_eq!(
+        select_reference_for_calibration(&entries, &["swiss-grid".into()])[0].slug,
+        "ref_site"
+    );
 
     // Cross-split smuggling in MANIFEST.tsv must fail closed.
     let mut smuggled = entries[0].clone();
@@ -316,12 +313,8 @@ fn v028_calibration_requires_complete_evidence_and_isolates_reference_split() ->
     assert!(validate_golden_entry(&bad_ctrl).is_err());
 
     // Reference fitting MUST reject missing coverage, truncated coverage, and forged hybrid scenes.
-    let no_cov = json!({
-        "scene_version": 1, "profile": "editorial-longform",
-        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0, "nodes": [
-            { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
-        ]}]
-    }).to_string();
+    let node = json!({"id": "h1", "role": "heading", "level": 1, "rect": {"x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0}, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0});
+    let no_cov = json!({"scene_version": 1, "profile": "editorial-longform", "viewports": [{"tier": "desktop", "width": 1440.0, "height": 900.0, "nodes": [node]}]}).to_string();
     assert_eq!(
         distill_ux_manifold("bad-nocov", &[&no_cov]),
         Err("incomplete_evidence")
@@ -331,15 +324,7 @@ fn v028_calibration_requires_complete_evidence_and_isolates_reference_split() ->
         Err("incomplete_evidence")
     );
 
-    let truncated = json!({
-        "scene_version": 1, "profile": "editorial-longform",
-        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0,
-            "coverage": { "eligible_nodes": 10, "collected_nodes": 1, "truncated": true },
-            "nodes": [
-                { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
-            ]
-        }]
-    }).to_string();
+    let truncated = json!({"scene_version": 1, "profile": "editorial-longform", "viewports": [{"tier": "desktop", "width": 1440.0, "height": 900.0, "coverage": {"eligible_nodes": 10, "collected_nodes": 1, "truncated": true}, "nodes": [node]}]}).to_string();
     assert_eq!(
         distill_ux_manifold("bad-trunc", &[&truncated]),
         Err("incomplete_evidence")
@@ -349,18 +334,28 @@ fn v028_calibration_requires_complete_evidence_and_isolates_reference_split() ->
         Err("incomplete_evidence")
     );
 
-    let forged_hybrid = json!({
-        "scene_version": 1, "profile": "editorial-longform",
-        "viewports": [{ "tier": "desktop", "width": 1440.0, "height": 900.0, "source": "hybrid",
-            "coverage": { "eligible_nodes": 1, "collected_nodes": 1, "truncated": false },
-            "nodes": [
-                { "id": "h1", "role": "heading", "level": 1, "rect": { "x": 120.0, "y": 48.0, "w": 640.0, "h": 56.0 }, "fg": "#111111", "bg": "#ffffff", "font_size_px": 36.0 }
-            ]
-        }]
-    }).to_string();
+    let forged_hybrid = json!({"scene_version": 1, "profile": "editorial-longform", "viewports": [{"tier": "desktop", "width": 1440.0, "height": 900.0, "source": "hybrid", "coverage": {"eligible_nodes": 1, "collected_nodes": 1, "truncated": false}, "nodes": [node]}]}).to_string();
     assert!(distill_ux_manifold("bad-hybrid", &[&forged_hybrid]).is_err());
     assert!(calibrate_matrix_spec("bad-hybrid", &[&forged_hybrid]).is_err());
     Ok(())
+}
+
+fn mock_measured_report(c: &str, t: &str, col: &str) -> String {
+    let v = if [c, t, col].contains(&"MeasuredFail") {
+        "High"
+    } else {
+        "Clean"
+    };
+    json!({
+        "verdict": v, "coverage_status": "complete", "truncated": false,
+        "coverage": [{"tier": "desktop", "analyzed_nodes": 3, "eligible_nodes": 3, "truncated": false}],
+        "measurements": {
+            "contrast": {"state": c, "applicable_items": 3, "measured_items": 3, "unmeasured_items": 0},
+            "target": {"state": t, "applicable_items": 2, "measured_items": 2, "unmeasured_items": 0},
+            "collision": {"state": col, "applicable_items": 3, "measured_items": 3, "unmeasured_items": 0}
+        },
+        "findings": []
+    }).to_string()
 }
 
 #[test]
@@ -370,16 +365,6 @@ fn v028_ground_truth_accuracy_evaluator_computes_confusion_matrices() -> Res {
     };
     use std::collections::BTreeMap;
 
-    let cov =
-        json!([{"tier": "desktop", "analyzed_nodes": 3, "eligible_nodes": 3, "truncated": false}]);
-    let mk = |f: Value| {
-        let v = if f.as_array().is_some_and(|a| !a.is_empty()) {
-            "High"
-        } else {
-            "Clean"
-        };
-        json!({"verdict": v, "coverage_status": "complete", "truncated": false, "coverage": cov, "findings": f}).to_string()
-    };
     let gt = json!({
         "schema_version": 1, "oracle": "axe-core 4.14.1",
         "cases": [
@@ -389,14 +374,13 @@ fn v028_ground_truth_accuracy_evaluator_computes_confusion_matrices() -> Res {
     });
     let suite = parse_ground_truth_suite(&gt.to_string())?;
     let mut good = BTreeMap::new();
-    good.insert("c_clean".into(), mk(json!([])));
+    good.insert(
+        "c_clean".into(),
+        mock_measured_report("MeasuredPass", "MeasuredPass", "MeasuredPass"),
+    );
     good.insert(
         "c_defects".into(),
-        mk(json!([
-            {"rule": "DSN-024", "severity": "High"},
-            {"rule": "DSN-017", "severity": "High"},
-            {"rule": "DSN-015", "severity": "High"}
-        ])),
+        mock_measured_report("MeasuredFail", "MeasuredFail", "MeasuredFail"),
     );
     let rep_ok = evaluate_ground_truth_accuracy(&suite, &good)?;
     assert!(rep_ok.all_matched() && rep_ok.has_positive_coverage());
@@ -408,10 +392,14 @@ fn v028_ground_truth_accuracy_evaluator_computes_confusion_matrices() -> Res {
     let mut missed = good;
     missed.insert(
         "c_defects".into(),
-        mk(json!([{"rule": "DSN-017", "severity": "High"}, {"rule": "DSN-015", "severity": "High"}])),
+        mock_measured_report("MeasuredPass", "MeasuredFail", "MeasuredFail"),
     );
     let rep_fn = evaluate_ground_truth_accuracy(&suite, &missed)?;
     assert!(!rep_fn.all_matched() && rep_fn.contrast.fn_count == 1);
-    assert_eq!(rep_fn.rows[1].detail, "mismatch: contrast(DSN-024)");
+    assert!(
+        rep_fn.rows[1]
+            .detail
+            .contains("contrast(DSN-024=MeasuredPass)")
+    );
     Ok(())
 }

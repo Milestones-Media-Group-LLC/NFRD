@@ -23,6 +23,8 @@ mod doctor_cli;
 mod doctor_probe;
 #[cfg(feature = "design")]
 mod golden_cli;
+#[cfg(feature = "design")]
+mod golden_manifold_cli;
 #[cfg(feature = "mcp")]
 mod mcp;
 #[cfg(feature = "package")]
