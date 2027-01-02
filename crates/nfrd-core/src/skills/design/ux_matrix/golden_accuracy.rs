@@ -237,6 +237,7 @@ fn observed_measurement_states(
     if let Some(p) = prov {
         super::golden_provenance::validate_report_capture_contract(&v, p, slug)?;
     }
+    super::golden_provenance::validate_report_state_consistency(&v, slug, prov.is_some())?;
     let meas = v.get("measurements").ok_or_else(|| {
         Error::InvalidCatalog(format!("missing measurements object in report for {slug}"))
     })?;

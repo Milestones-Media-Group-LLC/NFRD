@@ -169,7 +169,7 @@ fn verify_controlled_case_provenance(
 ) -> Result<String, Box<dyn std::error::Error>> {
     use nfrd_core::hash::sha256_hex;
     use nfrd_core::skills::design::{
-        validate_complete_controlled_scene_for_preset, validate_scene_capture_contract,
+        validate_complete_controlled_scene_for_preset, validate_scene_provenance_contract,
     };
     if entry.preset != prov.preset {
         return Err(format!(
@@ -195,14 +195,12 @@ fn verify_controlled_case_provenance(
     if sha256_hex(scene_raw.as_bytes()) != entry.scene_sha256 {
         return Err(format!("controlled scene sha256 mismatch for {}", entry.slug).into());
     }
-    validate_scene_capture_contract(&scene_raw, &prov.viewports, &prov.scope).map_err(
-        |reason| {
-            format!(
-                "controlled scene '{}' failed declared provenance capture contract: {reason}",
-                entry.slug
-            )
-        },
-    )?;
+    validate_scene_provenance_contract(&scene_raw, prov).map_err(|reason| {
+        format!(
+            "controlled scene '{}' failed declared provenance capture contract: {reason}",
+            entry.slug
+        )
+    })?;
     validate_complete_controlled_scene_for_preset(
         &scene_raw,
         Some(&prov.preset),
@@ -283,7 +281,8 @@ pub(crate) fn verify_controlled_dir_provenance(
     scope: &str,
 ) -> Result<(), String> {
     use nfrd_core::skills::design::{
-        GROUND_TRUTH_SCHEMA_VERSION_V2, parse_ground_truth_suite, validate_scene_capture_contract,
+        GROUND_TRUTH_SCHEMA_VERSION_V2, parse_ground_truth_suite,
+        validate_scene_provenance_contract,
     };
     let gt_path = dir.join("controlled/ground_truth.json");
     if !gt_path.exists() {
@@ -314,7 +313,7 @@ pub(crate) fn verify_controlled_dir_provenance(
             prov.scope
         ));
     }
-    validate_scene_capture_contract(scene_raw, &prov.viewports, &prov.scope)
+    validate_scene_provenance_contract(scene_raw, prov)
         .map_err(|reason| format!("declared provenance capture contract failed: {reason}"))
 }
 

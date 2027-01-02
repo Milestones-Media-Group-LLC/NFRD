@@ -10,6 +10,7 @@ mod baseline_manifold;
 mod confidence;
 mod continuity;
 mod ergonomics;
+pub(super) mod evidence_model;
 mod fit;
 mod geometry;
 pub(super) mod golden;
@@ -222,16 +223,14 @@ fn run_eval_rules(
     let mut vp_meas = Vec::with_capacity(scene.viewports.len());
     for vp in &scene.viewports {
         let col = vp.tier.column_idx();
-        let (d15, d17) = (
-            geometry::eval_dsn015(vp),
-            ergonomics::eval_dsn017(vp, bands),
-        );
-        let (d24, contrast) = perception::eval_dsn024_with_evidence(vp, bands);
+        let d15 = geometry::eval_dsn015(vp);
+        let (d17, tgt, tgt_r) = ergonomics::eval_dsn017_with_evidence(vp, bands);
+        let (d24, ctr, ctr_r) = perception::eval_dsn024_with_evidence(vp, bands);
         vp_meas.push(measurement_vp::build_vp_measurements(
             vp,
             d15.as_ref(),
-            &d17,
-            contrast,
+            (tgt, tgt_r),
+            (ctr, ctr_r),
         ));
         st.record(0, col, d15);
         st.record_dual(1, col, d17);
@@ -283,7 +282,9 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
     let mut st = EvalState::new(p.tone, eff_scope, vp_sources);
     let vp_meas = run_eval_rules(scene, bands, &mut st);
     let sum = summarize_cells(&st.ch);
-    let measurements = measurement::summarize_measurements(vp_meas, &st.ch.cells, &st.findings);
+    let dims_ok = evidence_model::scene_has_canonical_tier_dims(scene);
+    let measurements =
+        measurement::summarize_measurements(vp_meas, &st.ch.cells, &st.findings, dims_ok);
     let (verdict, incomplete_reason, bell_state) =
         measurement::apply_verdict(sum.verdict, sum.reason, sum.bell_state, &measurements);
     let curve = p.curve.map(|m| {

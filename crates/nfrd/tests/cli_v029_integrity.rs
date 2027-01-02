@@ -98,6 +98,7 @@ fn write_v2_single_gt(dir: &Path, html_raw: &str, scene_raw: &str, target_state:
             collector_version: "nfrd-ux-collector/1".into(),
             captured_at: "2027-01-01".into(),
             viewports: vec!["desktop".into()],
+            viewport_specs: Default::default(),
             preset: "wcag-2.2-aa".into(),
             scope: "viewport".into(),
             labels_sha256: String::new(),
