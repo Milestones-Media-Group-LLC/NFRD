@@ -136,7 +136,8 @@
             "h": 44.0
           },
           "parent_id": "section-main-benchmark-page-structured-edi",
-          "bg": "#111827",
+          "fg": "#111827",
+          "bg": "#f3f4f6",
           "interactive": true,
           "non_text": true
         },
@@ -406,7 +407,8 @@
             "h": 44.0
           },
           "parent_id": "section-main-benchmark-page-structured-edi",
-          "bg": "#111827",
+          "fg": "#111827",
+          "bg": "#f3f4f6",
           "interactive": true,
           "non_text": true
         },

@@ -14,6 +14,22 @@ pub(super) struct ContrastCtx {
     pub refs: Vec<String>,
 }
 
+/// True when a resolved `DSN-024` outcome is uncertain/unverified rather than a
+/// confirmed WCAG pass or confirmed WCAG failure.
+pub(super) fn is_uncertain_outcome(o: &CellOutcome) -> bool {
+    o.conflicting_evidence
+        || matches!(
+            o.evidence_override,
+            Some(
+                "animated_uncertain"
+                    | "translucent_uncertain"
+                    | "gradient_uncertain"
+                    | "pixel_uncertain"
+                    | "conflicting_evidence"
+            )
+        )
+}
+
 pub(super) fn ccell(
     score: i16,
     value: f64,
@@ -260,4 +276,20 @@ pub(super) fn eval_rendered(
         conf,
         ev,
     )
+}
+
+pub(super) fn halo_outcome(sigma: f64, refs: Vec<String>, soft: bool) -> CellOutcome {
+    let mut o = cell(
+        super::fit::score_ramp_down(sigma, 0.08, 0.18, 0.35),
+        sigma,
+        0.18,
+        "halo_noise",
+        "Add a solid surface or scrim behind text over noisy backgrounds.",
+    )
+    .with_refs(refs);
+    if soft {
+        o = o.mark_soft();
+        o.score = o.score.max(-499);
+    }
+    o
 }

@@ -338,22 +338,6 @@ fn node_contrast_outcome(
     node.pixel_contrast.map(|pr| eval_pixel_only(node, pr, ctx))
 }
 
-fn halo_outcome(sigma: f64, refs: Vec<String>, soft: bool) -> CellOutcome {
-    let mut o = cell(
-        score_ramp_down(sigma, 0.08, 0.18, 0.35),
-        sigma,
-        0.18,
-        "halo_noise",
-        "Add a solid surface or scrim behind text over noisy backgrounds.",
-    )
-    .with_refs(refs);
-    if soft {
-        o = o.mark_soft();
-        o.score = o.score.max(-499);
-    }
-    o
-}
-
 fn push_harsh_ratio(out: &mut super::fit::DualOutcome, vp: &ViewportSnapshot, bands: ProfileBands) {
     if bands.anti_halation
         && let Some(harsh_ratio) = vp.pixel_stats.and_then(|p| p.harsh_bw_ratio)
@@ -372,9 +356,36 @@ fn push_harsh_ratio(out: &mut super::fit::DualOutcome, vp: &ViewportSnapshot, ba
     }
 }
 
-pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> super::fit::DualOutcome {
-    let mut out = super::fit::DualOutcome::default();
-    let mut any_node_halo = false;
+fn record_node_halo(
+    idx: usize,
+    node: &SceneNode,
+    node_uncertain: bool,
+    out: &mut super::fit::DualOutcome,
+    tally: &mut super::measurement_vp::ContrastTally,
+) -> bool {
+    let Some(sigma) = node.halo_luma_sigma else {
+        return false;
+    };
+    let raw_h = score_ramp_down(sigma, 0.08, 0.18, 0.35);
+    let soft = node.animated || (node_uncertain && raw_h > -500);
+    tally.record_halo(false, !soft && raw_h < 0);
+    out.push(Some(super::confidence::halo_outcome(
+        sigma,
+        vec![node_ref(idx, &node.id)],
+        soft,
+    )));
+    true
+}
+
+pub(super) fn eval_dsn024_with_evidence(
+    vp: &ViewportSnapshot,
+    bands: ProfileBands,
+) -> (super::fit::DualOutcome, super::measurement::RuleMeasurement) {
+    let (mut out, mut tally, mut any_node_halo) = (
+        super::fit::DualOutcome::default(),
+        super::measurement_vp::ContrastTally::default(),
+        false,
+    );
     let eff_src = if super::pixel_gate::has_verified_pixels(vp) {
         vp.source
     } else {
@@ -385,22 +396,16 @@ pub(super) fn eval_dsn024(vp: &ViewportSnapshot, bands: ProfileBands) -> super::
             continue;
         }
         let co = node_contrast_outcome(idx, node, bands, eff_src);
+        tally.record_node(vp, node, co.as_ref());
         let node_uncertain = co.as_ref().is_some_and(|o| o.soft_override && o.score < 0);
         out.push(co);
-        if let Some(sigma) = node.halo_luma_sigma {
-            any_node_halo = true;
-            let raw_h = score_ramp_down(sigma, 0.08, 0.18, 0.35);
-            let soft = node.animated || (node_uncertain && raw_h > -500);
-            out.push(Some(halo_outcome(
-                sigma,
-                vec![node_ref(idx, &node.id)],
-                soft,
-            )));
-        }
+        any_node_halo |= record_node_halo(idx, node, node_uncertain, &mut out, &mut tally);
     }
     if !any_node_halo && let Some(s) = vp.pixel_stats.and_then(|p| p.halo_luma_sigma_max) {
-        out.push(Some(halo_outcome(s, Vec::new(), false)));
+        let h = super::confidence::halo_outcome(s, Vec::new(), false);
+        tally.record_halo(true, h.score < 0);
+        out.push(Some(h));
     }
     push_harsh_ratio(&mut out, vp, bands);
-    out
+    (out, tally.finalize())
 }
