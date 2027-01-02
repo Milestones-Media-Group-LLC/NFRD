@@ -342,6 +342,22 @@ fn execute_ux_collect(args: CollectArgs<'_>) -> Result<(), Box<dyn std::error::E
     Ok(())
 }
 
+type ResolvedCollectDefaults = (Option<String>, ScopeArg, Option<String>, Option<PathBuf>);
+
+fn resolve_collect_ux_defaults<'a>(
+    cli: &crate::cli_args::Cli,
+    flags: crate::ux_defaults_cli::UxOverrideFlags<'a>,
+) -> Result<ResolvedCollectDefaults, Box<dyn std::error::Error>> {
+    let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
+    let (p, s, c, cf) = crate::ux_defaults_cli::ResolvedUxDefaults::merge_ux(defs.as_ref(), flags);
+    Ok((
+        p.map(str::to_string),
+        s.unwrap_or(ScopeArg::Viewport),
+        c.map(str::to_string),
+        cf.map(Path::to_path_buf),
+    ))
+}
+
 pub(crate) fn dispatch_ux_collect(
     cli: &crate::cli_args::Cli,
 ) -> Result<Option<()>, Box<dyn std::error::Error>> {
@@ -370,19 +386,19 @@ pub(crate) fn dispatch_ux_collect(
     else {
         return Ok(None);
     };
-    let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
-    let (p, c, cf) = crate::ux_defaults_cli::ResolvedUxDefaults::merge_collect(
-        defs.as_ref(),
-        preset.as_deref(),
-        matrix_spec.is_some(),
-        curve.as_deref(),
-        curve_file.as_deref(),
-    );
+    let flags = crate::ux_defaults_cli::UxOverrideFlags {
+        preset: preset.as_deref(),
+        suppress_preset: matrix_spec.is_some() || profile.is_some(),
+        scope: *scope,
+        curve: curve.as_deref(),
+        curve_file: curve_file.as_deref(),
+    };
+    let (p, eff_scope, c, cf) = resolve_collect_ux_defaults(cli, flags)?;
     execute_ux_collect(CollectArgs {
         url,
         viewports,
-        scope: *scope,
-        preset: p,
+        scope: eff_scope,
+        preset: p.as_deref(),
         profile: profile.as_deref(),
         matrix_spec: matrix_spec.as_deref(),
         tone: *tone,
@@ -397,8 +413,8 @@ pub(crate) fn dispatch_ux_collect(
         write_baseline: write_baseline.as_deref(),
         baseline: baseline.as_deref(),
         baseline_tolerance: *baseline_tolerance,
-        curve: c,
-        curve_file: cf,
+        curve: c.as_deref(),
+        curve_file: cf.as_deref(),
     })?;
     Ok(Some(()))
 }

@@ -20,6 +20,8 @@ pub(crate) struct SkillRunRequest<'a> {
     pub(crate) scope: Option<ScopeArg>,
     pub(crate) curve: Option<&'a str>,
     pub(crate) curve_file: Option<&'a Path>,
+    #[cfg(feature = "design")]
+    pub(crate) ux_defaults: Option<&'a crate::ux_defaults_cli::ResolvedUxDefaults>,
 }
 
 pub(crate) fn skill_max_input_bytes(skill_id: &str) -> usize {
@@ -337,11 +339,17 @@ fn read_single_skill_input(
     let with_scope = apply_cli_scope(req.id, with_preset, req.scope, max_bytes)?;
     #[cfg(feature = "design")]
     {
-        crate::calibrate_cli::apply_cli_curve(
+        let with_curve = crate::calibrate_cli::apply_cli_curve(
             req.id,
             with_scope,
             req.curve,
             req.curve_file,
+            max_bytes,
+        )?;
+        crate::ux_defaults_cli::apply_ux_defaults_to_input(
+            req.id,
+            with_curve,
+            req.ux_defaults,
             max_bytes,
         )
     }
