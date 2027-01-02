@@ -94,6 +94,10 @@ fn clean_viewport(
     del["interactive"] = json!(true);
     del["destructive"] = json!(true);
 
+    let mut nav_home = styled_node("nav-home", "link", [x, y0, w, 48.0], 16.0);
+    nav_home["parent_id"] = json!("nav");
+    nav_home["interactive"] = json!(true);
+
     json!({
         "tier": tier,
         "source": "dom",
@@ -106,7 +110,8 @@ fn clean_viewport(
             media,
             field,
             cta,
-            del
+            del,
+            nav_home
         ],
         "flows": [
             { "from": "field", "to": "cta", "kind": "primary" }

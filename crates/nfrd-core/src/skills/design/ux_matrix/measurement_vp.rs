@@ -78,7 +78,7 @@ pub(super) fn classify_vp_collision(
     }
 }
 
-const fn lattice_rank(state: RuleMeasurementState) -> u8 {
+pub(super) const fn lattice_rank(state: RuleMeasurementState) -> u8 {
     match state {
         RuleMeasurementState::NotApplicable => 0,
         RuleMeasurementState::MeasuredPass => 1,
@@ -88,7 +88,7 @@ const fn lattice_rank(state: RuleMeasurementState) -> u8 {
     }
 }
 
-const fn state_from_rank(rank: u8) -> RuleMeasurementState {
+pub(super) const fn state_from_rank(rank: u8) -> RuleMeasurementState {
     match rank {
         4 => RuleMeasurementState::MeasuredFail,
         3 => RuleMeasurementState::InsufficientEvidence,
