@@ -113,21 +113,13 @@ impl ConfusionMatrix {
     /// Returns `None` when no positive predictions were made (`tp + fp == 0`).
     pub fn precision(self) -> Option<f64> {
         let denom = self.tp + self.fp;
-        if denom == 0 {
-            None
-        } else {
-            Some(self.tp as f64 / denom as f64)
-        }
+        (denom != 0).then_some(self.tp as f64 / denom as f64)
     }
 
     /// Returns `None` when zero ground-truth positive samples exist (`tp + fn == 0`).
     pub fn recall(self) -> Option<f64> {
         let denom = self.tp + self.fn_count;
-        if denom == 0 {
-            None
-        } else {
-            Some(self.tp as f64 / denom as f64)
-        }
+        (denom != 0).then_some(self.tp as f64 / denom as f64)
     }
 }
 
@@ -237,7 +229,13 @@ fn observed_measurement_states(
     if let Some(p) = prov {
         super::golden_provenance::validate_report_capture_contract(&v, p, slug)?;
     }
-    super::golden_provenance::validate_report_state_consistency(&v, slug, prov.is_some())?;
+    use super::report_contract::ReportValidationMode as Rm;
+    let mode = if prov.is_some() {
+        Rm::BenchmarkV2
+    } else {
+        Rm::BenchmarkV1
+    };
+    super::report_contract::validate_report_invariants(&v, slug, mode)?;
     let meas = v.get("measurements").ok_or_else(|| {
         Error::InvalidCatalog(format!("missing measurements object in report for {slug}"))
     })?;

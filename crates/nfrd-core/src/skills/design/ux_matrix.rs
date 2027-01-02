@@ -24,6 +24,7 @@ mod perception;
 pub(super) mod pixel_gate;
 mod rect_math;
 mod render;
+mod report_contract;
 pub(super) mod scene;
 mod scope;
 mod spec;

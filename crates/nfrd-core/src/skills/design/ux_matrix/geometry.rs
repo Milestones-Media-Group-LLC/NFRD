@@ -103,23 +103,32 @@ fn is_intentional_media_layer(a: &SceneNode, b: &SceneNode) -> bool {
     }
 }
 
-fn is_sibling_overlap(a: &SceneNode, b: &SceneNode, vp: &ViewportSnapshot) -> bool {
+fn is_sibling_overlap(
+    a: &SceneNode,
+    b: &SceneNode,
+    vp: &ViewportSnapshot,
+    by_id: &BTreeMap<&str, &SceneNode>,
+) -> bool {
+    use super::evidence_model::is_valid_inline_prose;
     overlap_eligible(b, vp)
-        && !(a.inline_prose && b.inline_prose)
+        && !(is_valid_inline_prose(a, by_id) && is_valid_inline_prose(b, by_id))
         && !is_intentional_media_layer(a, b)
         && a.parent_id == b.parent_id
         && a.z_index == b.z_index
         && intersection_area(a.rect, b.rect) > 1.0
 }
 
-fn find_sibling_overlaps(vp: &ViewportSnapshot) -> (usize, Vec<String>) {
+fn find_sibling_overlaps(
+    vp: &ViewportSnapshot,
+    by_id: &BTreeMap<&str, &SceneNode>,
+) -> (usize, Vec<String>) {
     let (mut count, mut refs) = (0usize, Vec::new());
     for (i, a) in vp.nodes.iter().enumerate() {
         if !overlap_eligible(a, vp) {
             continue;
         }
         for (j, b) in vp.nodes.iter().enumerate().skip(i + 1) {
-            if is_sibling_overlap(a, b, vp) {
+            if is_sibling_overlap(a, b, vp, by_id) {
                 count += 1;
                 push_ref(&mut refs, node_ref(i, &a.id));
                 push_ref(&mut refs, node_ref(j, &b.id));
@@ -187,7 +196,7 @@ pub(super) fn eval_dsn015(vp: &ViewportSnapshot) -> Option<CellOutcome> {
         return None;
     }
     let by_id: BTreeMap<&str, &SceneNode> = vp.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
-    let ov = find_sibling_overlaps(vp);
+    let ov = find_sibling_overlaps(vp, &by_id);
     let of = collect_refs(&vp.nodes, |n| {
         n.rect.is_visible()
             && !n.clipped_by_ancestor

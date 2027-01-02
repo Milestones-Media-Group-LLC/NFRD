@@ -77,6 +77,18 @@ fn write_org_config(dir: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
     Ok(cfg)
 }
 
+fn desktop_provenance_spec()
+-> std::collections::BTreeMap<String, nfrd_core::skills::design::ViewportCaptureSpec> {
+    std::collections::BTreeMap::from([(
+        "desktop".into(),
+        nfrd_core::skills::design::ViewportCaptureSpec {
+            width: 1440,
+            height: 900,
+            source: "dom".into(),
+        },
+    )])
+}
+
 fn write_v2_single_gt(dir: &Path, html_raw: &str, scene_raw: &str, target_state: &str) -> Res {
     use nfrd_core::skills::design::{
         ExpectedGroundTruth, ExpectedMeasurementStates, GroundTruthCase, GroundTruthProvenance,
@@ -98,7 +110,7 @@ fn write_v2_single_gt(dir: &Path, html_raw: &str, scene_raw: &str, target_state:
             collector_version: "nfrd-ux-collector/1".into(),
             captured_at: "2027-01-01".into(),
             viewports: vec!["desktop".into()],
-            viewport_specs: Default::default(),
+            viewport_specs: desktop_provenance_spec(),
             preset: "wcag-2.2-aa".into(),
             scope: "viewport".into(),
             labels_sha256: String::new(),

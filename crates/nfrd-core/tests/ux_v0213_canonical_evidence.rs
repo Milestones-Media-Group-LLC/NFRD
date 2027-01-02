@@ -308,6 +308,7 @@ fn v0213_baseline_locks_measurements_and_viewport_dims() -> Res {
     assert!(!ok_diff.regressed, "{ok_diff:?}");
 
     let mut degraded = curr.clone();
+    degraded.verdict = "Review".into();
     degraded.measurements.as_mut().ok_or("curr meas")?.contrast =
         RuleMeasurementState::PartialMeasurement;
     let deg_diff = compare_ux_baseline(&base, &degraded, 0.05)?;

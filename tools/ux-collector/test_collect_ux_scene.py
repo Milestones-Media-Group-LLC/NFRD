@@ -212,6 +212,12 @@ class TestCaptureMetadata(unittest.TestCase):
         self.assertIn("borderTopColor", js)
         self.assertIn("s === 'none'", js)
 
+    def test_capture_js_inline_prose_excludes_nav_and_bare_li(self) -> None:
+        js = collector.CAPTURE_DOM_JS
+        self.assertIn("!el.closest('nav,[role=\"navigation\"]')", js)
+        self.assertIn("el.closest('p,blockquote,dd,figcaption')", js)
+        self.assertNotIn("p,blockquote,dd,figcaption,li", js)
+
 
 class TestTransparentNonTextPlaywright(unittest.TestCase):
     def test_transparent_svg_and_bordered_buttons_emit_fg_and_bg(self) -> None:
@@ -257,6 +263,52 @@ class TestTransparentNonTextPlaywright(unittest.TestCase):
             self.assertTrue(node.get("non_text"))
             self.assertEqual(node.get("fg"), expected_fg)
             self.assertEqual(node.get("bg"), "#ffffff")
+
+    def test_inline_prose_excludes_nav_link_and_marks_paragraph_link(self) -> None:
+        if collector.sync_playwright is None:
+            self.skipTest("playwright is not installed")
+        import json
+
+        html = (
+            "<!doctype html><html><body style='margin:0;background:#ffffff;color:#111827'>"
+            "<nav aria-label='Main'><ul style='margin:0;padding:0;list-style:none'>"
+            "<li><a id='nav-tiny' href='#a' style='display:inline;font-size:8px;line-height:1'>X</a></li>"
+            "</ul></nav>"
+            "<p id='prose-p' style='font-size:16px'>Read the "
+            "<a id='prose-link' href='#docs' style='display:inline'>docs</a> carefully.</p>"
+            "</body></html>"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            html_path = Path(td) / "inline_prose.html"
+            out_scene = Path(td) / "scene.json"
+            html_path.write_text(html, encoding="utf-8")
+            cfg = collector.CollectorConfig(
+                html_path.resolve().as_uri(),
+                out_scene,
+                None,
+                "capture",
+                "editorial-longform",
+                "viewport",
+                False,
+                [("phone", 390, 844)],
+                None,
+            )
+            bundle = json.loads(collector.collect_bundle(cfg).decode("utf-8"))
+        nodes = {n["id"]: n for n in bundle["viewports"][0]["nodes"]}
+        nav_link = nodes["nav-tiny"]
+        self.assertFalse(nav_link.get("inline_prose", False))
+        self.assertNotIn("inline_prose", nav_link)
+        ancestors: list[str] = []
+        pid = nav_link.get("parent_id")
+        while pid is not None and len(ancestors) < 16:
+            anc = nodes[pid]
+            ancestors.append(anc["role"])
+            pid = anc.get("parent_id")
+        self.assertIn("nav", ancestors)
+        prose_link = nodes["prose-link"]
+        self.assertTrue(prose_link.get("inline_prose"))
+        self.assertEqual(prose_link.get("parent_id"), "prose-p")
+        self.assertEqual(nodes["prose-p"]["role"], "text")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,283 @@
+{
+  "bell_state": "skew_negative",
+  "collected_scope": "viewport",
+  "coverage": [
+    {
+      "analyzed_nodes": 18,
+      "collected_nodes": 18,
+      "eligible_nodes": 18,
+      "evidence_mode": "dom",
+      "has_pixels": false,
+      "height": 844.0,
+      "truncated": false,
+      "viewport": "phone",
+      "width": 390.0
+    },
+    {
+      "analyzed_nodes": 18,
+      "collected_nodes": 18,
+      "eligible_nodes": 18,
+      "evidence_mode": "dom",
+      "has_pixels": false,
+      "height": 900.0,
+      "truncated": false,
+      "viewport": "desktop",
+      "width": 1440.0
+    }
+  ],
+  "coverage_status": "complete",
+  "dom_coverage_status": "complete",
+  "effective_bands": {
+    "align_fail": 0.95,
+    "align_pass": 0.75,
+    "anti_halation": false,
+    "balance_pass": 0.25,
+    "contrast_floor": 4.5,
+    "profile_overridden_by_preset": true,
+    "source": "preset",
+    "statistical_conformity": true,
+    "touch_floor": 24.0,
+    "type_scale_max": 6,
+    "whitespace": [
+      0.06,
+      0.12,
+      0.18,
+      0.56,
+      0.76,
+      0.9
+    ]
+  },
+  "evidence_complete": true,
+  "findings": [
+    {
+      "action": "Keep reading and DOM flow order consistent across adjacent viewport breakpoints.",
+      "category": "viewport_continuity",
+      "confidence": 0.95,
+      "evidence": "dom",
+      "refs": [
+        "id:50817fea",
+        "id:d6cd5723"
+      ],
+      "relation": "reading_order",
+      "rule": "DSN-026",
+      "scope": "cross",
+      "score": -0.937,
+      "severity": "Review",
+      "threshold": 0.75,
+      "value": 0.422,
+      "viewport": "cross"
+    },
+    {
+      "action": "Rebalance above-the-fold element density to match the target profile whitespace band.",
+      "category": "whitespace_balance",
+      "confidence": 0.95,
+      "evidence": "dom",
+      "refs": [],
+      "relation": "whitespace",
+      "rule": "DSN-023",
+      "scope": "viewport",
+      "score": -0.925,
+      "severity": "Review",
+      "threshold": 0.76,
+      "value": 0.889,
+      "viewport": "desktop"
+    }
+  ],
+  "matrix": [
+    {
+      "category": "layout_collision",
+      "cells": {
+        "cross": null,
+        "desktop": 1.0,
+        "phone": 1.0,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-015"
+    },
+    {
+      "category": "touch_ergonomics",
+      "cells": {
+        "cross": null,
+        "desktop": null,
+        "phone": 0.5,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-017"
+    },
+    {
+      "category": "fitts_flow",
+      "cells": {
+        "cross": null,
+        "desktop": null,
+        "phone": null,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-018"
+    },
+    {
+      "category": "gestalt_proximity",
+      "cells": {
+        "cross": null,
+        "desktop": 1.0,
+        "phone": 1.0,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-020"
+    },
+    {
+      "category": "grid_alignment",
+      "cells": {
+        "cross": null,
+        "desktop": 0.764,
+        "phone": 0.625,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-021"
+    },
+    {
+      "category": "whitespace_balance",
+      "cells": {
+        "cross": null,
+        "desktop": -0.925,
+        "phone": 0.908,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-023"
+    },
+    {
+      "category": "rendered_contrast",
+      "cells": {
+        "cross": null,
+        "desktop": 1.0,
+        "phone": 1.0,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-024"
+    },
+    {
+      "category": "viewport_continuity",
+      "cells": {
+        "cross": -0.937,
+        "desktop": null,
+        "phone": null,
+        "tablet": null,
+        "ultrawide": null
+      },
+      "rule": "DSN-026"
+    }
+  ],
+  "matrix_preset": "wcag-2.2-aa",
+  "measurement_status": "complete",
+  "measurements": {
+    "collision": {
+      "applicable_items": 36,
+      "exempt_items": 0,
+      "measured_items": 36,
+      "state": "MeasuredPass",
+      "uncertain_items": 0,
+      "unmeasured_items": 0
+    },
+    "contrast": {
+      "applicable_items": 22,
+      "exempt_items": 0,
+      "measured_items": 22,
+      "state": "MeasuredPass",
+      "uncertain_items": 0,
+      "unmeasured_items": 0
+    },
+    "rules": {
+      "DSN-015": "MeasuredPass",
+      "DSN-017": "MeasuredPass",
+      "DSN-018": "NotApplicable",
+      "DSN-020": "MeasuredPass",
+      "DSN-021": "MeasuredPass",
+      "DSN-023": "MeasuredFail",
+      "DSN-024": "MeasuredPass",
+      "DSN-026": "MeasuredFail"
+    },
+    "target": {
+      "applicable_items": 4,
+      "exempt_items": 0,
+      "measured_items": 4,
+      "state": "MeasuredPass",
+      "uncertain_items": 0,
+      "unmeasured_items": 0
+    },
+    "unmeasured_breakdown": {
+      "contrast": {},
+      "target": {}
+    },
+    "viewports": [
+      {
+        "collision": {
+          "applicable_items": 18,
+          "exempt_items": 0,
+          "measured_items": 18,
+          "state": "MeasuredPass",
+          "uncertain_items": 0,
+          "unmeasured_items": 0
+        },
+        "contrast": {
+          "state": "InsufficientEvidence",
+          "applicable_items": 11,
+          "measured_items": 0,
+          "unmeasured_items": 11,
+          "uncertain_items": 0,
+          "exempt_items": 0
+        },
+        "target": {
+          "applicable_items": 4,
+          "exempt_items": 0,
+          "measured_items": 4,
+          "state": "MeasuredPass",
+          "uncertain_items": 0,
+          "unmeasured_items": 0
+        },
+        "viewport": "phone"
+      },
+      {
+        "collision": {
+          "applicable_items": 18,
+          "exempt_items": 0,
+          "measured_items": 18,
+          "state": "MeasuredPass",
+          "uncertain_items": 0,
+          "unmeasured_items": 0
+        },
+        "contrast": {
+          "applicable_items": 11,
+          "exempt_items": 0,
+          "measured_items": 11,
+          "state": "MeasuredPass",
+          "uncertain_items": 0,
+          "unmeasured_items": 0
+        },
+        "target": {
+          "applicable_items": 0,
+          "exempt_items": 0,
+          "measured_items": 0,
+          "state": "NotApplicable",
+          "uncertain_items": 0,
+          "unmeasured_items": 0
+        },
+        "viewport": "desktop"
+      }
+    ]
+  },
+  "min_cell": -0.937,
+  "min_hard": 1.0,
+  "min_soft": -0.937,
+  "pixel_coverage_status": "none",
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "skill": "design.ux-matrix",
+  "truncated": false,
+  "verdict": "Review"
+}
