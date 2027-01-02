@@ -328,7 +328,7 @@ pub(super) fn validate_complete_evidence_scene(
     ) {
         return Err("incomplete_evidence");
     }
-    super::measurement::validate_scene_rule_evidence(sc)
+    super::measurement::validate_scene_rule_evidence(sc, super::fit::profile_bands(sc.profile))
 }
 
 /// Validate a raw `UxSceneBundle` JSON payload against the shared complete-evidence contract.
@@ -342,8 +342,42 @@ pub fn validate_complete_ux_scene_json(scene_json: &str) -> Result<(), &'static 
     validate_complete_evidence_scene(&sc)
 }
 
-/// Strict complete-evidence contract for controlled ground-truth scenes:
-/// requires full rule measurement (`unmeasured_items == 0`, rejecting `PartialMeasurement`).
+/// Strict complete-evidence contract for controlled ground-truth scenes under an optional
+/// preset and analysis scope: rejects partial contrast, uncertain animated/translucent
+/// outcomes, unmeasured non-text interactive controls, and missing per-viewport evidence.
+pub fn validate_complete_controlled_scene_for_preset(
+    scene_json: &str,
+    preset: Option<&str>,
+    scope: Option<&str>,
+) -> Result<(), &'static str> {
+    if scene_json.len() > MAX_SCAN_BYTES {
+        return Err("input_limit");
+    }
+    let mut sc = super::parse_scene_bundle(scene_json)
+        .and_then(super::scene::validate_bundle)
+        .map_err(|e| e.reason)?;
+    if let Some(raw_scope) = scope {
+        let eff = super::scope::AnalysisScope::parse(raw_scope).ok_or("unsupported_scope")?;
+        if sc.scope == super::scope::AnalysisScope::Viewport
+            && eff == super::scope::AnalysisScope::FullDocument
+        {
+            return Err("insufficient_scope");
+        }
+        sc.scope = eff;
+    }
+    let bands = match preset {
+        Some(p) => super::spec::canonical_preset_id(p)
+            .and_then(super::spec::builtin_matrix_preset)
+            .ok_or("unsupported_preset")?
+            .to_profile_bands(),
+        None => super::fit::profile_bands(sc.profile),
+    };
+    validate_complete_evidence_scene(&sc)?;
+    super::measurement::validate_strict_scene_rule_evidence(&sc, bands)
+}
+
+/// Strict complete-evidence contract for controlled ground-truth scenes using the scene's
+/// declared profile and scope.
 pub fn validate_complete_controlled_scene_json(scene_json: &str) -> Result<(), &'static str> {
     if scene_json.len() > MAX_SCAN_BYTES {
         return Err("input_limit");
@@ -352,5 +386,6 @@ pub fn validate_complete_controlled_scene_json(scene_json: &str) -> Result<(), &
         .and_then(super::scene::validate_bundle)
         .map_err(|e| e.reason)?;
     validate_complete_evidence_scene(&sc)?;
-    super::measurement::validate_strict_scene_rule_evidence(&sc)
+    let bands = super::fit::profile_bands(sc.profile);
+    super::measurement::validate_strict_scene_rule_evidence(&sc, bands)
 }

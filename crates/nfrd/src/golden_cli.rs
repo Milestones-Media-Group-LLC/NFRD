@@ -15,7 +15,6 @@ use nfrd_core::skills::design::{
 };
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 pub(crate) fn read_bounded(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     let bytes = read_bounded_cli_bytes(Some(path), MAX_SCAN_BYTES)?;
@@ -36,23 +35,6 @@ pub(crate) fn write_regular(path: &Path, content: &str) -> Result<(), Box<dyn st
     }
     std::fs::write(path, content.replace("\r\n", "\n"))?;
     Ok(())
-}
-
-fn utc_today() -> String {
-    let secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    let z = (secs / 86_400) as i64 + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = (z - era * 146_097) as u64;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe as i64 + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = y + i64::from(m <= 2);
-    format!("{year:04}-{m:02}-{d:02}")
 }
 
 fn build_audit_input(
@@ -147,7 +129,10 @@ fn write_golden_pair(
         surface: args.surface.clone(),
         tags: baseline.tags.clone(),
         url: args.url.clone(),
-        captured_at: baseline.captured_at.clone().unwrap_or_else(utc_today),
+        captured_at: baseline
+            .captured_at
+            .clone()
+            .unwrap_or_else(crate::golden_manifold_cli::utc_today),
         preset: preset.into(),
         scene_file: scene_rel.clone(),
         baseline_file: base_rel.clone(),
@@ -172,6 +157,26 @@ fn write_golden_pair(
     ))
 }
 
+fn check_recorded_completeness(
+    slug: &str,
+    is_ctrl: bool,
+    report_json: &str,
+    baseline: &nfrd_core::skills::design::UxBaseline,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let incomplete = baseline.coverage_status != "complete"
+        || baseline.truncated
+        || baseline.verdict == "Incomplete"
+        || (is_ctrl && crate::cli_types::output_is_incomplete_coverage(report_json));
+    if incomplete {
+        return Err(format!(
+            "refusing to record golden '{slug}': incomplete coverage (status={}, truncated={}, verdict={})",
+            baseline.coverage_status, baseline.truncated, baseline.verdict
+        )
+        .into());
+    }
+    Ok(())
+}
+
 fn run_record(
     args: &GoldenRecordArgs,
     defs: Option<&ResolvedUxDefaults>,
@@ -187,18 +192,22 @@ fn run_record(
             curve_file: args.curve_file.as_deref(),
         },
     );
-    let preset = eff_preset.unwrap_or("wcag-2.2-aa");
-    let scope = eff_scope.unwrap_or(ScopeArg::Viewport);
+    let (preset, scope) = (
+        eff_preset.unwrap_or("wcag-2.2-aa"),
+        eff_scope.unwrap_or(ScopeArg::Viewport),
+    );
     let prepared_manifold = crate::golden_manifold_cli::prepare_custom_manifold(curve_file)?;
     let curve_json = prepared_manifold.as_ref().map(|m| m.compact_json.as_str());
     let scene_raw = capture_or_read_scene(args, preset, scope)?;
     let is_ctrl = matches!(args.split, GoldenSplitArg::Controlled);
-    crate::golden_manifold_cli::validate_scene_for_split(is_ctrl, &scene_raw).map_err(|r| {
-        format!(
-            "refusing to record golden '{}': incomplete coverage / invalid evidence ({r})",
-            args.slug
-        )
-    })?;
+    crate::golden_manifold_cli::validate_golden_scene_gate(
+        &dir,
+        is_ctrl,
+        &scene_raw,
+        Some(preset),
+        scope.as_str(),
+    )
+    .map_err(|(_, msg)| format!("refusing to record golden '{}': {msg}", args.slug))?;
     let input = build_audit_input(
         &scene_raw,
         Some(preset),
@@ -207,20 +216,17 @@ fn run_record(
         curve_json,
     );
     let report_json = audit_ux_matrix(&input)?;
-    let captured_at = args.captured_at.clone().unwrap_or_else(utc_today);
+    let captured_at = args
+        .captured_at
+        .clone()
+        .unwrap_or_else(crate::golden_manifold_cli::utc_today);
     let src_url = (!args.url.starts_with("controlled:")).then(|| args.url.clone());
     let baseline = baseline_from_report_json(&report_json)?.with_metadata(
         src_url,
         Some(captured_at),
         resolve_tags(args, defs),
     )?;
-    if baseline.coverage_status != "complete" || baseline.truncated {
-        return Err(format!(
-            "refusing to record golden '{}': incomplete coverage (status={}, truncated={})",
-            args.slug, baseline.coverage_status, baseline.truncated
-        )
-        .into());
-    }
+    check_recorded_completeness(&args.slug, is_ctrl, &report_json, &baseline)?;
     if let Some(ref pm) = prepared_manifold {
         crate::golden_manifold_cli::persist_custom_manifold(&dir, pm)?;
     }
@@ -240,16 +246,6 @@ fn verify_one(
             Some("scene sha256 mismatch".into()),
         ));
     }
-    if let Err(reason) = crate::golden_manifold_cli::validate_scene_for_split(
-        entry.split == GoldenSplit::Controlled,
-        &scene_raw,
-    ) {
-        return Ok((
-            "IncompleteEvidence".into(),
-            true,
-            Some(format!("evidence contract failed: {reason}")),
-        ));
-    }
     let base_raw = read_bounded(&dir.join(&entry.baseline_file))?;
     if sha256_hex(base_raw.as_bytes()) != entry.baseline_sha256 {
         return Ok((
@@ -259,6 +255,16 @@ fn verify_one(
         ));
     }
     let base = parse_ux_baseline(&base_raw)?;
+    let is_ctrl = entry.split == GoldenSplit::Controlled;
+    if let Err((verdict, msg)) = crate::golden_manifold_cli::validate_golden_scene_gate(
+        dir,
+        is_ctrl,
+        &scene_raw,
+        base.matrix_preset.as_deref(),
+        &base.scope,
+    ) {
+        return Ok((verdict.into(), true, Some(msg)));
+    }
     let (curve_id, curve_json) = match base.manifold.as_ref() {
         Some(bm) => match crate::golden_manifold_cli::resolve_verified_manifold(dir, bm) {
             Ok(pair) => pair,

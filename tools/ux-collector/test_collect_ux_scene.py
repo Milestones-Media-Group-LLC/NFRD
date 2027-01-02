@@ -170,6 +170,7 @@ class TestCaptureMetadata(unittest.TestCase):
         self.assertIn("effOpacity", js)
         self.assertIn("getImageData", js)
         self.assertIn("isAnim", js)
+        self.assertIn("c.el.parentElement", js)
 
     def test_capture_viewport_emits_pixel_capture_meta(self) -> None:
         with tempfile.TemporaryDirectory() as td:

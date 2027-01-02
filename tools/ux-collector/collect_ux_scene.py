@@ -224,8 +224,14 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
         const ownBg = parseRgba(c.cs.backgroundColor);
         if (ownBg && ownBg.a > 0.05 && c.cs.backgroundImage === 'none') {
           const svg = [...c.el.querySelectorAll('svg')].find((s) => { const sr = s.getBoundingClientRect(), scs = getComputedStyle(s); return sr.width > 0 && sr.height > 0 && scs.display !== 'none' && scs.visibility !== 'hidden' && parseFloat(scs.opacity) > 0; });
-          const bi = resolveBgInfo(svg || c.el, c.box); bg = bi.bg; bgKind = bi.bg_kind;
-          if (svg && bg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || parseRgba(scs.color) || null; fg = fmtCol(sc ? { ...sc, a: sc.a * eo } : null); }
+          if (svg) {
+            const bi = resolveBgInfo(svg, c.box); bg = bi.bg; bgKind = bi.bg_kind;
+            if (bg) { const scs = getComputedStyle(svg), sc = (scs.stroke && scs.stroke !== 'none' && parseRgba(scs.stroke)) || (scs.fill && scs.fill !== 'none' && parseRgba(scs.fill)) || parseRgba(scs.color) || null; fg = fmtCol(sc ? { ...sc, a: sc.a * eo } : null); }
+          } else {
+            const pbi = c.el.parentElement ? resolveBgInfo(c.el.parentElement, c.box) : { bg: null, bg_kind: null };
+            bg = pbi.bg; bgKind = pbi.bg_kind;
+            if (bg) { fg = fmtCol({ ...ownBg, a: ownBg.a * eo }); }
+          }
         }
       } else {
         const wtf = c.cs.webkitTextFillColor ? parseRgba(c.cs.webkitTextFillColor) : null, baseFg = wtf || parseRgba(c.cs.color), bi = resolveBgInfo(c.el, c.box);
