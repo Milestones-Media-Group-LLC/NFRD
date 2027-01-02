@@ -15,6 +15,11 @@ fn complete_report(findings: Value) -> String {
         "coverage_status": "complete",
         "truncated": false,
         "coverage": [{"tier": "desktop", "analyzed_nodes": 4, "eligible_nodes": 4, "truncated": false}],
+        "measurements": {
+            "contrast": {"state": "MeasuredPass", "applicable_items": 2, "measured_items": 2, "unmeasured_items": 0},
+            "target": {"state": "MeasuredPass", "applicable_items": 2, "measured_items": 2, "unmeasured_items": 0},
+            "collision": {"state": "MeasuredPass", "applicable_items": 4, "measured_items": 4, "unmeasured_items": 0}
+        },
         "findings": findings
     })
     .to_string()

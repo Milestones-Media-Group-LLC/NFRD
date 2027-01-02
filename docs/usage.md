@@ -177,19 +177,21 @@ rule	severity	category	viewport	score	value	threshold	relation	refs	action
 
 Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform`, prints `profile_override: preset editorial-craft overrides profile editorial-longform` whenever a preset overrides a profile's default bands, and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` with `profile_overridden_by_preset` in JSON).
 
-For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`; see [`goldens/README.md`](../goldens/README.md)):
+For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`, plus committed fail-closed fixtures in `goldens/adversarial/`; see [`goldens/README.md`](../goldens/README.md)):
 
 ```sh
-# 1. Baseline reproducibility (SHA-256 + complete-evidence contract + deterministic replay; does NOT measure accuracy)
+# 1. Baseline reproducibility (SHA-256 + complete-evidence & rule-measurement contract + digest-verified custom manifolds; does NOT measure accuracy)
 nfrd ux-golden verify --dir goldens
 
-# 2. Defect-detection accuracy (1-to-1 controlled scenes vs independent controlled/ground_truth.json; fails closed on empty/incomplete evidence, duplicate/missing labels, or zero positive samples)
+# 2. Defect-detection accuracy (schema v2 cryptographic provenance binding HTML fixtures, scenes, oracle labels & expected RuleMeasurementState; never counts NotApplicable/InsufficientEvidence as true negatives)
 nfrd ux-golden eval-accuracy --dir goldens
 
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Record your own organization's complete golden baselines (`ux-golden record` enforces the same shared complete-evidence contract as calibration and `eval-accuracy`, rejecting empty, zero-node, missing-coverage, truncated, or forged-hybrid scenes), lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
+Every `design.ux-matrix` report emits explicit discriminated `RuleMeasurementState` values (`MeasuredPass`, `MeasuredFail`, `NotApplicable`, `InsufficientEvidence`) under `measurements` (JSON) and `measurements:` (TSV). Stripping contrast or interactive evidence upgrades an otherwise-`Clean` verdict to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`), and `ux-golden record`, `ux-golden verify`, `ux-calibrate`, and `ux-golden eval-accuracy` all enforce the same shared measurement contract. Custom manifolds recorded via `--curve-file` or `[ux].default_curve` are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay.
+
+Record your own organization's complete golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 
 ```toml
 # nfrd.toml (loaded only via explicit --config or --workspace)
@@ -209,7 +211,7 @@ nfrd --config nfrd.toml ux-golden verify
 nfrd --config nfrd.toml ux-calibrate --id org-web-app --manifold --goldens-dir .nfrd/goldens --tag web-app > .nfrd/org-manifold.json
 ```
 
-Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, legacy baselines missing per-viewport coverage metadata, truncated/mismatched coverage, coverage count/truncation invariant tampering, removed **or newly added** curve manifolds symmetrically including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance, with an explicit `migration_hint:`):
+Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, legacy baselines missing per-viewport coverage metadata, truncated/mismatched coverage, coverage count/truncation invariant tampering, measurement state degradation, removed **or newly added** curve manifolds symmetrically including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance, with an explicit `migration_hint:`):
 
 ```sh
 nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --curve golden-30 --require-complete --write-baseline .nfrd/ux-baseline.json
@@ -257,9 +259,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.9/nfrd-v0.2.9-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.9-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.9-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.10/nfrd-v0.2.10-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.10-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.10-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

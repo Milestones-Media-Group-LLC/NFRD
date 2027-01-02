@@ -168,6 +168,7 @@ class TestCaptureMetadata(unittest.TestCase):
         self.assertIn("media", js)
         self.assertIn("translucent", js)
         self.assertIn("effOpacity", js)
+        self.assertIn("getImageData", js)
         self.assertIn("isAnim", js)
 
     def test_capture_viewport_emits_pixel_capture_meta(self) -> None:
