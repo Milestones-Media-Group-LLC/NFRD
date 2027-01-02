@@ -180,16 +180,16 @@ Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--pro
 For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`; see [`goldens/README.md`](../goldens/README.md)):
 
 ```sh
-# 1. Baseline reproducibility (SHA-256 + deterministic replay; does NOT measure accuracy)
+# 1. Baseline reproducibility (SHA-256 + complete-evidence contract + deterministic replay; does NOT measure accuracy)
 nfrd ux-golden verify --dir goldens
 
-# 2. Defect-detection accuracy (controlled scenes vs independent controlled/ground_truth.json)
+# 2. Defect-detection accuracy (1-to-1 controlled scenes vs independent controlled/ground_truth.json; fails closed on empty/incomplete evidence, duplicate/missing labels, or zero positive samples)
 nfrd ux-golden eval-accuracy --dir goldens
 
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Record your own organization's complete golden baselines (`ux-golden record` fails closed on truncated/incomplete scenes), lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from tagged `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
+Record your own organization's complete golden baselines (`ux-golden record` enforces the same shared complete-evidence contract as calibration and `eval-accuracy`, rejecting empty, zero-node, missing-coverage, truncated, or forged-hybrid scenes), lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 
 ```toml
 # nfrd.toml (loaded only via explicit --config or --workspace)
@@ -197,10 +197,10 @@ config_version = 1
 
 [ux]
 goldens_dir = ".nfrd/goldens"
-default_preset = "editorial-craft"
-default_curve = "golden-30"
-default_scope = "viewport"
-default_tags = ["web-app", "swiss-grid"]
+default_preset = "editorial-craft"   # applied consistently by ux-collect, ux-visual, ux-golden record, and run design.ux-matrix
+default_curve = "golden-30"          # applied consistently by ux-collect, ux-visual, ux-golden record, and run design.ux-matrix
+default_scope = "viewport"           # applied consistently by ux-collect, ux-visual, ux-golden record, and run design.ux-matrix
+default_tags = ["web-app", "swiss-grid"] # default tags for ux-golden record ONLY; never narrows verify, list, or ux-calibrate
 ```
 
 ```sh
@@ -257,9 +257,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.8/nfrd-v0.2.8-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.8-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.8-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.9/nfrd-v0.2.9-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.9-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.9-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

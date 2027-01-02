@@ -370,37 +370,48 @@ fn v028_ground_truth_accuracy_evaluator_computes_confusion_matrices() -> Res {
     };
     use std::collections::BTreeMap;
 
-    let gt_json = json!({
-        "schema_version": 1,
-        "oracle": "axe-core 4.14.1",
+    let cov =
+        json!([{"tier": "desktop", "analyzed_nodes": 3, "eligible_nodes": 3, "truncated": false}]);
+    let mk = |f: Value| {
+        let v = if f.as_array().is_some_and(|a| !a.is_empty()) {
+            "High"
+        } else {
+            "Clean"
+        };
+        json!({"verdict": v, "coverage_status": "complete", "truncated": false, "coverage": cov, "findings": f}).to_string()
+    };
+    let gt = json!({
+        "schema_version": 1, "oracle": "axe-core 4.14.1",
         "cases": [
             { "slug": "c_clean", "html_file": "controlled/html/c_clean.html", "expected_ground_truth": { "contrast": "pass", "target": "pass", "collision": "pass" } },
-            { "slug": "c_contrast", "html_file": "controlled/html/c_contrast.html", "expected_ground_truth": { "contrast": "fail", "target": "pass", "collision": "pass" } }
+            { "slug": "c_defects", "html_file": "controlled/html/c_defects.html", "expected_ground_truth": { "contrast": "fail", "target": "fail", "collision": "fail" } }
         ]
-    }).to_string();
-    let suite = parse_ground_truth_suite(&gt_json)?;
+    });
+    let suite = parse_ground_truth_suite(&gt.to_string())?;
     let mut good = BTreeMap::new();
-    good.insert("c_clean".into(), json!({"findings": []}).to_string());
+    good.insert("c_clean".into(), mk(json!([])));
     good.insert(
-        "c_contrast".into(),
-        json!({"findings": [{"rule": "DSN-024", "severity": "High"}]}).to_string(),
+        "c_defects".into(),
+        mk(json!([
+            {"rule": "DSN-024", "severity": "High"},
+            {"rule": "DSN-017", "severity": "High"},
+            {"rule": "DSN-015", "severity": "High"}
+        ])),
     );
     let rep_ok = evaluate_ground_truth_accuracy(&suite, &good)?;
-    assert!(rep_ok.all_matched());
-    assert_eq!(rep_ok.contrast.tp, 1);
-    assert_eq!(rep_ok.contrast.tn, 1);
-    assert_eq!(rep_ok.contrast.fp, 0);
-    assert_eq!(rep_ok.contrast.fn_count, 0);
+    assert!(rep_ok.all_matched() && rep_ok.has_positive_coverage());
+    assert_eq!((rep_ok.contrast.tp, rep_ok.contrast.tn), (1, 1));
     let tsv = render_ground_truth_accuracy_tsv(&rep_ok, "controlled/ground_truth.json");
     assert!(tsv.contains("check_kind: defect_detection_accuracy"));
-    assert!(tsv.contains("matched: 2/2"));
+    assert!(tsv.contains("positive_coverage: complete"));
 
-    // False negative must fail all_matched() and record fn_count=1.
-    let mut missed = good.clone();
-    missed.insert("c_contrast".into(), json!({"findings": []}).to_string());
+    let mut missed = good;
+    missed.insert(
+        "c_defects".into(),
+        mk(json!([{"rule": "DSN-017", "severity": "High"}, {"rule": "DSN-015", "severity": "High"}])),
+    );
     let rep_fn = evaluate_ground_truth_accuracy(&suite, &missed)?;
-    assert!(!rep_fn.all_matched());
-    assert_eq!(rep_fn.contrast.fn_count, 1);
+    assert!(!rep_fn.all_matched() && rep_fn.contrast.fn_count == 1);
     assert_eq!(rep_fn.rows[1].detail, "mismatch: contrast(DSN-024)");
     Ok(())
 }

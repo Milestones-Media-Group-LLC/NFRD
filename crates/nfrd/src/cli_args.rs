@@ -259,7 +259,7 @@ pub(crate) enum Command {
         /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB).
         #[arg(long)]
         matrix_spec: Option<PathBuf>,
-        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`).
+        /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`; falls back to `[ux].default_preset`).
         #[arg(long, conflicts_with = "matrix_spec")]
         preset: Option<String>,
         /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
@@ -268,7 +268,7 @@ pub(crate) enum Command {
         /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
         #[arg(long)]
         require_complete: bool,
-        /// Analysis scope (`full-document` / `full_document` or `viewport`).
+        /// Analysis scope (`full-document` / `full_document` or `viewport`; falls back to `[ux].default_scope`).
         #[arg(long, value_enum)]
         scope: Option<crate::cli_types::ScopeArg>,
         #[arg(long)]
@@ -277,10 +277,10 @@ pub(crate) enum Command {
         baseline: Option<PathBuf>,
         #[arg(long, default_value_t = 0.05)]
         baseline_tolerance: f64,
-        /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+        /// Optional built-in UX curve manifold ID (e.g. `golden-30`; falls back to `[ux].default_curve`).
         #[arg(long, conflicts_with = "curve_file")]
         curve: Option<String>,
-        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB; falls back to `[ux].default_curve`).
         #[arg(long, conflicts_with = "curve")]
         curve_file: Option<PathBuf>,
     },
@@ -294,10 +294,10 @@ pub(crate) enum Command {
         /// Comma-separated viewport tiers (`phone,tablet,desktop,ultrawide`; 1..=4 unique).
         #[arg(long, default_value = "phone,desktop")]
         viewports: String,
-        /// Analysis scope (`viewport` default, or `full-document` / `full_document`).
-        #[arg(long, value_enum, default_value = "viewport")]
-        scope: crate::cli_types::ScopeArg,
-        /// Built-in UX matrix preset (defaults to `editorial-craft` when no preset/spec/profile is given; includes `golden-30`).
+        /// Analysis scope (`viewport` default, or `full-document` / `full_document`; falls back to `[ux].default_scope`).
+        #[arg(long, value_enum)]
+        scope: Option<crate::cli_types::ScopeArg>,
+        /// Built-in UX matrix preset (falls back to `[ux].default_preset`, else `editorial-craft` when no preset/spec/profile is given; includes `golden-30`).
         #[arg(long, conflicts_with = "matrix_spec")]
         preset: Option<String>,
         /// Optional NFRD design profile ID (defaults to `editorial-longform` with default preset, else `universal-accessible`).
@@ -339,26 +339,26 @@ pub(crate) enum Command {
         baseline: Option<PathBuf>,
         #[arg(long, default_value_t = 0.05)]
         baseline_tolerance: f64,
-        /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+        /// Optional built-in UX curve manifold ID (e.g. `golden-30`; falls back to `[ux].default_curve`).
         #[arg(long, conflicts_with = "curve_file")]
         curve: Option<String>,
-        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+        /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB; falls back to `[ux].default_curve`).
         #[arg(long, conflicts_with = "curve")]
         curve_file: Option<PathBuf>,
     },
-    /// Calibrate a declarative MatrixSpec JSON preset (or `--manifold` curve) from golden UxSceneBundle examples (CLI-only).
+    /// Calibrate a declarative MatrixSpec JSON preset (or `--manifold` curve) from 1..=64 complete UxSceneBundle examples (CLI-only).
     #[cfg(feature = "design")]
     UxCalibrate {
         /// Identifier slug for the calibrated MatrixSpec (`^[a-z0-9][a-z0-9._-]{1,63}$`).
         #[arg(long)]
         id: String,
-        /// Golden UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=32).
+        /// Complete non-truncated UxSceneBundle JSON file (regular non-symlink, <= 64 KiB; repeatable, 1..=64).
         #[arg(long = "scene")]
         scenes: Vec<PathBuf>,
-        /// Goldens folder containing `MANIFEST.tsv` (automatically excludes `heldout` split; falls back to `[ux].goldens_dir`).
+        /// Goldens folder containing `MANIFEST.tsv` (verifies scene+baseline SHA-256, requires complete evidence, selects ONLY `reference` split — excludes `heldout` and `controlled`; falls back to `[ux].goldens_dir`).
         #[arg(long)]
         goldens_dir: Option<PathBuf>,
-        /// Design-theory or surface tag filter when calibrating from `--goldens-dir` (repeatable).
+        /// Explicit design-theory or surface tag filter when calibrating from `--goldens-dir` (repeatable; does NOT inherit `[ux].default_tags`).
         #[arg(long = "tag")]
         tags: Vec<String>,
         /// Distill a 6D linear-algebra UxManifold JSON curve instead of a MatrixSpec.
@@ -371,7 +371,7 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: UxBaselineCmd,
     },
-    /// Record, verify, and list tagged UX golden baselines (org or public golden folders).
+    /// Record, verify (reproducibility), eval-accuracy (controlled ground truth), and list UX golden baselines.
     #[cfg(feature = "design")]
     UxGolden {
         #[command(subcommand)]
@@ -434,7 +434,7 @@ pub(crate) struct RunArgs {
     /// Optional declarative MatrixSpec JSON file (regular non-symlink, <= 64 KiB; CLI-only).
     #[arg(long)]
     pub(crate) matrix_spec: Option<PathBuf>,
-    /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`).
+    /// Optional built-in UX matrix preset (`editorial-craft`, `strict-wcag`, `material-3`, `apple-hig`, `wcag-2.2-aa`, `wcag-2.2-aaa`, `golden-30`; falls back to `[ux].default_preset` for `design.ux-matrix`).
     #[arg(long, conflicts_with = "matrix_spec")]
     pub(crate) preset: Option<String>,
     /// Exit 2 if any verdict meets or exceeds this severity (`review`, `high`, or `incomplete`).
@@ -443,7 +443,7 @@ pub(crate) struct RunArgs {
     /// Exit 2 unless coverage is explicitly reported as complete with no truncation.
     #[arg(long)]
     pub(crate) require_complete: bool,
-    /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`).
+    /// Analysis scope for `design.ux-matrix` (`full-document` / `full_document` or `viewport`; falls back to `[ux].default_scope`).
     #[arg(long, value_enum)]
     pub(crate) scope: Option<crate::cli_types::ScopeArg>,
     /// Write a UX regression baseline JSON for `design.ux-matrix` (CLI-only).
@@ -455,10 +455,10 @@ pub(crate) struct RunArgs {
     /// Allowed score drift tolerance (`0.0..=1.0`, default `0.05`) for `--baseline`.
     #[arg(long, default_value_t = 0.05)]
     pub(crate) baseline_tolerance: f64,
-    /// Optional built-in UX curve manifold ID (e.g. `golden-30`).
+    /// Optional built-in UX curve manifold ID (e.g. `golden-30`; falls back to `[ux].default_curve`).
     #[arg(long, conflicts_with = "curve_file")]
     pub(crate) curve: Option<String>,
-    /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB).
+    /// Optional custom UX manifold JSON file (regular non-symlink, <= 64 KiB; falls back to `[ux].default_curve`).
     #[arg(long, conflicts_with = "curve")]
     pub(crate) curve_file: Option<PathBuf>,
 }
