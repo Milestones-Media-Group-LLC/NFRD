@@ -160,13 +160,145 @@ fn validate_v2_case(c: &GroundTruthCase) -> Result<(), Error> {
     Ok(())
 }
 
+fn valid_vp_tier_name(s: &str) -> bool {
+    matches!(s, "phone" | "tablet" | "desktop" | "ultrawide")
+}
+
+fn valid_provenance_viewports(vps: &[String]) -> bool {
+    let mut seen = std::collections::BTreeSet::new();
+    !vps.is_empty()
+        && vps
+            .iter()
+            .all(|v| valid_vp_tier_name(v) && seen.insert(v.as_str()))
+}
+
 fn valid_provenance_meta(prov: &GroundTruthProvenance, suite_oracle: &str) -> bool {
     let basic_ok = prov.oracle == suite_oracle
         && !prov.oracle_version.trim().is_empty()
         && !prov.collector_version.trim().is_empty()
         && prov.captured_at.len() >= 10;
     let scope_ok = matches!(prov.scope.as_str(), "viewport" | "full_document");
-    basic_ok && scope_ok && !prov.viewports.is_empty() && super::spec::valid_spec_id(&prov.preset)
+    basic_ok
+        && scope_ok
+        && valid_provenance_viewports(&prov.viewports)
+        && super::spec::valid_spec_id(&prov.preset)
+}
+
+/// Verify that a raw controlled `UxSceneBundle` JSON payload satisfies the declared
+/// benchmark provenance capture contract (exact viewport tier set and analysis scope).
+pub fn validate_scene_capture_contract(
+    scene_json: &str,
+    declared_viewports: &[String],
+    declared_scope: &str,
+) -> Result<(), &'static str> {
+    if scene_json.len() > crate::security::MAX_SCAN_BYTES {
+        return Err("input_limit");
+    }
+    if !valid_provenance_viewports(declared_viewports) {
+        return Err("invalid_declared_viewports");
+    }
+    let sc = super::parse_scene_bundle(scene_json)
+        .and_then(super::scene::validate_bundle)
+        .map_err(|e| e.reason)?;
+    if sc.scope.as_str() != declared_scope {
+        return Err("declared_scope_mismatch");
+    }
+    let got: std::collections::BTreeSet<&str> = sc
+        .viewports
+        .iter()
+        .map(|vp| super::measurement_vp::tier_name(vp.tier))
+        .collect();
+    let expected: std::collections::BTreeSet<&str> =
+        declared_viewports.iter().map(String::as_str).collect();
+    if got != expected {
+        return Err("declared_viewports_mismatch");
+    }
+    Ok(())
+}
+
+/// Verify that an evaluated `design.ux-matrix` JSON report has complete non-truncated
+/// viewport coverage with positive analyzed node counts before accuracy scoring.
+pub(super) fn validate_complete_report_evidence(
+    v: &serde_json::Value,
+    slug: &str,
+) -> Result<(), Error> {
+    let cov_status = v.get("coverage_status").and_then(serde_json::Value::as_str);
+    let truncated = v
+        .get("truncated")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(true);
+    let cov = v.get("coverage").and_then(serde_json::Value::as_array);
+    let non_empty_vps = cov.is_some_and(|arr| {
+        !arr.is_empty()
+            && arr.iter().all(|e| {
+                e.get("analyzed_nodes")
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0)
+                    > 0
+                    && !e
+                        .get("truncated")
+                        .and_then(serde_json::Value::as_bool)
+                        .unwrap_or(true)
+            })
+    });
+    if cov_status != Some("complete") || truncated || !non_empty_vps {
+        return Err(Error::InvalidCatalog(format!(
+            "incomplete controlled evidence in report for {slug}"
+        )));
+    }
+    Ok(())
+}
+
+/// Verify that an evaluated `design.ux-matrix` JSON report matches the declared
+/// benchmark provenance contract (`viewports`, `scope`, `preset`).
+pub(super) fn validate_report_capture_contract(
+    v: &serde_json::Value,
+    prov: &GroundTruthProvenance,
+    slug: &str,
+) -> Result<(), Error> {
+    let scope = v.get("scope").and_then(serde_json::Value::as_str);
+    if scope != Some(prov.scope.as_str()) {
+        return Err(Error::InvalidCatalog(format!(
+            "declared provenance scope mismatch for {slug}"
+        )));
+    }
+    if let Some(preset) = v.get("matrix_preset").and_then(serde_json::Value::as_str)
+        && preset != prov.preset
+    {
+        return Err(Error::InvalidCatalog(format!(
+            "declared provenance preset mismatch for {slug}"
+        )));
+    }
+    let expected: std::collections::BTreeSet<&str> =
+        prov.viewports.iter().map(String::as_str).collect();
+    let cov_vps: std::collections::BTreeSet<&str> = v
+        .get("coverage")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.get("viewport").and_then(serde_json::Value::as_str))
+        .collect();
+    if cov_vps != expected {
+        return Err(Error::InvalidCatalog(format!(
+            "declared provenance viewports mismatch for {slug}"
+        )));
+    }
+    if let Some(meas_vps) = v
+        .get("measurements")
+        .and_then(|m| m.get("viewports"))
+        .and_then(serde_json::Value::as_array)
+    {
+        let got_meas: std::collections::BTreeSet<&str> = meas_vps
+            .iter()
+            .filter_map(|e| e.get("viewport").and_then(serde_json::Value::as_str))
+            .collect();
+        if got_meas != expected {
+            return Err(Error::InvalidCatalog(format!(
+                "declared provenance measurement viewports mismatch for {slug}"
+            )));
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn validate_v2_provenance(suite: &GroundTruthSuite) -> Result<(), Error> {

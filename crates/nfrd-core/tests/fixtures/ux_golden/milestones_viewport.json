@@ -68,6 +68,8 @@
             "h": 36.0
           },
           "parent_id": "div-header-container",
+          "fg": "#0f172a",
+          "bg": "#ffffff",
           "interactive": true,
           "non_text": true
         },
@@ -390,6 +392,8 @@
             "h": 36.0
           },
           "parent_id": "div-header-milestones-media-group-milan-mi",
+          "fg": "#0f172a",
+          "bg": "#ffffff",
           "interactive": true,
           "non_text": true
         },

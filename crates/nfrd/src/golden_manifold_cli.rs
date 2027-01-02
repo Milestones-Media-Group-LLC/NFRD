@@ -4,6 +4,24 @@ use nfrd_core::skills::design::{
     BaselineManifold, builtin_ux_manifold, manifold_config_digest, parse_ux_manifold,
 };
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub(crate) fn utc_today() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let z = (secs / 86_400) as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(m <= 2);
+    format!("{year:04}-{m:02}-{d:02}")
+}
 
 fn valid_hex64(s: &str) -> bool {
     s.len() == 64
@@ -147,14 +165,16 @@ fn verify_controlled_case_provenance(
     dir: &Path,
     entry: &nfrd_core::skills::design::GoldenManifestEntry,
     case: &nfrd_core::skills::design::GroundTruthCase,
-    expected_preset: &str,
+    prov: &nfrd_core::skills::design::GroundTruthProvenance,
 ) -> Result<String, Box<dyn std::error::Error>> {
     use nfrd_core::hash::sha256_hex;
-    use nfrd_core::skills::design::validate_complete_controlled_scene_json;
-    if entry.preset != expected_preset {
+    use nfrd_core::skills::design::{
+        validate_complete_controlled_scene_for_preset, validate_scene_capture_contract,
+    };
+    if entry.preset != prov.preset {
         return Err(format!(
             "controlled preset mismatch for {}: manifest='{}', provenance='{}'",
-            entry.slug, entry.preset, expected_preset
+            entry.slug, entry.preset, prov.preset
         )
         .into());
     }
@@ -175,7 +195,20 @@ fn verify_controlled_case_provenance(
     if sha256_hex(scene_raw.as_bytes()) != entry.scene_sha256 {
         return Err(format!("controlled scene sha256 mismatch for {}", entry.slug).into());
     }
-    validate_complete_controlled_scene_json(&scene_raw).map_err(|reason| {
+    validate_scene_capture_contract(&scene_raw, &prov.viewports, &prov.scope).map_err(
+        |reason| {
+            format!(
+                "controlled scene '{}' failed declared provenance capture contract: {reason}",
+                entry.slug
+            )
+        },
+    )?;
+    validate_complete_controlled_scene_for_preset(
+        &scene_raw,
+        Some(&prov.preset),
+        Some(&prov.scope),
+    )
+    .map_err(|reason| {
         format!(
             "controlled scene '{}' failed evidence contract: {reason}",
             entry.slug
@@ -223,7 +256,7 @@ pub(crate) fn run_eval_accuracy(
             )
             .into());
         };
-        let scene_raw = verify_controlled_case_provenance(dir, entry, case, &prov.preset)?;
+        let scene_raw = verify_controlled_case_provenance(dir, entry, case, prov)?;
         let input = format!(
             "format:json\nscope:{}\nmatrix:{}\n{scene_raw}",
             prov.scope, prov.preset
@@ -241,13 +274,77 @@ pub(crate) fn run_eval_accuracy(
     ))
 }
 
+/// If `<dir>/controlled/ground_truth.json` exists, enforce its declared capture contract
+/// (`viewports`, `scope`, `preset`) on controlled golden record/verify operations.
+pub(crate) fn verify_controlled_dir_provenance(
+    dir: &Path,
+    scene_raw: &str,
+    preset: Option<&str>,
+    scope: &str,
+) -> Result<(), String> {
+    use nfrd_core::skills::design::{
+        GROUND_TRUTH_SCHEMA_VERSION_V2, parse_ground_truth_suite, validate_scene_capture_contract,
+    };
+    let gt_path = dir.join("controlled/ground_truth.json");
+    if !gt_path.exists() {
+        return Ok(());
+    }
+    let gt_raw = crate::golden_cli::read_bounded(&gt_path)
+        .map_err(|e| format!("failed to read controlled/ground_truth.json: {e}"))?;
+    let suite = parse_ground_truth_suite(&gt_raw)
+        .map_err(|e| format!("invalid controlled/ground_truth.json: {e}"))?;
+    let Some(prov) = suite
+        .provenance
+        .as_ref()
+        .filter(|_| suite.schema_version == GROUND_TRUTH_SCHEMA_VERSION_V2)
+    else {
+        return Ok(());
+    };
+    if let Some(p) = preset
+        && p != prov.preset
+    {
+        return Err(format!(
+            "declared provenance preset mismatch: got '{p}', expected '{}'",
+            prov.preset
+        ));
+    }
+    if scope != prov.scope {
+        return Err(format!(
+            "declared provenance scope mismatch: got '{scope}', expected '{}'",
+            prov.scope
+        ));
+    }
+    validate_scene_capture_contract(scene_raw, &prov.viewports, &prov.scope)
+        .map_err(|reason| format!("declared provenance capture contract failed: {reason}"))
+}
+
 pub(crate) fn validate_scene_for_split(
     controlled: bool,
     scene_raw: &str,
+    preset: Option<&str>,
+    scope: Option<&str>,
 ) -> Result<(), &'static str> {
     if controlled {
-        nfrd_core::skills::design::validate_complete_controlled_scene_json(scene_raw)
+        nfrd_core::skills::design::validate_complete_controlled_scene_for_preset(
+            scene_raw, preset, scope,
+        )
     } else {
         nfrd_core::skills::design::validate_complete_ux_scene_json(scene_raw)
     }
+}
+
+pub(crate) fn validate_golden_scene_gate(
+    dir: &Path,
+    controlled: bool,
+    scene_raw: &str,
+    preset: Option<&str>,
+    scope: &str,
+) -> Result<(), (&'static str, String)> {
+    validate_scene_for_split(controlled, scene_raw, preset, Some(scope))
+        .map_err(|r| ("IncompleteEvidence", format!("incomplete coverage ({r})")))?;
+    if controlled {
+        verify_controlled_dir_provenance(dir, scene_raw, preset, scope)
+            .map_err(|msg| ("ProvenanceMismatch", msg))?;
+    }
+    Ok(())
 }

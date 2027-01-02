@@ -189,15 +189,15 @@ nfrd ux-golden eval-accuracy --dir goldens
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Every `design.ux-matrix` report separates **finding severity** (`verdict`) from **evidence completeness** (`evidence_complete: true|false`, `measurement_status: complete|partial|insufficient`) and emits 5 explicit discriminated `RuleMeasurementState` values under `measurements` (JSON) and `measurements:` (TSV):
+Every `design.ux-matrix` report separates **finding severity** (`verdict`) from **evidence completeness** (`evidence_complete: true|false`, `measurement_status: complete|partial|insufficient`), computes completeness **per rule, applicable element, and viewport** (`measurements.viewports`) directly from resolved rule outcomes before cross-viewport lattice aggregation (`MeasuredFail > InsufficientEvidence > PartialMeasurement > MeasuredPass > NotApplicable`), and emits 5 explicit discriminated `RuleMeasurementState` values under `measurements` (JSON, including `uncertain_items` and `exempt_items`) and `measurements:` (TSV):
 
-- `MeasuredPass` — 100% of applicable items measured (`unmeasured_items == 0`) with zero confirmed violations.
+- `MeasuredPass` — 100% of applicable items confirmed measured on every applicable viewport (`unmeasured_items == 0`, `uncertain_items == 0`) with zero confirmed violations. Non-text interactive controls are explicitly included in the contrast denominator; non-interactive decorative non-text elements and full-card overlay links are explicitly tracked in `exempt_items`.
 - `MeasuredFail` — at least one confirmed `High` violation (monotonic: never masked by uncertainty or partial coverage).
-- `PartialMeasurement` — some but not all applicable items were measured (`0 < measured < applicable`, e.g. `2/22` contrast due to gradient/media/translucent or omitted colors); never certified as `MeasuredPass` or `Clean`, never credited as a true negative, and rejected fail-closed on `controlled` goldens.
-- `InsufficientEvidence` — applicable items exist but zero were measured (`0/N`); upgrades non-`High` verdicts to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`).
+- `PartialMeasurement` — some but not all applicable items were confirmed measured (`0 < measured < applicable`, including `animated_uncertain`, `translucent_uncertain`, `gradient_uncertain`, `pixel_uncertain`, `conflicting_evidence`, or unmeasured non-text interactive controls); never certified as `MeasuredPass` or `Clean`, never credited as a true negative, and rejected fail-closed on `controlled` goldens.
+- `InsufficientEvidence` — at least one applicable viewport has zero confirmed measurements (`0/N`); valid measurements on another viewport (e.g. `tablet`) never compensate for missing evidence on `phone`. Upgrades non-`High` verdicts to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`).
 - `NotApplicable` — zero applicable items in the captured viewports (e.g. mobile touch targets on a desktop-only capture); never credited as a true negative.
 
-`--require-complete` is an independent, deterministic, severity-orthogonal acceptance gate: it exits `2` whenever `truncated == true`, `coverage_status != "complete"`, `measurement_status != "complete"`, or `evidence_complete == false`, regardless of whether findings are `Clean`, `Review`, `High`, or `Incomplete`. Custom and historical manifolds are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay; see [`goldens/manifolds/README.md`](../goldens/manifolds/README.md) for the historical manifold migration runbook.
+`--require-complete` is an independent, deterministic, severity-orthogonal acceptance gate: it exits `2` whenever `truncated == true`, `coverage_status != "complete"`, `measurement_status != "complete"`, or `evidence_complete == false`, regardless of whether findings are `Clean`, `Review`, `High`, or `Incomplete`. Controlled `record`, `verify`, and `eval-accuracy` also enforce the declared schema-v2 capture provenance contract (`provenance.viewports`, `provenance.scope`, `provenance.preset`). Custom and historical manifolds are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay; see [`goldens/manifolds/README.md`](../goldens/manifolds/README.md) for the historical manifold migration runbook.
 
 Record your own organization's complete golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 
@@ -267,9 +267,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.10/nfrd-v0.2.10-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.10-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.10-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.12/nfrd-v0.2.12-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.12-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.12-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

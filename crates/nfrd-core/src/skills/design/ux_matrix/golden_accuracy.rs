@@ -149,6 +149,7 @@ pub struct GroundTruthAccuracyReport {
     pub oracle: String,
     pub total_cases: usize,
     pub matched_cases: usize,
+    pub incomplete_evidence_cases: usize,
     pub contrast: ConfusionMatrix,
     pub target: ConfusionMatrix,
     pub collision: ConfusionMatrix,
@@ -180,6 +181,7 @@ impl GroundTruthAccuracyReport {
             && self.has_positive_coverage()
             && self.total_partial_measurement() == 0
             && self.total_insufficient_evidence() == 0
+            && self.incomplete_evidence_cases == 0
     }
 }
 
@@ -208,34 +210,6 @@ pub fn parse_ground_truth_suite(json: &str) -> Result<GroundTruthSuite, Error> {
     Ok(suite)
 }
 
-fn validate_complete_report_evidence(v: &serde_json::Value, slug: &str) -> Result<(), Error> {
-    let cov_status = v.get("coverage_status").and_then(serde_json::Value::as_str);
-    let truncated = v
-        .get("truncated")
-        .and_then(serde_json::Value::as_bool)
-        .unwrap_or(true);
-    let cov = v.get("coverage").and_then(serde_json::Value::as_array);
-    let non_empty_vps = cov.is_some_and(|arr| {
-        !arr.is_empty()
-            && arr.iter().all(|e| {
-                e.get("analyzed_nodes")
-                    .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0)
-                    > 0
-                    && !e
-                        .get("truncated")
-                        .and_then(serde_json::Value::as_bool)
-                        .unwrap_or(true)
-            })
-    });
-    if cov_status != Some("complete") || truncated || !non_empty_vps {
-        return Err(Error::InvalidCatalog(format!(
-            "incomplete controlled evidence in report for {slug}"
-        )));
-    }
-    Ok(())
-}
-
 fn parse_dim_state(
     meas: &serde_json::Value,
     dim: &str,
@@ -255,18 +229,30 @@ fn parse_dim_state(
 fn observed_measurement_states(
     report_json: &str,
     slug: &str,
-) -> Result<ExpectedMeasurementStates, Error> {
+    prov: Option<&GroundTruthProvenance>,
+) -> Result<(ExpectedMeasurementStates, bool), Error> {
     let v: serde_json::Value = serde_json::from_str(report_json)
         .map_err(|_| Error::InvalidCatalog("invalid ux-matrix report json".into()))?;
-    validate_complete_report_evidence(&v, slug)?;
+    super::golden_provenance::validate_complete_report_evidence(&v, slug)?;
+    if let Some(p) = prov {
+        super::golden_provenance::validate_report_capture_contract(&v, p, slug)?;
+    }
     let meas = v.get("measurements").ok_or_else(|| {
         Error::InvalidCatalog(format!("missing measurements object in report for {slug}"))
     })?;
-    Ok(ExpectedMeasurementStates {
+    let complete = v
+        .get("evidence_complete")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(true)
+        && v.get("measurement_status")
+            .and_then(serde_json::Value::as_str)
+            .is_none_or(|s| s == "complete");
+    let states = ExpectedMeasurementStates {
         contrast: parse_dim_state(meas, "contrast", slug)?,
         target: parse_dim_state(meas, "target", slug)?,
         collision: parse_dim_state(meas, "collision", slug)?,
-    })
+    };
+    Ok((states, complete))
 }
 
 fn mismatch_detail(ok: (bool, bool, bool), obs: ExpectedMeasurementStates) -> String {
@@ -316,51 +302,67 @@ fn verify_one_to_one_correspondence(
     Ok(())
 }
 
+fn score_accuracy_case(
+    case: &GroundTruthCase,
+    report_raw: &str,
+    prov: Option<&GroundTruthProvenance>,
+    mats: &mut [ConfusionMatrix; 3],
+) -> Result<(AccuracyCaseResult, bool), Error> {
+    let exp = expected_measurement_for_case(case)?;
+    let (obs, complete) = observed_measurement_states(report_raw, &case.slug, prov)?;
+    let c_ok = mats[0].record_state(exp.contrast, obs.contrast);
+    let t_ok = mats[1].record_state(exp.target, obs.target);
+    let col_ok = mats[2].record_state(exp.collision, obs.collision);
+    let matched = c_ok && t_ok && col_ok && complete;
+    let detail = if c_ok && t_ok && col_ok && !complete {
+        "incomplete_evidence".into()
+    } else {
+        mismatch_detail((c_ok, t_ok, col_ok), obs)
+    };
+    let row = AccuracyCaseResult {
+        slug: case.slug.clone(),
+        matched,
+        contrast_ok: c_ok,
+        target_ok: t_ok,
+        collision_ok: col_ok,
+        observed: obs,
+        detail,
+    };
+    Ok((row, complete))
+}
+
 /// Evaluate controlled `design.ux-matrix` JSON reports against independent ground-truth labels
 /// using explicit discriminated `RuleMeasurementState` values (`MeasuredPass`, `MeasuredFail`,
-/// `NotApplicable`, `InsufficientEvidence`). Never credits unmeasured rules as true negatives.
+/// `PartialMeasurement`, `NotApplicable`, `InsufficientEvidence`). Never credits unmeasured
+/// or uncertain rules as true negatives, and enforces declared v2 capture provenance contracts.
 pub fn evaluate_ground_truth_accuracy(
     suite: &GroundTruthSuite,
     reports_by_slug: &BTreeMap<String, String>,
 ) -> Result<GroundTruthAccuracyReport, Error> {
     verify_one_to_one_correspondence(suite, reports_by_slug)?;
-    let (mut contrast, mut target, mut collision) = (
-        ConfusionMatrix::default(),
-        ConfusionMatrix::default(),
-        ConfusionMatrix::default(),
-    );
+    let prov = (suite.schema_version == GROUND_TRUTH_SCHEMA_VERSION_V2)
+        .then_some(suite.provenance.as_ref())
+        .flatten();
+    let mut mats = [ConfusionMatrix::default(); 3];
     let mut rows = Vec::with_capacity(suite.cases.len());
-    let mut matched_cases = 0usize;
+    let (mut matched_cases, mut incomplete_evidence_cases) = (0usize, 0usize);
     for case in &suite.cases {
-        let exp = expected_measurement_for_case(case)?;
-        let obs = observed_measurement_states(&reports_by_slug[&case.slug], &case.slug)?;
-        let c_ok = contrast.record_state(exp.contrast, obs.contrast);
-        let t_ok = target.record_state(exp.target, obs.target);
-        let col_ok = collision.record_state(exp.collision, obs.collision);
-        let matched = c_ok && t_ok && col_ok;
-        if matched {
-            matched_cases += 1;
-        }
-        rows.push(AccuracyCaseResult {
-            slug: case.slug.clone(),
-            matched,
-            contrast_ok: c_ok,
-            target_ok: t_ok,
-            collision_ok: col_ok,
-            observed: obs,
-            detail: mismatch_detail((c_ok, t_ok, col_ok), obs),
-        });
+        let (row, complete) =
+            score_accuracy_case(case, &reports_by_slug[&case.slug], prov, &mut mats)?;
+        matched_cases += usize::from(row.matched);
+        incomplete_evidence_cases += usize::from(!complete);
+        rows.push(row);
     }
     Ok(GroundTruthAccuracyReport {
         schema_version: suite.schema_version,
-        provenance_verified: suite.schema_version == GROUND_TRUTH_SCHEMA_VERSION_V2
-            && suite.provenance.is_some(),
+        provenance_verified: prov.is_some(),
         oracle: suite.oracle.clone(),
         total_cases: suite.cases.len(),
         matched_cases,
-        contrast,
-        target,
-        collision,
+        incomplete_evidence_cases,
+        contrast: mats[0],
+        target: mats[1],
+        collision: mats[2],
         rows,
     })
 }
