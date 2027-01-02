@@ -58,13 +58,21 @@ impl ConfusionMatrix {
     /// Returns `None` when no positive predictions were made (`tp + fp == 0`).
     pub fn precision(self) -> Option<f64> {
         let denom = self.tp + self.fp;
-        (denom > 0).then(|| self.tp as f64 / denom as f64)
+        if denom == 0 {
+            None
+        } else {
+            Some(self.tp as f64 / denom as f64)
+        }
     }
 
     /// Returns `None` when zero ground-truth positive samples exist (`tp + fn == 0`).
     pub fn recall(self) -> Option<f64> {
         let denom = self.tp + self.fn_count;
-        (denom > 0).then(|| self.tp as f64 / denom as f64)
+        if denom == 0 {
+            None
+        } else {
+            Some(self.tp as f64 / denom as f64)
+        }
     }
 }
 
