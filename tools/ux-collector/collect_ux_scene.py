@@ -177,7 +177,7 @@ CAPTURE_DOM_JS = r"""(viewportOnly) => {
     const box = clipBox(el, raw, cs); if (!box || (viewportOnly && (box.y >= vh || box.y + box.h <= 0))) continue;
     const ownSx = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1, ownSy = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
     const inlineFlow = cs.display === 'inline', lineRects = inlineFlow ? [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5).map((q) => ({ x: q.left, y: q.top, w: q.width, h: q.height })) : [];
-    const inlineProse = Boolean(inlineFlow && info.role === 'link' && el.closest('p,blockquote,dd,figcaption,li'));
+    const inlineProse = Boolean(inlineFlow && info.role === 'link' && !el.closest('nav,[role="navigation"]') && el.closest('p,blockquote,dd,figcaption'));
     cands.push({ idx, el, tag, cs, rawW: raw.width, rawH: raw.height, box, visText, textHidden, noPtr, ownSx, ownSy, inlineFlow, inlineProse, lineRects, ...info });
   }
   const candMap = new Map(cands.map((c) => [c.el, c])), branches = new Map(), keepSet = new Set();

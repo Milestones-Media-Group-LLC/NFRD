@@ -9,8 +9,8 @@
       "width": 390.0,
       "height": 844.0,
       "coverage": {
-        "eligible_nodes": 5,
-        "collected_nodes": 5,
+        "eligible_nodes": 6,
+        "collected_nodes": 6,
         "truncated": false
       },
       "nodes": [
@@ -56,6 +56,16 @@
           "fg": "#18181b",
           "bg": "#f8fafc",
           "rect": { "x": 39.0, "y": 644.0, "w": 312.0, "h": 48.0 }
+        },
+        {
+          "id": "nav-home",
+          "role": "link",
+          "parent_id": "nav",
+          "interactive": true,
+          "font_size_px": 16.0,
+          "fg": "#18181b",
+          "bg": "#f8fafc",
+          "rect": { "x": 39.0, "y": 64.0, "w": 312.0, "h": 48.0 }
         }
       ],
       "flows": [{ "from": "copy", "to": "cta", "kind": "primary" }]

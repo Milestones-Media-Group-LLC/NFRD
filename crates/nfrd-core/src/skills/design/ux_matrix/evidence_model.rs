@@ -9,7 +9,7 @@ use super::geometry::is_overlay_link;
 use super::measurement::{RuleMeasurement, RuleMeasurementState};
 use super::scene::{BgKind, NodeRole, SceneNode, ValidatedScene, ViewportSnapshot, ViewportTier};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(usize)]
@@ -23,9 +23,10 @@ pub(super) enum UnmeasuredReason {
     ConflictingEvidence = 6,
     UnmeasuredNontextControl = 7,
     StrippedInteractiveTarget = 8,
+    UnmeasuredNavLandmark = 9,
 }
 
-const REASON_KEYS: [&str; 9] = [
+const REASON_KEYS: [&str; 10] = [
     "missing_colors",
     "gradient_bg",
     "media_bg",
@@ -35,16 +36,17 @@ const REASON_KEYS: [&str; 9] = [
     "conflicting_evidence",
     "unmeasured_nontext_control",
     "stripped_interactive_target",
+    "unmeasured_nav_landmark",
 ];
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(super) struct ReasonBreakdown {
-    counts: [u32; 9],
+    counts: [u32; 10],
 }
 
 impl ReasonBreakdown {
     pub(super) const fn empty() -> Self {
-        Self { counts: [0; 9] }
+        Self { counts: [0; 10] }
     }
 
     pub(super) fn record(&mut self, r: UnmeasuredReason) {
@@ -197,7 +199,7 @@ impl ContrastTally {
     }
 
     pub(super) fn record_halo(&mut self, standalone_vp: bool, failed: bool) {
-        if standalone_vp {
+        if standalone_vp || (failed && self.measured == 0) {
             self.applicable = self.applicable.saturating_add(1);
             self.measured = self.measured.saturating_add(1);
         }
@@ -241,6 +243,26 @@ fn is_exempt_inline_link(node: &SceneNode) -> bool {
         && !node.clickable_div
 }
 
+/// True only when an inline-prose link sits inside prose (`text`/`label`)
+/// with no enclosing `nav`, `button`, `link`, or `input` ancestor (bounded 32 hops).
+pub(super) fn is_valid_inline_prose(node: &SceneNode, by_id: &BTreeMap<&str, &SceneNode>) -> bool {
+    if !is_exempt_inline_link(node) {
+        return false;
+    }
+    let (mut has_prose, mut cur) = (false, node.parent_id.as_deref());
+    for _ in 0..32 {
+        let Some(pid) = cur else { break };
+        let Some(anc) = by_id.get(pid) else { break };
+        match anc.role {
+            NodeRole::Nav | NodeRole::Button | NodeRole::Link | NodeRole::Input => return false,
+            NodeRole::Text | NodeRole::Label => has_prose = true,
+            _ => {}
+        }
+        cur = anc.parent_id.as_deref();
+    }
+    has_prose
+}
+
 fn non_semantic_target(node: &SceneNode) -> TargetItemEvidence {
     if node.primary_cta || node.destructive {
         TargetItemEvidence::UnmeasuredTarget(UnmeasuredReason::StrippedInteractiveTarget)
@@ -251,11 +273,14 @@ fn non_semantic_target(node: &SceneNode) -> TargetItemEvidence {
     }
 }
 
-pub(super) fn classify_target_item(node: &SceneNode) -> TargetItemEvidence {
+pub(super) fn classify_target_item(
+    node: &SceneNode,
+    by_id: &BTreeMap<&str, &SceneNode>,
+) -> TargetItemEvidence {
     if node.is_sr_only() {
         return TargetItemEvidence::Ignored;
     }
-    if is_exempt_inline_link(node) {
+    if is_valid_inline_prose(node, by_id) {
         return TargetItemEvidence::ExemptInlineLink;
     }
     if node.clickable_div {
@@ -279,36 +304,11 @@ pub(super) struct TargetScan<'a> {
     measured: u32,
     unmeasured: u32,
     exempt: u32,
-    nav_count: u32,
     reasons: ReasonBreakdown,
 }
 
 impl<'a> TargetScan<'a> {
-    pub(super) fn finalize(mut self, dual: &DualOutcome) -> (RuleMeasurement, ReasonBreakdown) {
-        if self.applicable == 0 {
-            if self.nav_count == 0 {
-                return (
-                    RuleMeasurement {
-                        exempt_items: self.exempt,
-                        ..RuleMeasurement::empty_na()
-                    },
-                    self.reasons,
-                );
-            }
-            for _ in 0..self.nav_count {
-                self.reasons
-                    .record(UnmeasuredReason::StrippedInteractiveTarget);
-            }
-            let meas = RuleMeasurement {
-                state: RuleMeasurementState::InsufficientEvidence,
-                applicable_items: self.nav_count,
-                measured_items: 0,
-                unmeasured_items: self.nav_count,
-                uncertain_items: 0,
-                exempt_items: self.exempt,
-            };
-            return (meas, self.reasons);
-        }
+    pub(super) fn finalize(self, dual: &DualOutcome) -> (RuleMeasurement, ReasonBreakdown) {
         let failed = dual.confirmed.as_ref().is_some_and(|o| o.score <= -500);
         let state = state_from_counts(self.applicable, self.measured, self.unmeasured, 0, failed);
         let meas = RuleMeasurement {
@@ -323,29 +323,57 @@ impl<'a> TargetScan<'a> {
     }
 }
 
+fn mark_nav_ancestors<'a>(
+    node: &SceneNode,
+    by_id: &BTreeMap<&'a str, &'a SceneNode>,
+    covered: &mut BTreeSet<&'a str>,
+) {
+    let mut cur = node.parent_id.as_deref();
+    for _ in 0..32 {
+        let Some(pid) = cur else { break };
+        let Some(anc) = by_id.get(pid) else { break };
+        if anc.role == NodeRole::Nav {
+            covered.insert(anc.id.as_str());
+        }
+        cur = anc.parent_id.as_deref();
+    }
+}
+
 pub(super) fn scan_mobile_targets(vp: &ViewportSnapshot) -> TargetScan<'_> {
-    let mut scan = TargetScan::default();
+    let by_id: BTreeMap<&str, &SceneNode> = vp.nodes.iter().map(|n| (n.id.as_str(), n)).collect();
+    let (mut scan, mut nav_ids, mut covered) =
+        (TargetScan::default(), BTreeSet::new(), BTreeSet::new());
     for (idx, node) in vp.nodes.iter().enumerate() {
-        match classify_target_item(node) {
+        match classify_target_item(node, &by_id) {
             TargetItemEvidence::ExemptInlineLink => scan.exempt = scan.exempt.saturating_add(1),
-            TargetItemEvidence::NavLandmark => scan.nav_count = scan.nav_count.saturating_add(1),
+            TargetItemEvidence::NavLandmark => {
+                nav_ids.insert(node.id.as_str());
+            }
             TargetItemEvidence::Ignored => {}
             TargetItemEvidence::ClickableDiv => {
                 scan.applicable = scan.applicable.saturating_add(1);
                 scan.measured = scan.measured.saturating_add(1);
                 scan.clickables.push((idx, node));
+                mark_nav_ancestors(node, &by_id, &mut covered);
             }
             TargetItemEvidence::MeasuredTarget => {
                 scan.applicable = scan.applicable.saturating_add(1);
                 scan.measured = scan.measured.saturating_add(1);
                 scan.interactive.push((idx, node));
+                mark_nav_ancestors(node, &by_id, &mut covered);
             }
             TargetItemEvidence::UnmeasuredTarget(r) => {
                 scan.applicable = scan.applicable.saturating_add(1);
                 scan.unmeasured = scan.unmeasured.saturating_add(1);
                 scan.reasons.record(r);
+                mark_nav_ancestors(node, &by_id, &mut covered);
             }
         }
+    }
+    for _ in nav_ids.difference(&covered) {
+        scan.applicable = scan.applicable.saturating_add(1);
+        scan.unmeasured = scan.unmeasured.saturating_add(1);
+        scan.reasons.record(UnmeasuredReason::UnmeasuredNavLandmark);
     }
     scan
 }

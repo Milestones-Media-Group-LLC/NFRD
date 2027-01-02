@@ -121,8 +121,16 @@ fn build_3vp_controlled_dir(dst_root: &Path, adv10_path: &Path) -> Res {
     suite.cases.retain(|c| c.slug == "gt_01_clean_light");
     suite.cases[0].html_sha256 = Some(html_sha);
     suite.cases[0].scene_sha256 = Some(sc_sha);
-    suite.provenance.as_mut().ok_or("provenance")?.viewports =
-        vec!["phone".into(), "tablet".into(), "desktop".into()];
+    let prov = suite.provenance.as_mut().ok_or("provenance")?;
+    prov.viewports = vec!["phone".into(), "tablet".into(), "desktop".into()];
+    prov.viewport_specs.insert(
+        "tablet".into(),
+        nfrd_core::skills::design::ViewportCaptureSpec {
+            width: 768,
+            height: 1024,
+            source: "dom".into(),
+        },
+    );
     let new_sha = compute_ground_truth_provenance_sha256(&suite)?;
     suite.provenance.as_mut().ok_or("provenance")?.labels_sha256 = new_sha;
     std::fs::write(

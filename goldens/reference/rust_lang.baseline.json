@@ -217,8 +217,8 @@
       "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
-        "phone": -0.3,
-        "tablet": -0.058,
+        "phone": -0.5,
+        "tablet": -0.167,
         "desktop": null,
         "ultrawide": null,
         "cross": null
