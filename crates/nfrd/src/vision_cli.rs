@@ -92,8 +92,59 @@ pub(crate) fn run_visual_with_baselines(
     Ok((merged, breached || regressed))
 }
 
+struct VisualExecArgs<'a> {
+    viewports: &'a [String],
+    scene: Option<&'a Path>,
+    profile: Option<&'a str>,
+    tone: Option<ToneArg>,
+    format: UxVisualFormat,
+    matrix_spec: Option<&'a Path>,
+    preset: Option<&'a str>,
+    fail_on: Option<FailOnArg>,
+    require_complete: bool,
+    scope: Option<ScopeArg>,
+    write_baseline: Option<&'a Path>,
+    baseline: Option<&'a Path>,
+    baseline_tolerance: f64,
+    curve: Option<&'a str>,
+    curve_file: Option<&'a Path>,
+}
+
+fn execute_ux_visual(args: VisualExecArgs<'_>) -> Result<String, Box<dyn std::error::Error>> {
+    let loaded = load_viewports(args.viewports)?;
+    let scene = load_scene_json(args.scene)?;
+    let spec_str = load_scene_json(args.matrix_spec)?;
+    let curve_json = crate::calibrate_cli::load_curve_json(args.curve_file)?;
+    let shots: Vec<(&str, &[u8])> = loaded.iter().map(|(t, b)| (*t, b.as_slice())).collect();
+    let json_output = args.format == UxVisualFormat::Json;
+    let opts = VisualAuditOptions {
+        profile: args.profile,
+        hybrid_scene_json: scene.as_deref(),
+        matrix_spec_json: spec_str.as_deref(),
+        matrix_preset: args.preset,
+        scope: args.scope.map(ScopeArg::as_str),
+        curve_id: args.curve,
+        curve_json: curve_json.as_deref(),
+        barbaric: matches!(args.tone, Some(ToneArg::Barbaric)),
+        json_output,
+    };
+    let hooks = BaselineHooks {
+        write_baseline: args.write_baseline,
+        baseline: args.baseline,
+        tolerance: args.baseline_tolerance,
+        json_output,
+    };
+    let (out, should_fail) =
+        run_visual_with_baselines(&shots, opts, hooks, args.fail_on, args.require_complete)?;
+    if should_fail {
+        print!("{out}");
+        std::process::exit(2);
+    }
+    Ok(out)
+}
+
 pub(crate) fn dispatch_ux_visual(
-    command: &Command,
+    cli: &crate::cli_args::Cli,
 ) -> Result<Option<String>, Box<dyn std::error::Error>> {
     let Command::UxVisual {
         viewports,
@@ -111,41 +162,35 @@ pub(crate) fn dispatch_ux_visual(
         baseline_tolerance,
         curve,
         curve_file,
-    } = command
+    } = &cli.command
     else {
         return Ok(None);
     };
-    let loaded = load_viewports(viewports)?;
-    let scene = load_scene_json(scene.as_deref())?;
-    let spec_str = load_scene_json(matrix_spec.as_deref())?;
-    let curve_json = crate::calibrate_cli::load_curve_json(curve_file.as_deref())?;
-    let shots: Vec<(&str, &[u8])> = loaded
-        .iter()
-        .map(|(tier, bytes)| (*tier, bytes.as_slice()))
-        .collect();
-    let json_output = *format == UxVisualFormat::Json;
-    let opts = VisualAuditOptions {
-        profile: profile.as_deref(),
-        hybrid_scene_json: scene.as_deref(),
-        matrix_spec_json: spec_str.as_deref(),
-        matrix_preset: preset.as_deref(),
-        scope: scope.map(ScopeArg::as_str),
-        curve_id: curve.as_deref(),
-        curve_json: curve_json.as_deref(),
-        barbaric: matches!(tone, Some(ToneArg::Barbaric)),
-        json_output,
+    let defs = crate::ux_defaults_cli::load_ux_defaults(cli)?;
+    let flags = crate::ux_defaults_cli::UxOverrideFlags {
+        preset: preset.as_deref(),
+        suppress_preset: matrix_spec.is_some() || profile.is_some(),
+        scope: *scope,
+        curve: curve.as_deref(),
+        curve_file: curve_file.as_deref(),
     };
-    let hooks = BaselineHooks {
+    let (p, s, c, cf) = crate::ux_defaults_cli::ResolvedUxDefaults::merge_ux(defs.as_ref(), flags);
+    let out = execute_ux_visual(VisualExecArgs {
+        viewports,
+        scene: scene.as_deref(),
+        profile: profile.as_deref(),
+        tone: *tone,
+        format: *format,
+        matrix_spec: matrix_spec.as_deref(),
+        preset: p,
+        fail_on: *fail_on,
+        require_complete: *require_complete,
+        scope: s,
         write_baseline: write_baseline.as_deref(),
         baseline: baseline.as_deref(),
-        tolerance: *baseline_tolerance,
-        json_output,
-    };
-    let (out, should_fail) =
-        run_visual_with_baselines(&shots, opts, hooks, *fail_on, *require_complete)?;
-    if should_fail {
-        print!("{out}");
-        std::process::exit(2);
-    }
+        baseline_tolerance: *baseline_tolerance,
+        curve: c,
+        curve_file: cf,
+    })?;
     Ok(Some(out))
 }

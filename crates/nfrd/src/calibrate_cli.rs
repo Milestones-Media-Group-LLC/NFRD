@@ -135,12 +135,7 @@ pub(crate) fn dispatch_ux_calibrate(
             .clone()
             .or_else(|| defs.as_ref().and_then(|d| d.goldens_dir.clone()))
             .ok_or("pass --scene <path.json>, --goldens-dir <dir>, or set [ux].goldens_dir")?;
-        let eff_tags = if !tags.is_empty() {
-            tags.clone()
-        } else {
-            defs.map_or_else(Vec::new, |d| d.default_tags)
-        };
-        load_verified_golden_scenes(&dir, &eff_tags)?
+        load_verified_golden_scenes(&dir, tags)?
     };
     let refs: Vec<&str> = loaded.iter().map(String::as_str).collect();
     let mut out = if *manifold {
