@@ -183,7 +183,7 @@ pub fn parse_ux_manifold(json: &str) -> Result<UxManifold, &'static str> {
     let expected = manifold_config_digest(&m);
     if let Some(ref got) = m.config_digest {
         if got != &expected {
-            return Err("invalid_manifold");
+            return Err("digest_mismatch");
         }
     } else {
         m.config_digest = Some(expected);

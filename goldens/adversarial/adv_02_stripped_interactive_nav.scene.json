@@ -1,0 +1,34 @@
+{
+  "scene_version": 1,
+  "profile": "editorial-longform",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 2,
+        "collected_nodes": 2,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "top-nav",
+          "role": "nav",
+          "rect": { "x": 0.0, "y": 0.0, "w": 390.0, "h": 56.0 }
+        },
+        {
+          "id": "hero",
+          "role": "heading",
+          "level": 1,
+          "rect": { "x": 16.0, "y": 80.0, "w": 358.0, "h": 48.0 },
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 32.0,
+          "primary_cta": true
+        }
+      ]
+    }
+  ]
+}

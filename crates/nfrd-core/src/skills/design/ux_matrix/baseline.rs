@@ -85,6 +85,8 @@ pub struct UxBaseline {
     pub coverage: Vec<BaselineCoverageEntry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub manifold: Option<BaselineManifold>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measurements: Option<super::measurement::BaselineMeasurements>,
     pub verdict: String,
     pub bell_state: String,
     pub min_hard: Option<f64>,
@@ -167,6 +169,13 @@ struct CurveProjection {
 }
 
 #[derive(Deserialize)]
+struct ReportMeasurements {
+    contrast: super::measurement::RuleMeasurement,
+    target: super::measurement::RuleMeasurement,
+    collision: super::measurement::RuleMeasurement,
+}
+
+#[derive(Deserialize)]
 struct ReportProjection {
     skill: String,
     profile: String,
@@ -188,6 +197,8 @@ struct ReportProjection {
     coverage: Vec<BaselineCoverageEntry>,
     #[serde(default)]
     curve: Option<CurveProjection>,
+    #[serde(default)]
+    measurements: Option<ReportMeasurements>,
     verdict: String,
     bell_state: String,
     min_hard: Option<f64>,
@@ -370,6 +381,13 @@ pub fn baseline_from_report_json(report_json: &str) -> Result<UxBaseline, Error>
         viewport_evidence,
         coverage: p.coverage,
         manifold: p.curve.map(curve_to_baseline),
+        measurements: p
+            .measurements
+            .map(|m| super::measurement::BaselineMeasurements {
+                contrast: m.contrast.state,
+                target: m.target.state,
+                collision: m.collision.state,
+            }),
         verdict: p.verdict,
         bell_state: p.bell_state,
         min_hard: p.min_hard,

@@ -222,6 +222,7 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     if let Some(c) = r.curve.as_ref() {
         super::manifold::write_curve_tsv(&mut out, c);
     }
+    super::measurement::write_measurement_tsv(&mut out, &r.measurements);
     let _ = writeln!(
         out,
         "min_hard: {}\nmin_soft: {}\nmin_cell: {}\nbell_state: {}",
@@ -369,6 +370,7 @@ pub(super) fn render_json(r: &UxReport) -> Result<String, Error> {
     if let Some(c) = r.curve.as_ref() {
         obj.insert("curve".into(), super::manifold::curve_to_json(c));
     }
+    super::measurement::insert_measurement_json(&mut obj, r);
     obj.insert("min_hard".into(), bps_json(r.min_hard));
     obj.insert("min_soft".into(), bps_json(r.min_soft));
     obj.insert("min_cell".into(), bps_json(r.min_cell));
@@ -406,6 +408,7 @@ pub(super) fn incomplete_report(
         min_cell: None,
         bell_state: "incomplete",
         curve: None,
+        measurements: super::measurement::SceneMeasurementSummary::incomplete_default(),
         cells: [[None; 5]; 8],
         findings: Vec::new(),
     }

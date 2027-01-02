@@ -328,7 +328,7 @@ pub(super) fn validate_complete_evidence_scene(
     ) {
         return Err("incomplete_evidence");
     }
-    Ok(())
+    super::measurement::validate_scene_rule_evidence(sc)
 }
 
 /// Validate a raw `UxSceneBundle` JSON payload against the shared complete-evidence contract.

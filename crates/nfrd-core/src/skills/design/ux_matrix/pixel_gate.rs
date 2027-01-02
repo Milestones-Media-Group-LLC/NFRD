@@ -380,3 +380,18 @@ pub(super) fn vp_evidence_mode(vp: &super::scene::ViewportSnapshot) -> (&'static
         SceneSource::Dom | SceneSource::Flutter => ("dom", false),
     }
 }
+
+pub(super) fn collect_vp_sources(
+    scene: &super::scene::ValidatedScene,
+) -> ([Option<(super::scene::SceneSource, bool)>; 4], Vec<usize>) {
+    let mut vp_sources = [None; 4];
+    let pre_counts = scene
+        .viewports
+        .iter()
+        .map(|vp| {
+            vp_sources[vp.tier.column_idx()] = Some((vp.source, has_verified_pixels(vp)));
+            vp.nodes.len()
+        })
+        .collect();
+    (vp_sources, pre_counts)
+}

@@ -1,16 +1,37 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "provenance": {
+    "oracle": "axe-core 4.14.1 (wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa) + manual WCAG 2.2 AA math",
+    "oracle_version": "4.14.1",
+    "collector_version": "nfrd-ux-collector/1",
+    "captured_at": "2027-01-01",
+    "viewports": [
+      "phone",
+      "desktop"
+    ],
+    "preset": "wcag-2.2-aa",
+    "scope": "viewport",
+    "labels_sha256": "c137f8ea0722b40bc5f5b6a0c77a43359624ded6172fbe12108fec1519c25aae"
+  },
   "oracle": "axe-core 4.14.1 (wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa) + manual WCAG 2.2 AA math",
   "policy": "Independent ground truth is strictly separate from NFRD engine observations; never regenerate expected_ground_truth merely to pass CI.",
   "cases": [
     {
       "slug": "gt_01_clean_light",
       "html_file": "controlled/html/gt_01_clean_light.html",
+      "html_sha256": "187d7b6c4b5764468b74242abe5680566180d2855bc212c6a621a71cc3243061",
+      "scene_file": "controlled/gt_01_clean_light.scene.json",
+      "scene_sha256": "2b1366a9e52cb32c5eda647cfafbb390559758b8b2a08c1ea6fef3091c8c0d42",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -18,11 +39,19 @@
     {
       "slug": "gt_02_clean_dark",
       "html_file": "controlled/html/gt_02_clean_dark.html",
+      "html_sha256": "db148b15ebdc76303584b8505257e5bb2e68b67d0d30623206389980083b4cbc",
+      "scene_file": "controlled/gt_02_clean_dark.scene.json",
+      "scene_sha256": "ab5f76ef3e098f07a4890967070371d699999dcc46a9911e556d75f777b5728e",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -30,11 +59,19 @@
     {
       "slug": "gt_03_contrast_fail_subtle",
       "html_file": "controlled/html/gt_03_contrast_fail_subtle.html",
+      "html_sha256": "5049a885e855b42a777bcfaa399eed04ff5e5dc3b60427d055de071f167443d6",
+      "scene_file": "controlled/gt_03_contrast_fail_subtle.scene.json",
+      "scene_sha256": "35cfd95df79183ca4ee65e4ba3f152760a9aa2ce06d77cc9f70f4724bb0d933a",
       "expected_ground_truth": {
         "contrast": "fail",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredFail",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [
         "color-contrast"
@@ -44,11 +81,19 @@
     {
       "slug": "gt_04_contrast_pass_alpha80",
       "html_file": "controlled/html/gt_04_contrast_pass_alpha80.html",
+      "html_sha256": "ead00f28ce779f0672c9711f6145c25b995e2a3d738a7cf41ade391e56233e9a",
+      "scene_file": "controlled/gt_04_contrast_pass_alpha80.scene.json",
+      "scene_sha256": "f37cf19e571557f4d432faf6df0a6d71f0d5eb34e0303e0d0524b9c28be22ef4",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -56,11 +101,19 @@
     {
       "slug": "gt_05_contrast_fail_alpha30",
       "html_file": "controlled/html/gt_05_contrast_fail_alpha30.html",
+      "html_sha256": "019ddc9a035c05c9eba147a782d258e84cc115444d4975dce296a87caf9ed814",
+      "scene_file": "controlled/gt_05_contrast_fail_alpha30.scene.json",
+      "scene_sha256": "f2fec1d332b167a658592f763d62b7f15caa67b547096ada7a8416e81a3f4e42",
       "expected_ground_truth": {
         "contrast": "fail",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredFail",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [
         "color-contrast"
@@ -70,11 +123,19 @@
     {
       "slug": "gt_06_contrast_large_text_pass",
       "html_file": "controlled/html/gt_06_contrast_large_text_pass.html",
+      "html_sha256": "de025cdafef14bd7c8fc4ca34c35a7a9275dd20fc55cb8e0b6572c1fe6bc65cc",
+      "scene_file": "controlled/gt_06_contrast_large_text_pass.scene.json",
+      "scene_sha256": "4a70ad16de3c459a83f83d58ded4bfe27fb2ec6c73cb089911861e6ba3831d99",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -82,11 +143,19 @@
     {
       "slug": "gt_07_target_size_fail",
       "html_file": "controlled/html/gt_07_target_size_fail.html",
+      "html_sha256": "6ba60c04b44e694e7d3facdc8b0459d4de5b9d001ebfbc444b68112e7e90428e",
+      "scene_file": "controlled/gt_07_target_size_fail.scene.json",
+      "scene_sha256": "97a6a70e19b3ab505b90ac095354ab9a8f170a7f15bb1a2f3f79923856e0a755",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "fail",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredFail",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [
         "target-size"
@@ -96,11 +165,19 @@
     {
       "slug": "gt_08_target_size_pass_28px",
       "html_file": "controlled/html/gt_08_target_size_pass_28px.html",
+      "html_sha256": "fa8447f18928febd38ebfae4b6129e549961c373e33bb761b27ce2d6f342b3ec",
+      "scene_file": "controlled/gt_08_target_size_pass_28px.scene.json",
+      "scene_sha256": "eacf1d8c387c649e30ca846a798df7f61f93288eefb35875e2b98454f8ac4528",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -108,11 +185,19 @@
     {
       "slug": "gt_09_collision_overlap",
       "html_file": "controlled/html/gt_09_collision_overlap.html",
+      "html_sha256": "9735a66c60b28e5ddee5d33fac0e5d90f5538a31ffc2411d02df7cfcd814740c",
+      "scene_file": "controlled/gt_09_collision_overlap.scene.json",
+      "scene_sha256": "4884439c7a3d33906b7d5253790604289c46b8158ac750848e47099243a0ce60",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "fail",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredFail"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -120,11 +205,19 @@
     {
       "slug": "gt_10_mobile_overflow_only",
       "html_file": "controlled/html/gt_10_mobile_overflow_only.html",
+      "html_sha256": "6390f3e933dfe78f079f2833f8f77d9cc2c0c2923a06db4b461e2fd4d157955c",
+      "scene_file": "controlled/gt_10_mobile_overflow_only.scene.json",
+      "scene_sha256": "1f00ccf7c4511f506b24e5673028ce5a0be8683c6d5211ac219253ff7ef350c1",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "fail",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredFail"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -132,11 +225,19 @@
     {
       "slug": "gt_11_defect_plus_animated",
       "html_file": "controlled/html/gt_11_defect_plus_animated.html",
+      "html_sha256": "d703c58506fe59eae0ff21174e35a814e855b5bfe67d2c11c743d4fbcd704e15",
+      "scene_file": "controlled/gt_11_defect_plus_animated.scene.json",
+      "scene_sha256": "6b45ff29877e9432d00ed9c938320167630694c1df9726645117e622c727cbc9",
       "expected_ground_truth": {
         "contrast": "fail",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredFail",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [
         "color-contrast"
@@ -146,11 +247,19 @@
     {
       "slug": "gt_12_sr_only_hidden_text",
       "html_file": "controlled/html/gt_12_sr_only_hidden_text.html",
+      "html_sha256": "aad1253321ed6b7e783c754b60dc7035fd1fc2e61065f9fc9ec324306cec7dfb",
+      "scene_file": "controlled/gt_12_sr_only_hidden_text.scene.json",
+      "scene_sha256": "2b1366a9e52cb32c5eda647cfafbb390559758b8b2a08c1ea6fef3091c8c0d42",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -158,11 +267,19 @@
     {
       "slug": "gt_13_inherited_bg_transparent",
       "html_file": "controlled/html/gt_13_inherited_bg_transparent.html",
+      "html_sha256": "6f2e55fb47bbe12ccddec46f13a48e1ae4839f56f97e10d5f393a07bd152bb9d",
+      "scene_file": "controlled/gt_13_inherited_bg_transparent.scene.json",
+      "scene_sha256": "3d525d1060f936dd1bb685e398980cb98c621d21a86753c375c84922242e4563",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "pass"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [],
       "notes": "Independently authored WCAG 2.2 AA & visual-layout ground truth; never auto-regenerate expected_ground_truth to make CI pass."
@@ -170,11 +287,19 @@
     {
       "slug": "gt_14_semantic_a11y_missing",
       "html_file": "controlled/html/gt_14_semantic_a11y_missing.html",
+      "html_sha256": "bec915823fab7fdd8677d2dbeee5be9dc6e407bb568fa461f3f3738aa20a83ce",
+      "scene_file": "controlled/gt_14_semantic_a11y_missing.scene.json",
+      "scene_sha256": "f23264db178aec3f0ec9c711ba65088f18a0cd37111b622c976375c1ea20fc40",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",
         "collision": "pass",
         "semantic": "fail"
+      },
+      "expected_measurement": {
+        "contrast": "MeasuredPass",
+        "target": "MeasuredPass",
+        "collision": "MeasuredPass"
       },
       "independent_oracle_axe_4_14_1": [
         "button-name",
