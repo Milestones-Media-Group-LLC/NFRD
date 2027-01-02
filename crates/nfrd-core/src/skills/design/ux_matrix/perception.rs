@@ -4,7 +4,6 @@
 
 #![forbid(unsafe_code)]
 
-use super::super::color::{is_pure_black, is_pure_white, parse_color_expr, wcag_contrast_ratio};
 use super::fit::{
     CellOutcome, ProfileBands, cell, center_distance, edge_gap, median_sorted, node_ref,
     score_ramp_down, score_ramp_up,
@@ -271,73 +270,6 @@ pub(super) fn eval_dsn020(vp: &ViewportSnapshot, bands: ProfileBands) -> super::
     out
 }
 
-fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
-    let large = node.non_text || node.font_size_px.is_some_and(|s| s >= 24.0);
-    match (large, bands.contrast_floor >= 7.0) {
-        (true, true) => 4.5,
-        (true, false) => 3.0,
-        (false, _) => bands.contrast_floor,
-    }
-}
-
-fn is_harsh_pair(
-    node: &SceneNode,
-    bands: ProfileBands,
-    pair: Option<(
-        super::super::color::ColorRepr,
-        super::super::color::ColorRepr,
-    )>,
-) -> bool {
-    !node.non_text
-        && bands.anti_halation
-        && pair.is_some_and(|(f, b)| {
-            (is_pure_black(&f) && is_pure_white(&b)) || (is_pure_white(&f) && is_pure_black(&b))
-        })
-}
-
-fn is_translucent_bg(node: &SceneNode, b: &super::super::color::ColorRepr) -> bool {
-    b.alpha < 0.95 || (node.bg_kind == Some(super::scene::BgKind::Translucent) && b.alpha < 0.999)
-}
-
-fn node_contrast_outcome(
-    idx: usize,
-    node: &SceneNode,
-    bands: ProfileBands,
-    src: super::scene::SceneSource,
-) -> Option<CellOutcome> {
-    use super::confidence::{
-        ContrastCtx, eval_css_with_pixel, eval_pixel_only, eval_rendered, eval_translucent,
-    };
-    let pair = node
-        .fg
-        .as_deref()
-        .zip(node.bg.as_deref())
-        .and_then(|(f, b)| parse_color_expr(f).zip(parse_color_expr(b)));
-    let ctx = ContrastCtx {
-        floor: node_contrast_floor(node, bands),
-        harsh: is_harsh_pair(node, bands, pair),
-        src,
-        halo: node.halo_luma_sigma.unwrap_or(0.0),
-        refs: vec![node_ref(idx, &node.id)],
-    };
-    if let Some(r) = node.rendered_contrast {
-        return Some(eval_rendered(
-            r,
-            pair.and_then(|(f, b)| wcag_contrast_ratio(f, b)),
-            node,
-            ctx,
-        ));
-    }
-    if let Some((f, b)) = pair {
-        return if is_translucent_bg(node, &b) {
-            eval_translucent(f, b, node, ctx)
-        } else {
-            eval_css_with_pixel((f, b), node, ctx)
-        };
-    }
-    node.pixel_contrast.map(|pr| eval_pixel_only(node, pr, ctx))
-}
-
 fn push_harsh_ratio(out: &mut super::fit::DualOutcome, vp: &ViewportSnapshot, bands: ProfileBands) {
     if bands.anti_halation
         && let Some(harsh_ratio) = vp.pixel_stats.and_then(|p| p.harsh_bw_ratio)
@@ -361,7 +293,7 @@ fn record_node_halo(
     node: &SceneNode,
     node_uncertain: bool,
     out: &mut super::fit::DualOutcome,
-    tally: &mut super::measurement_vp::ContrastTally,
+    tally: &mut super::evidence_model::ContrastTally,
 ) -> bool {
     let Some(sigma) = node.halo_luma_sigma else {
         return false;
@@ -380,10 +312,15 @@ fn record_node_halo(
 pub(super) fn eval_dsn024_with_evidence(
     vp: &ViewportSnapshot,
     bands: ProfileBands,
-) -> (super::fit::DualOutcome, super::measurement::RuleMeasurement) {
+) -> (
+    super::fit::DualOutcome,
+    super::measurement::RuleMeasurement,
+    super::evidence_model::ReasonBreakdown,
+) {
+    use super::evidence_model::{ContrastItemEvidence, ContrastTally, classify_contrast_item};
     let (mut out, mut tally, mut any_node_halo) = (
         super::fit::DualOutcome::default(),
-        super::measurement_vp::ContrastTally::default(),
+        ContrastTally::default(),
         false,
     );
     let eff_src = if super::pixel_gate::has_verified_pixels(vp) {
@@ -395,10 +332,10 @@ pub(super) fn eval_dsn024_with_evidence(
         if node.is_sr_only() || !node.role.is_contrast_role() {
             continue;
         }
-        let co = node_contrast_outcome(idx, node, bands, eff_src);
-        tally.record_node(vp, node, co.as_ref());
-        let node_uncertain = co.as_ref().is_some_and(|o| o.soft_override && o.score < 0);
-        out.push(co);
+        let co = super::confidence::node_contrast_outcome(idx, node, bands, eff_src);
+        let ev = classify_contrast_item(vp, node, co);
+        let node_uncertain = matches!(ev, ContrastItemEvidence::Uncertain(_, _));
+        tally.fold(ev, &mut out);
         any_node_halo |= record_node_halo(idx, node, node_uncertain, &mut out, &mut tally);
     }
     if !any_node_halo && let Some(s) = vp.pixel_stats.and_then(|p| p.halo_luma_sigma_max) {
@@ -407,5 +344,6 @@ pub(super) fn eval_dsn024_with_evidence(
         out.push(Some(h));
     }
     push_harsh_ratio(&mut out, vp, bands);
-    (out, tally.finalize())
+    let (meas, reasons) = tally.finalize();
+    (out, meas, reasons)
 }

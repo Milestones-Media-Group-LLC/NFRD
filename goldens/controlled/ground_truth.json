@@ -9,9 +9,21 @@
       "phone",
       "desktop"
     ],
+    "viewport_specs": {
+      "desktop": {
+        "width": 1440,
+        "height": 900,
+        "source": "dom"
+      },
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "source": "dom"
+      }
+    },
     "preset": "wcag-2.2-aa",
     "scope": "viewport",
-    "labels_sha256": "cfbdba7c3917b21087dd951b185b02421ac5b0782d524fcf7aaccff2a02097e3"
+    "labels_sha256": "4061d0cb0afee8c1617ee81a22f28622818158306cd9580c526fe514b051b4da"
   },
   "oracle": "axe-core 4.14.1 (wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa) + manual WCAG 2.2 AA math",
   "policy": "Independent ground truth is strictly separate from NFRD engine observations; never regenerate expected_ground_truth merely to pass CI.",

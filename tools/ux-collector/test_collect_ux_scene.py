@@ -200,6 +200,64 @@ class TestCaptureMetadata(unittest.TestCase):
             vp_no_shot = collector.capture_viewport(fake_browser, cfg, ("desktop", 1440, 900), None)
             self.assertNotIn("pixel_capture", vp_no_shot)
 
+    def test_capture_js_nontext_svg_and_border_not_gated_by_own_bg(self) -> None:
+        js = collector.CAPTURE_DOM_JS
+        svg_pos = js.find("const svg = ")
+        own_bg_pos = js.find("else if (ownBg && ownBg.a > 0.05")
+        border_pos = js.find("c.cs.borderTopWidth")
+        self.assertGreater(svg_pos, 0)
+        self.assertGreater(own_bg_pos, svg_pos)
+        self.assertGreater(border_pos, own_bg_pos)
+        self.assertIn("path,circle,rect,line,polyline,polygon,g", js)
+        self.assertIn("borderTopColor", js)
+        self.assertIn("s === 'none'", js)
+
+
+class TestTransparentNonTextPlaywright(unittest.TestCase):
+    def test_transparent_svg_and_bordered_buttons_emit_fg_and_bg(self) -> None:
+        if collector.sync_playwright is None:
+            self.skipTest("playwright is not installed")
+        import json
+
+        html = (
+            "<!doctype html><html><body style='margin:0;background:#ffffff;color:#111827'>"
+            "<button aria-label='Toggle theme' style='background:transparent;border:0;color:#111827;width:44px;height:44px'>"
+            "<svg width='20' height='20' fill='none' stroke='currentColor' stroke-width='2'>"
+            "<path d='M2 2 L14 14'/></svg></button>"
+            "<button aria-label='Child stroke' style='background:transparent;border:0;width:44px;height:44px'>"
+            "<svg width='20' height='20' fill='none'>"
+            "<path stroke='#0f172a' stroke-width='2' d='M2 2 L14 14'/></svg></button>"
+            "<button aria-label='Menu' style='background:transparent;border:2px solid #111827;width:44px;height:44px'></button>"
+            "</body></html>"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            html_path = Path(td) / "controls.html"
+            out_scene = Path(td) / "scene.json"
+            html_path.write_text(html, encoding="utf-8")
+            cfg = collector.CollectorConfig(
+                html_path.resolve().as_uri(),
+                out_scene,
+                None,
+                "capture",
+                "editorial-longform",
+                "viewport",
+                False,
+                [("desktop", 1440, 900)],
+                None,
+            )
+            bundle = json.loads(collector.collect_bundle(cfg).decode("utf-8"))
+        nodes = {n["id"]: n for n in bundle["viewports"][0]["nodes"]}
+        for node_id, expected_fg in (
+            ("button-toggle-theme", "#111827"),
+            ("button-child-stroke", "#0f172a"),
+            ("button-menu", "#111827"),
+        ):
+            self.assertIn(node_id, nodes, f"missing {node_id} in {list(nodes)}")
+            node = nodes[node_id]
+            self.assertTrue(node.get("non_text"))
+            self.assertEqual(node.get("fg"), expected_fg)
+            self.assertEqual(node.get("bg"), "#ffffff")
+
 
 if __name__ == "__main__":
     unittest.main()

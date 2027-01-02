@@ -3,6 +3,7 @@
 //! resolved measurement completeness contracts.
 #![forbid(unsafe_code)]
 
+use super::evidence_model::ReasonBreakdown;
 use super::fit::{ProfileBands, RULES};
 use super::measurement_vp::{
     ViewportRuleMeasurements, aggregate_rule_measurements, evaluate_scene_vp_measurements,
@@ -131,6 +132,9 @@ pub(super) struct SceneMeasurementSummary {
     pub collision: RuleMeasurement,
     pub rules: [RuleMeasurementState; 8],
     pub viewports: Vec<ViewportRuleMeasurements>,
+    pub viewport_dims_verified: bool,
+    pub contrast_reasons: ReasonBreakdown,
+    pub target_reasons: ReasonBreakdown,
 }
 
 impl SceneMeasurementSummary {
@@ -141,6 +145,9 @@ impl SceneMeasurementSummary {
             collision: RuleMeasurement::insufficient(0, 0),
             rules: [RuleMeasurementState::InsufficientEvidence; 8],
             viewports: Vec::new(),
+            viewport_dims_verified: false,
+            contrast_reasons: ReasonBreakdown::empty(),
+            target_reasons: ReasonBreakdown::empty(),
         }
     }
 
@@ -200,14 +207,45 @@ fn soft_rule_state(
     }
 }
 
+fn align_hard_state(m: &mut RuleMeasurement, findings: &[FindingEntry], rule: &str) {
+    let has_high = findings.iter().any(|f| f.rule == rule && f.is_high);
+    let is_fail = m.state == RuleMeasurementState::MeasuredFail;
+    debug_assert_eq!(
+        has_high, is_fail,
+        "contradictory {rule} state: has_high={has_high}, state={:?}",
+        m.state
+    );
+    if has_high && !is_fail {
+        m.state = RuleMeasurementState::MeasuredFail;
+    } else if is_fail && !has_high {
+        m.state = super::evidence_model::state_from_counts(
+            m.applicable_items,
+            m.measured_items,
+            m.unmeasured_items,
+            m.uncertain_items,
+            false,
+        );
+    }
+}
+
 pub(super) fn summarize_measurements(
     viewports: Vec<ViewportRuleMeasurements>,
     cells: &[[Option<i16>; 5]; 8],
     findings: &[FindingEntry],
+    viewport_dims_verified: bool,
 ) -> SceneMeasurementSummary {
-    let contrast = aggregate_rule_measurements(&viewports, |v| v.contrast);
-    let target = aggregate_rule_measurements(&viewports, |v| v.target);
-    let collision = aggregate_rule_measurements(&viewports, |v| v.collision);
+    let mut contrast = aggregate_rule_measurements(&viewports, |v| v.contrast);
+    let mut target = aggregate_rule_measurements(&viewports, |v| v.target);
+    let mut collision = aggregate_rule_measurements(&viewports, |v| v.collision);
+    let (mut contrast_reasons, mut target_reasons) =
+        (ReasonBreakdown::empty(), ReasonBreakdown::empty());
+    for vp in &viewports {
+        contrast_reasons.merge(vp.contrast_reasons);
+        target_reasons.merge(vp.target_reasons);
+    }
+    align_hard_state(&mut collision, findings, "DSN-015");
+    align_hard_state(&mut target, findings, "DSN-017");
+    align_hard_state(&mut contrast, findings, "DSN-024");
     let rules = [
         collision.state,
         target.state,
@@ -224,6 +262,9 @@ pub(super) fn summarize_measurements(
         collision,
         rules,
         viewports,
+        viewport_dims_verified,
+        contrast_reasons,
+        target_reasons,
     }
 }
 
@@ -286,7 +327,7 @@ pub(super) fn validate_strict_scene_rule_evidence(
         if vp.target.state == RuleMeasurementState::PartialMeasurement
             || vp.target.unmeasured_items > 0
         {
-            return Err("insufficient_interactive_evidence");
+            return Err("partial_interactive_evidence");
         }
     }
     Ok(())
@@ -315,7 +356,26 @@ pub(super) fn apply_verdict(
 }
 
 pub(super) fn report_evidence_complete(r: &UxReport) -> bool {
-    !r.truncated && r.coverage_status == "complete" && r.measurements.is_complete()
+    r.measurements.viewport_dims_verified
+        && !r.truncated
+        && r.coverage_status == "complete"
+        && r.measurements.is_complete()
+}
+
+fn format_detail_item(label: &str, m: RuleMeasurement, reasons: &ReasonBreakdown) -> String {
+    let mut extras = vec![format!("unmeasured={}", m.unmeasured_items)];
+    if !reasons.is_empty() {
+        extras.push(format!("reasons={}", reasons.format_compact()));
+    }
+    if m.exempt_items > 0 {
+        extras.push(format!("exempt={}", m.exempt_items));
+    }
+    format!(
+        "{label}={}/{}({})",
+        m.measured_items,
+        m.applicable_items,
+        extras.join(",")
+    )
 }
 
 pub(super) fn write_measurement_tsv(out: &mut String, r: &UxReport) {
@@ -323,12 +383,16 @@ pub(super) fn write_measurement_tsv(out: &mut String, r: &UxReport) {
     let m = &r.measurements;
     let _ = writeln!(
         out,
-        "evidence_complete: {}\nmeasurement_status: {}\nmeasurements: contrast={} target={} collision={}",
+        "evidence_complete: {}\nmeasurement_status: {}\nmeasurements: contrast={} target={} collision={}\nmeasurement_detail: {} {} collision={}/{}",
         report_evidence_complete(r),
         m.status_str(),
         m.contrast.state.as_str(),
         m.target.state.as_str(),
-        m.collision.state.as_str()
+        m.collision.state.as_str(),
+        format_detail_item("contrast", m.contrast, &m.contrast_reasons),
+        format_detail_item("target", m.target, &m.target_reasons),
+        m.collision.measured_items,
+        m.collision.applicable_items,
     );
 }
 
@@ -351,6 +415,10 @@ pub(super) fn insert_measurement_json(obj: &mut Map<String, Value>, r: &UxReport
             "collision": m.collision,
             "rules": Value::Object(rules_map),
             "viewports": m.viewports,
+            "unmeasured_breakdown": {
+                "contrast": m.contrast_reasons.to_json_value(),
+                "target": m.target_reasons.to_json_value(),
+            },
         }),
     );
 }

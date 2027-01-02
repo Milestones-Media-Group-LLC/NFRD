@@ -177,27 +177,36 @@ rule	severity	category	viewport	score	value	threshold	relation	refs	action
 
 Starting in `v0.2.4`/`v0.2.5`, passing `--preset editorial-craft` without `--profile` automatically selects `profile: editorial-longform`, prints `profile_override: preset editorial-craft overrides profile editorial-longform` whenever a preset overrides a profile's default bands, and inserts `effective_bands: preset editorial-craft (contrast>=4.50, touch>=24px, type_scale<=7, anti_halation=true)` immediately after `matrix_preset:` in TSV (plus `effective_bands` with `profile_overridden_by_preset` in JSON).
 
-For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`, plus committed fail-closed fixtures in `goldens/adversarial/`; see [`goldens/README.md`](../goldens/README.md)):
+For offline CI regression testing without launching a browser, run the two distinct gates against the committed multi-archetype `goldens/` corpus (66 complete non-truncated entries strictly separated into 42 `reference`, 10 `heldout`, and 14 `controlled`, plus committed fail-closed fixtures `adv_01..adv_14` in `goldens/adversarial/`; see [`goldens/README.md`](../goldens/README.md)):
 
 ```sh
 # 1. Baseline reproducibility (SHA-256 + complete-evidence & rule-measurement contract + digest-verified custom manifolds; does NOT measure accuracy)
 nfrd ux-golden verify --dir goldens
 
-# 2. Defect-detection accuracy (schema v2 cryptographic provenance binding HTML fixtures, scenes, oracle labels & expected RuleMeasurementState; requires 100% controlled measurement coverage and never counts PartialMeasurement/NotApplicable/InsufficientEvidence as true negatives)
+# 2. Defect-detection accuracy (schema v2 cryptographic provenance binding HTML fixtures, scenes, viewport_specs, oracle labels & expected RuleMeasurementState; requires 100% controlled measurement coverage and never counts PartialMeasurement/NotApplicable/InsufficientEvidence as true negatives)
 nfrd ux-golden eval-accuracy --dir goldens
 
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Every `design.ux-matrix` report separates **finding severity** (`verdict`) from **evidence completeness** (`evidence_complete: true|false`, `measurement_status: complete|partial|insufficient`), computes completeness **per rule, applicable element, and viewport** (`measurements.viewports`) directly from resolved rule outcomes before cross-viewport lattice aggregation (`MeasuredFail > InsufficientEvidence > PartialMeasurement > MeasuredPass > NotApplicable`), and emits 5 explicit discriminated `RuleMeasurementState` values under `measurements` (JSON, including `uncertain_items` and `exempt_items`) and `measurements:` (TSV):
+In `v0.2.13`, `design.ux-matrix` evaluates contrast and mobile target rules through a canonical single-fold evidence model (`ContrastItemEvidence` / `TargetItemEvidence`, `UnmeasuredReason` / `ReasonBreakdown`). Every report separates **finding severity** (`verdict`) from **evidence completeness** (`evidence_complete: true|false`, `measurement_status: complete|partial|insufficient`), computes completeness **per rule, applicable element, and viewport** (`measurements.viewports`) directly from resolved rule outcomes before cross-viewport lattice aggregation (`MeasuredFail > InsufficientEvidence > PartialMeasurement > MeasuredPass > NotApplicable`), enforces bidirectional `High`-finding/`MeasuredFail` parity, and emits 5 explicit discriminated `RuleMeasurementState` values under `measurements` (JSON, including `uncertain_items`, `exempt_items`, and `unmeasured_breakdown: { "contrast": { ... }, "target": { ... } }` with non-zero reason keys) and `measurements:` + `measurement_detail:` (TSV):
 
-- `MeasuredPass` — 100% of applicable items confirmed measured on every applicable viewport (`unmeasured_items == 0`, `uncertain_items == 0`) with zero confirmed violations. Non-text interactive controls are explicitly included in the contrast denominator; non-interactive decorative non-text elements and full-card overlay links are explicitly tracked in `exempt_items`.
-- `MeasuredFail` — at least one confirmed `High` violation (monotonic: never masked by uncertainty or partial coverage).
-- `PartialMeasurement` — some but not all applicable items were confirmed measured (`0 < measured < applicable`, including `animated_uncertain`, `translucent_uncertain`, `gradient_uncertain`, `pixel_uncertain`, `conflicting_evidence`, or unmeasured non-text interactive controls); never certified as `MeasuredPass` or `Clean`, never credited as a true negative, and rejected fail-closed on `controlled` goldens.
+```text
+measurements: contrast=MeasuredPass target=PartialMeasurement collision=MeasuredPass
+measurement_detail: contrast=18/18(unmeasured=0) target=2/4(unmeasured=2,reasons=stripped_interactive_target=2) collision=18/18
+```
+
+- `MeasuredPass` — 100% of applicable items confirmed measured on every applicable viewport (`unmeasured_items == 0`, `uncertain_items == 0`) with zero confirmed violations. Non-text interactive controls (including transparent `<svg>` icon buttons and bordered transparent buttons resolved by `collect_ux_scene.py` under WCAG 1.4.11) are explicitly included in the contrast denominator; only unmeasured non-interactive decorative non-text elements and unmeasured textless full-card overlay links are tracked in `exempt_items`. Text-bearing overlay links and overlay links with a resolved contrast outcome (e.g. `1:1`) are never exempted.
+- `MeasuredFail` — at least one confirmed `High` violation (monotonic: never masked by uncertainty or partial coverage; emitted iff the corresponding `DSN-024` / `DSN-017` / `DSN-015` rule has a `High` finding).
+- `PartialMeasurement` — some but not all applicable items were confirmed measured (`0 < measured < applicable`, including `missing_colors`, `gradient_bg`, `media_bg`, `translucent_uncertain`, `animated_uncertain`, `pixel_uncertain`, `conflicting_evidence`, `unmeasured_nontext_control`, or `stripped_interactive_target`); never certified as `MeasuredPass` or `Clean`, never credited as a true negative, and rejected fail-closed on `controlled` goldens.
 - `InsufficientEvidence` — at least one applicable viewport has zero confirmed measurements (`0/N`); valid measurements on another viewport (e.g. `tablet`) never compensate for missing evidence on `phone`. Upgrades non-`High` verdicts to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`).
 - `NotApplicable` — zero applicable items in the captured viewports (e.g. mobile touch targets on a desktop-only capture); never credited as a true negative.
 
-`--require-complete` is an independent, deterministic, severity-orthogonal acceptance gate: it exits `2` whenever `truncated == true`, `coverage_status != "complete"`, `measurement_status != "complete"`, or `evidence_complete == false`, regardless of whether findings are `Clean`, `Review`, `High`, or `Incomplete`. Controlled `record`, `verify`, and `eval-accuracy` also enforce the declared schema-v2 capture provenance contract (`provenance.viewports`, `provenance.scope`, `provenance.preset`). Custom and historical manifolds are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay; see [`goldens/manifolds/README.md`](../goldens/manifolds/README.md) for the historical manifold migration runbook.
+`--require-complete` is an independent, deterministic, severity-orthogonal acceptance gate: it exits `2` whenever `truncated == true`, `coverage_status != "complete"`, `measurement_status != "complete"`, `evidence_complete == false`, or viewport dimensions fail canonical tier bounds (`viewport_dims_verified == false`, e.g., a `390x844` phone capture relabeled as `desktop`), regardless of whether findings are `Clean`, `Review`, `High`, or `Incomplete`.
+
+**Real-world `--require-complete` guidance:** DOM-only (`design.ux-matrix` / `collect_ux_scene.py` without screenshots) requires resolvable CSS colors on every applicable text and non-text interactive element; gradient- or image-heavy pages require `nfrd ux-collect` hybrid pixel+DOM capture to resolve non-solid backgrounds, while animated or conflicting items remain honestly `PartialMeasurement` (never forced to `MeasuredPass` or `Clean`).
+
+Controlled `record`, `verify`, and `eval-accuracy` enforce the declared schema-v2 capture provenance contract in `ground_truth.json`, including `provenance.viewports`, `provenance.scope`, `provenance.preset`, and `provenance.viewport_specs` (per-tier `{ width, height, source }` hashed into `provenance.labels_sha256` and verified against canonical tier bounds, scene geometry, capture source, and report state consistency). Custom and historical manifolds are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay; see [`goldens/manifolds/README.md`](../goldens/manifolds/README.md) for the historical manifold migration runbook.
 
 Record your own organization's complete golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 
@@ -219,7 +228,7 @@ nfrd --config nfrd.toml ux-golden verify
 nfrd --config nfrd.toml ux-calibrate --id org-web-app --manifold --goldens-dir .nfrd/goldens --tag web-app > .nfrd/org-manifold.json
 ```
 
-Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, legacy baselines missing per-viewport coverage metadata, truncated/mismatched coverage, coverage count/truncation invariant tampering, measurement state degradation, removed **or newly added** curve manifolds symmetrically including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance, with an explicit `migration_hint:`):
+Record or intentionally update a locked baseline (default tolerance `0.05`, strict compatibility checks reject changed `profile`, `matrix_preset`, `effective_bands`, `scope`, `collected_scope`, `hybrid`-to-`dom` downgrades, missing `effective_bands`, legacy baselines missing per-viewport coverage metadata, truncated/mismatched coverage, coverage `width`/`height` mismatches (`viewport_dims mismatch`), coverage count/truncation invariant tampering, baseline `measurements` locking & degradation surfaced via `baseline_measurement_status` / `current_measurement_status` in TSV and JSON diffs, removed **or newly added** curve manifolds symmetrically including `config_digest` / `viewport_knots_px` / trajectory targets, and any cell crossing from `>= 0` to `< 0` even inside tolerance, with an explicit `migration_hint:`):
 
 ```sh
 nfrd ux-collect --url https://your-site.example --scope viewport --preset editorial-craft --curve golden-30 --require-complete --write-baseline .nfrd/ux-baseline.json
@@ -245,7 +254,7 @@ Expected exit codes for `ux-collect`, `ux-visual`, `ux-baseline`, `ux-golden`, a
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Passed all configured thresholds, coverage checks, and baseline comparisons. |
-| `2` | Gate breach: verdict breached `--fail-on`, incomplete/mismatched/truncated coverage under `--require-complete`, or baseline regression / incompatibility. |
+| `2` | Gate breach: verdict breached `--fail-on`, incomplete/mismatched/truncated coverage or unverified viewport dimensions under `--require-complete`, or baseline regression / incompatibility. |
 | `1` | Runtime or input error (missing browser, malformed JSON/spec/baseline, symlink rejected, or size limit exceeded). |
 
 Add a copy-paste-safe GitHub Actions gate to CI:
@@ -267,9 +276,9 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: |
           # Install the pinned NFRD release archive (includes tools/ux-collector/)
-          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.12/nfrd-v0.2.12-x86_64-unknown-linux-gnu.tar.gz | tar -xz
-          ./nfrd-v0.2.12-x86_64-unknown-linux-gnu/nfrd doctor --strict
-          ./nfrd-v0.2.12-x86_64-unknown-linux-gnu/nfrd ux-collect \
+          curl -fsSL https://github.com/Milestones-Media-Group-LLC/NFRD/releases/download/v0.2.13/nfrd-v0.2.13-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+          ./nfrd-v0.2.13-x86_64-unknown-linux-gnu/nfrd doctor --strict
+          ./nfrd-v0.2.13-x86_64-unknown-linux-gnu/nfrd ux-collect \
             --url https://your-site.example \
             --scope viewport \
             --preset editorial-craft \

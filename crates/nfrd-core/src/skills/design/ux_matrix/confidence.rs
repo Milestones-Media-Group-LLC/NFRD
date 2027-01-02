@@ -2,8 +2,12 @@
 
 #![forbid(unsafe_code)]
 
-use super::super::color::{ColorRepr, wcag_contrast_bounds, wcag_contrast_ratio};
-use super::fit::{CellOutcome, cell, score_ramp_up};
+use super::super::color::{
+    ColorRepr, is_pure_black, is_pure_white, parse_color_expr, wcag_contrast_bounds,
+    wcag_contrast_ratio,
+};
+use super::evidence_model::UnmeasuredReason;
+use super::fit::{CellOutcome, ProfileBands, cell, node_ref, score_ramp_up};
 use super::scene::{BgKind, SceneNode, SceneSource};
 
 pub(super) struct ContrastCtx {
@@ -14,20 +18,19 @@ pub(super) struct ContrastCtx {
     pub refs: Vec<String>,
 }
 
-/// True when a resolved `DSN-024` outcome is uncertain/unverified rather than a
-/// confirmed WCAG pass or confirmed WCAG failure.
-pub(super) fn is_uncertain_outcome(o: &CellOutcome) -> bool {
-    o.conflicting_evidence
-        || matches!(
-            o.evidence_override,
-            Some(
-                "animated_uncertain"
-                    | "translucent_uncertain"
-                    | "gradient_uncertain"
-                    | "pixel_uncertain"
-                    | "conflicting_evidence"
-            )
-        )
+/// Map a resolved `DSN-024` outcome to its unmeasured reason when uncertain/unverified.
+pub(super) fn uncertain_reason(o: &CellOutcome) -> Option<UnmeasuredReason> {
+    if o.conflicting_evidence {
+        return Some(UnmeasuredReason::ConflictingEvidence);
+    }
+    match o.evidence_override {
+        Some("animated_uncertain") => Some(UnmeasuredReason::AnimatedUncertain),
+        Some("translucent_uncertain") => Some(UnmeasuredReason::TranslucentUncertain),
+        Some("gradient_uncertain") => Some(UnmeasuredReason::GradientBg),
+        Some("pixel_uncertain") => Some(UnmeasuredReason::PixelUncertain),
+        Some("conflicting_evidence") => Some(UnmeasuredReason::ConflictingEvidence),
+        _ => None,
+    }
 }
 
 pub(super) fn ccell(
@@ -292,4 +295,65 @@ pub(super) fn halo_outcome(sigma: f64, refs: Vec<String>, soft: bool) -> CellOut
         o.score = o.score.max(-499);
     }
     o
+}
+
+fn node_contrast_floor(node: &SceneNode, bands: ProfileBands) -> f64 {
+    let large = node.non_text || node.font_size_px.is_some_and(|s| s >= 24.0);
+    match (large, bands.contrast_floor >= 7.0) {
+        (true, true) => 4.5,
+        (true, false) => 3.0,
+        (false, _) => bands.contrast_floor,
+    }
+}
+
+fn is_harsh_pair(
+    node: &SceneNode,
+    bands: ProfileBands,
+    pair: Option<(ColorRepr, ColorRepr)>,
+) -> bool {
+    !node.non_text
+        && bands.anti_halation
+        && pair.is_some_and(|(f, b)| {
+            (is_pure_black(&f) && is_pure_white(&b)) || (is_pure_white(&f) && is_pure_black(&b))
+        })
+}
+
+fn is_translucent_bg(node: &SceneNode, b: &ColorRepr) -> bool {
+    b.alpha < 0.95 || (node.bg_kind == Some(BgKind::Translucent) && b.alpha < 0.999)
+}
+
+pub(super) fn node_contrast_outcome(
+    idx: usize,
+    node: &SceneNode,
+    bands: ProfileBands,
+    src: SceneSource,
+) -> Option<CellOutcome> {
+    let pair = node
+        .fg
+        .as_deref()
+        .zip(node.bg.as_deref())
+        .and_then(|(f, b)| parse_color_expr(f).zip(parse_color_expr(b)));
+    let ctx = ContrastCtx {
+        floor: node_contrast_floor(node, bands),
+        harsh: is_harsh_pair(node, bands, pair),
+        src,
+        halo: node.halo_luma_sigma.unwrap_or(0.0),
+        refs: vec![node_ref(idx, &node.id)],
+    };
+    if let Some(r) = node.rendered_contrast {
+        return Some(eval_rendered(
+            r,
+            pair.and_then(|(f, b)| wcag_contrast_ratio(f, b)),
+            node,
+            ctx,
+        ));
+    }
+    if let Some((f, b)) = pair {
+        return if is_translucent_bg(node, &b) {
+            eval_translucent(f, b, node, ctx)
+        } else {
+            eval_css_with_pixel((f, b), node, ctx)
+        };
+    }
+    node.pixel_contrast.map(|pr| eval_pixel_only(node, pr, ctx))
 }
