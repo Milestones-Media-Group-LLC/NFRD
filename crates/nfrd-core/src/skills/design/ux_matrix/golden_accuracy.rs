@@ -57,13 +57,14 @@ pub struct ConfusionMatrix {
     pub fp: usize,
     pub fn_count: usize,
     pub tn: usize,
+    pub partial_measurement: usize,
     pub not_applicable: usize,
     pub insufficient_evidence: usize,
 }
 
 impl ConfusionMatrix {
     /// Record an evaluated `(expected, observed)` measurement state pair.
-    /// Never counts `NotApplicable` or `InsufficientEvidence` as true negatives (`tn`).
+    /// Never counts `PartialMeasurement`, `NotApplicable`, or `InsufficientEvidence` as true negatives (`tn`).
     fn record_state(
         &mut self,
         expected: RuleMeasurementState,
@@ -90,6 +91,10 @@ impl ConfusionMatrix {
             (S::NotApplicable, S::NotApplicable) => {
                 self.not_applicable += 1;
                 true
+            }
+            (_, S::PartialMeasurement) | (S::PartialMeasurement, _) => {
+                self.partial_measurement += 1;
+                false
             }
             (_, S::InsufficientEvidence)
             | (S::MeasuredPass | S::MeasuredFail, S::NotApplicable)
@@ -157,6 +162,12 @@ impl GroundTruthAccuracyReport {
             && self.collision.positives() > 0
     }
 
+    pub const fn total_partial_measurement(&self) -> usize {
+        self.contrast.partial_measurement
+            + self.target.partial_measurement
+            + self.collision.partial_measurement
+    }
+
     pub const fn total_insufficient_evidence(&self) -> usize {
         self.contrast.insufficient_evidence
             + self.target.insufficient_evidence
@@ -167,6 +178,7 @@ impl GroundTruthAccuracyReport {
         self.total_cases > 0
             && self.matched_cases == self.total_cases
             && self.has_positive_coverage()
+            && self.total_partial_measurement() == 0
             && self.total_insufficient_evidence() == 0
     }
 }
@@ -359,11 +371,12 @@ fn fmt_opt_rate(v: Option<f64>) -> String {
 
 fn fmt_dim(name: &str, m: ConfusionMatrix) -> String {
     format!(
-        "{name}: tp={} fp={} fn={} tn={} na={} insuf={} precision={} recall={}",
+        "{name}: tp={} fp={} fn={} tn={} partial={} na={} insuf={} precision={} recall={}",
         m.tp,
         m.fp,
         m.fn_count,
         m.tn,
+        m.partial_measurement,
         m.not_applicable,
         m.insufficient_evidence,
         fmt_opt_rate(m.precision()),
@@ -373,47 +386,39 @@ fn fmt_dim(name: &str, m: ConfusionMatrix) -> String {
 
 pub fn render_ground_truth_accuracy_tsv(rep: &GroundTruthAccuracyReport, gt_label: &str) -> String {
     let mut out = String::new();
-    let _ = writeln!(out, "skill: design.ux-golden-accuracy");
-    let _ = writeln!(out, "check_kind: defect_detection_accuracy");
-    let _ = writeln!(
+    let prov = if rep.provenance_verified {
+        "verified"
+    } else {
+        "unverified"
+    };
+    let pos = if rep.has_positive_coverage() {
+        "complete"
+    } else {
+        "insufficient"
+    };
+    let _ = write!(
         out,
-        "scope_note: evaluates controlled scene discriminated RuleMeasurementState against independent ground-truth labels; separate from baseline reproducibility"
+        "skill: design.ux-golden-accuracy\n\
+         check_kind: defect_detection_accuracy\n\
+         scope_note: evaluates controlled scene discriminated RuleMeasurementState against independent ground-truth labels; separate from baseline reproducibility\n\
+         ground_truth: {gt_label}\n\
+         provenance: {prov} (schema v{})\n\
+         oracle: {}\n\
+         unsupported_dimensions: semantic (defer to axe-core / DOM a11y)\n\
+         positive_coverage: {pos}\n\
+         partial_measurement: {}\n\
+         insufficient_evidence: {}\n\
+         matched: {}/{}\n{}\n{}\n{}\nslug\tmatched\tcontrast\ttarget\tcollision\tdetail\n",
+        rep.schema_version,
+        rep.oracle,
+        rep.total_partial_measurement(),
+        rep.total_insufficient_evidence(),
+        rep.matched_cases,
+        rep.total_cases,
+        fmt_dim("contrast", rep.contrast),
+        fmt_dim("target", rep.target),
+        fmt_dim("collision", rep.collision),
     );
-    let _ = writeln!(out, "ground_truth: {gt_label}");
-    let _ = writeln!(
-        out,
-        "provenance: {} (schema v{})",
-        if rep.provenance_verified {
-            "verified"
-        } else {
-            "unverified"
-        },
-        rep.schema_version
-    );
-    let _ = writeln!(out, "oracle: {}", rep.oracle);
-    let _ = writeln!(
-        out,
-        "unsupported_dimensions: semantic (defer to axe-core / DOM a11y)"
-    );
-    let _ = writeln!(
-        out,
-        "positive_coverage: {}",
-        if rep.has_positive_coverage() {
-            "complete"
-        } else {
-            "insufficient"
-        }
-    );
-    let _ = writeln!(
-        out,
-        "insufficient_evidence: {}",
-        rep.total_insufficient_evidence()
-    );
-    let _ = writeln!(out, "matched: {}/{}", rep.matched_cases, rep.total_cases);
-    let _ = writeln!(out, "{}", fmt_dim("contrast", rep.contrast));
-    let _ = writeln!(out, "{}", fmt_dim("target", rep.target));
-    let _ = writeln!(out, "{}", fmt_dim("collision", rep.collision));
-    let _ = writeln!(out, "slug\tmatched\tcontrast\ttarget\tcollision\tdetail");
     for r in &rep.rows {
         let _ = writeln!(
             out,

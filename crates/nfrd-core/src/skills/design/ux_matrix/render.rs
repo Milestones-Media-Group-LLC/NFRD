@@ -222,7 +222,7 @@ pub(super) fn render_tsv(r: &UxReport) -> String {
     if let Some(c) = r.curve.as_ref() {
         super::manifold::write_curve_tsv(&mut out, c);
     }
-    super::measurement::write_measurement_tsv(&mut out, &r.measurements);
+    super::measurement::write_measurement_tsv(&mut out, r);
     let _ = writeln!(
         out,
         "min_hard: {}\nmin_soft: {}\nmin_cell: {}\nbell_state: {}",

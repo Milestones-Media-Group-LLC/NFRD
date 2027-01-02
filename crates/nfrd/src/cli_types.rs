@@ -205,26 +205,39 @@ pub(crate) fn emit_coverage_warning_stderr(output: &str) {
     }
 }
 
+fn field_eq(out: &str, key: &str, val: &str) -> bool {
+    let (tsv, jk) = (format!("{key}: {val}"), format!("\"{key}\""));
+    out.lines().any(|l| l.trim_start().starts_with(&tsv))
+        || out.match_indices(&jk).any(|(i, k)| {
+            out[i + k.len()..]
+                .trim_start()
+                .strip_prefix(':')
+                .is_some_and(|v| v.trim_start().starts_with(val))
+        })
+}
+
 pub(crate) fn output_is_incomplete_coverage(output: &str) -> bool {
-    let tsv_truncated = output
-        .lines()
-        .any(|line| line.trim_start().starts_with("truncated: true"));
-    let json_truncated = output.match_indices("\"truncated\"").any(|(idx, key)| {
-        output[idx + key.len()..]
-            .trim_start()
-            .strip_prefix(':')
-            .is_some_and(|v| v.trim_start().starts_with("true"))
-    });
-    if tsv_truncated || json_truncated {
+    let bad_flag =
+        field_eq(output, "truncated", "true") || field_eq(output, "evidence_complete", "false");
+    let bad_ms = output.lines().any(|l| {
+        l.trim_start()
+            .strip_prefix("measurement_status:")
+            .is_some_and(|v| v.trim() != "complete")
+    }) || output
+        .match_indices("\"measurement_status\"")
+        .any(|(i, k)| {
+            parse_json_str_after_key(&output[i + k.len()..]).is_some_and(|v| v != "complete")
+        });
+    if bad_flag || bad_ms {
         return true;
     }
-    let tsv_complete = output
+    let ok = output
         .lines()
-        .any(|line| line.trim_start().starts_with("coverage: complete"));
-    let json_complete = output
-        .match_indices("\"coverage_status\"")
-        .any(|(idx, key)| parse_json_str_after_key(&output[idx + key.len()..]) == Some("complete"));
-    !(tsv_complete || json_complete)
+        .any(|l| l.trim_start().starts_with("coverage: complete"))
+        || output
+            .match_indices("\"coverage_status\"")
+            .any(|(i, k)| parse_json_str_after_key(&output[i + k.len()..]) == Some("complete"));
+    !ok
 }
 
 pub(crate) fn check_output_gates(
@@ -236,7 +249,9 @@ pub(crate) fn check_output_gates(
     let failed = fail_on.is_some_and(|gate| output_breaches_fail_on(output, gate));
     let incomplete = require_complete && output_is_incomplete_coverage(output);
     if incomplete {
-        eprintln!("error: --require-complete failed: coverage is partial or unverified");
+        eprintln!(
+            "error: --require-complete failed: evidence is incomplete (coverage or rule measurement is partial, insufficient, or unverified)"
+        );
     }
     failed || incomplete
 }
