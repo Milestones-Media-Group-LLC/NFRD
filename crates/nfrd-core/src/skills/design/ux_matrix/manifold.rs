@@ -191,7 +191,7 @@ pub fn parse_ux_manifold(json: &str) -> Result<UxManifold, &'static str> {
     Ok(m)
 }
 
-/// Distill a pure-Rust `UxManifold` curve from 1..=32 validated `UxSceneBundle` payloads.
+/// Distill a pure-Rust `UxManifold` curve from 1..=64 complete `UxSceneBundle` payloads.
 pub fn distill_ux_manifold(id: &str, scene_jsons: &[&str]) -> Result<UxManifold, &'static str> {
     if !valid_spec_id(id) {
         return Err("invalid_spec_id");
@@ -207,7 +207,7 @@ pub fn distill_ux_manifold(id: &str, scene_jsons: &[&str]) -> Result<UxManifold,
         let sc = parse_scene_bundle(raw)
             .and_then(validate_bundle)
             .map_err(|e| e.reason)?;
-        super::golden::validate_complete_calibration_scene(&sc)?;
+        super::golden::validate_complete_evidence_scene(&sc)?;
         let tf = super::fit::profile_bands(sc.profile).touch_floor;
         for vp in &sc.viewports {
             samples.push((vp.width, vp.tier.column_idx(), extract_craft_raw(vp, tf)));

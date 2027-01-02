@@ -401,7 +401,7 @@ fn derive_spec_large(id: &str, mut s: CalibrationSamples) -> MatrixSpec {
     calibrated_spec(id, ws, align, (4.5, 24.0, bal, false, Some(7), true))
 }
 
-/// Derive a deterministic, validated `MatrixSpec` calibrated from 1..=32 golden `UxSceneBundle` JSON payloads.
+/// Derive a deterministic, validated `MatrixSpec` calibrated from 1..=64 complete `UxSceneBundle` JSON payloads.
 pub fn calibrate_matrix_spec(id: &str, scene_jsons: &[&str]) -> Result<MatrixSpec, &'static str> {
     if !valid_spec_id(id) {
         return Err("invalid_spec_id");
@@ -417,7 +417,7 @@ pub fn calibrate_matrix_spec(id: &str, scene_jsons: &[&str]) -> Result<MatrixSpe
         let validated = parse_scene_bundle(raw)
             .and_then(validate_bundle)
             .map_err(|e| e.reason)?;
-        super::golden::validate_complete_calibration_scene(&validated)?;
+        super::golden::validate_complete_evidence_scene(&validated)?;
         for vp in &validated.viewports {
             push_viewport_samples(&mut samples, vp);
         }

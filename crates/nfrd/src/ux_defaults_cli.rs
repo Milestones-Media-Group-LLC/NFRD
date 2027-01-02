@@ -38,22 +38,22 @@ pub(crate) struct GoldenRecordArgs {
     /// Surface archetype (`website`, `web-app`, `media`, `news`, `social`, `docs`, `civic`, `ecommerce`, `dashboard`, `controlled`).
     #[arg(long, default_value = "website")]
     pub(crate) surface: String,
-    /// Dataset split (`reference`, `heldout`, or `controlled`; `heldout` is excluded from calibration).
+    /// Dataset split (`reference`, `heldout`, or `controlled`; only `reference` is used by `ux-calibrate`).
     #[arg(long, value_enum, default_value = "reference")]
     pub(crate) split: GoldenSplitArg,
-    /// Design-theory or archetype tag (repeatable; e.g. `--tag web-app --tag dark-studio`).
+    /// Design-theory or archetype tag (repeatable; falls back to `[ux].default_tags` for recording only).
     #[arg(long = "tag")]
     pub(crate) tags: Vec<String>,
     /// UX matrix preset (defaults to `[ux].default_preset` or `wcag-2.2-aa`).
     #[arg(long)]
     pub(crate) preset: Option<String>,
-    /// Analysis scope (`viewport` or `full-document`).
+    /// Analysis scope (`viewport` default, or `full-document`; falls back to `[ux].default_scope`).
     #[arg(long, value_enum)]
     pub(crate) scope: Option<ScopeArg>,
-    /// Optional built-in curve manifold ID (e.g. `golden-30`).
+    /// Optional built-in curve manifold ID (e.g. `golden-30`; falls back to `[ux].default_curve`).
     #[arg(long, conflicts_with = "curve_file")]
     pub(crate) curve: Option<String>,
-    /// Optional custom curve manifold JSON file.
+    /// Optional custom curve manifold JSON file (falls back to `[ux].default_curve`).
     #[arg(long, conflicts_with = "curve")]
     pub(crate) curve_file: Option<PathBuf>,
     /// Comma-separated viewports for live capture (`phone,tablet,desktop,ultrawide`).
@@ -81,9 +81,9 @@ pub(crate) struct GoldenRecordArgs {
 
 #[derive(Subcommand)]
 pub(crate) enum UxGoldenCmd {
-    /// Record a golden scene + baseline pair and update `MANIFEST.tsv` with SHA-256 digests.
+    /// Record a complete-evidence golden scene + baseline pair and update `MANIFEST.tsv` with SHA-256 digests.
     Record(Box<GoldenRecordArgs>),
-    /// Replay every matching golden scene against its committed baseline and SHA-256 (baseline reproducibility only).
+    /// Replay every matching golden scene against its committed baseline, evidence contract, and SHA-256 (baseline reproducibility only; ignores `[ux].default_tags` unless `--tag` is passed).
     Verify {
         #[arg(long)]
         dir: Option<PathBuf>,
@@ -94,7 +94,7 @@ pub(crate) enum UxGoldenCmd {
         #[arg(long, default_value_t = DEFAULT_BASELINE_TOLERANCE)]
         tolerance: f64,
     },
-    /// Evaluate controlled scenes against independent ground_truth.json labels (defect-detection accuracy).
+    /// Evaluate all controlled scenes 1-to-1 against independent ground_truth.json labels with complete-evidence and positive-coverage checks.
     EvalAccuracy {
         #[arg(long)]
         dir: Option<PathBuf>,
@@ -102,7 +102,7 @@ pub(crate) enum UxGoldenCmd {
         #[arg(long)]
         ground_truth: Option<PathBuf>,
     },
-    /// List committed golden baselines in a folder, optionally filtered by design-theory/surface tags.
+    /// List committed golden baselines in a folder, optionally filtered by explicit `--tag` / `--split`.
     List {
         #[arg(long)]
         dir: Option<PathBuf>,
@@ -123,34 +123,97 @@ pub(crate) struct ResolvedUxDefaults {
     pub(crate) default_tags: Vec<String>,
 }
 
+pub(crate) struct UxOverrideFlags<'a> {
+    pub(crate) preset: Option<&'a str>,
+    pub(crate) suppress_preset: bool,
+    pub(crate) scope: Option<ScopeArg>,
+    pub(crate) curve: Option<&'a str>,
+    pub(crate) curve_file: Option<&'a Path>,
+}
+
+type MergedUxOpts<'a> = (
+    Option<&'a str>,
+    Option<ScopeArg>,
+    Option<&'a str>,
+    Option<&'a Path>,
+);
+
 impl ResolvedUxDefaults {
-    #[cfg(feature = "design-vision")]
-    pub(crate) fn merge_collect<'a>(
+    pub(crate) fn merge_ux<'a>(
         defs: Option<&'a Self>,
-        preset: Option<&'a str>,
-        has_spec: bool,
-        curve: Option<&'a str>,
-        curve_file: Option<&'a Path>,
-    ) -> (Option<&'a str>, Option<&'a str>, Option<&'a Path>) {
-        let eff_preset = preset.or_else(|| {
-            (!has_spec)
+        flags: UxOverrideFlags<'a>,
+    ) -> MergedUxOpts<'a> {
+        let eff_preset = flags.preset.or_else(|| {
+            (!flags.suppress_preset)
                 .then(|| defs.and_then(|d| d.default_preset.as_deref()))
                 .flatten()
         });
-        let eff_curve = curve.or_else(|| {
-            curve_file
+        let eff_scope = flags.scope.or_else(|| defs.and_then(|d| d.default_scope));
+        let eff_curve = flags.curve.or_else(|| {
+            flags
+                .curve_file
                 .is_none()
                 .then(|| defs.and_then(|d| d.default_curve_id.as_deref()))
                 .flatten()
         });
-        let eff_curve_file = curve_file.or_else(|| {
+        let eff_curve_file = flags.curve_file.or_else(|| {
             eff_curve
                 .is_none()
                 .then(|| defs.and_then(|d| d.default_curve_file.as_deref()))
                 .flatten()
         });
-        (eff_preset, eff_curve, eff_curve_file)
+        (eff_preset, eff_scope, eff_curve, eff_curve_file)
     }
+}
+
+fn has_ux_header(text: &str, prefixes: &[&str]) -> bool {
+    text.lines()
+        .filter(|l| !l.trim().is_empty())
+        .take(8)
+        .any(|l| {
+            let low = l.trim_start().to_ascii_lowercase();
+            prefixes.iter().any(|p| low.starts_with(p))
+        })
+}
+
+pub(crate) fn apply_ux_defaults_to_input(
+    skill_id: &str,
+    mut text: String,
+    defs: Option<&ResolvedUxDefaults>,
+    max_bytes: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let Some(defs) = defs else {
+        return Ok(text);
+    };
+    if !matches!(
+        skill_id,
+        "design.ux-matrix" | "ux-matrix" | "layout-audit" | "ux-fit"
+    ) {
+        return Ok(text);
+    }
+    if let Some(preset) = defs.default_preset.as_deref()
+        && !has_ux_header(&text, &["matrix:", "matrix-json:"])
+    {
+        text = format!("matrix:{}\n{text}", preset.trim());
+    }
+    if let Some(scope) = defs.default_scope
+        && !has_ux_header(&text, &["scope:"])
+    {
+        text = format!("scope:{}\n{text}", scope.as_str());
+    }
+    if !has_ux_header(&text, &["curve:", "curve-json:"]) {
+        if let Some(id) = defs.default_curve_id.as_deref() {
+            text = format!("curve:{}\n{text}", id.trim());
+        } else if let Some(compact) =
+            crate::calibrate_cli::load_curve_json(defs.default_curve_file.as_deref())?
+        {
+            text = format!("curve-json:{compact}\n{text}");
+        }
+    }
+    if text.len() > max_bytes {
+        return Err(nfrd_core::Error::InputLimit.into());
+    }
+    Ok(text)
 }
 
 #[cfg(feature = "package")]
@@ -160,11 +223,11 @@ fn resolve_config_path(cli: &Cli) -> Option<PathBuf> {
     }
     let ws = cli.workspace.as_ref()?;
     let direct = ws.join("nfrd.toml");
-    Some(if direct.is_file() {
-        direct
-    } else {
-        ws.join(".nfrd").join("nfrd.toml")
-    })
+    if direct.is_file() {
+        return Some(direct);
+    }
+    let nested = ws.join(".nfrd").join("nfrd.toml");
+    nested.is_file().then_some(nested)
 }
 
 #[cfg(feature = "package")]
@@ -263,6 +326,7 @@ pub(crate) fn run_eval_accuracy(
     use nfrd_core::skills::design::{
         audit_ux_matrix, evaluate_ground_truth_accuracy, filter_golden_entries,
         parse_golden_manifest, parse_ground_truth_suite, render_ground_truth_accuracy_tsv,
+        validate_complete_ux_scene_json,
     };
     let manifest =
         parse_golden_manifest(&crate::golden_cli::read_bounded(&dir.join("MANIFEST.tsv"))?)?;
@@ -280,6 +344,12 @@ pub(crate) fn run_eval_accuracy(
         if sha256_hex(scene_raw.as_bytes()) != entry.scene_sha256 {
             return Err(format!("controlled scene sha256 mismatch for {}", entry.slug).into());
         }
+        validate_complete_ux_scene_json(&scene_raw).map_err(|reason| {
+            format!(
+                "controlled scene '{}' failed evidence contract: {reason}",
+                entry.slug
+            )
+        })?;
         let input = format!(
             "format:json\nscope:viewport\nmatrix:{}\n{scene_raw}",
             entry.preset

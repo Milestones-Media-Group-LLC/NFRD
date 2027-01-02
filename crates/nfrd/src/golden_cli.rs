@@ -12,6 +12,7 @@ use nfrd_core::skills::design::{
     GoldenManifestEntry, GoldenSplit, audit_ux_matrix, baseline_from_report_json,
     compare_ux_baseline, filter_golden_entries, parse_golden_manifest, parse_ux_baseline,
     render_golden_manifest, render_ux_baseline_json, upsert_golden_entry,
+    validate_complete_ux_scene_json,
 };
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -127,25 +128,6 @@ fn resolve_tags(args: &GoldenRecordArgs, defs: Option<&ResolvedUxDefaults>) -> V
     tags
 }
 
-fn resolve_curve<'a>(
-    args: &'a GoldenRecordArgs,
-    defs: Option<&'a ResolvedUxDefaults>,
-) -> (Option<&'a str>, Option<&'a Path>) {
-    let curve_id = args.curve.as_deref().or_else(|| {
-        args.curve_file
-            .is_none()
-            .then(|| defs.and_then(|d| d.default_curve_id.as_deref()))
-            .flatten()
-    });
-    let curve_file = args.curve_file.as_deref().or_else(|| {
-        curve_id
-            .is_none()
-            .then(|| defs.and_then(|d| d.default_curve_file.as_deref()))
-            .flatten()
-    });
-    (curve_id, curve_file)
-}
-
 fn write_golden_pair(
     dir: &Path,
     args: &GoldenRecordArgs,
@@ -196,18 +178,26 @@ fn run_record(
     defs: Option<&ResolvedUxDefaults>,
 ) -> Result<String, Box<dyn std::error::Error>> {
     let dir = resolve_dir(args.dir.as_deref(), defs)?;
-    let preset = args
-        .preset
-        .as_deref()
-        .or_else(|| defs.and_then(|d| d.default_preset.as_deref()))
-        .unwrap_or("wcag-2.2-aa");
-    let scope = args
-        .scope
-        .or_else(|| defs.and_then(|d| d.default_scope))
-        .unwrap_or(ScopeArg::Viewport);
-    let (curve_id, curve_file) = resolve_curve(args, defs);
+    let (eff_preset, eff_scope, curve_id, curve_file) = ResolvedUxDefaults::merge_ux(
+        defs,
+        crate::ux_defaults_cli::UxOverrideFlags {
+            preset: args.preset.as_deref(),
+            suppress_preset: false,
+            scope: args.scope,
+            curve: args.curve.as_deref(),
+            curve_file: args.curve_file.as_deref(),
+        },
+    );
+    let preset = eff_preset.unwrap_or("wcag-2.2-aa");
+    let scope = eff_scope.unwrap_or(ScopeArg::Viewport);
     let curve_json = crate::calibrate_cli::load_curve_json(curve_file)?;
     let scene_raw = capture_or_read_scene(args, preset, scope)?;
+    validate_complete_ux_scene_json(&scene_raw).map_err(|reason| {
+        format!(
+            "refusing to record golden '{}': incomplete coverage / invalid evidence ({reason})",
+            args.slug
+        )
+    })?;
     let input = build_audit_input(
         &scene_raw,
         Some(preset),
@@ -244,6 +234,13 @@ fn verify_one(
             "HashMismatch".into(),
             true,
             Some("scene sha256 mismatch".into()),
+        ));
+    }
+    if let Err(reason) = validate_complete_ux_scene_json(&scene_raw) {
+        return Ok((
+            "IncompleteEvidence".into(),
+            true,
+            Some(format!("evidence contract failed: {reason}")),
         ));
     }
     let base_raw = read_bounded(&dir.join(&entry.baseline_file))?;
@@ -345,14 +342,6 @@ fn run_list(
     Ok(out)
 }
 
-fn eff_filter_tags(tags: &[String], defs: Option<&ResolvedUxDefaults>) -> Vec<String> {
-    if !tags.is_empty() {
-        tags.to_vec()
-    } else {
-        defs.map_or_else(Vec::new, |d| d.default_tags.clone())
-    }
-}
-
 pub(crate) fn dispatch_ux_golden(cli: &Cli) -> Result<Option<()>, Box<dyn std::error::Error>> {
     let Command::UxGolden { action } = &cli.command else {
         return Ok(None);
@@ -367,10 +356,9 @@ pub(crate) fn dispatch_ux_golden(cli: &Cli) -> Result<Option<()>, Box<dyn std::e
             tolerance,
         } => {
             let resolved = resolve_dir(dir.as_deref(), defs.as_ref())?;
-            let filter = eff_filter_tags(tags, defs.as_ref());
             let (out, failed) = run_verify(
                 &resolved,
-                &filter,
+                tags,
                 split.map(GoldenSplitArg::to_core),
                 *tolerance,
             )?;
@@ -390,10 +378,9 @@ pub(crate) fn dispatch_ux_golden(cli: &Cli) -> Result<Option<()>, Box<dyn std::e
         }
         UxGoldenCmd::List { dir, tags, split } => {
             let resolved = resolve_dir(dir.as_deref(), defs.as_ref())?;
-            let filter = eff_filter_tags(tags, defs.as_ref());
             print!(
                 "{}",
-                run_list(&resolved, &filter, split.map(GoldenSplitArg::to_core))?
+                run_list(&resolved, tags, split.map(GoldenSplitArg::to_core))?
             );
         }
     }

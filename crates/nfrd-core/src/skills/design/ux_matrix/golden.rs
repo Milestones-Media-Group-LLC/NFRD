@@ -295,8 +295,10 @@ pub fn select_reference_for_calibration<'a>(
     filter_golden_entries(entries, tags, Some(GoldenSplit::Reference), false)
 }
 
-/// Require complete, non-truncated, non-degraded evidence for reference fitting.
-pub(super) fn validate_complete_calibration_scene(
+/// Shared evidence-validation contract for recording, calibration, verification, and accuracy evaluation.
+/// Requires non-empty viewports, non-empty nodes, explicit non-truncated coverage (`eligible_nodes > 0`,
+/// `collected_nodes == eligible_nodes`), and non-degraded pixel provenance.
+pub(super) fn validate_complete_evidence_scene(
     sc: &super::scene::ValidatedScene,
 ) -> Result<(), &'static str> {
     if sc.viewports.is_empty() {
@@ -306,6 +308,7 @@ pub(super) fn validate_complete_calibration_scene(
         !vp.nodes.is_empty()
             && vp.coverage.is_some_and(|c| {
                 !c.truncated
+                    && c.eligible_nodes > 0
                     && c.collected_nodes == c.eligible_nodes
                     && c.collected_nodes as usize == vp.nodes.len()
             })
@@ -326,4 +329,15 @@ pub(super) fn validate_complete_calibration_scene(
         return Err("incomplete_evidence");
     }
     Ok(())
+}
+
+/// Validate a raw `UxSceneBundle` JSON payload against the shared complete-evidence contract.
+pub fn validate_complete_ux_scene_json(scene_json: &str) -> Result<(), &'static str> {
+    if scene_json.len() > MAX_SCAN_BYTES {
+        return Err("input_limit");
+    }
+    let sc = super::parse_scene_bundle(scene_json)
+        .and_then(super::scene::validate_bundle)
+        .map_err(|e| e.reason)?;
+    validate_complete_evidence_scene(&sc)
 }

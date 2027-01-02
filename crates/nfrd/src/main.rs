@@ -57,7 +57,9 @@ mod workspace_dispatch;
 
 use clap::Parser;
 use cli_args::{Cli, Command};
-use nfrd_core::{Registry, WorkspaceFact};
+use nfrd_core::Registry;
+#[cfg(feature = "package")]
+use nfrd_core::WorkspaceFact;
 #[cfg(feature = "package")]
 use session::{
     LoadedWorkspaceConfig, SessionContext, default_store_dir, handle_init_or_memory, merge_enable,
@@ -210,7 +212,7 @@ fn build_runtime_registry(
 
 fn dispatch_early_command(cli: &Cli) -> Result<bool, Box<dyn std::error::Error>> {
     #[cfg(feature = "design-vision")]
-    if let Some(out) = vision_cli::dispatch_ux_visual(&cli.command)? {
+    if let Some(out) = vision_cli::dispatch_ux_visual(cli)? {
         print!("{out}");
         return Ok(true);
     }
@@ -273,51 +275,66 @@ fn load_runtime_state(
     Ok(Some((registry, facts, upstream_status)))
 }
 
+#[cfg(feature = "design")]
+fn load_run_ux_defaults(
+    cli: &Cli,
+) -> Result<Option<ux_defaults_cli::ResolvedUxDefaults>, Box<dyn std::error::Error>> {
+    if matches!(cli.command, Command::Run(_)) {
+        ux_defaults_cli::load_ux_defaults(cli)
+    } else {
+        Ok(None)
+    }
+}
+
 fn run_main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Box::new(Cli::parse());
-
     #[cfg(feature = "package")]
     if let Some(out) = handle_init_or_memory(&cli)? {
         print!("{out}");
         return Ok(());
     }
-
     #[cfg(feature = "package")]
     let session = Box::new(resolve_session_context(&cli)?);
-
     #[cfg(feature = "ast")]
     if let Command::Workspace { action } = &cli.command {
-        let out = workspace_dispatch::run_workspace_command(
-            action,
-            #[cfg(feature = "package")]
-            &cli,
-            #[cfg(feature = "package")]
-            &session,
-        )?;
-        print!("{out}");
+        print!(
+            "{}",
+            workspace_dispatch::run_workspace_command(
+                action,
+                #[cfg(feature = "package")]
+                &cli,
+                #[cfg(feature = "package")]
+                &session,
+            )?
+        );
         return Ok(());
     }
-
     if dispatch_early_command(&cli)? {
         return Ok(());
     }
-
+    #[cfg(feature = "design")]
+    let ux_defaults = load_run_ux_defaults(&cli)?;
     #[cfg(feature = "package")]
     let Some((registry, facts, upstream_status)) = load_runtime_state(&cli, *session)? else {
         return Ok(());
     };
-
     #[cfg(not(feature = "package"))]
     let (registry, facts, upstream_status) = {
         let nodes = nfrd_core::builtin();
-        let mut effective_enable = cli.enable.clone();
-        maybe_auto_enable_run_target(&cli.command, &nodes, &mut effective_enable);
-        (
-            Registry::new(nodes, &effective_enable)?,
-            Vec::<WorkspaceFact>::new(),
-            String::new(),
-        )
+        let mut eff = cli.enable.clone();
+        maybe_auto_enable_run_target(&cli.command, &nodes, &mut eff);
+        (Registry::new(nodes, &eff)?, Vec::new(), String::new())
     };
-
-    runtime_dispatch::dispatch_runtime_command(cli.command, registry, facts, upstream_status)
+    runtime_dispatch::dispatch_runtime_command(
+        cli.command,
+        runtime_dispatch::RuntimeDispatchCtx {
+            registry,
+            facts,
+            upstream_status,
+            #[cfg(feature = "design")]
+            ux_defaults: ux_defaults.as_ref(),
+            #[cfg(not(feature = "design"))]
+            _marker: std::marker::PhantomData,
+        },
+    )
 }

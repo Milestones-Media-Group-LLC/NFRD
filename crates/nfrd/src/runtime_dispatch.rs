@@ -126,6 +126,7 @@ fn run_baseline_and_emit(
 fn dispatch_run_command(
     command: Command,
     registry: &Registry,
+    #[cfg(feature = "design")] ux_defaults: Option<&crate::ux_defaults_cli::ResolvedUxDefaults>,
 ) -> Result<Option<Command>, Box<dyn std::error::Error>> {
     let Command::Run(run) = command else {
         return Ok(Some(command));
@@ -145,6 +146,8 @@ fn dispatch_run_command(
         scope: run.scope,
         curve: run.curve.as_deref(),
         curve_file: run.curve_file.as_deref(),
+        #[cfg(feature = "design")]
+        ux_defaults,
     };
     let (out, prepared) = run_skill_command(registry, req)?;
     let (wb, bl) = (run.write_baseline.as_deref(), run.baseline.as_deref());
@@ -234,17 +237,39 @@ fn run_baseline_stage(
     }
 }
 
+pub(crate) struct RuntimeDispatchCtx<'a> {
+    pub(crate) registry: Registry,
+    pub(crate) facts: Vec<WorkspaceFact>,
+    pub(crate) upstream_status: String,
+    #[cfg(feature = "design")]
+    pub(crate) ux_defaults: Option<&'a crate::ux_defaults_cli::ResolvedUxDefaults>,
+    #[cfg(not(feature = "design"))]
+    pub(crate) _marker: std::marker::PhantomData<&'a ()>,
+}
+
 pub(crate) fn dispatch_runtime_command(
     command: Command,
-    registry: Registry,
-    facts: Vec<WorkspaceFact>,
-    upstream_status: String,
+    ctx: RuntimeDispatchCtx<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let RuntimeDispatchCtx {
+        registry,
+        facts,
+        upstream_status,
+        #[cfg(feature = "design")]
+        ux_defaults,
+        ..
+    } = ctx;
     if let Some(output) = dispatch_query_command(&command, &registry, &facts)? {
         print!("{output}");
         return Ok(());
     }
-    let Some(command) = dispatch_run_command(command, &registry)? else {
+    let Some(command) = dispatch_run_command(
+        command,
+        &registry,
+        #[cfg(feature = "design")]
+        ux_defaults,
+    )?
+    else {
         return Ok(());
     };
     let output = match command {
