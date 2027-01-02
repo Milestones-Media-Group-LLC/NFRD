@@ -183,13 +183,21 @@ For offline CI regression testing without launching a browser, run the two disti
 # 1. Baseline reproducibility (SHA-256 + complete-evidence & rule-measurement contract + digest-verified custom manifolds; does NOT measure accuracy)
 nfrd ux-golden verify --dir goldens
 
-# 2. Defect-detection accuracy (schema v2 cryptographic provenance binding HTML fixtures, scenes, oracle labels & expected RuleMeasurementState; never counts NotApplicable/InsufficientEvidence as true negatives)
+# 2. Defect-detection accuracy (schema v2 cryptographic provenance binding HTML fixtures, scenes, oracle labels & expected RuleMeasurementState; requires 100% controlled measurement coverage and never counts PartialMeasurement/NotApplicable/InsufficientEvidence as true negatives)
 nfrd ux-golden eval-accuracy --dir goldens
 
 nfrd ux-golden list --dir goldens --tag web-app
 ```
 
-Every `design.ux-matrix` report emits explicit discriminated `RuleMeasurementState` values (`MeasuredPass`, `MeasuredFail`, `NotApplicable`, `InsufficientEvidence`) under `measurements` (JSON) and `measurements:` (TSV). Stripping contrast or interactive evidence upgrades an otherwise-`Clean` verdict to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`), and `ux-golden record`, `ux-golden verify`, `ux-calibrate`, and `ux-golden eval-accuracy` all enforce the same shared measurement contract. Custom manifolds recorded via `--curve-file` or `[ux].default_curve` are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay.
+Every `design.ux-matrix` report separates **finding severity** (`verdict`) from **evidence completeness** (`evidence_complete: true|false`, `measurement_status: complete|partial|insufficient`) and emits 5 explicit discriminated `RuleMeasurementState` values under `measurements` (JSON) and `measurements:` (TSV):
+
+- `MeasuredPass` — 100% of applicable items measured (`unmeasured_items == 0`) with zero confirmed violations.
+- `MeasuredFail` — at least one confirmed `High` violation (monotonic: never masked by uncertainty or partial coverage).
+- `PartialMeasurement` — some but not all applicable items were measured (`0 < measured < applicable`, e.g. `2/22` contrast due to gradient/media/translucent or omitted colors); never certified as `MeasuredPass` or `Clean`, never credited as a true negative, and rejected fail-closed on `controlled` goldens.
+- `InsufficientEvidence` — applicable items exist but zero were measured (`0/N`); upgrades non-`High` verdicts to `Incomplete` (`incomplete_reason: insufficient_rule_evidence`).
+- `NotApplicable` — zero applicable items in the captured viewports (e.g. mobile touch targets on a desktop-only capture); never credited as a true negative.
+
+`--require-complete` is an independent, deterministic, severity-orthogonal acceptance gate: it exits `2` whenever `truncated == true`, `coverage_status != "complete"`, `measurement_status != "complete"`, or `evidence_complete == false`, regardless of whether findings are `Clean`, `Review`, `High`, or `Incomplete`. Custom and historical manifolds are persisted immutably under `<goldens_dir>/manifolds/<config_digest>.manifold.json` and cryptographically verified by digest on replay; see [`goldens/manifolds/README.md`](../goldens/manifolds/README.md) for the historical manifold migration runbook.
 
 Record your own organization's complete golden baselines, lock org defaults in explicit `nfrd.toml` (`[ux]`), and calibrate a custom manifold from up to 64 `reference` entries (`ux-calibrate --goldens-dir` verifies `scene_sha256` + `baseline_sha256`, requires complete non-truncated evidence, and strictly excludes both `split=heldout` and `split=controlled`):
 

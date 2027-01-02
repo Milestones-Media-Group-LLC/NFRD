@@ -196,7 +196,7 @@
     ]
   },
   "measurements": {
-    "contrast": "MeasuredPass",
+    "contrast": "PartialMeasurement",
     "target": "MeasuredPass",
     "collision": "MeasuredPass"
   },

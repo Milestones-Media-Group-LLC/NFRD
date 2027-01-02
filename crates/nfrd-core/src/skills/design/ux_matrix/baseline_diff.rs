@@ -278,6 +278,8 @@ fn check_measurement_deltas(
         ("DSN-015", b.collision, c.collision),
     ] {
         let degraded = (bs.is_measured() && !cs.is_measured())
+            || (bs == State::PartialMeasurement
+                && matches!(cs, State::InsufficientEvidence | State::NotApplicable))
             || (bs == State::MeasuredPass && cs == State::MeasuredFail);
         if degraded {
             regs.push(make_delta(
