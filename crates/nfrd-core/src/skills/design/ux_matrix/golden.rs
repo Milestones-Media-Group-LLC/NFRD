@@ -341,3 +341,16 @@ pub fn validate_complete_ux_scene_json(scene_json: &str) -> Result<(), &'static 
         .map_err(|e| e.reason)?;
     validate_complete_evidence_scene(&sc)
 }
+
+/// Strict complete-evidence contract for controlled ground-truth scenes:
+/// requires full rule measurement (`unmeasured_items == 0`, rejecting `PartialMeasurement`).
+pub fn validate_complete_controlled_scene_json(scene_json: &str) -> Result<(), &'static str> {
+    if scene_json.len() > MAX_SCAN_BYTES {
+        return Err("input_limit");
+    }
+    let sc = super::parse_scene_bundle(scene_json)
+        .and_then(super::scene::validate_bundle)
+        .map_err(|e| e.reason)?;
+    validate_complete_evidence_scene(&sc)?;
+    super::measurement::validate_strict_scene_rule_evidence(&sc)
+}

@@ -19,8 +19,8 @@ pub use profiles::recommend_ui_ux;
 pub use ux_matrix::golden::{
     GOLDEN_MANIFEST_HEADER, GoldenManifestEntry, GoldenSplit, MAX_GOLDEN_ENTRIES,
     filter_golden_entries, parse_golden_manifest, render_golden_manifest,
-    select_reference_for_calibration, upsert_golden_entry, validate_complete_ux_scene_json,
-    validate_golden_entry,
+    select_reference_for_calibration, upsert_golden_entry, validate_complete_controlled_scene_json,
+    validate_complete_ux_scene_json, validate_golden_entry,
 };
 pub use ux_matrix::golden_accuracy::{
     AccuracyCaseResult, ConfusionMatrix, ExpectedGroundTruth, GROUND_TRUTH_SCHEMA_VERSION,

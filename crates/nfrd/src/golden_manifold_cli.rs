@@ -150,7 +150,7 @@ fn verify_controlled_case_provenance(
     expected_preset: &str,
 ) -> Result<String, Box<dyn std::error::Error>> {
     use nfrd_core::hash::sha256_hex;
-    use nfrd_core::skills::design::validate_complete_ux_scene_json;
+    use nfrd_core::skills::design::validate_complete_controlled_scene_json;
     if entry.preset != expected_preset {
         return Err(format!(
             "controlled preset mismatch for {}: manifest='{}', provenance='{}'",
@@ -175,7 +175,7 @@ fn verify_controlled_case_provenance(
     if sha256_hex(scene_raw.as_bytes()) != entry.scene_sha256 {
         return Err(format!("controlled scene sha256 mismatch for {}", entry.slug).into());
     }
-    validate_complete_ux_scene_json(&scene_raw).map_err(|reason| {
+    validate_complete_controlled_scene_json(&scene_raw).map_err(|reason| {
         format!(
             "controlled scene '{}' failed evidence contract: {reason}",
             entry.slug
@@ -239,4 +239,15 @@ pub(crate) fn run_eval_accuracy(
         render_ground_truth_accuracy_tsv(&rep, &label),
         !rep.all_matched(),
     ))
+}
+
+pub(crate) fn validate_scene_for_split(
+    controlled: bool,
+    scene_raw: &str,
+) -> Result<(), &'static str> {
+    if controlled {
+        nfrd_core::skills::design::validate_complete_controlled_scene_json(scene_raw)
+    } else {
+        nfrd_core::skills::design::validate_complete_ux_scene_json(scene_raw)
+    }
 }
