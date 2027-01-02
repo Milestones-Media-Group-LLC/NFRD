@@ -78,8 +78,8 @@
       "has_pixels": false
     }
   ],
-  "verdict": "Review",
-  "bell_state": "skew_negative",
+  "verdict": "Incomplete",
+  "bell_state": "incomplete",
   "min_hard": 1.0,
   "min_soft": -1.0,
   "min_cell": -1.0,
@@ -173,5 +173,10 @@
         "cross": -1.0
       }
     }
-  ]
+  ],
+  "measurements": {
+    "contrast": "InsufficientEvidence",
+    "target": "MeasuredPass",
+    "collision": "MeasuredPass"
+  }
 }

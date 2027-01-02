@@ -195,8 +195,8 @@
       }
     ]
   },
-  "verdict": "Review",
-  "bell_state": "skew_negative",
+  "verdict": "Incomplete",
+  "bell_state": "incomplete",
   "min_hard": 1.0,
   "min_soft": -0.945,
   "min_cell": -0.945,
@@ -290,5 +290,10 @@
         "cross": 1.0
       }
     }
-  ]
+  ],
+  "measurements": {
+    "contrast": "InsufficientEvidence",
+    "target": "MeasuredPass",
+    "collision": "MeasuredPass"
+  }
 }

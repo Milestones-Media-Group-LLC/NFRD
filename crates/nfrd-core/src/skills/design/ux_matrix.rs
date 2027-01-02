@@ -18,6 +18,7 @@ pub(super) mod golden_provenance;
 pub(super) mod manifold;
 mod manifold_linalg;
 pub(super) mod measurement;
+mod measurement_vp;
 mod perception;
 pub(super) mod pixel_gate;
 mod rect_math;
@@ -60,36 +61,7 @@ use scope::{
 
 const MAX_FINDINGS: usize = 128;
 
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub(super) enum UxTone {
-    Standard,
-    Barbaric,
-}
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub(super) enum UxFormat {
-    Tsv,
-    Json,
-}
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-pub(super) enum UxVerdict {
-    Clean,
-    Review,
-    High,
-    Incomplete,
-}
-
-impl UxVerdict {
-    pub(super) const fn as_str(self) -> &'static str {
-        match self {
-            Self::Clean => "Clean",
-            Self::Review => "Review",
-            Self::High => "High",
-            Self::Incomplete => "Incomplete",
-        }
-    }
-}
+pub(super) use measurement::{UxFormat, UxTone, UxVerdict};
 
 #[cfg(feature = "design-vision")]
 pub(super) struct BundleEvalOpts {
@@ -242,27 +214,45 @@ impl EvalState {
 
 use render::summarize_cells;
 
-fn run_eval_rules(scene: &ValidatedScene, bands: fit::ProfileBands, st: &mut EvalState) {
+fn run_eval_rules(
+    scene: &ValidatedScene,
+    bands: fit::ProfileBands,
+    st: &mut EvalState,
+) -> Vec<measurement_vp::ViewportRuleMeasurements> {
+    let mut vp_meas = Vec::with_capacity(scene.viewports.len());
     for vp in &scene.viewports {
         let col = vp.tier.column_idx();
-        st.record(0, col, geometry::eval_dsn015(vp));
-        st.record_dual(1, col, ergonomics::eval_dsn017(vp, bands));
+        let (d15, d17) = (
+            geometry::eval_dsn015(vp),
+            ergonomics::eval_dsn017(vp, bands),
+        );
+        let (d24, contrast) = perception::eval_dsn024_with_evidence(vp, bands);
+        vp_meas.push(measurement_vp::build_vp_measurements(
+            vp,
+            d15.as_ref(),
+            &d17,
+            contrast,
+        ));
+        st.record(0, col, d15);
+        st.record_dual(1, col, d17);
         st.record_dual(2, col, ergonomics::eval_dsn018(vp, bands));
         st.record_dual(3, col, perception::eval_dsn020(vp, bands));
         st.record_dual(4, col, geometry::eval_dsn021(vp, bands));
         st.record_dual(5, col, geometry::eval_dsn023(vp, bands));
-        st.record_dual(6, col, perception::eval_dsn024(vp, bands));
+        st.record_dual(6, col, d24);
     }
     st.record_dual(7, 4, continuity::eval_dsn026(&scene.viewports, bands));
     st.findings.sort_by(|a, b| {
-        b.is_high
-            .cmp(&a.is_high)
-            .then_with(|| a.score_bps.cmp(&b.score_bps))
-            .then_with(|| a.rule.cmp(b.rule))
-            .then_with(|| a.col_idx.cmp(&b.col_idx))
-            .then_with(|| a.relation.cmp(b.relation))
+        (b.is_high, a.score_bps, a.rule, a.col_idx, a.relation).cmp(&(
+            a.is_high,
+            b.score_bps,
+            b.rule,
+            b.col_idx,
+            b.relation,
+        ))
     });
     st.findings.truncate(MAX_FINDINGS);
+    vp_meas
 }
 
 struct SceneEvalParams<'a> {
@@ -291,9 +281,9 @@ fn evaluate_scene(scene: &mut ValidatedScene, p: SceneEvalParams<'_>) -> UxRepor
         MatrixSpec::to_profile_bands,
     );
     let mut st = EvalState::new(p.tone, eff_scope, vp_sources);
-    run_eval_rules(scene, bands, &mut st);
+    let vp_meas = run_eval_rules(scene, bands, &mut st);
     let sum = summarize_cells(&st.ch);
-    let measurements = measurement::summarize_measurements(scene, &st.ch.cells, &st.findings);
+    let measurements = measurement::summarize_measurements(vp_meas, &st.ch.cells, &st.findings);
     let (verdict, incomplete_reason, bell_state) =
         measurement::apply_verdict(sum.verdict, sum.reason, sum.bell_state, &measurements);
     let curve = p.curve.map(|m| {

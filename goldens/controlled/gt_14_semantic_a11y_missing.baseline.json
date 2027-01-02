@@ -65,92 +65,97 @@
   "findings_count": 3,
   "matrix": [
     {
-      "rule": "DSN-015",
       "category": "layout_collision",
       "cells": {
+        "cross": null,
+        "desktop": 1.0,
         "phone": 1.0,
         "tablet": null,
-        "desktop": 1.0,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-015"
     },
     {
-      "rule": "DSN-017",
       "category": "touch_ergonomics",
       "cells": {
+        "cross": null,
+        "desktop": null,
         "phone": -1.0,
         "tablet": null,
-        "desktop": null,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-017"
     },
     {
-      "rule": "DSN-018",
       "category": "fitts_flow",
       "cells": {
+        "cross": null,
+        "desktop": 0.899,
         "phone": null,
         "tablet": null,
-        "desktop": 0.899,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-018"
     },
     {
-      "rule": "DSN-020",
       "category": "gestalt_proximity",
       "cells": {
+        "cross": null,
+        "desktop": 1.0,
         "phone": 1.0,
         "tablet": null,
-        "desktop": 1.0,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-020"
     },
     {
-      "rule": "DSN-021",
       "category": "grid_alignment",
       "cells": {
+        "cross": null,
+        "desktop": 0.714,
         "phone": 0.641,
         "tablet": null,
-        "desktop": 0.714,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-021"
     },
     {
-      "rule": "DSN-023",
       "category": "whitespace_balance",
       "cells": {
+        "cross": null,
+        "desktop": -0.878,
         "phone": 0.955,
         "tablet": null,
-        "desktop": -0.878,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-023"
     },
     {
-      "rule": "DSN-024",
       "category": "rendered_contrast",
       "cells": {
+        "cross": null,
+        "desktop": 1.0,
         "phone": 1.0,
         "tablet": null,
-        "desktop": 1.0,
-        "ultrawide": null,
-        "cross": null
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-024"
     },
     {
-      "rule": "DSN-026",
       "category": "viewport_continuity",
       "cells": {
+        "cross": -1.0,
+        "desktop": null,
         "phone": null,
         "tablet": null,
-        "desktop": null,
-        "ultrawide": null,
-        "cross": -1.0
-      }
+        "ultrawide": null
+      },
+      "rule": "DSN-026"
     }
-  ]
+  ],
+  "measurements": {
+    "contrast": "MeasuredPass",
+    "target": "MeasuredPass",
+    "collision": "MeasuredPass"
+  }
 }

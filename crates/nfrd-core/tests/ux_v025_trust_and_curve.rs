@@ -177,7 +177,13 @@ fn p2_measurement_confidence_caps_uncertain_failures_and_keeps_hard_failures() -
     };
 
     let grad = mk(json!({"bg_kind": "gradient", "pixel_contrast": 2.2}))?;
-    assert_eq!(grad["verdict"], "Review", "{grad}");
+    assert_eq!(grad["verdict"], "Incomplete", "{grad}");
+    assert_eq!(
+        grad["measurements"]["contrast"]["state"],
+        "InsufficientEvidence"
+    );
+    assert_eq!(grad["measurements"]["contrast"]["uncertain_items"], 1);
+    assert_eq!(grad["findings"][0]["severity"], "Review", "{grad}");
     assert_eq!(
         grad["findings"][0]["evidence"], "gradient_uncertain",
         "{grad}"
@@ -189,14 +195,26 @@ fn p2_measurement_confidence_caps_uncertain_failures_and_keeps_hard_failures() -
     );
 
     let trans = mk(json!({"fg": "#ffffff", "bg": "rgba(0, 0, 0, 0.5)", "bg_kind": "translucent"}))?;
-    assert_eq!(trans["verdict"], "Review", "{trans}");
+    assert_eq!(trans["verdict"], "Incomplete", "{trans}");
+    assert_eq!(
+        trans["measurements"]["contrast"]["state"],
+        "InsufficientEvidence"
+    );
+    assert_eq!(trans["measurements"]["contrast"]["uncertain_items"], 1);
+    assert_eq!(trans["findings"][0]["severity"], "Review", "{trans}");
     assert_eq!(
         trans["findings"][0]["evidence"], "translucent_uncertain",
         "{trans}"
     );
 
     let anim = mk(json!({"fg": "#9ca3af", "bg": "#ffffff", "animated": true}))?;
-    assert_eq!(anim["verdict"], "Review", "{anim}");
+    assert_eq!(anim["verdict"], "Incomplete", "{anim}");
+    assert_eq!(
+        anim["measurements"]["contrast"]["state"],
+        "InsufficientEvidence"
+    );
+    assert_eq!(anim["measurements"]["contrast"]["uncertain_items"], 1);
+    assert_eq!(anim["findings"][0]["severity"], "Review", "{anim}");
     assert_eq!(
         anim["findings"][0]["evidence"], "animated_uncertain",
         "{anim}"

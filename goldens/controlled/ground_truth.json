@@ -11,7 +11,7 @@
     ],
     "preset": "wcag-2.2-aa",
     "scope": "viewport",
-    "labels_sha256": "c137f8ea0722b40bc5f5b6a0c77a43359624ded6172fbe12108fec1519c25aae"
+    "labels_sha256": "cfbdba7c3917b21087dd951b185b02421ac5b0782d524fcf7aaccff2a02097e3"
   },
   "oracle": "axe-core 4.14.1 (wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa) + manual WCAG 2.2 AA math",
   "policy": "Independent ground truth is strictly separate from NFRD engine observations; never regenerate expected_ground_truth merely to pass CI.",
@@ -289,7 +289,7 @@
       "html_file": "controlled/html/gt_14_semantic_a11y_missing.html",
       "html_sha256": "bec915823fab7fdd8677d2dbeee5be9dc6e407bb568fa461f3f3738aa20a83ce",
       "scene_file": "controlled/gt_14_semantic_a11y_missing.scene.json",
-      "scene_sha256": "f23264db178aec3f0ec9c711ba65088f18a0cd37111b622c976375c1ea20fc40",
+      "scene_sha256": "68f2fdf24c7220605f43b8c7daa1a23d335a0c03e6ffd4cc116cf950a9a35b2b",
       "expected_ground_truth": {
         "contrast": "pass",
         "target": "pass",

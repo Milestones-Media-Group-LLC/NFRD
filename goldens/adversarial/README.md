@@ -2,10 +2,11 @@
 
 These fixtures are intentionally defective evidence payloads kept strictly outside
 `goldens/MANIFEST.tsv`. They are replayed automatically by `ux_v0210_measurement_provenance`,
-`cli_v0210_measurement_provenance`, `ux_v0211_completeness_partial`, and
-`cli_v0211_completeness_partial` to prove that NFRD fails closed instead of producing
-false `Clean` verdicts, nonmonotonic `--require-complete` passes, or crediting unmeasured
-rules as true negatives:
+`cli_v0210_measurement_provenance`, `ux_v0211_completeness_partial`,
+`cli_v0211_completeness_partial`, `ux_v0212_evidence_model`, and `cli_v0212_evidence_model`
+to prove that NFRD fails closed instead of producing false `Clean` verdicts, nonmonotonic
+`--require-complete` passes, cross-viewport evidence masking, provenance bypasses, or
+crediting unmeasured/uncertain rules as true negatives:
 
 | Fixture | Attack / Failure Mode | Expected Result |
 | --- | --- | --- |
@@ -15,3 +16,8 @@ rules as true negatives:
 | `adv_04_partial_contrast_omitted.scene.json` | One solid-background text node passes contrast while a second solid text node omits `fg`/`bg` | `DSN-024: PartialMeasurement`, `measurement_status: partial`, `evidence_complete: false`, `verdict != Clean`; never credited as a true negative in `eval-accuracy` |
 | `adv_05_incomplete_with_spacing_violation.scene.json` | Stripped contrast (`0/8` measured -> `InsufficientEvidence`) plus an added `DSN-017` target-spacing violation (`2px < 8px`) | `verdict: Incomplete`, `measurement_status: insufficient`, `evidence_complete: false`, `--require-complete` exits `2` monotonically (severity-independent) |
 | `adv_06_controlled_partial_contrast_2_of_22.scene.json` | Controlled `gt_01_clean_light` scene with only `2/22` applicable contrast items measured (`20/22` uncertain `bg_kind: gradient`) | `DSN-024: PartialMeasurement` (never `MeasuredPass`), `measurement_status: partial`, `evidence_complete: false`, `--require-complete` exits `2`; rejected by `record --split controlled`, `verify` (`IncompleteEvidence`), `compare_ux_baseline` (`measurement_degraded`), and `eval-accuracy` (`tn=0`, `partial=1`, `all_matched=false`) |
+| `adv_07_animated_uncertain_contrast.scene.json` | Controlled `gt_01_clean_light` scene with animated low-contrast text marked `animated_uncertain` (`Review`) | `DSN-024: PartialMeasurement` (`uncertain_items=2`, never `MeasuredPass`), `measurement_status: partial`, `evidence_complete: false`, `--require-complete` exits `2`; rejected by `record --split controlled`, `verify` (`IncompleteEvidence`), and `eval-accuracy` (`uncertain_contrast_evidence`, `tn=0`) |
+| `adv_08_translucent_uncertain_contrast.scene.json` | Controlled `gt_01_clean_light` scene with translucent background contrast (`lo < 4.5 <= hi`) marked `translucent_uncertain` (`Review`) | `DSN-024: PartialMeasurement` (`uncertain_items=2`, never `MeasuredPass`), `measurement_status: partial`, `evidence_complete: false`, `--require-complete` exits `2`; rejected by `record --split controlled`, `verify` (`IncompleteEvidence`), and `eval-accuracy` (`uncertain_contrast_evidence`, `tn=0`) |
+| `adv_09_unmeasured_nontext_interactive_control.scene.json` | Controlled `gt_01_clean_light` scene with an unmeasured `non_text: true` interactive icon button (`icon-btn-search`) | Included in contrast denominator (`unmeasured_items=2`, `exempt_items=0`), `DSN-024: PartialMeasurement` (never `MeasuredPass`), `evidence_complete: false`, `--require-complete` exits `2`; rejected by `record --split controlled`, `verify` (`IncompleteEvidence`), and `eval-accuracy` (`partial_contrast_evidence`, `tn=0`) |
+| `adv_10_tablet_masks_missing_phone_evidence.scene.json` | Multi-viewport scene where `tablet` has valid mobile targets & contrast while `phone` has `nav`/`primary_cta` with zero measurable interactive targets | Per-viewport `phone.target=InsufficientEvidence`, `tablet.target=MeasuredPass`, aggregated `DSN-017: InsufficientEvidence` (no cross-viewport compensation), `verdict: Incomplete`, `evidence_complete: false`, `--require-complete` exits `2`; rejected by `record`, `verify`, `calibrate`, and `eval-accuracy` |
+| `adv_11_missing_declared_desktop_viewport.scene.json` | Controlled `gt_01_clean_light` scene with the declared `desktop` viewport stripped (phone-only) | Rejected fail-closed by `validate_scene_capture_contract`, `evaluate_ground_truth_accuracy`, `record --split controlled`, `verify` (`ProvenanceMismatch`), and `eval-accuracy` (`declared_viewports_mismatch`) even when scene and `labels_sha256` hashes are recomputed |

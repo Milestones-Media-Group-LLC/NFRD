@@ -1,0 +1,149 @@
+{
+  "scene_version": 1,
+  "profile": "universal-accessible",
+  "scope": "viewport",
+  "viewports": [
+    {
+      "tier": "phone",
+      "width": 390.0,
+      "height": 844.0,
+      "coverage": {
+        "eligible_nodes": 3,
+        "collected_nodes": 3,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "nav-bar",
+          "role": "nav",
+          "rect": {
+            "x": 16.0,
+            "y": 16.0,
+            "w": 358.0,
+            "h": 48.0
+          }
+        },
+        {
+          "id": "h1-hero",
+          "role": "heading",
+          "level": 1,
+          "rect": {
+            "x": 16.0,
+            "y": 96.0,
+            "w": 358.0,
+            "h": 48.0
+          },
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 32.0
+        },
+        {
+          "id": "cta-wrap",
+          "role": "container",
+          "rect": {
+            "x": 16.0,
+            "y": 176.0,
+            "w": 200.0,
+            "h": 48.0
+          },
+          "primary_cta": true
+        }
+      ]
+    },
+    {
+      "tier": "tablet",
+      "width": 768.0,
+      "height": 1024.0,
+      "coverage": {
+        "eligible_nodes": 3,
+        "collected_nodes": 3,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "h1-hero",
+          "role": "heading",
+          "level": 1,
+          "rect": {
+            "x": 32.0,
+            "y": 32.0,
+            "w": 704.0,
+            "h": 48.0
+          },
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 32.0
+        },
+        {
+          "id": "p-body",
+          "role": "text",
+          "rect": {
+            "x": 32.0,
+            "y": 112.0,
+            "w": 704.0,
+            "h": 48.0
+          },
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 16.0
+        },
+        {
+          "id": "cta-btn",
+          "role": "button",
+          "rect": {
+            "x": 32.0,
+            "y": 192.0,
+            "w": 180.0,
+            "h": 48.0
+          },
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "width": 1440.0,
+      "height": 900.0,
+      "coverage": {
+        "eligible_nodes": 2,
+        "collected_nodes": 2,
+        "truncated": false
+      },
+      "nodes": [
+        {
+          "id": "h1-hero",
+          "role": "heading",
+          "level": 1,
+          "rect": {
+            "x": 64.0,
+            "y": 48.0,
+            "w": 640.0,
+            "h": 48.0
+          },
+          "fg": "#111111",
+          "bg": "#ffffff",
+          "font_size_px": 32.0
+        },
+        {
+          "id": "cta-btn",
+          "role": "button",
+          "rect": {
+            "x": 64.0,
+            "y": 144.0,
+            "w": 180.0,
+            "h": 48.0
+          },
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "font_size_px": 16.0,
+          "interactive": true,
+          "primary_cta": true
+        }
+      ]
+    }
+  ]
+}
